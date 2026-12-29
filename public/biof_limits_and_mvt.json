@@ -32,12 +32,11 @@
     "difficulty": 2.5,
     "source_provenance": "Moroccan exercises",
     "recommended_theorems": [
-      "Indeterminate form 0/0",
-      "Rationalization using the conjugate expression",
-      "Difference of squares identity",
-      "Continuous extension at a point",
-      "Limit of a rational or radical function at infinity",
-      "Horizontal asymptote criterion"
+      "indeterminate-form-zero-over-zero",
+      "conjugate-rationalization",
+      "difference-of-squares",
+      "continuous-extension",
+      "limit-at-infinity-factoring"
     ]
   },
   {
@@ -74,12 +73,12 @@
     "difficulty": 3,
     "source_provenance": "Moroccan exercises",
     "recommended_theorems": [
-      "Mean Value Theorem (Théorème des accroissements finis)",
-      "Derivative of the natural logarithm",
-      "Telescoping sums",
-      "Logarithm quotient rule",
-      "Squeeze Theorem (Théorème des gendarmes)",
-      "Strict inequality inversion for positive reals"
+      "mean-value-theorem",
+      "derivative-natural-log",
+      "telescoping-sums",
+      "logarithm-quotient-rule",
+      "squeeze-theorem",
+      "inequality-inversion"
     ]
   }
 ]

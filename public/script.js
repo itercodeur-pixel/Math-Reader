@@ -139,6 +139,9 @@
     pdfSettingsOpen: false,
     sidebarCollapsed: savedPrefs.sidebarCollapsed,
     manifestTitle: "",
+    theoremsPath: "./theorems.json",
+    theoremsList: [],
+    theoremsById: new Map(),
     files: [], // Array of { id, fileName, title, url, exercises, fileErrors, crossDuplicates, validCount, invalidCount }
     selectedFileId: "", // "" = all files
     searchQuery: "",
@@ -1027,8 +1030,11 @@
     state.fetchNetworkFailed = false;
     state.manifestError = "";
     state.manifestTitle = "";
+    state.theoremsList = [];
+    state.theoremsById = new Map();
     state.files = [];
     state.openSolutions.clear();
+    state.openHints.clear();
     state.focusedRecordKey = null;
     state.currentPage = 1;
     state.selectedFileId = "";
@@ -1085,6 +1091,46 @@
     state.manifestTitle = parsedManifest.title;
     if (el.pageSubtitle && state.manifestTitle) {
       el.pageSubtitle.textContent = `${state.manifestTitle} · Indexed via ${manifestPath}`;
+    }
+
+    // Load centralized canonical theorems catalog (resolved by ID across all exercise files)
+    const rawTheoremsRef =
+      isPlainObject(manifestRes.data) && typeof manifestRes.data.theorems === "string" && manifestRes.data.theorems.trim()
+        ? manifestRes.data.theorems.trim()
+        : "theorems.json";
+    const baseSlash = manifestPath.lastIndexOf("/");
+    const baseDir = baseSlash >= 0 ? manifestPath.slice(0, baseSlash + 1) : "./";
+    const theoremsUrl =
+      rawTheoremsRef.startsWith("./") || rawTheoremsRef.startsWith("/")
+        ? rawTheoremsRef
+        : `${baseDir}${rawTheoremsRef}`;
+    state.theoremsPath = theoremsUrl;
+
+    try {
+      const thRes = await fetchJsonFile(theoremsUrl);
+      if (token !== state.loadToken) return;
+      if (thRes.ok) {
+        const rawList = Array.isArray(thRes.data)
+          ? thRes.data
+          : isPlainObject(thRes.data) && Array.isArray(thRes.data.theorems)
+            ? thRes.data.theorems
+            : [];
+        const cleanList = [];
+        const thMap = new Map();
+        for (const item of rawList) {
+          if (isPlainObject(item) && isNonEmptyString(item.id)) {
+            const idKey = item.id.trim();
+            if (!thMap.has(idKey)) {
+              thMap.set(idKey, item);
+              cleanList.push(item);
+            }
+          }
+        }
+        state.theoremsList = cleanList;
+        state.theoremsById = thMap;
+      }
+    } catch (_thErr) {
+      /* Exercise rendering gracefully falls back to showing raw IDs if catalog fetch fails */
     }
 
     const totalFiles = parsedManifest.entries.length;
@@ -1284,8 +1330,21 @@
           raw.authenticity,
         ];
         if (Array.isArray(raw.recommended_theorems)) {
-          for (const th of raw.recommended_theorems) {
-            if (typeof th === "string") parts.push(th);
+          for (const thId of raw.recommended_theorems) {
+            if (typeof thId !== "string") continue;
+            parts.push(thId);
+            const thObj = state.theoremsById.get(thId);
+            if (thObj) {
+              parts.push(
+                thObj.name_en,
+                thObj.name_fr,
+                thObj.category,
+                thObj.definition_en,
+                thObj.definition_fr,
+                thObj.general_hint_en,
+                thObj.general_hint_fr
+              );
+            }
           }
         }
         if (Array.isArray(raw.sub_questions)) {
@@ -1338,25 +1397,35 @@
     }
   }
 
+  function getTheoremTitle(thId) {
+    const th = state.theoremsById.get(thId);
+    if (!th) return thId;
+    if (state.langMode === "fr" && th.name_fr) return th.name_fr;
+    return th.name_en || th.name_fr || thId;
+  }
+
   function populateConceptFilter() {
     if (!el.filterConcept) return;
     const counts = new Map();
     for (const rec of getAllRecords()) {
       const list = rec.raw.recommended_theorems;
       if (!Array.isArray(list)) continue;
-      for (const th of list) {
-        if (typeof th === "string" && th.trim()) {
-          const clean = th.trim();
+      for (const thId of list) {
+        if (typeof thId === "string" && thId.trim()) {
+          const clean = thId.trim();
           counts.set(clean, (counts.get(clean) || 0) + 1);
         }
       }
     }
 
-    const sorted = Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0], "en"));
+    const sorted = Array.from(counts.entries()).sort((a, b) =>
+      getTheoremTitle(a[0]).localeCompare(getTheoremTitle(b[0]), state.langMode === "fr" ? "fr" : "en")
+    );
     const prev = state.filterConcept;
     const options = [`<option value="">All concepts (${sorted.length})</option>`];
-    for (const [concept, count] of sorted) {
-      options.push(`<option value="${escapeHtml(concept)}">${escapeHtml(concept)} (${count})</option>`);
+    for (const [thId, count] of sorted) {
+      const label = getTheoremTitle(thId);
+      options.push(`<option value="${escapeHtml(thId)}">${escapeHtml(label)} (${count})</option>`);
     }
     el.filterConcept.innerHTML = options.join("");
     if (prev && counts.has(prev)) {
@@ -1371,6 +1440,7 @@
   function renderAll() {
     updateProtocolBanner();
     syncLanguageAndPdfControls();
+    populateConceptFilter();
     renderFileSelectors();
     renderResults();
   }
@@ -1789,6 +1859,72 @@
     const hintsId = `hints-${safeDomId}`;
     const solId = `sol-${safeDomId}`;
 
+    const buildTheoremCardHtml = (thId) => {
+      const th = state.theoremsById.get(thId);
+      if (!th) {
+        return `
+          <article class="hint-theorem-item" data-theorem-id="${escapeHtml(thId)}">
+            <div class="hint-theorem-head">
+              <strong class="hint-theorem-title">${escapeHtml(thId)}</strong>
+              <span class="hint-theorem-id mono-quiet">${escapeHtml(thId)}</span>
+            </div>
+          </article>
+        `;
+      }
+
+      const showEn = state.langMode !== "fr";
+      const showFr = state.langMode === "fr" || state.langMode === "both";
+      const titleText =
+        state.langMode === "fr"
+          ? th.name_fr || th.name_en
+          : state.langMode === "both" && th.name_fr && th.name_fr !== th.name_en
+            ? `${th.name_en} / ${th.name_fr}`
+            : th.name_en || th.name_fr;
+
+      const defBlocks = [];
+      if (showEn && th.definition_en) {
+        defBlocks.push(`<div class="hint-text math-prose">${renderMathText(th.definition_en)}</div>`);
+      }
+      if (showFr && th.definition_fr) {
+        defBlocks.push(`<div class="hint-text math-prose" lang="fr">${renderMathText(th.definition_fr)}</div>`);
+      }
+
+      const hintBlocks = [];
+      if (showEn && th.general_hint_en) {
+        hintBlocks.push(`<div class="hint-text math-prose">${renderMathText(th.general_hint_en)}</div>`);
+      }
+      if (showFr && th.general_hint_fr) {
+        hintBlocks.push(`<div class="hint-text math-prose" lang="fr">${renderMathText(th.general_hint_fr)}</div>`);
+      }
+
+      return `
+        <article class="hint-theorem-item" data-theorem-id="${escapeHtml(th.id)}">
+          <div class="hint-theorem-head">
+            <div class="hint-theorem-title-wrap">
+              <strong class="hint-theorem-title">${escapeHtml(titleText)}</strong>
+              ${th.category ? `<span class="hint-theorem-cat">${escapeHtml(th.category)}</span>` : ""}
+            </div>
+            <span class="hint-theorem-id mono-quiet" title="Canonical theorem ID">${escapeHtml(th.id)}</span>
+          </div>
+          ${
+            defBlocks.length > 0
+              ? `<div class="hint-block"><span class="hint-block-tag">Definition</span><div class="hint-block-body">${defBlocks.join("")}</div></div>`
+              : ""
+          }
+          ${
+            th.formula
+              ? `<div class="hint-block"><span class="hint-block-tag">Formula</span><div class="hint-block-body math-prose">${renderMathText(th.formula)}</div></div>`
+              : ""
+          }
+          ${
+            hintBlocks.length > 0
+              ? `<div class="hint-block is-strategy"><span class="hint-block-tag">General hint</span><div class="hint-block-body">${hintBlocks.join("")}</div></div>`
+              : ""
+          }
+        </article>
+      `;
+    };
+
     const hintsToggleHtml =
       theorems.length > 0
         ? `
@@ -1796,6 +1932,7 @@
               type="button"
               class="hints-toggle-btn"
               data-toggle-hints="${escapeHtml(rec.key)}"
+              data-hints-count="${theorems.length}"
               aria-expanded="${isHintsOpen ? "true" : "false"}"
               aria-controls="${hintsId}"
             >
@@ -1808,10 +1945,10 @@
       theorems.length > 0
         ? `
           <div id="${hintsId}" class="hints-panel" ${isHintsOpen ? "" : "hidden"}>
-            <div class="hints-panel-label">Recommended theorems, concepts &amp; formulas</div>
-            <ul class="hints-list">
-              ${theorems.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}
-            </ul>
+            <div class="hints-panel-label">Theorems, Definitions, Formulas &amp; General Hints</div>
+            <div class="hints-cards">
+              ${theorems.map(buildTheoremCardHtml).join("")}
+            </div>
           </div>
         `
         : "";
@@ -1908,12 +2045,45 @@
   function buildPdfExerciseHtml(rec, displayNum) {
     const raw = rec.raw;
     const id = typeof raw.exercise_id === "string" ? raw.exercise_id : `(index ${rec.indexInFile})`;
-    const isValid = rec.errors.length === 0;
     const safeDomId = `${rec.fileId.replace(/[^a-zA-Z0-9_-]/g, "_")}-${rec.indexInFile}`;
 
+    // Side-by-side Question | Solution in PDF when layout permits (1-col, single language, solutions shown)
+    // and both sides are compact enough to sit comfortably side-by-side.
+    const activeLang = state.langMode === "fr" ? "fr" : "en";
+    const stmtPrimary =
+      (activeLang === "fr" ? raw.statement_fr : raw.statement_en) ||
+      raw.statement_en ||
+      raw.statement_fr ||
+      "";
+    const solPrimary =
+      (activeLang === "fr" ? raw.solution_fr : raw.solution_en) ||
+      raw.solution_en ||
+      raw.solution_fr ||
+      "";
+    const subqArr = Array.isArray(raw.sub_questions) ? raw.sub_questions : [];
+    const subqTextLen = subqArr.reduce((acc, sq) => {
+      if (!isPlainObject(sq)) return acc;
+      const t = (activeLang === "fr" ? sq.statement_fr : sq.statement_en) || sq.statement_en || sq.statement_fr || "";
+      return acc + t.length;
+    }, 0);
+    const figCount = Array.isArray(raw.figures) ? raw.figures.length : 0;
+    const stmtDisplayEqs = (stmtPrimary.match(/\$\$|\\\[/g) || []).length;
+    const solDisplayEqs = (solPrimary.match(/\$\$|\\\[/g) || []).length;
+
+    const canSideBySideSolution =
+      state.pdfShowSolutions &&
+      state.pdfColumns === 1 &&
+      state.langMode !== "both" &&
+      figCount <= 1 &&
+      subqArr.length <= 2 &&
+      stmtPrimary.length + subqTextLen <= 520 &&
+      solPrimary.length <= 620 &&
+      stmtDisplayEqs <= 2 &&
+      solDisplayEqs <= 3;
+
     let subqHtml = "";
-    if (Array.isArray(raw.sub_questions) && raw.sub_questions.length > 0) {
-      const items = raw.sub_questions
+    if (subqArr.length > 0) {
+      const items = subqArr
         .map((sq) => {
           if (!isPlainObject(sq)) return "";
           return `
@@ -1939,6 +2109,7 @@
     let floatFigureHtml = "";
     let figuresHtml = "";
     const canFloatFigure =
+      !canSideBySideSolution &&
       state.langMode !== "both" &&
       state.pdfColumns !== 2 &&
       Array.isArray(raw.figures) &&
@@ -2011,9 +2182,6 @@
     if (originFlags) {
       metaParts.push(originFlags);
     }
-    if (!isValid) {
-      metaParts.push(`<span class="ex-meta-err">${rec.errors.length} error(s)</span>`);
-    }
 
     const metaHtml =
       metaParts.length > 0
@@ -2023,35 +2191,43 @@
     const exHeading = state.langMode === "fr" ? `Exercice ${displayNum}` : `Exercise ${displayNum}`;
     const solHeading = state.langMode === "fr" ? "Corrigé" : "Solution";
 
+    const questionBlockHtml = `
+      <section class="ex-statement ${canFloatFigure ? "has-float-fig" : ""}" aria-label="Statement">
+        ${buildBilingualColumnsHtml(raw.statement_en, raw.statement_fr, {
+          synEn: raw.statement_is_synthetic_en,
+          synFr: raw.statement_is_synthetic_fr,
+          allowTranslation: state.showStatementTranslations,
+        })}
+        ${floatFigureHtml}
+      </section>
+      ${subqHtml}
+      ${figuresHtml}
+    `;
+
+    const solutionBlockHtml = `
+      <section class="ex-section pdf-solution-section" aria-label="Solution">
+        <div class="solution-body">
+          <h4 class="pdf-sol-heading">${solHeading}</h4>
+          ${buildBilingualColumnsHtml(raw.solution_en, raw.solution_fr, {
+            synEn: raw.solution_is_synthetic_en,
+            synFr: raw.solution_is_synthetic_fr,
+            allowTranslation: state.showSolutionTranslations,
+          })}
+        </div>
+      </section>
+    `;
+
+    const bodyHtml = canSideBySideSolution
+      ? `<div class="pdf-ex-split"><div class="pdf-ex-question-col">${questionBlockHtml}</div>${solutionBlockHtml}</div>`
+      : `${questionBlockHtml}${solutionBlockHtml}`;
+
     return `
-      <article class="exercise-card" data-record-key="${escapeHtml(rec.key)}" id="ex-${safeDomId}">
+      <article class="exercise-card ${canSideBySideSolution ? "is-pdf-split" : ""}" data-record-key="${escapeHtml(rec.key)}" id="ex-${safeDomId}">
         <header class="pdf-ex-head">
           <h3 class="pdf-ex-num">${exHeading}</h3>
           ${metaHtml}
         </header>
-
-        <section class="ex-statement ${canFloatFigure ? "has-float-fig" : ""}" aria-label="Statement">
-          ${buildBilingualColumnsHtml(raw.statement_en, raw.statement_fr, {
-            synEn: raw.statement_is_synthetic_en,
-            synFr: raw.statement_is_synthetic_fr,
-            allowTranslation: state.showStatementTranslations,
-          })}
-          ${floatFigureHtml}
-        </section>
-
-        ${subqHtml}
-        ${figuresHtml}
-
-        <section class="ex-section pdf-solution-section" aria-label="Solution">
-          <div class="solution-body">
-            <h4 class="pdf-sol-heading">${solHeading}</h4>
-            ${buildBilingualColumnsHtml(raw.solution_en, raw.solution_fr, {
-              synEn: raw.solution_is_synthetic_en,
-              synFr: raw.solution_is_synthetic_fr,
-              allowTranslation: state.showSolutionTranslations,
-            })}
-          </div>
-        </section>
+        ${bodyHtml}
       </article>
     `;
   }
@@ -2595,7 +2771,9 @@
         const hintsPanel = document.getElementById(toggleHintsBtn.getAttribute("aria-controls"));
         if (hintsPanel) hintsPanel.hidden = isOpen;
         toggleHintsBtn.setAttribute("aria-expanded", isOpen ? "false" : "true");
-        const count = hintsPanel ? hintsPanel.querySelectorAll("li").length : 0;
+        const count =
+          toggleHintsBtn.getAttribute("data-hints-count") ||
+          (hintsPanel ? String(hintsPanel.querySelectorAll(".hint-theorem-item").length) : "0");
         const labelSpan = toggleHintsBtn.querySelector("span");
         if (labelSpan) labelSpan.textContent = isOpen ? `Hints & Theorems (${count})` : "Hide hints";
         return;

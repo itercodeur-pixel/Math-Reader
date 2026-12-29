@@ -15,8 +15,8 @@
     "difficulty": 0.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Direct function evaluation",
-      "Constant-rate linear motion formula (distance = speed × time)"
+      "function-evaluation",
+      "linear-modeling"
     ]
   },
   {
@@ -35,8 +35,7 @@
     "difficulty": 0.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Classical definition of probability (favorable / total outcomes)",
-      "Ratio-to-fraction representation"
+      "laplace-probability"
     ]
   },
   {
@@ -63,8 +62,7 @@
     "difficulty": 0.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Definition of the y-intercept of a graph",
-      "Cartesian coordinate reading"
+      "y-intercept-definition"
     ]
   },
   {
@@ -83,8 +81,7 @@
     "difficulty": 0.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Polynomial addition",
-      "Combining like terms"
+      "polynomial-like-terms"
     ]
   },
   {
@@ -103,8 +100,7 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Confidence interval interpretation (estimate ± margin of error)",
-      "Random sampling and statistical inference"
+      "confidence-interval-margin"
     ]
   },
   {
@@ -123,8 +119,7 @@
     "difficulty": 0.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Solving one-step linear equations",
-      "Subtraction property of equality"
+      "linear-equation-solving"
     ]
   },
   {
@@ -143,8 +138,7 @@
     "difficulty": 0.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Percentage of a quantity formula",
-      "Converting percentages to decimals"
+      "percentages-and-multipliers"
     ]
   },
   {
@@ -163,9 +157,9 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Function evaluation from an algebraic formula",
-      "Slope-intercept form of a linear function",
-      "Solving linear equations for a parameter"
+      "function-evaluation",
+      "slope-intercept-form",
+      "linear-equation-solving"
     ]
   },
   {
@@ -184,8 +178,7 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Properties of similar triangles",
-      "Congruence of corresponding angles under similarity"
+      "similar-triangles"
     ]
   },
   {
@@ -204,9 +197,9 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Slope-intercept form of a line",
-      "Equal slopes criterion for parallel lines",
-      "Definition of the y-intercept"
+      "slope-intercept-form",
+      "parallel-lines-slope",
+      "y-intercept-definition"
     ]
   },
   {
@@ -233,9 +226,8 @@
     "difficulty": 1.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Line of best fit (linear regression on a scatterplot)",
-      "Sign of the slope from trend direction",
-      "Graphical identification of the y-intercept"
+      "linear-regression-scatterplot",
+      "y-intercept-definition"
     ]
   },
   {
@@ -254,8 +246,7 @@
     "difficulty": 1.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Exponential growth model",
-      "Growth factor from percentage increase (1 + r)"
+      "exponential-growth-monotonicity"
     ]
   },
   {
@@ -274,8 +265,7 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Systems of linear equations",
-      "Elimination method (subtracting equations)"
+      "linear-systems-elimination"
     ]
   },
   {
@@ -294,9 +284,8 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Greatest common factor (monomial factoring)",
-      "Distributive law of multiplication",
-      "Laws of exponents (quotient/product rule)"
+      "monomial-gcf-factoring",
+      "exponent-laws"
     ]
   },
   {
@@ -323,8 +312,7 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Real roots of a function as x-intercepts",
-      "Graphical reading of zeros of a polynomial"
+      "function-zeros-x-intercepts"
     ]
   },
   {
@@ -343,8 +331,7 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Area of a rectangle formula",
-      "Factoring algebraic expressions in geometric modeling"
+      "rectangle-area"
     ]
   },
   {
@@ -363,8 +350,7 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Rearranging literal equations (isolating an expression)",
-      "Multiplication and division properties of equality"
+      "literal-equation-rearrangement"
     ]
   },
   {
@@ -383,8 +369,7 @@
     "difficulty": 1.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Area of a circle formula",
-      "Quadratic scaling of area under linear similarity (ratio squared)"
+      "circle-area-scaling"
     ]
   },
   {
@@ -403,8 +388,7 @@
     "difficulty": 1.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Addition of fractions with a common denominator",
-      "Radian-to-degree angle conversion"
+      "radian-degree-conversion"
     ]
   },
   {
@@ -423,9 +407,7 @@
     "difficulty": 1.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Vertex of a parabola (axis of symmetry formula)",
-      "Completing the square",
-      "Extremum criterion for a quadratic function"
+      "quadratic-vertex-extremum"
     ]
   },
   {
@@ -444,9 +426,7 @@
     "difficulty": 2,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Systems of linear inequalities",
-      "Boundary substitution for linear optimization",
-      "Floor / integer constraint rounding"
+      "linear-inequalities-system"
     ]
   },
   {
@@ -465,8 +445,7 @@
     "difficulty": 1.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Systems of linear inequalities in two variables",
-      "Point-in-region verification by substitution"
+      "linear-inequalities-system"
     ]
   },
   {
@@ -493,8 +472,7 @@
     "difficulty": 2,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Effect of an outlier on the arithmetic mean",
-      "Definition of the median from cumulative frequencies (odd vs even sample size)"
+      "mean-median-outlier"
     ]
   },
   {
@@ -513,9 +491,7 @@
     "difficulty": 2,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Zero-product property",
-      "Factoring instead of dividing by a variable expression",
-      "Avoiding loss of roots when solving equations"
+      "zero-product-property"
     ]
   },
   {
@@ -534,9 +510,7 @@
     "difficulty": 2,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Discriminant condition for tangency (Δ = 0)",
-      "Vertex form and maximum value of a concave-down parabola",
-      "Line-parabola intersection"
+      "discriminant-tangency"
     ]
   },
   {
@@ -555,9 +529,7 @@
     "difficulty": 2,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Monotonicity of exponential functions (base > 1 vs 0 < base < 1)",
-      "Global maximum on a closed-left domain [0, +∞)",
-      "Parameter interpretation in exponential models"
+      "exponential-growth-monotonicity"
     ]
   },
   {
@@ -576,9 +548,7 @@
     "difficulty": 2,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Perimeter and side length of an equilateral triangle",
-      "Circumradius of an equilateral triangle (or Law of Sines)",
-      "Properties of 30°-60°-90° right triangles"
+      "equilateral-triangle-circumradius"
     ]
   },
   {
@@ -605,8 +575,7 @@
     "difficulty": 0.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Definition of the y-intercept of a line",
-      "Cartesian coordinate reading"
+      "y-intercept-definition"
     ]
   },
   {
@@ -633,8 +602,7 @@
     "difficulty": 0.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Data table lookup",
-      "Absolute difference comparison"
+      "data-table-comparison"
     ]
   },
   {
@@ -661,8 +629,7 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Parallel lines cut by a transversal",
-      "Corresponding, alternate, and supplementary (linear pair) angles"
+      "parallel-transversal-angles"
     ]
   },
   {
@@ -681,8 +648,7 @@
     "difficulty": 0.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Linear cost modeling (rate × quantity + fixed fee)",
-      "Translating verbal descriptions into algebraic equations"
+      "linear-modeling"
     ]
   },
   {
@@ -709,8 +675,7 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Pythagorean theorem",
-      "Principal square root property"
+      "pythagorean-theorem"
     ]
   },
   {
@@ -729,8 +694,7 @@
     "difficulty": 0.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Solving one-step linear equations",
-      "Inverse operation of multiplication"
+      "linear-equation-solving"
     ]
   },
   {
@@ -749,8 +713,8 @@
     "difficulty": 0.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Function evaluation by substitution",
-      "Order of operations (exponents before multiplication)"
+      "function-evaluation",
+      "exponent-laws"
     ]
   },
   {
@@ -769,8 +733,8 @@
     "difficulty": 0.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Slope-intercept form of a linear function",
-      "Evaluation of a function at x = 0 for the y-intercept"
+      "slope-intercept-form",
+      "y-intercept-definition"
     ]
   },
   {
@@ -789,8 +753,7 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Linear combination modeling",
-      "Translating constraints into a two-variable linear equation"
+      "linear-modeling"
     ]
   },
   {
@@ -809,8 +772,7 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Vertical translation of a function graph (f(x) + k)",
-      "Function transformations"
+      "vertical-graph-translation"
     ]
   },
   {
@@ -829,8 +791,7 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Systems of linear equations",
-      "Substitution method"
+      "linear-systems-elimination"
     ]
   },
   {
@@ -857,7 +818,7 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Right-triangle trigonometric ratio for sine (opposite / hypotenuse)"
+      "right-triangle-trigonometry"
     ]
   },
   {
@@ -876,7 +837,7 @@
     "difficulty": 0.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Area of a rectangle formula"
+      "rectangle-area"
     ]
   },
   {
@@ -895,8 +856,7 @@
     "difficulty": 1.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Substitution of a known ratio",
-      "Properties of fractions and multiplicative factoring"
+      "proportions-and-ratios"
     ]
   },
   {
@@ -915,8 +875,7 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Constant-rate linear depletion modeling",
-      "Direct proportionality"
+      "linear-modeling"
     ]
   },
   {
@@ -935,8 +894,8 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Change of variable (treating a compound expression as a single unknown)",
-      "Solving linear equations"
+      "compound-substitution",
+      "linear-equation-solving"
     ]
   },
   {
@@ -955,8 +914,7 @@
     "difficulty": 1,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Contextual interpretation of coefficients in a linear equation",
-      "Dimensional analysis (units consistency)"
+      "linear-modeling"
     ]
   },
   {
@@ -975,8 +933,7 @@
     "difficulty": 1.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Rational exponent to radical conversion",
-      "Equivalent fractions rule"
+      "rational-exponent-radical"
     ]
   },
   {
@@ -1003,9 +960,7 @@
     "difficulty": 1.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Median of a symmetric distribution",
-      "Standard deviation as a measure of spread around the mean",
-      "Reading dot plots"
+      "symmetric-dotplot-spread"
     ]
   },
   {
@@ -1024,9 +979,7 @@
     "difficulty": 1.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Equal radii of a circle",
-      "Isosceles triangle base-angle theorem",
-      "Triangle angle-sum theorem (180°)"
+      "triangle-angle-sum-isosceles"
     ]
   },
   {
@@ -1045,8 +998,7 @@
     "difficulty": 1.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Successive percentage decrease and increase multipliers",
-      "Multiplicative inverse for finding an original base value"
+      "percentages-and-multipliers"
     ]
   },
   {
@@ -1065,9 +1017,7 @@
     "difficulty": 1.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Volume of a cube formula",
-      "Volume of a sphere formula",
-      "Composite solid volume subtraction"
+      "cube-and-sphere-volumes"
     ]
   },
   {
@@ -1086,8 +1036,7 @@
     "difficulty": 1.5,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Consistency criterion for linear systems (no solution = parallel distinct lines)",
-      "Converting between standard form and slope-intercept form"
+      "linear-systems-consistency"
     ]
   },
   {
@@ -1106,9 +1055,7 @@
     "difficulty": 2,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Coordinate distance calculation (axis-aligned segments)",
-      "Properties of isosceles right triangles",
-      "Triangle similarity (SAS criterion) and invariance of angles"
+      "similar-triangles"
     ]
   },
   {
@@ -1127,9 +1074,8 @@
     "difficulty": 2,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Dependent linear systems (infinitely many solutions)",
-      "Parametric representation of a line in the plane",
-      "Solving a linear equation for one variable in terms of a parameter"
+      "linear-systems-consistency",
+      "parametric-line-representation"
     ]
   },
   {
@@ -1148,10 +1094,7 @@
     "difficulty": 2,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Domain restriction of a square root in a denominator",
-      "Algebraic simplification of u / √u = √u (for u > 0)",
-      "Solving radical equations by squaring both sides",
-      "Plus/minus roots of a quadratic equation"
+      "radical-equation-domain"
     ]
   },
   {
@@ -1170,9 +1113,8 @@
     "difficulty": 2,
     "source_provenance": "SAT sample",
     "recommended_theorems": [
-      "Vertex form of a quadratic function",
-      "Determining a quadratic parameter from a boundary condition (root/intercept)",
-      "Evaluation of a quadratic model"
+      "quadratic-vertex-extremum",
+      "function-evaluation"
     ]
   }
 ]

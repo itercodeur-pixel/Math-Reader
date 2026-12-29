@@ -31,10 +31,9 @@
     "difficulty": 2.5,
     "source_provenance": "Moroccan exercises",
     "recommended_theorems": [
-      "Mathematical induction",
-      "Arithmetic-geometric recurrence (auxiliary sequence shift)",
-      "Definition and general term of a geometric sequence",
-      "Limit of a geometric sequence (|q| < 1)"
+      "mathematical-induction",
+      "auxiliary-geometric-sequence",
+      "geometric-sequence-limit"
     ]
   },
   {
@@ -54,10 +53,10 @@
     "difficulty": 2,
     "source_provenance": "Moroccan exercises",
     "recommended_theorems": [
-      "Equiprobable sample space formula P(A) = |A| / |Ω|",
-      "Binomial coefficient (combinations without order or replacement)",
-      "Addition rule for mutually exclusive events",
-      "Complement rule P(Ā) = 1 - P(A)"
+      "laplace-probability",
+      "binomial-combinations",
+      "mutually-exclusive-addition",
+      "complement-probability"
     ]
   }
 ]

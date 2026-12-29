@@ -4,13 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node -e \"import('node:fs').then(fs=>{fs.rmSync('dist',{recursive:true,force:true});fs.cpSync('public','dist',{recursive:true});fs.copyFileSync('index.html','dist/index.html');})\"",
     "clean": "rm -rf dist",
-    "lint": "node --check public/script.js"
-  },
-  "dependencies": {
-    "vite": "^8.3.0"
+    "lint": "node --check public/script.js && node --check server.js"
   }
 }

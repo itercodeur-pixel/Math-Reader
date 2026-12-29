@@ -31,12 +31,9 @@
     "difficulty": 2.5,
     "source_provenance": "Moroccan exercises",
     "recommended_theorems": [
-      "Quadratic formula in the complex plane (discriminant Δ < 0)",
-      "Complex conjugate roots theorem",
-      "Modulus and argument of a complex number",
-      "Euler's exponential form of a complex number",
-      "De Moivre's theorem",
-      "Periodicity of the complex exponential (e^(2iπ) = 1)"
+      "complex-quadratic-formula",
+      "complex-exponential-form",
+      "de-moivre-power"
     ]
   },
   {
@@ -67,10 +64,9 @@
     "difficulty": 2.5,
     "source_provenance": "Moroccan exercises",
     "recommended_theorems": [
-      "Integration by parts formula",
-      "Fundamental Theorem of Calculus",
-      "Antiderivative of the exponential function",
-      "Reduction formula for definite integrals"
+      "integration-by-parts",
+      "fundamental-theorem-calculus",
+      "integral-reduction-relation"
     ]
   }
 ]
