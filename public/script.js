@@ -35,6 +35,21 @@
     "statement altered": { en: "Altered / adapted", fr: "Modifié / adapté" },
   };
 
+  const THEOREM_CATEGORY_FR = {
+    "Analysis & Calculus": "Analyse et calcul",
+    "Algebra & Equations": "Algèbre et équations",
+    "Complex Numbers": "Nombres complexes",
+    "Functions & Modeling": "Fonctions et modélisation",
+    "Geometry & Trigonometry": "Géométrie et trigonométrie",
+    "Probability & Counting": "Probabilités et dénombrement",
+    "Sequences & Induction": "Suites et récurrence",
+    "Statistics & Data": "Statistiques et données",
+    "Number Theory": "Arithmétique et théorie des nombres",
+    "Logic & Sets": "Logique et ensembles",
+    "Vectors & Analytic Geometry": "Vecteurs et géométrie analytique",
+    "Linear Algebra": "Algèbre linéaire",
+  };
+
   const BIOF_CHAPTERS = [
     "Les ensembles de nombres N, Z, Q, D, R",
     "Arithmétique dans N",
@@ -1339,6 +1354,7 @@
                 thObj.name_en,
                 thObj.name_fr,
                 thObj.category,
+                thObj.category_fr,
                 thObj.definition_en,
                 thObj.definition_fr,
                 thObj.general_hint_en,
@@ -1401,7 +1417,54 @@
     const th = state.theoremsById.get(thId);
     if (!th) return thId;
     if (state.langMode === "fr" && th.name_fr) return th.name_fr;
+    if (state.langMode === "both" && th.name_fr && th.name_fr !== th.name_en) {
+      return `${th.name_en} / ${th.name_fr}`;
+    }
     return th.name_en || th.name_fr || thId;
+  }
+
+  function getTheoremCategoryLabel(th) {
+    if (!th || !th.category) return "";
+    const frCat = th.category_fr || THEOREM_CATEGORY_FR[th.category] || th.category;
+    if (state.langMode === "fr") return frCat;
+    if (state.langMode === "both" && frCat && frCat !== th.category) {
+      return `${th.category} / ${frCat}`;
+    }
+    return th.category;
+  }
+
+  function getTheoremUiStrings(count) {
+    if (state.langMode === "fr") {
+      return {
+        toggleShow: `Indices & théorèmes (${count})`,
+        toggleHide: "Masquer les indices",
+        panelLabel: "Théorèmes, définitions, formules et indices généraux",
+        defTag: "Définition",
+        formulaTag: "Formule",
+        hintTag: "Indice général",
+        idTitle: "Identifiant canonique du théorème",
+      };
+    }
+    if (state.langMode === "both") {
+      return {
+        toggleShow: `Hints & Theorems (${count})`,
+        toggleHide: "Hide hints",
+        panelLabel: "Theorems, Definitions, Formulas & General Hints · Théorèmes, définitions, formules et indices généraux",
+        defTag: "Definition / Définition",
+        formulaTag: "Formula / Formule",
+        hintTag: "General hint / Indice général",
+        idTitle: "Canonical theorem ID / Identifiant canonique",
+      };
+    }
+    return {
+      toggleShow: `Hints & Theorems (${count})`,
+      toggleHide: "Hide hints",
+      panelLabel: "Theorems, Definitions, Formulas & General Hints",
+      defTag: "Definition",
+      formulaTag: "Formula",
+      hintTag: "General hint",
+      idTitle: "Canonical theorem ID",
+    };
   }
 
   function populateConceptFilter() {
@@ -1859,6 +1922,8 @@
     const hintsId = `hints-${safeDomId}`;
     const solId = `sol-${safeDomId}`;
 
+    const thUi = getTheoremUiStrings(theorems.length);
+
     const buildTheoremCardHtml = (thId) => {
       const th = state.theoremsById.get(thId);
       if (!th) {
@@ -1874,51 +1939,68 @@
 
       const showEn = state.langMode !== "fr";
       const showFr = state.langMode === "fr" || state.langMode === "both";
+      const isBoth = state.langMode === "both";
       const titleText =
         state.langMode === "fr"
           ? th.name_fr || th.name_en
-          : state.langMode === "both" && th.name_fr && th.name_fr !== th.name_en
+          : isBoth && th.name_fr && th.name_fr !== th.name_en
             ? `${th.name_en} / ${th.name_fr}`
             : th.name_en || th.name_fr;
+      const categoryText = getTheoremCategoryLabel(th);
 
-      const defBlocks = [];
-      if (showEn && th.definition_en) {
-        defBlocks.push(`<div class="hint-text math-prose">${renderMathText(th.definition_en)}</div>`);
-      }
-      if (showFr && th.definition_fr) {
-        defBlocks.push(`<div class="hint-text math-prose" lang="fr">${renderMathText(th.definition_fr)}</div>`);
-      }
+      const renderBilingualEntry = (textEn, textFr) => {
+        const blocks = [];
+        const enContent = textEn || (state.langMode === "en" ? textFr : "");
+        const frContent = textFr || (state.langMode === "fr" ? textEn : "");
 
-      const hintBlocks = [];
-      if (showEn && th.general_hint_en) {
-        hintBlocks.push(`<div class="hint-text math-prose">${renderMathText(th.general_hint_en)}</div>`);
-      }
-      if (showFr && th.general_hint_fr) {
-        hintBlocks.push(`<div class="hint-text math-prose" lang="fr">${renderMathText(th.general_hint_fr)}</div>`);
-      }
+        if (showEn && enContent) {
+          const inner = `<div class="hint-text math-prose" lang="en">${renderMathText(enContent)}</div>`;
+          blocks.push(
+            isBoth
+              ? `<div class="hint-lang-row"><span class="hint-lang-badge">EN</span>${inner}</div>`
+              : inner
+          );
+        }
+        if (showFr && frContent) {
+          const inner = `<div class="hint-text math-prose" lang="fr">${renderMathText(frContent)}</div>`;
+          blocks.push(
+            isBoth
+              ? `<div class="hint-lang-row"><span class="hint-lang-badge">FR</span>${inner}</div>`
+              : inner
+          );
+        }
+        return blocks;
+      };
+
+      const defBlocks = renderBilingualEntry(th.definition_en, th.definition_fr);
+      const formulaBlocks = renderBilingualEntry(
+        th.formula_en || th.formula,
+        th.formula_fr || th.formula
+      );
+      const hintBlocks = renderBilingualEntry(th.general_hint_en, th.general_hint_fr);
 
       return `
         <article class="hint-theorem-item" data-theorem-id="${escapeHtml(th.id)}">
           <div class="hint-theorem-head">
             <div class="hint-theorem-title-wrap">
               <strong class="hint-theorem-title">${escapeHtml(titleText)}</strong>
-              ${th.category ? `<span class="hint-theorem-cat">${escapeHtml(th.category)}</span>` : ""}
+              ${categoryText ? `<span class="hint-theorem-cat">${escapeHtml(categoryText)}</span>` : ""}
             </div>
-            <span class="hint-theorem-id mono-quiet" title="Canonical theorem ID">${escapeHtml(th.id)}</span>
+            <span class="hint-theorem-id mono-quiet" title="${escapeHtml(thUi.idTitle)}">${escapeHtml(th.id)}</span>
           </div>
           ${
             defBlocks.length > 0
-              ? `<div class="hint-block"><span class="hint-block-tag">Definition</span><div class="hint-block-body">${defBlocks.join("")}</div></div>`
+              ? `<div class="hint-block"><span class="hint-block-tag">${escapeHtml(thUi.defTag)}</span><div class="hint-block-body">${defBlocks.join("")}</div></div>`
               : ""
           }
           ${
-            th.formula
-              ? `<div class="hint-block"><span class="hint-block-tag">Formula</span><div class="hint-block-body math-prose">${renderMathText(th.formula)}</div></div>`
+            formulaBlocks.length > 0
+              ? `<div class="hint-block"><span class="hint-block-tag">${escapeHtml(thUi.formulaTag)}</span><div class="hint-block-body">${formulaBlocks.join("")}</div></div>`
               : ""
           }
           ${
             hintBlocks.length > 0
-              ? `<div class="hint-block is-strategy"><span class="hint-block-tag">General hint</span><div class="hint-block-body">${hintBlocks.join("")}</div></div>`
+              ? `<div class="hint-block is-strategy"><span class="hint-block-tag">${escapeHtml(thUi.hintTag)}</span><div class="hint-block-body">${hintBlocks.join("")}</div></div>`
               : ""
           }
         </article>
@@ -1936,7 +2018,7 @@
               aria-expanded="${isHintsOpen ? "true" : "false"}"
               aria-controls="${hintsId}"
             >
-              <span>${isHintsOpen ? "Hide hints" : `Hints & Theorems (${theorems.length})`}</span>
+              <span>${escapeHtml(isHintsOpen ? thUi.toggleHide : thUi.toggleShow)}</span>
             </button>
           `
         : "";
@@ -1945,7 +2027,7 @@
       theorems.length > 0
         ? `
           <div id="${hintsId}" class="hints-panel" ${isHintsOpen ? "" : "hidden"}>
-            <div class="hints-panel-label">Theorems, Definitions, Formulas &amp; General Hints</div>
+            <div class="hints-panel-label">${escapeHtml(thUi.panelLabel)}</div>
             <div class="hints-cards">
               ${theorems.map(buildTheoremCardHtml).join("")}
             </div>
@@ -2774,8 +2856,9 @@
         const count =
           toggleHintsBtn.getAttribute("data-hints-count") ||
           (hintsPanel ? String(hintsPanel.querySelectorAll(".hint-theorem-item").length) : "0");
+        const ui = getTheoremUiStrings(count);
         const labelSpan = toggleHintsBtn.querySelector("span");
-        if (labelSpan) labelSpan.textContent = isOpen ? `Hints & Theorems (${count})` : "Hide hints";
+        if (labelSpan) labelSpan.textContent = isOpen ? ui.toggleShow : ui.toggleHide;
         return;
       }
 
