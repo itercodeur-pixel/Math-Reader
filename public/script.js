@@ -10,7 +10,7 @@
   const PAGE_SIZE = 20;
 
   const DEFAULT_SETTINGS = {
-    manifestPath: "./manifest.json",
+    manifestPath: "./public/manifest.json",
     renderKatex: true,
   };
 
@@ -126,6 +126,18 @@
   const ALLOWED_FIGURE_KEYS = new Set(["label", "width", "height", "data_uri"]);
   const BIOF_CHAPTER_SET = new Set(BIOF_CHAPTERS);
   const BIOF_CHAPTER_INDEX = new Map(BIOF_CHAPTERS.map((ch, i) => [ch, i]));
+  const PROVENANCE_SORT_ORDER = new Map([
+    ["moroccan exercises", 0],
+    ["moroccan", 0],
+    ["sat sample", 1],
+    ["sat", 1],
+    ["opendoors tasks", 2],
+    ["opendoors", 2],
+    ["other", 3],
+    ["autre", 3],
+    ["imo shortlist", 4],
+    ["imo", 4],
+  ]);
   const AUTHENTICITY_SET = new Set(AUTHENTICITY_ENUM);
   const JPEG_DATA_URI_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
 
@@ -145,6 +157,10 @@
     pdfShowToc: savedPrefs.pdfShowToc,
     pdfPalette: savedPrefs.pdfPalette,
     pdfStyleOutside: savedPrefs.pdfStyleOutside,
+    pdfPageSize: savedPrefs.pdfPageSize,
+    pdfMargins: savedPrefs.pdfMargins,
+    pdfPrintColor: savedPrefs.pdfPrintColor,
+    pdfPrintHints: savedPrefs.pdfPrintHints,
     comfortBrightness: savedPrefs.comfortBrightness,
     comfortContrast: savedPrefs.comfortContrast,
     comfortWarmth: savedPrefs.comfortWarmth,
@@ -152,6 +168,7 @@
     figuresKeepColor: savedPrefs.figuresKeepColor,
     figuresKeepBrightness: savedPrefs.figuresKeepBrightness,
     pdfSettingsOpen: false,
+    pdfPrintMenuOpen: false,
     sidebarCollapsed: savedPrefs.sidebarCollapsed,
     manifestTitle: "",
     theoremsPath: "./theorems.json",
@@ -160,11 +177,19 @@
     files: [], // Array of { id, fileName, title, url, exercises, fileErrors, crossDuplicates, validCount, invalidCount }
     selectedFileId: "", // "" = all files
     searchQuery: "",
-    filterChapter: "",
+    allChapters: [],
+    selectedChapters: new Set(),
+    chapterFilterTouched: false,
+    chapterMenuOpen: false,
+    chapterSearchQuery: "",
     filterProvenance: "",
     filterDifficultyMin: "",
     filterDifficultyMax: "",
-    filterConcept: "",
+    allConcepts: [],
+    selectedConcepts: new Set(),
+    conceptFilterTouched: false,
+    conceptMenuOpen: false,
+    conceptSearchQuery: "",
     filterOriginalLang: "",
     filterAuthenticity: "",
     filterStmtEnOrigin: "",
@@ -199,11 +224,25 @@
     fileProtocolBanner: document.getElementById("file-protocol-banner"),
     collectionSummary: document.getElementById("collection-summary"),
     fileList: document.getElementById("file-list"),
-    filterChapter: document.getElementById("filter-chapter"),
+    filterChapterMs: document.getElementById("filter-chapter-ms"),
+    btnFilterChapter: document.getElementById("btn-filter-chapter"),
+    filterChapterLabel: document.getElementById("filter-chapter-label"),
+    filterChapterMenu: document.getElementById("filter-chapter-menu"),
+    filterChapterSearch: document.getElementById("filter-chapter-search"),
+    filterChapterList: document.getElementById("filter-chapter-list"),
+    btnMsChapterAll: document.getElementById("btn-ms-chapter-all"),
+    btnMsChapterNone: document.getElementById("btn-ms-chapter-none"),
     filterProvenance: document.getElementById("filter-provenance"),
     filterDifficultyMin: document.getElementById("filter-difficulty-min"),
     filterDifficultyMax: document.getElementById("filter-difficulty-max"),
-    filterConcept: document.getElementById("filter-concept"),
+    filterConceptMs: document.getElementById("filter-concept-ms"),
+    btnFilterConcept: document.getElementById("btn-filter-concept"),
+    filterConceptLabel: document.getElementById("filter-concept-label"),
+    filterConceptMenu: document.getElementById("filter-concept-menu"),
+    filterConceptSearch: document.getElementById("filter-concept-search"),
+    filterConceptList: document.getElementById("filter-concept-list"),
+    btnMsConceptAll: document.getElementById("btn-ms-concept-all"),
+    btnMsConceptNone: document.getElementById("btn-ms-concept-none"),
     filterOriginalLang: document.getElementById("filter-original-lang"),
     filterAuthenticity: document.getElementById("filter-authenticity"),
     filterStmtEnOrigin: document.getElementById("filter-stmt-en-origin"),
@@ -239,7 +278,17 @@
     pdfColButtons: Array.from(document.querySelectorAll("[data-pdf-col]")),
     btnPdfMeta: document.getElementById("btn-pdf-meta"),
     btnPdfExportHtml: document.getElementById("btn-pdf-export-html"),
+    pdfPrintSplit: document.getElementById("pdf-print-split"),
     btnPdfPrint: document.getElementById("btn-pdf-print"),
+    btnPdfPrintMenuBtn: document.getElementById("btn-pdf-print-menu-btn"),
+    pdfPrintPopover: document.getElementById("pdf-print-popover"),
+    pdfPopoverSummary: document.getElementById("pdf-popover-summary"),
+    pdfPrintSizeButtons: Array.from(document.querySelectorAll("[data-print-size]")),
+    pdfPrintMarginButtons: Array.from(document.querySelectorAll("[data-print-margin]")),
+    pdfPrintColorButtons: Array.from(document.querySelectorAll("[data-print-color]")),
+    pdfPrintHintsButtons: Array.from(document.querySelectorAll("[data-print-hints]")),
+    btnPdfPopoverPrint: document.getElementById("btn-pdf-popover-print"),
+    btnPdfPopoverExport: document.getElementById("btn-pdf-popover-export"),
     pdfPrintHelp: document.getElementById("pdf-print-help"),
     btnPdfHelpExport: document.getElementById("btn-pdf-help-export"),
     btnPdfHelpClose: document.getElementById("btn-pdf-help-close"),
@@ -431,6 +480,10 @@
       pdfShowToc: true,
       pdfPalette: "classic",
       pdfStyleOutside: false,
+      pdfPageSize: "a4",
+      pdfMargins: "standard",
+      pdfPrintColor: "bw",
+      pdfPrintHints: true,
       comfortBrightness: 100,
       comfortContrast: 100,
       comfortWarmth: 0,
@@ -440,6 +493,9 @@
       sidebarCollapsed: false,
     };
     const validPalettes = new Set(["classic", "ivory", "sepia", "sand", "sage", "chalk", "oxford", "nord"]);
+    const validPageSizes = new Set(["a4", "letter"]);
+    const validMargins = new Set(["compact", "standard", "wide"]);
+    const validPrintColors = new Set(["bw", "palette"]);
     const clamp = (val, min, max, fallback) => {
       const n = Number(val);
       return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
@@ -457,6 +513,10 @@
           pdfShowToc: saved.pdfShowToc !== false,
           pdfPalette: validPalettes.has(saved.pdfPalette) ? saved.pdfPalette : "classic",
           pdfStyleOutside: saved.pdfStyleOutside === true,
+          pdfPageSize: validPageSizes.has(saved.pdfPageSize) ? saved.pdfPageSize : "a4",
+          pdfMargins: validMargins.has(saved.pdfMargins) ? saved.pdfMargins : "standard",
+          pdfPrintColor: validPrintColors.has(saved.pdfPrintColor) ? saved.pdfPrintColor : "bw",
+          pdfPrintHints: saved.pdfPrintHints !== false,
           comfortBrightness: clamp(saved.comfortBrightness, 70, 115, 100),
           comfortContrast: clamp(saved.comfortContrast, 80, 125, 100),
           comfortWarmth: clamp(saved.comfortWarmth, 0, 60, 0),
@@ -485,6 +545,10 @@
         pdfShowToc: state.pdfShowToc,
         pdfPalette: state.pdfPalette,
         pdfStyleOutside: state.pdfStyleOutside,
+        pdfPageSize: state.pdfPageSize,
+        pdfMargins: state.pdfMargins,
+        pdfPrintColor: state.pdfPrintColor,
+        pdfPrintHints: state.pdfPrintHints,
         comfortBrightness: state.comfortBrightness,
         comfortContrast: state.comfortContrast,
         comfortWarmth: state.comfortWarmth,
@@ -1066,9 +1130,23 @@
       updateProtocolBanner();
     }
 
+    let activeManifestPath = manifestPath;
     let manifestRes;
     try {
-      manifestRes = await fetchJsonFile(manifestPath);
+      manifestRes = await fetchJsonFile(activeManifestPath);
+      if (!manifestRes.ok && (activeManifestPath === "./manifest.json" || activeManifestPath === "./public/manifest.json")) {
+        const altPath = activeManifestPath === "./manifest.json" ? "./public/manifest.json" : "./manifest.json";
+        const altRes = await fetchJsonFile(altPath);
+        if (altRes.ok) {
+          manifestRes = altRes;
+          activeManifestPath = altPath;
+          state.settings.manifestPath = altPath;
+          saveSettings();
+          if (el.sidebarManifestLabel) {
+            el.sidebarManifestLabel.textContent = altPath.split("/").pop() || altPath;
+          }
+        }
+      }
     } catch (_networkErr) {
       if (token !== state.loadToken) return;
       state.fetchNetworkFailed = true;
@@ -1093,7 +1171,7 @@
 
     let parsedManifest;
     try {
-      parsedManifest = parseManifestEntries(manifestRes.data, manifestPath);
+      parsedManifest = parseManifestEntries(manifestRes.data, activeManifestPath);
     } catch (err) {
       state.manifestError = err.message;
       state.isLoading = false;
@@ -1105,7 +1183,7 @@
 
     state.manifestTitle = parsedManifest.title;
     if (el.pageSubtitle && state.manifestTitle) {
-      el.pageSubtitle.textContent = `${state.manifestTitle} · Indexed via ${manifestPath}`;
+      el.pageSubtitle.textContent = `${state.manifestTitle} · Indexed via ${activeManifestPath}`;
     }
 
     // Load centralized canonical theorems catalog (resolved by ID across all exercise files)
@@ -1113,8 +1191,8 @@
       isPlainObject(manifestRes.data) && typeof manifestRes.data.theorems === "string" && manifestRes.data.theorems.trim()
         ? manifestRes.data.theorems.trim()
         : "theorems.json";
-    const baseSlash = manifestPath.lastIndexOf("/");
-    const baseDir = baseSlash >= 0 ? manifestPath.slice(0, baseSlash + 1) : "./";
+    const baseSlash = activeManifestPath.lastIndexOf("/");
+    const baseDir = baseSlash >= 0 ? activeManifestPath.slice(0, baseSlash + 1) : "./";
     const theoremsUrl =
       rawTheoremsRef.startsWith("./") || rawTheoremsRef.startsWith("/")
         ? rawTheoremsRef
@@ -1231,13 +1309,17 @@
   }
 
   function hasActiveFilters() {
+    const hasChapterSubset =
+      state.allChapters.length > 0 && state.selectedChapters.size < state.allChapters.length;
+    const hasConceptSubset =
+      state.allConcepts.length > 0 && state.selectedConcepts.size < state.allConcepts.length;
     return Boolean(
       state.searchQuery.trim() ||
-        state.filterChapter ||
+        hasChapterSubset ||
         state.filterProvenance ||
         state.filterDifficultyMin !== "" ||
         state.filterDifficultyMax !== "" ||
-        state.filterConcept ||
+        hasConceptSubset ||
         state.filterOriginalLang ||
         state.filterAuthenticity ||
         state.filterStmtEnOrigin ||
@@ -1252,8 +1334,14 @@
     const q = state.searchQuery.trim().toLowerCase();
     const diffMin = state.filterDifficultyMin !== "" ? Number(state.filterDifficultyMin) : null;
     const diffMax = state.filterDifficultyMax !== "" ? Number(state.filterDifficultyMax) : null;
+    const hasChapterSubset =
+      state.chapterFilterTouched &&
+      state.selectedChapters.size < state.allChapters.length;
+    const hasConceptSubset =
+      state.conceptFilterTouched &&
+      state.selectedConcepts.size < state.allConcepts.length;
 
-    return getAllRecords().filter((rec) => {
+    const filtered = getAllRecords().filter((rec) => {
       if (state.selectedFileId && rec.fileId !== state.selectedFileId) {
         return false;
       }
@@ -1264,12 +1352,18 @@
       const solSynEn = raw.solution_is_synthetic_en === true;
       const solSynFr = raw.solution_is_synthetic_fr === true;
 
-      if (state.filterChapter) {
-        const matchChapter =
-          raw.best_matching_chapter === state.filterChapter ||
-          raw.second_best_matching_chapter === state.filterChapter ||
-          raw.third_best_matching_chapter === state.filterChapter;
-        if (!matchChapter) return false;
+      if (hasChapterSubset) {
+        if (state.selectedChapters.size === 0) return false;
+        const exChapters = [
+          raw.best_matching_chapter,
+          raw.second_best_matching_chapter,
+          raw.third_best_matching_chapter,
+        ]
+          .filter((c) => typeof c === "string" && c.trim() !== "")
+          .map((c) => c.trim());
+        if (exChapters.length === 0 || exChapters.some((c) => !state.selectedChapters.has(c))) {
+          return false;
+        }
       }
 
       if (state.filterProvenance && raw.source_provenance !== state.filterProvenance) {
@@ -1283,9 +1377,13 @@
         if (diffMax !== null && d > diffMax) return false;
       }
 
-      if (state.filterConcept) {
-        const list = Array.isArray(raw.recommended_theorems) ? raw.recommended_theorems : [];
-        if (!list.includes(state.filterConcept)) return false;
+      if (hasConceptSubset) {
+        if (state.selectedConcepts.size === 0) return false;
+        const list = getTheoremIdsForRecord(raw);
+        if (list.length === 0) return false;
+        if (list.some((id) => !state.selectedConcepts.has(id))) {
+          return false;
+        }
       }
 
       if (state.filterOriginalLang) {
@@ -1381,36 +1479,265 @@
 
       return true;
     });
+
+    /* Build (chapter, provenance, difficulty) -> theorem frequency map for common-theorem grouping */
+    const bucketThCounts = new Map();
+    for (const rec of filtered) {
+      const bKey = getSortBucketKey(rec.raw);
+      let counts = bucketThCounts.get(bKey);
+      if (!counts) {
+        counts = new Map();
+        bucketThCounts.set(bKey, counts);
+      }
+      for (const thId of getTheoremIdsForRecord(rec.raw)) {
+        counts.set(thId, (counts.get(thId) || 0) + 1);
+      }
+    }
+
+    const locale = state.langMode === "fr" ? "fr" : "en";
+    const commonTheoremByKey = new Map();
+    for (const rec of filtered) {
+      const raw = rec.raw || {};
+      const thList = getTheoremIdsForRecord(raw);
+      if (thList.length === 0) {
+        commonTheoremByKey.set(rec.key, "");
+        continue;
+      }
+      const counts = bucketThCounts.get(getSortBucketKey(raw));
+      let bestId = thList[0];
+      let bestCount = counts ? counts.get(bestId) || 0 : 0;
+      let bestTitle = getTheoremTitle(bestId);
+      for (let i = 1; i < thList.length; i++) {
+        const candId = thList[i];
+        const candCount = counts ? counts.get(candId) || 0 : 0;
+        if (candCount > bestCount) {
+          bestId = candId;
+          bestCount = candCount;
+          bestTitle = getTheoremTitle(candId);
+        } else if (candCount === bestCount) {
+          const candTitle = getTheoremTitle(candId);
+          const cmp = candTitle.localeCompare(bestTitle, locale, { sensitivity: "base" });
+          if (cmp < 0 || (cmp === 0 && candId.localeCompare(bestId, "en") < 0)) {
+            bestId = candId;
+            bestCount = candCount;
+            bestTitle = candTitle;
+          }
+        }
+      }
+      commonTheoremByKey.set(rec.key, bestId);
+    }
+
+    return filtered.sort((a, b) => compareExerciseRecords(a, b, commonTheoremByKey));
+  }
+
+  function getProvenanceSortRank(provenance) {
+    if (typeof provenance !== "string") return 5;
+    const key = provenance.trim().toLowerCase();
+    if (PROVENANCE_SORT_ORDER.has(key)) return PROVENANCE_SORT_ORDER.get(key);
+    return 5;
+  }
+
+  function getTheoremIdsForRecord(raw) {
+    if (!raw || !Array.isArray(raw.recommended_theorems)) return [];
+    return raw.recommended_theorems.filter((id) => typeof id === "string" && id.trim() !== "").map((id) => id.trim());
+  }
+
+  function getSortBucketKey(raw) {
+    const ch = typeof raw.best_matching_chapter === "string" ? raw.best_matching_chapter.trim() : "";
+    const prov = typeof raw.source_provenance === "string" ? raw.source_provenance.trim() : "";
+    const provRank = getProvenanceSortRank(prov);
+    const diff = typeof raw.difficulty === "number" && Number.isFinite(raw.difficulty) ? String(raw.difficulty) : "none";
+    return `${ch}\u0000${provRank}:${prov.toLowerCase()}\u0000${diff}`;
+  }
+
+  function compareExerciseRecords(a, b, commonTheoremByKey) {
+    const rawA = a.raw || {};
+    const rawB = b.raw || {};
+
+    /* 1. Chapter */
+    const chA = typeof rawA.best_matching_chapter === "string" ? rawA.best_matching_chapter.trim() : "";
+    const chB = typeof rawB.best_matching_chapter === "string" ? rawB.best_matching_chapter.trim() : "";
+    const chIdxA = BIOF_CHAPTER_INDEX.has(chA) ? BIOF_CHAPTER_INDEX.get(chA) : 9999;
+    const chIdxB = BIOF_CHAPTER_INDEX.has(chB) ? BIOF_CHAPTER_INDEX.get(chB) : 9999;
+    if (chIdxA !== chIdxB) return chIdxA - chIdxB;
+    if (chA !== chB) return chA.localeCompare(chB, "fr");
+
+    /* 2. Provenance inside each chapter: Moroccan -> SAT -> OpenDoors -> OTHER -> IMO */
+    const provA = typeof rawA.source_provenance === "string" ? rawA.source_provenance.trim() : "";
+    const provB = typeof rawB.source_provenance === "string" ? rawB.source_provenance.trim() : "";
+    const provRankA = getProvenanceSortRank(provA);
+    const provRankB = getProvenanceSortRank(provB);
+    if (provRankA !== provRankB) return provRankA - provRankB;
+    if (provA !== provB) return provA.localeCompare(provB, "en", { sensitivity: "base" });
+
+    /* 3. Difficulty inside same chapter & provenance */
+    const diffA = typeof rawA.difficulty === "number" && Number.isFinite(rawA.difficulty) ? rawA.difficulty : Infinity;
+    const diffB = typeof rawB.difficulty === "number" && Number.isFinite(rawB.difficulty) ? rawB.difficulty : Infinity;
+    if (diffA !== diffB) return diffA - diffB;
+
+    /* 4. Common theorem shared within (chapter, provenance, difficulty) */
+    const commonA = commonTheoremByKey ? commonTheoremByKey.get(a.key) || "" : "";
+    const commonB = commonTheoremByKey ? commonTheoremByKey.get(b.key) || "" : "";
+    if ((commonA === "") !== (commonB === "")) {
+      return commonA === "" ? 1 : -1;
+    }
+    const locale = state.langMode === "fr" ? "fr" : "en";
+    if (commonA && commonB && commonA !== commonB) {
+      const titleA = getTheoremTitle(commonA);
+      const titleB = getTheoremTitle(commonB);
+      const titleCmp = titleA.localeCompare(titleB, locale, { sensitivity: "base" });
+      if (titleCmp !== 0) return titleCmp;
+      return commonA.localeCompare(commonB, "en");
+    }
+
+    /* Deterministic tie-breakers */
+    const thA = getTheoremIdsForRecord(rawA).join("|");
+    const thB = getTheoremIdsForRecord(rawB).join("|");
+    if (thA !== thB) return thA.localeCompare(thB, "en");
+
+    const idA = typeof rawA.exercise_id === "string" ? rawA.exercise_id : "";
+    const idB = typeof rawB.exercise_id === "string" ? rawB.exercise_id : "";
+    const idCmp = idA.localeCompare(idB, "en", { numeric: true, sensitivity: "base" });
+    if (idCmp !== 0) return idCmp;
+
+    if (a.fileIndex !== b.fileIndex) return a.fileIndex - b.fileIndex;
+    return a.indexInFile - b.indexInFile;
+  }
+
+  function renderMultiSelectList({
+    items,
+    selectedSet,
+    searchQuery,
+    listEl,
+    labelEl,
+    triggerEl,
+    menuEl,
+    btnAllEl,
+    btnNoneEl,
+    isOpen,
+    allText,
+    nounPlural,
+    emptyText,
+    targetKey,
+    getLabel,
+  }) {
+    if (!listEl) return;
+    const total = items.length;
+    const selectedCount = items.reduce((acc, item) => acc + (selectedSet.has(item.id) ? 1 : 0), 0);
+
+    if (triggerEl && menuEl) {
+      triggerEl.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      triggerEl.classList.toggle("has-subset", total > 0 && selectedCount < total);
+      menuEl.hidden = !isOpen;
+    }
+
+    if (labelEl) {
+      if (total === 0) {
+        labelEl.textContent = allText;
+      } else if (selectedCount === total) {
+        labelEl.textContent = `${allText} (${total})`;
+      } else if (selectedCount === 1) {
+        const onlyItem = items.find((item) => selectedSet.has(item.id));
+        labelEl.textContent = onlyItem ? getLabel(onlyItem.id) : `1 / ${total} ${nounPlural}`;
+      } else {
+        labelEl.textContent = `${selectedCount} / ${total} ${nounPlural}`;
+      }
+    }
+
+    const q = (searchQuery || "").trim().toLowerCase();
+    const visible = q
+      ? items.filter((item) => {
+          const text = `${getLabel(item.id)} ${item.id}`.toLowerCase();
+          return text.includes(q);
+        })
+      : items;
+
+    if (btnAllEl && btnNoneEl) {
+      if (q) {
+        btnAllEl.textContent = `Check (${visible.length})`;
+        btnNoneEl.textContent = `Uncheck (${visible.length})`;
+      } else {
+        btnAllEl.textContent = "All";
+        btnNoneEl.textContent = "None";
+      }
+    }
+
+    if (visible.length === 0) {
+      listEl.innerHTML = `<div class="multi-select-empty">${escapeHtml(emptyText)}</div>`;
+      return;
+    }
+
+    listEl.innerHTML = visible
+      .map((item) => {
+        const checked = selectedSet.has(item.id) ? "checked" : "";
+        const label = getLabel(item.id);
+        const countLabel = item.count > 0 ? String(item.count) : "sec.";
+        return `
+          <label class="multi-select-option">
+            <input type="checkbox" data-ms-item="${escapeHtml(item.id)}" data-ms-target="${targetKey}" ${checked} />
+            <span class="multi-select-opt-text">${escapeHtml(label)}</span>
+            <span class="multi-select-opt-count tabular-nums">${escapeHtml(countLabel)}</span>
+          </label>
+        `;
+      })
+      .join("");
   }
 
   function populateChapterFilter() {
     const counts = new Map();
     for (const rec of getAllRecords()) {
       const ch = rec.raw.best_matching_chapter;
-      if (typeof ch === "string" && ch) {
-        counts.set(ch, (counts.get(ch) || 0) + 1);
+      if (typeof ch === "string" && ch.trim()) {
+        const clean = ch.trim();
+        counts.set(clean, (counts.get(clean) || 0) + 1);
       }
       for (const opt of [rec.raw.second_best_matching_chapter, rec.raw.third_best_matching_chapter]) {
-        if (typeof opt === "string" && opt && !counts.has(opt)) {
-          counts.set(opt, 0);
+        if (typeof opt === "string" && opt.trim() && !counts.has(opt.trim())) {
+          counts.set(opt.trim(), 0);
         }
       }
     }
 
-    const sorted = Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0], "en"));
-    const prev = state.filterChapter;
-    const options = [`<option value="">All chapters (${sorted.length})</option>`];
-    for (const [chapter, count] of sorted) {
-      const suffix = count > 0 ? ` (${count})` : " (sec.)";
-      options.push(`<option value="${escapeHtml(chapter)}">${escapeHtml(chapter)}${suffix}</option>`);
-    }
-    el.filterChapter.innerHTML = options.join("");
-    if (prev && counts.has(prev)) {
-      el.filterChapter.value = prev;
+    const sorted = Array.from(counts.entries())
+      .sort((a, b) => {
+        const idxA = BIOF_CHAPTER_INDEX.has(a[0]) ? BIOF_CHAPTER_INDEX.get(a[0]) : 9999;
+        const idxB = BIOF_CHAPTER_INDEX.has(b[0]) ? BIOF_CHAPTER_INDEX.get(b[0]) : 9999;
+        if (idxA !== idxB) return idxA - idxB;
+        return a[0].localeCompare(b[0], "fr");
+      })
+      .map(([id, count]) => ({ id, count }));
+
+    state.allChapters = sorted;
+    const validIds = new Set(sorted.map((item) => item.id));
+    if (!state.chapterFilterTouched) {
+      state.selectedChapters = new Set(validIds);
     } else {
-      state.filterChapter = "";
-      el.filterChapter.value = "";
+      for (const id of Array.from(state.selectedChapters)) {
+        if (!validIds.has(id)) state.selectedChapters.delete(id);
+      }
     }
+
+    renderChapterMultiSelect();
+  }
+
+  function renderChapterMultiSelect() {
+    renderMultiSelectList({
+      items: state.allChapters,
+      selectedSet: state.selectedChapters,
+      searchQuery: state.chapterSearchQuery,
+      listEl: el.filterChapterList,
+      labelEl: el.filterChapterLabel,
+      triggerEl: el.btnFilterChapter,
+      menuEl: el.filterChapterMenu,
+      btnAllEl: el.btnMsChapterAll,
+      btnNoneEl: el.btnMsChapterNone,
+      isOpen: state.chapterMenuOpen,
+      allText: "All chapters",
+      nounPlural: "chapters",
+      emptyText: "No matching chapters",
+      targetKey: "chapter",
+      getLabel: (id) => id,
+    });
   }
 
   function getTheoremTitle(thId) {
@@ -1468,7 +1795,6 @@
   }
 
   function populateConceptFilter() {
-    if (!el.filterConcept) return;
     const counts = new Map();
     for (const rec of getAllRecords()) {
       const list = rec.raw.recommended_theorems;
@@ -1481,22 +1807,42 @@
       }
     }
 
-    const sorted = Array.from(counts.entries()).sort((a, b) =>
-      getTheoremTitle(a[0]).localeCompare(getTheoremTitle(b[0]), state.langMode === "fr" ? "fr" : "en")
-    );
-    const prev = state.filterConcept;
-    const options = [`<option value="">All concepts (${sorted.length})</option>`];
-    for (const [thId, count] of sorted) {
-      const label = getTheoremTitle(thId);
-      options.push(`<option value="${escapeHtml(thId)}">${escapeHtml(label)} (${count})</option>`);
-    }
-    el.filterConcept.innerHTML = options.join("");
-    if (prev && counts.has(prev)) {
-      el.filterConcept.value = prev;
+    const locale = state.langMode === "fr" ? "fr" : "en";
+    const sorted = Array.from(counts.entries())
+      .sort((a, b) => getTheoremTitle(a[0]).localeCompare(getTheoremTitle(b[0]), locale))
+      .map(([id, count]) => ({ id, count }));
+
+    state.allConcepts = sorted;
+    const validIds = new Set(sorted.map((item) => item.id));
+    if (!state.conceptFilterTouched) {
+      state.selectedConcepts = new Set(validIds);
     } else {
-      state.filterConcept = "";
-      el.filterConcept.value = "";
+      for (const id of Array.from(state.selectedConcepts)) {
+        if (!validIds.has(id)) state.selectedConcepts.delete(id);
+      }
     }
+
+    renderConceptMultiSelect();
+  }
+
+  function renderConceptMultiSelect() {
+    renderMultiSelectList({
+      items: state.allConcepts,
+      selectedSet: state.selectedConcepts,
+      searchQuery: state.conceptSearchQuery,
+      listEl: el.filterConceptList,
+      labelEl: el.filterConceptLabel,
+      triggerEl: el.btnFilterConcept,
+      menuEl: el.filterConceptMenu,
+      btnAllEl: el.btnMsConceptAll,
+      btnNoneEl: el.btnMsConceptNone,
+      isOpen: state.conceptMenuOpen,
+      allText: "All concepts",
+      nounPlural: "concepts",
+      emptyText: "No matching concepts",
+      targetKey: "concept",
+      getLabel: (id) => getTheoremTitle(id),
+    });
   }
 
   /* Rendering Functions */
@@ -1506,6 +1852,29 @@
     populateConceptFilter();
     renderFileSelectors();
     renderResults();
+  }
+
+  function buildDynamicPageCss() {
+    const sizeCss = state.pdfPageSize === "letter" ? "letter" : "A4";
+    const marginCss =
+      state.pdfMargins === "compact"
+        ? "8mm 9mm 10mm"
+        : state.pdfMargins === "wide"
+          ? "17mm 18mm 18mm"
+          : "12mm 13mm 14mm";
+    return `@page { size: ${sizeCss}; margin: ${marginCss}; }`;
+  }
+
+  function applyDynamicPrintRules() {
+    let styleEl = document.getElementById("axiom-dynamic-print-style");
+    if (!styleEl) {
+      styleEl = document.createElement("style");
+      styleEl.id = "axiom-dynamic-print-style";
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = buildDynamicPageCss();
+    document.body.classList.toggle("print-keep-palette", state.pdfPrintColor === "palette");
+    document.body.classList.toggle("print-hide-hints", !state.pdfPrintHints);
   }
 
   function syncLanguageAndPdfControls() {
@@ -1558,9 +1927,46 @@
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     }
 
+    for (const btn of el.pdfPrintSizeButtons) {
+      const active = btn.getAttribute("data-print-size") === state.pdfPageSize;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+
+    for (const btn of el.pdfPrintMarginButtons) {
+      const active = btn.getAttribute("data-print-margin") === state.pdfMargins;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+
+    for (const btn of el.pdfPrintColorButtons) {
+      const active = btn.getAttribute("data-print-color") === state.pdfPrintColor;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+
+    for (const btn of el.pdfPrintHintsButtons) {
+      const active = (btn.getAttribute("data-print-hints") === "show") === state.pdfPrintHints;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+
+    if (el.pdfPopoverSummary) {
+      const sizeText = state.pdfPageSize === "letter" ? "US Letter" : "A4";
+      const marginText =
+        state.pdfMargins === "compact" ? "Compact" : state.pdfMargins === "wide" ? "Wide" : "Standard";
+      const colorText = state.pdfPrintColor === "palette" ? "Palette" : "Ink-Saver B&W";
+      el.pdfPopoverSummary.textContent = `${sizeText} · ${marginText} · ${colorText}`;
+    }
+
     if (el.btnPdfSettings && el.pdfSettingsPanel) {
       el.btnPdfSettings.setAttribute("aria-expanded", state.pdfSettingsOpen ? "true" : "false");
       el.pdfSettingsPanel.hidden = !state.pdfSettingsOpen;
+    }
+
+    if (el.btnPdfPrintMenuBtn && el.pdfPrintPopover) {
+      el.btnPdfPrintMenuBtn.setAttribute("aria-expanded", state.pdfPrintMenuOpen ? "true" : "false");
+      el.pdfPrintPopover.hidden = !state.pdfPrintMenuOpen;
     }
 
     document.body.classList.toggle("is-pdf-mode", state.pdfMode);
@@ -1568,6 +1974,7 @@
     document.body.classList.toggle("pdf-2col", state.pdfMode && state.pdfColumns === 2);
     document.body.classList.toggle("pdf-hide-solutions", state.pdfMode && !state.pdfShowSolutions);
     document.body.setAttribute("data-pdf-palette", state.pdfPalette);
+    applyDynamicPrintRules();
     if (el.pdfToolbar) {
       el.pdfToolbar.hidden = !state.pdfMode;
     }
@@ -2691,11 +3098,15 @@
 
   function resetFilters() {
     state.searchQuery = "";
-    state.filterChapter = "";
+    state.selectedChapters = new Set(state.allChapters.map((c) => c.id));
+    state.chapterFilterTouched = false;
+    state.chapterSearchQuery = "";
     state.filterProvenance = "";
     state.filterDifficultyMin = "";
     state.filterDifficultyMax = "";
-    state.filterConcept = "";
+    state.selectedConcepts = new Set(state.allConcepts.map((c) => c.id));
+    state.conceptFilterTouched = false;
+    state.conceptSearchQuery = "";
     state.filterOriginalLang = "";
     state.filterAuthenticity = "";
     state.filterStmtEnOrigin = "";
@@ -2705,11 +3116,11 @@
     state.filterContent = "";
     state.currentPage = 1;
     el.searchInput.value = "";
-    el.filterChapter.value = "";
+    if (el.filterChapterSearch) el.filterChapterSearch.value = "";
+    if (el.filterConceptSearch) el.filterConceptSearch.value = "";
     if (el.filterProvenance) el.filterProvenance.value = "";
     if (el.filterDifficultyMin) el.filterDifficultyMin.value = "";
     if (el.filterDifficultyMax) el.filterDifficultyMax.value = "";
-    if (el.filterConcept) el.filterConcept.value = "";
     if (el.filterOriginalLang) el.filterOriginalLang.value = "";
     el.filterAuthenticity.value = "";
     if (el.filterStmtEnOrigin) el.filterStmtEnOrigin.value = "";
@@ -2717,6 +3128,7 @@
     if (el.filterSolEnOrigin) el.filterSolEnOrigin.value = "";
     if (el.filterSolFrOrigin) el.filterSolFrOrigin.value = "";
     if (el.filterContent) el.filterContent.value = "";
+    renderChapterMultiSelect();
     renderAll();
   }
 
@@ -2897,12 +3309,106 @@
       renderResults();
     });
 
-    el.filterChapter.addEventListener("change", () => {
-      state.filterChapter = el.filterChapter.value;
+    if (el.btnFilterChapter) {
+      el.btnFilterChapter.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.chapterMenuOpen = !state.chapterMenuOpen;
+        if (state.chapterMenuOpen) {
+          state.conceptMenuOpen = false;
+          renderConceptMultiSelect();
+        }
+        renderChapterMultiSelect();
+        if (state.chapterMenuOpen && el.filterChapterSearch) el.filterChapterSearch.focus();
+      });
+    }
+
+    if (el.filterChapterSearch) {
+      el.filterChapterSearch.addEventListener("input", () => {
+        state.chapterSearchQuery = el.filterChapterSearch.value;
+        renderChapterMultiSelect();
+      });
+    }
+
+    if (el.btnFilterConcept) {
+      el.btnFilterConcept.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.conceptMenuOpen = !state.conceptMenuOpen;
+        if (state.conceptMenuOpen) {
+          state.chapterMenuOpen = false;
+          renderChapterMultiSelect();
+        }
+        renderConceptMultiSelect();
+        if (state.conceptMenuOpen && el.filterConceptSearch) el.filterConceptSearch.focus();
+      });
+    }
+
+    if (el.filterConceptSearch) {
+      el.filterConceptSearch.addEventListener("input", () => {
+        state.conceptSearchQuery = el.filterConceptSearch.value;
+        renderConceptMultiSelect();
+      });
+    }
+
+    const handleBulkMsAction = (targetKey, action) => {
+      const isChapter = targetKey === "chapter";
+      const items = isChapter ? state.allChapters : state.allConcepts;
+      const selectedSet = isChapter ? state.selectedChapters : state.selectedConcepts;
+      const q = (isChapter ? state.chapterSearchQuery : state.conceptSearchQuery).trim().toLowerCase();
+      const getLabel = isChapter ? (id) => id : (id) => getTheoremTitle(id);
+      const targets = q
+        ? items.filter((it) => `${getLabel(it.id)} ${it.id}`.toLowerCase().includes(q))
+        : items;
+
+      for (const it of targets) {
+        if (action === "all") selectedSet.add(it.id);
+        else selectedSet.delete(it.id);
+      }
+
+      if (isChapter) {
+        state.chapterFilterTouched = selectedSet.size < items.length;
+        renderChapterMultiSelect();
+      } else {
+        state.conceptFilterTouched = selectedSet.size < items.length;
+        renderConceptMultiSelect();
+      }
       state.currentPage = 1;
       renderFileSelectors();
       renderResults();
-    });
+    };
+
+    for (const btn of [el.btnMsChapterAll, el.btnMsChapterNone, el.btnMsConceptAll, el.btnMsConceptNone]) {
+      if (!btn) continue;
+      btn.addEventListener("click", () => {
+        handleBulkMsAction(btn.getAttribute("data-ms-target"), btn.getAttribute("data-ms-action"));
+      });
+    }
+
+    const handleMsListChange = (e) => {
+      const cb = e.target.closest('input[type="checkbox"][data-ms-item]');
+      if (!cb) return;
+      const targetKey = cb.getAttribute("data-ms-target");
+      const itemId = cb.getAttribute("data-ms-item");
+      const isChapter = targetKey === "chapter";
+      const items = isChapter ? state.allChapters : state.allConcepts;
+      const selectedSet = isChapter ? state.selectedChapters : state.selectedConcepts;
+
+      if (cb.checked) selectedSet.add(itemId);
+      else selectedSet.delete(itemId);
+
+      if (isChapter) {
+        state.chapterFilterTouched = selectedSet.size < items.length;
+        renderChapterMultiSelect();
+      } else {
+        state.conceptFilterTouched = selectedSet.size < items.length;
+        renderConceptMultiSelect();
+      }
+      state.currentPage = 1;
+      renderFileSelectors();
+      renderResults();
+    };
+
+    if (el.filterChapterList) el.filterChapterList.addEventListener("change", handleMsListChange);
+    if (el.filterConceptList) el.filterConceptList.addEventListener("change", handleMsListChange);
 
     if (el.filterProvenance) {
       el.filterProvenance.addEventListener("change", () => {
@@ -2925,15 +3431,6 @@
     if (el.filterDifficultyMax) {
       el.filterDifficultyMax.addEventListener("change", () => {
         state.filterDifficultyMax = el.filterDifficultyMax.value;
-        state.currentPage = 1;
-        renderFileSelectors();
-        renderResults();
-      });
-    }
-
-    if (el.filterConcept) {
-      el.filterConcept.addEventListener("change", () => {
-        state.filterConcept = el.filterConcept.value;
         state.currentPage = 1;
         renderFileSelectors();
         renderResults();
@@ -3056,6 +3553,7 @@
       state.pdfMode = Boolean(enabled);
       if (!state.pdfMode) {
         state.pdfSettingsOpen = false;
+        state.pdfPrintMenuOpen = false;
         if (el.pdfPrintHelp) el.pdfPrintHelp.hidden = true;
       }
       closeMobileSidebar();
@@ -3163,6 +3661,7 @@
     if (el.btnPdfSettings) {
       el.btnPdfSettings.addEventListener("click", () => {
         state.pdfSettingsOpen = !state.pdfSettingsOpen;
+        if (state.pdfSettingsOpen) state.pdfPrintMenuOpen = false;
         syncLanguageAndPdfControls();
       });
     }
@@ -3181,42 +3680,157 @@
       });
     }
 
-    async function exportPrintableHtml() {
-      const baseHref = window.location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "");
-      let styleCss = "";
-      let katexCss = "";
-      try {
-        const res = await fetch("./style.css", { cache: "no-store" });
-        if (res.ok) styleCss = await res.text();
-      } catch (_err) {
-        /* Fallback to linked stylesheet */
+    for (const btn of el.pdfPrintSizeButtons) {
+      btn.addEventListener("click", () => {
+        state.pdfPageSize = btn.getAttribute("data-print-size") === "letter" ? "letter" : "a4";
+        savePrefs();
+        syncLanguageAndPdfControls();
+      });
+    }
+
+    for (const btn of el.pdfPrintMarginButtons) {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-print-margin");
+        state.pdfMargins = val === "compact" || val === "wide" ? val : "standard";
+        savePrefs();
+        syncLanguageAndPdfControls();
+      });
+    }
+
+    for (const btn of el.pdfPrintColorButtons) {
+      btn.addEventListener("click", () => {
+        state.pdfPrintColor = btn.getAttribute("data-print-color") === "palette" ? "palette" : "bw";
+        savePrefs();
+        syncLanguageAndPdfControls();
+      });
+    }
+
+    for (const btn of el.pdfPrintHintsButtons) {
+      btn.addEventListener("click", () => {
+        state.pdfPrintHints = btn.getAttribute("data-print-hints") === "show";
+        savePrefs();
+        syncLanguageAndPdfControls();
+      });
+    }
+
+    async function inlineKatexFonts(rawKatex, katexPrefix, baseHref) {
+      const fontMap = new Map();
+      const woff2Re = /url\((['"]?)(fonts\/[^)'"]+\.woff2)\1\)/g;
+      let match;
+      while ((match = woff2Re.exec(rawKatex)) !== null) {
+        if (!fontMap.has(match[2])) fontMap.set(match[2], null);
       }
-      try {
-        const res = await fetch("./assets/katex/katex.min.css", { cache: "no-store" });
-        if (res.ok) {
-          const rawKatex = await res.text();
-          katexCss = rawKatex.replace(/url\((['"]?)fonts\//g, `url($1${baseHref}assets/katex/fonts/`);
+
+      const bufferToBase64 = (buf) => {
+        const bytes = new Uint8Array(buf);
+        const chunkSize = 0x8000;
+        let bin = "";
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
         }
-      } catch (_err) {
-        /* Fallback to linked stylesheet */
+        return btoa(bin);
+      };
+
+      await Promise.all(
+        Array.from(fontMap.keys()).map(async (relFontPath) => {
+          try {
+            const res = await fetch(`./${katexPrefix}${relFontPath}`, { cache: "no-store" });
+            if (res.ok) {
+              const b64 = bufferToBase64(await res.arrayBuffer());
+              fontMap.set(relFontPath, `data:font/woff2;base64,${b64}`);
+            }
+          } catch (_err) {
+            /* Leave fallback path if offline fetch fails */
+          }
+        })
+      );
+
+      let embeddedCount = 0;
+      let processed = rawKatex.replace(woff2Re, (_full, _q, relFontPath) => {
+        const dataUri = fontMap.get(relFontPath);
+        if (dataUri) {
+          embeddedCount += 1;
+          return `url(${dataUri})`;
+        }
+        return `url(${baseHref}${katexPrefix}${relFontPath})`;
+      });
+
+      if (embeddedCount === fontMap.size && fontMap.size > 0) {
+        processed = processed
+          .replace(/,\s*url\((['"]?)fonts\/[^)]+\.woff\1\)\s*format\(["']woff["']\)/g, "")
+          .replace(/,\s*url\((['"]?)fonts\/[^)]+\.ttf\1\)\s*format\(["']truetype["']\)/g, "");
+      } else {
+        processed = processed.replace(/url\((['"]?)fonts\//g, `url($1${baseHref}${katexPrefix}fonts/`);
       }
 
-      const bodyClasses = ["is-pdf-mode"];
-      if (state.pdfColumns === 2) bodyClasses.push("pdf-2col");
-      if (!state.pdfShowSolutions) bodyClasses.push("pdf-hide-solutions");
+      return processed;
+    }
 
-      const themeAttr = state.theme === "dark" ? ' data-theme="dark"' : "";
-      const safeTitle = escapeHtml((el.pdfDocMeta && el.pdfDocMeta.textContent) || "Axiom — Printable Sheet");
+    async function exportPrintableHtml(triggerBtn) {
+      const btn = triggerBtn instanceof HTMLElement ? triggerBtn : el.btnPdfExportHtml;
+      const labelEl = btn ? btn.querySelector("span") || btn : null;
+      const origText = labelEl ? labelEl.textContent : "";
+      if (btn && labelEl) {
+        btn.classList.add("is-busy");
+        btn.disabled = true;
+        labelEl.textContent = "Preparing HTML…";
+      }
 
-      const headerHtml = el.pdfSheetHeader && !el.pdfSheetHeader.hidden ? el.pdfSheetHeader.outerHTML : "";
-      const tocHtml = el.pdfToc && !el.pdfToc.hidden ? el.pdfToc.outerHTML : "";
-      const listHtml = el.exercisesList ? el.exercisesList.outerHTML : "";
+      try {
+        const baseHref = window.location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "");
+        const styleLinkHref = document.querySelector('link[href$="style.css"]')?.getAttribute("href") || "./public/style.css";
+        const publicPrefix = styleLinkHref.startsWith("./public/") || styleLinkHref.startsWith("public/") ? "public/" : "";
+        let styleCss = "";
+        let katexCss = "";
+        for (const candidate of [`./${publicPrefix}style.css`, "./public/style.css", "./style.css"]) {
+          try {
+            const res = await fetch(candidate, { cache: "no-store" });
+            if (res.ok) {
+              styleCss = await res.text();
+              break;
+            }
+          } catch (_err) {
+            /* Try next candidate */
+          }
+        }
+        for (const candidate of [
+          `./${publicPrefix}assets/katex/katex.min.css`,
+          "./public/assets/katex/katex.min.css",
+          "./assets/katex/katex.min.css",
+        ]) {
+          try {
+            const res = await fetch(candidate, { cache: "no-store" });
+            if (res.ok) {
+              const rawKatex = await res.text();
+              const katexPrefix = candidate.replace(/^\.\//, "").replace(/katex\.min\.css$/, "");
+              katexCss = await inlineKatexFonts(rawKatex, katexPrefix, baseHref);
+              break;
+            }
+          } catch (_err) {
+            /* Try next candidate */
+          }
+        }
 
-      const cssBlock =
-        (katexCss ? `<style>${katexCss}</style>` : `<link rel="stylesheet" href="${escapeHtml(baseHref)}assets/katex/katex.min.css" />`) +
-        (styleCss ? `<style>${styleCss}</style>` : `<link rel="stylesheet" href="${escapeHtml(baseHref)}style.css" />`);
+        const bodyClasses = ["is-pdf-mode"];
+        if (state.pdfColumns === 2) bodyClasses.push("pdf-2col");
+        if (!state.pdfShowSolutions) bodyClasses.push("pdf-hide-solutions");
+        if (state.pdfPrintColor === "palette") bodyClasses.push("print-keep-palette");
+        if (!state.pdfPrintHints) bodyClasses.push("print-hide-hints");
 
-      const standaloneDoc = `<!doctype html>
+        const themeAttr = state.theme === "dark" ? ' data-theme="dark"' : "";
+        const safeTitle = escapeHtml((el.pdfDocMeta && el.pdfDocMeta.textContent) || "Axiom — Printable Sheet");
+
+        const headerHtml = el.pdfSheetHeader && !el.pdfSheetHeader.hidden ? el.pdfSheetHeader.outerHTML : "";
+        const tocHtml = el.pdfToc && !el.pdfToc.hidden ? el.pdfToc.outerHTML : "";
+        const listHtml = el.exercisesList ? el.exercisesList.outerHTML : "";
+
+        const pageRuleCss = buildDynamicPageCss();
+        const cssBlock =
+          (katexCss ? `<style>${katexCss}</style>` : `<link rel="stylesheet" href="${escapeHtml(baseHref + publicPrefix)}assets/katex/katex.min.css" />`) +
+          (styleCss ? `<style>${styleCss}</style>` : `<link rel="stylesheet" href="${escapeHtml(baseHref + publicPrefix)}style.css" />`) +
+          `<style id="axiom-dynamic-print-style">${pageRuleCss}</style>`;
+
+        const standaloneDoc = `<!doctype html>
 <html lang="${state.langMode === "fr" ? "fr" : "en"}"${themeAttr}>
 <head>
   <meta charset="UTF-8" />
@@ -3245,24 +3859,48 @@
 </body>
 </html>`;
 
-      const selectedFile = getSelectedFile();
-      const rawName = selectedFile ? selectedFile.fileName.replace(/\.json$/i, "") : "axiom-exercises";
-      const fileName = `${rawName.replace(/[^a-zA-Z0-9_-]+/g, "_")}-printable.html`;
-      const blob = new Blob([standaloneDoc], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(`Downloaded ${fileName}`);
+        const selectedFile = getSelectedFile();
+        const rawName = selectedFile ? selectedFile.fileName.replace(/\.json$/i, "") : "axiom-exercises";
+        const fileName = `${rawName.replace(/[^a-zA-Z0-9_-]+/g, "_")}-printable.html`;
+        const blob = new Blob([standaloneDoc], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        state.pdfPrintMenuOpen = false;
+        syncLanguageAndPdfControls();
+        showToast(`Downloaded ${fileName}`);
+      } finally {
+        if (btn && labelEl) {
+          btn.classList.remove("is-busy");
+          btn.disabled = false;
+          labelEl.textContent = origText;
+        }
+      }
     }
 
     function triggerPrintWithFallback() {
       state.pdfSettingsOpen = false;
+      state.pdfPrintMenuOpen = false;
       syncLanguageAndPdfControls();
+
+      const mainPrintLabel = el.btnPdfPrint ? el.btnPdfPrint.querySelector(".pdf-print-label") : null;
+      const prevLabel = mainPrintLabel ? mainPrintLabel.textContent : "";
+      if (el.btnPdfPrint && mainPrintLabel) {
+        el.btnPdfPrint.classList.add("is-busy");
+        mainPrintLabel.textContent = "Preparing…";
+      }
+
+      const restorePrintButton = () => {
+        if (el.btnPdfPrint && mainPrintLabel) {
+          el.btnPdfPrint.classList.remove("is-busy");
+          mainPrintLabel.textContent = prevLabel || "Print / Save PDF";
+        }
+      };
 
       let inIframe = false;
       try {
@@ -3274,43 +3912,86 @@
       let printEventFired = false;
       const onBeforePrint = () => {
         printEventFired = true;
+        restorePrintButton();
         if (el.pdfPrintHelp) el.pdfPrintHelp.hidden = true;
       };
       const onAfterPrint = () => {
         printEventFired = true;
+        restorePrintButton();
       };
       window.addEventListener("beforeprint", onBeforePrint, { once: true });
       window.addEventListener("afterprint", onAfterPrint, { once: true });
 
-      const startTime = Date.now();
-      try {
-        window.print();
-      } catch (_err) {
-        printEventFired = false;
-      }
-      const elapsed = Date.now() - startTime;
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          const startTime = Date.now();
+          try {
+            window.print();
+          } catch (_err) {
+            printEventFired = false;
+          }
+          const elapsed = Date.now() - startTime;
 
-      window.setTimeout(() => {
-        window.removeEventListener("beforeprint", onBeforePrint);
-        window.removeEventListener("afterprint", onAfterPrint);
-        if (!printEventFired && elapsed < 120 && inIframe) {
-          if (el.pdfPrintHelp) el.pdfPrintHelp.hidden = false;
-          showToast("Print blocked in preview frame — use Download printable HTML");
-        }
-      }, 350);
+          window.setTimeout(() => {
+            window.removeEventListener("beforeprint", onBeforePrint);
+            window.removeEventListener("afterprint", onAfterPrint);
+            restorePrintButton();
+            if (!printEventFired && elapsed < 120 && inIframe) {
+              if (el.pdfPrintHelp) el.pdfPrintHelp.hidden = false;
+              showToast("Print blocked in preview frame — use Offline Printable HTML");
+            }
+          }, 380);
+        });
+      });
     }
+
+    window.addEventListener("beforeprint", () => {
+      applyDynamicPrintRules();
+    });
 
     if (el.btnPdfPrint) {
       el.btnPdfPrint.addEventListener("click", triggerPrintWithFallback);
     }
 
+    if (el.btnPdfPrintMenuBtn) {
+      el.btnPdfPrintMenuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.pdfPrintMenuOpen = !state.pdfPrintMenuOpen;
+        if (state.pdfPrintMenuOpen) state.pdfSettingsOpen = false;
+        syncLanguageAndPdfControls();
+      });
+    }
+
+    if (el.btnPdfPopoverPrint) {
+      el.btnPdfPopoverPrint.addEventListener("click", triggerPrintWithFallback);
+    }
+
+    if (el.btnPdfPopoverExport) {
+      el.btnPdfPopoverExport.addEventListener("click", () => exportPrintableHtml(el.btnPdfPopoverExport));
+    }
+
     if (el.btnPdfExportHtml) {
-      el.btnPdfExportHtml.addEventListener("click", exportPrintableHtml);
+      el.btnPdfExportHtml.addEventListener("click", () => exportPrintableHtml(el.btnPdfExportHtml));
     }
 
     if (el.btnPdfHelpExport) {
-      el.btnPdfHelpExport.addEventListener("click", exportPrintableHtml);
+      el.btnPdfHelpExport.addEventListener("click", () => exportPrintableHtml(el.btnPdfHelpExport));
     }
+
+    document.addEventListener("click", (e) => {
+      if (state.pdfPrintMenuOpen && el.pdfPrintSplit && !el.pdfPrintSplit.contains(e.target)) {
+        state.pdfPrintMenuOpen = false;
+        syncLanguageAndPdfControls();
+      }
+      if (state.chapterMenuOpen && el.filterChapterMs && !el.filterChapterMs.contains(e.target)) {
+        state.chapterMenuOpen = false;
+        renderChapterMultiSelect();
+      }
+      if (state.conceptMenuOpen && el.filterConceptMs && !el.filterConceptMs.contains(e.target)) {
+        state.conceptMenuOpen = false;
+        renderConceptMultiSelect();
+      }
+    });
 
     if (el.btnPdfHelpClose) {
       el.btnPdfHelpClose.addEventListener("click", () => {
@@ -3356,13 +4037,26 @@
         (e.target && e.target.isContentEditable);
 
       if (e.key === "Escape") {
+        if (state.chapterMenuOpen) {
+          state.chapterMenuOpen = false;
+          renderChapterMultiSelect();
+          return;
+        }
+        if (state.conceptMenuOpen) {
+          state.conceptMenuOpen = false;
+          renderConceptMultiSelect();
+          return;
+        }
         if (el.sidebar.classList.contains("is-open")) {
           closeMobileSidebar();
           return;
         }
         const anyDialogOpen = el.settingsDialog.open || el.lightboxDialog.open;
         if (!anyDialogOpen && state.pdfMode) {
-          if (state.pdfSettingsOpen) {
+          if (state.pdfPrintMenuOpen) {
+            state.pdfPrintMenuOpen = false;
+            syncLanguageAndPdfControls();
+          } else if (state.pdfSettingsOpen) {
             state.pdfSettingsOpen = false;
             syncLanguageAndPdfControls();
           } else {

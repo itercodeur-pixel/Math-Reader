@@ -4,10 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node server.js",
-    "start": "node server.js",
-    "build": "node -e \"import('node:fs').then(fs=>{fs.rmSync('dist',{recursive:true,force:true});fs.cpSync('public','dist',{recursive:true});fs.copyFileSync('index.html','dist/index.html');})\"",
+    "dev": "python3 -m http.server 3000 --bind 0.0.0.0",
+    "start": "python3 -m http.server 3000 --bind 0.0.0.0",
+    "build": "node -e \"import('node:fs').then(fs=>{fs.rmSync('dist',{recursive:true,force:true});fs.cpSync('public','dist/public',{recursive:true});fs.copyFileSync('index.html','dist/index.html');})\"",
     "clean": "rm -rf dist",
-    "lint": "node --check public/script.js && node --check server.js"
+    "lint": "node --check public/script.js"
   }
 }

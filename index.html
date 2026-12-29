@@ -15,17 +15,17 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="./public/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./assets/katex/katex.min.css" />
-    <link rel="stylesheet" href="./style.css" />
-    <script defer src="./assets/katex/katex.min.js"></script>
-    <script defer src="./script.js"></script>
+    <link rel="stylesheet" href="./public/assets/katex/katex.min.css" />
+    <link rel="stylesheet" href="./public/style.css" />
+    <script defer src="./public/assets/katex/katex.min.js"></script>
+    <script defer src="./public/script.js"></script>
   </head>
   <body>
     <div id="read-dim-overlay" class="read-dim-overlay" aria-hidden="true"></div>
@@ -65,14 +65,95 @@
             <span>Settings</span>
           </button>
 
-          <button type="button" id="btn-pdf-print" class="pdf-btn pdf-btn-primary">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 6 2 18 2 18 9" />
-              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-              <rect x="6" y="14" width="12" height="8" />
-            </svg>
-            <span>Print / PDF</span>
-          </button>
+          <div class="pdf-print-split" id="pdf-print-split">
+            <button
+              type="button"
+              id="btn-pdf-print"
+              class="pdf-btn pdf-btn-primary pdf-print-btn-main"
+              title="Print or save as PDF (Ctrl+P / Cmd+P)"
+            >
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9" />
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <rect x="6" y="14" width="12" height="8" />
+              </svg>
+              <span class="pdf-print-label">Print / Save PDF</span>
+              <kbd class="pdf-print-kbd">Ctrl+P</kbd>
+            </button>
+            <button
+              type="button"
+              id="btn-pdf-print-menu-btn"
+              class="pdf-btn pdf-btn-primary pdf-print-btn-caret"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="pdf-print-popover"
+              aria-label="Print options"
+              title="Print options (paper size, margins, ink mode)"
+            >
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+
+            <div id="pdf-print-popover" class="pdf-print-popover" role="dialog" aria-label="Print options" hidden>
+              <div class="pdf-popover-header">
+                <span class="pdf-popover-title">Print &amp; PDF Options</span>
+                <span class="pdf-popover-sub" id="pdf-popover-summary">A4 · Standard · Ink-Saver B&amp;W</span>
+              </div>
+
+              <div class="pdf-popover-row">
+                <span class="pdf-popover-label">Paper</span>
+                <div class="pdf-segmented" role="group" aria-label="Paper size">
+                  <button type="button" class="pdf-seg-btn is-active" data-print-size="a4" aria-pressed="true">A4</button>
+                  <button type="button" class="pdf-seg-btn" data-print-size="letter" aria-pressed="false">US Letter</button>
+                </div>
+              </div>
+
+              <div class="pdf-popover-row">
+                <span class="pdf-popover-label">Margins</span>
+                <div class="pdf-segmented" role="group" aria-label="Page margins">
+                  <button type="button" class="pdf-seg-btn" data-print-margin="compact" aria-pressed="false">Compact</button>
+                  <button type="button" class="pdf-seg-btn is-active" data-print-margin="standard" aria-pressed="true">Standard</button>
+                  <button type="button" class="pdf-seg-btn" data-print-margin="wide" aria-pressed="false">Wide</button>
+                </div>
+              </div>
+
+              <div class="pdf-popover-row">
+                <span class="pdf-popover-label">Ink</span>
+                <div class="pdf-segmented" role="group" aria-label="Print ink mode">
+                  <button type="button" class="pdf-seg-btn is-active" data-print-color="bw" aria-pressed="true">Ink-Saver B&amp;W</button>
+                  <button type="button" class="pdf-seg-btn" data-print-color="palette" aria-pressed="false">Keep Palette</button>
+                </div>
+              </div>
+
+              <div class="pdf-popover-row">
+                <span class="pdf-popover-label">Open Hints</span>
+                <div class="pdf-segmented" role="group" aria-label="Include open hints when printing">
+                  <button type="button" class="pdf-seg-btn is-active" data-print-hints="show" aria-pressed="true">Include</button>
+                  <button type="button" class="pdf-seg-btn" data-print-hints="hide" aria-pressed="false">Hide</button>
+                </div>
+              </div>
+
+              <div class="pdf-popover-actions">
+                <button type="button" id="btn-pdf-popover-print" class="pdf-btn pdf-btn-primary pdf-popover-action-btn">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 6 2 18 2 18 9" />
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                    <rect x="6" y="14" width="12" height="8" />
+                  </svg>
+                  <span>Print / Save PDF</span>
+                </button>
+                <button type="button" id="btn-pdf-popover-export" class="pdf-btn pdf-popover-action-btn" title="Download self-contained HTML with embedded KaTeX fonts">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span>Offline Printable HTML</span>
+                </button>
+              </div>
+            </div>
+          </div>
 
           <button
             type="button"
@@ -374,21 +455,44 @@
           </div>
 
           <div class="filter-group">
-            <label for="filter-chapter" class="filter-label">BIOF Chapter</label>
-            <select id="filter-chapter" class="filter-select">
-              <option value="">All chapters</option>
-            </select>
+            <span class="filter-label" id="label-filter-chapter">BIOF Chapter</span>
+            <div class="multi-select" id="filter-chapter-ms" data-ms="chapter">
+              <button
+                type="button"
+                id="btn-filter-chapter"
+                class="filter-select multi-select-trigger"
+                aria-labelledby="label-filter-chapter filter-chapter-label"
+                aria-expanded="false"
+                aria-haspopup="true"
+                aria-controls="filter-chapter-menu"
+              >
+                <span class="multi-select-label" id="filter-chapter-label">All chapters</span>
+                <svg class="multi-select-caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+              <div id="filter-chapter-menu" class="multi-select-menu" role="group" aria-label="Filter by BIOF chapters" hidden>
+                <div class="multi-select-head">
+                  <input type="search" id="filter-chapter-search" class="multi-select-search" placeholder="Search chapters…" aria-label="Search chapters" />
+                  <div class="multi-select-bulk">
+                    <button type="button" class="multi-select-bulk-btn" id="btn-ms-chapter-all" data-ms-action="all" data-ms-target="chapter">All</button>
+                    <button type="button" class="multi-select-bulk-btn" id="btn-ms-chapter-none" data-ms-action="none" data-ms-target="chapter">None</button>
+                  </div>
+                </div>
+                <div id="filter-chapter-list" class="multi-select-list"></div>
+              </div>
+            </div>
           </div>
 
           <div class="filter-group">
             <label for="filter-provenance" class="filter-label">Provenance</label>
             <select id="filter-provenance" class="filter-select">
               <option value="">All sources</option>
-              <option value="IMO shortlist">IMO shortlist</option>
-              <option value="SAT sample">SAT sample</option>
               <option value="Moroccan exercises">Moroccan exercises</option>
+              <option value="SAT sample">SAT sample</option>
               <option value="OpenDoors tasks">OpenDoors tasks</option>
               <option value="OTHER">OTHER</option>
+              <option value="IMO shortlist">IMO shortlist</option>
             </select>
           </div>
 
@@ -434,10 +538,33 @@
           </div>
 
           <div class="filter-group">
-            <label for="filter-concept" class="filter-label">Concept / Theorem used</label>
-            <select id="filter-concept" class="filter-select">
-              <option value="">All concepts</option>
-            </select>
+            <span class="filter-label" id="label-filter-concept">Concept / Theorem used</span>
+            <div class="multi-select" id="filter-concept-ms" data-ms="concept">
+              <button
+                type="button"
+                id="btn-filter-concept"
+                class="filter-select multi-select-trigger"
+                aria-labelledby="label-filter-concept filter-concept-label"
+                aria-expanded="false"
+                aria-haspopup="true"
+                aria-controls="filter-concept-menu"
+              >
+                <span class="multi-select-label" id="filter-concept-label">All concepts</span>
+                <svg class="multi-select-caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+              <div id="filter-concept-menu" class="multi-select-menu" role="group" aria-label="Filter by concepts and theorems" hidden>
+                <div class="multi-select-head">
+                  <input type="search" id="filter-concept-search" class="multi-select-search" placeholder="Search concepts…" aria-label="Search concepts and theorems" />
+                  <div class="multi-select-bulk">
+                    <button type="button" class="multi-select-bulk-btn" id="btn-ms-concept-all" data-ms-action="all" data-ms-target="concept">All</button>
+                    <button type="button" class="multi-select-bulk-btn" id="btn-ms-concept-none" data-ms-action="none" data-ms-target="concept">None</button>
+                  </div>
+                </div>
+                <div id="filter-concept-list" class="multi-select-list"></div>
+              </div>
+            </div>
           </div>
 
           <div class="filter-group">
@@ -748,14 +875,14 @@
         <div class="modal-body">
           <div class="form-field">
             <label for="setting-manifest-path" class="form-label">Relative manifest path</label>
-            <input type="text" id="setting-manifest-path" class="form-input mono-input" placeholder="./manifest.json" />
-            <p class="form-hint">Examples: <code>./manifest.json</code> or <code>./data/manifest.json</code></p>
+            <input type="text" id="setting-manifest-path" class="form-input mono-input" placeholder="./public/manifest.json" />
+            <p class="form-hint">Examples: <code>./public/manifest.json</code> or <code>./manifest.json</code></p>
           </div>
 
           <div class="form-field form-checkbox-row">
             <input type="checkbox" id="setting-render-katex" checked />
             <label for="setting-render-katex" class="form-label-inline">
-              Enable LaTeX rendering via KaTeX (when online)
+              Enable LaTeX rendering via KaTeX
             </label>
           </div>
         </div>
