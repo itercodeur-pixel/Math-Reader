@@ -28,7 +28,7 @@
       }
     ],
     "best_matching_chapter": "Limites et continuité",
-    "difficulty": 2.5,
+    "difficulty": 2.35,
     "source_provenance": "Moroccan exercises",
     "recommended_theorems": [
       "indeterminate-form-zero-over-zero",
@@ -67,7 +67,7 @@
       }
     ],
     "best_matching_chapter": "Théorème des Accroissements Finis (TAF)",
-    "difficulty": 3,
+    "difficulty": 2.95,
     "source_provenance": "Moroccan exercises",
     "recommended_theorems": [
       "mean-value-theorem",

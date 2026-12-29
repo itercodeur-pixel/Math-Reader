@@ -1,6 +1,7 @@
 {
   "title": "Bilingual Math Exercise Library",
   "theorems": "theorems.json",
+  "progress": "progress.json",
   "files": [
     {
       "file": "sat_practice_test_8_math_exercises_bilingual.json",

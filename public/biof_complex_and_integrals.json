@@ -28,7 +28,7 @@
       }
     ],
     "best_matching_chapter": "Nombres complexes",
-    "difficulty": 2.5,
+    "difficulty": 2.25,
     "source_provenance": "Moroccan exercises",
     "recommended_theorems": [
       "complex-quadratic-formula",
@@ -60,7 +60,7 @@
       }
     ],
     "best_matching_chapter": "Calcul intégral",
-    "difficulty": 2.5,
+    "difficulty": 2.4,
     "source_provenance": "Moroccan exercises",
     "recommended_theorems": [
       "integration-by-parts",

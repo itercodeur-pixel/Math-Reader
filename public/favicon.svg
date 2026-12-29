@@ -1,26 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
-  <defs>
-    <linearGradient id="axiomBg" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#172c5e" />
-      <stop offset="55%" stop-color="#101f44" />
-      <stop offset="100%" stop-color="#0a132a" />
-    </linearGradient>
-    <linearGradient id="axiomRim" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.7" />
-      <stop offset="50%" stop-color="#93c5fd" stop-opacity="0.22" />
-      <stop offset="100%" stop-color="#f6cc68" stop-opacity="0.6" />
-    </linearGradient>
-    <linearGradient id="axiomArc" x1="11" y1="21" x2="25" y2="21" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#60a5fa" />
-      <stop offset="100%" stop-color="#f6cc68" />
-    </linearGradient>
-  </defs>
-  <rect x="0.6" y="0.6" width="34.8" height="34.8" rx="9.4" fill="url(#axiomBg)" stroke="url(#axiomRim)" stroke-width="1.2" />
-  <circle cx="18" cy="19.5" r="10.2" stroke="#93c5fd" stroke-opacity="0.18" stroke-width="0.9" stroke-dasharray="2 2.2" />
-  <path d="M10.2 26.8L18 8.8L25.8 26.8" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M11.7 21.3C15.2 18.7 20.8 18.7 24.3 21.3" stroke="url(#axiomArc)" stroke-width="1.75" stroke-linecap="round" />
-  <circle cx="10.2" cy="26.8" r="1.15" fill="#93c5fd" />
-  <circle cx="25.8" cy="26.8" r="1.15" fill="#93c5fd" />
-  <circle cx="18" cy="8.8" r="2.4" fill="#f6cc68" />
-  <circle cx="18" cy="8.8" r="0.9" fill="#0c1630" />
+  <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="6" fill="#141619" stroke="#2D323A" stroke-width="1.5" />
+  <path d="M7.5 26.5 L15.2 12.2 C16.6 9.8 19.6 9.1 22.4 10.1 L28.8 12.6 L23.5 14.8 C23.1 21.4 18.6 26.5 12 26.5 Z" fill="#F2F4F7" />
+  <path d="M10.2 24.4 L18.4 15.6 C20 17.5 20.1 20.2 18.2 22.4 C16.2 24.6 13.1 25.3 10.2 24.4 Z" fill="#C93B2B" />
+  <circle cx="21.6" cy="12.6" r="1.25" fill="#141619" />
 </svg>

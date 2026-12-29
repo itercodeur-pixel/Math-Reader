@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Axiom — Bilingual Math Reader</title>
+    <title>Kestrel — Bilingual Math Workbench</title>
     <meta
       name="description"
-      content="Fast local one-page reader for manifest-indexed JSON collections of bilingual EN/FR mathematics exercises, built with pure HTML5, CSS, and vanilla JavaScript."
+      content="Fast local workbench for manifest-indexed JSON collections of bilingual EN/FR mathematics exercises with live file management and theorem deduplication."
     />
-    <meta property="og:title" content="Axiom — Bilingual Math Reader" />
+    <meta property="og:title" content="Kestrel — Bilingual Math Workbench" />
     <meta
       property="og:description"
-      content="Fast local one-page reader for manifest-indexed JSON collections of bilingual EN/FR mathematics exercises, built with pure HTML5, CSS, and vanilla JavaScript."
+      content="Fast local workbench for manifest-indexed JSON collections of bilingual EN/FR mathematics exercises with live file management and theorem deduplication."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -19,12 +19,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./public/assets/katex/katex.min.css" />
     <link rel="stylesheet" href="./public/style.css" />
     <script defer src="./public/assets/katex/katex.min.js"></script>
+    <script defer src="./public/assets/pdf/jspdf.umd.min.js"></script>
     <script defer src="./public/script.js"></script>
   </head>
   <body>
@@ -70,15 +71,15 @@
               type="button"
               id="btn-pdf-print"
               class="pdf-btn pdf-btn-primary pdf-print-btn-main"
-              title="Print or save as PDF (Ctrl+P / Cmd+P)"
+              title="Generate and download PDF directly with JavaScript"
             >
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="6 9 6 2 18 2 18 9" />
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                <rect x="6" y="14" width="12" height="8" />
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <path d="M12 18v-6" />
+                <polyline points="9.5 15.5 12 18 14.5 15.5" />
               </svg>
-              <span class="pdf-print-label">Print / Save PDF</span>
-              <kbd class="pdf-print-kbd">Ctrl+P</kbd>
+              <span class="pdf-print-label">Generate PDF</span>
             </button>
             <button
               type="button"
@@ -87,18 +88,18 @@
               aria-haspopup="true"
               aria-expanded="false"
               aria-controls="pdf-print-popover"
-              aria-label="Print options"
-              title="Print options (paper size, margins, ink mode)"
+              aria-label="PDF export and print options"
+              title="PDF options (paper size, margins, Print Classic colors)"
             >
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
             </button>
 
-            <div id="pdf-print-popover" class="pdf-print-popover" role="dialog" aria-label="Print options" hidden>
+            <div id="pdf-print-popover" class="pdf-print-popover" role="dialog" aria-label="PDF and print options" hidden>
               <div class="pdf-popover-header">
-                <span class="pdf-popover-title">Print &amp; PDF Options</span>
-                <span class="pdf-popover-sub" id="pdf-popover-summary">A4 · Standard · Ink-Saver B&amp;W</span>
+                <span class="pdf-popover-title">PDF &amp; Print Options</span>
+                <span class="pdf-popover-sub" id="pdf-popover-summary">A4 · Standard · Print Classic</span>
               </div>
 
               <div class="pdf-popover-row">
@@ -119,16 +120,16 @@
               </div>
 
               <div class="pdf-popover-row">
-                <span class="pdf-popover-label">Ink</span>
-                <div class="pdf-segmented" role="group" aria-label="Print ink mode">
-                  <button type="button" class="pdf-seg-btn is-active" data-print-color="bw" aria-pressed="true">Ink-Saver B&amp;W</button>
+                <span class="pdf-popover-label">Colors</span>
+                <div class="pdf-segmented" role="group" aria-label="PDF color mode">
+                  <button type="button" class="pdf-seg-btn is-active" data-print-color="bw" aria-pressed="true">Print Classic</button>
                   <button type="button" class="pdf-seg-btn" data-print-color="palette" aria-pressed="false">Keep Palette</button>
                 </div>
               </div>
 
               <div class="pdf-popover-row">
                 <span class="pdf-popover-label">Open Hints</span>
-                <div class="pdf-segmented" role="group" aria-label="Include open hints when printing">
+                <div class="pdf-segmented" role="group" aria-label="Include open hints in PDF">
                   <button type="button" class="pdf-seg-btn is-active" data-print-hints="show" aria-pressed="true">Include</button>
                   <button type="button" class="pdf-seg-btn" data-print-hints="hide" aria-pressed="false">Hide</button>
                 </div>
@@ -137,11 +138,20 @@
               <div class="pdf-popover-actions">
                 <button type="button" id="btn-pdf-popover-print" class="pdf-btn pdf-btn-primary pdf-popover-action-btn">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <path d="M12 18v-6" />
+                    <polyline points="9.5 15.5 12 18 14.5 15.5" />
+                  </svg>
+                  <span>Download PDF (.pdf)</span>
+                </button>
+                <button type="button" id="btn-pdf-popover-browser-print" class="pdf-btn pdf-popover-action-btn" title="Open native browser print dialog (Ctrl+P / Cmd+P)">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="6 9 6 2 18 2 18 9" />
                     <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
                     <rect x="6" y="14" width="12" height="8" />
                   </svg>
-                  <span>Print / Save PDF</span>
+                  <span>Browser Print (Ctrl+P)</span>
                 </button>
                 <button type="button" id="btn-pdf-popover-export" class="pdf-btn pdf-popover-action-btn" title="Download self-contained HTML with embedded KaTeX fonts">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -150,6 +160,13 @@
                     <line x1="12" y1="15" x2="12" y2="3" />
                   </svg>
                   <span>Offline Printable HTML</span>
+                </button>
+                <button type="button" id="btn-pdf-popover-export-json" class="pdf-btn pdf-popover-action-btn" title="Download filtered exercises as JSON">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="16 18 22 12 16 6" />
+                    <polyline points="8 6 2 12 8 18" />
+                  </svg>
+                  <span>Export JSON (.json)</span>
                 </button>
               </div>
             </div>
@@ -182,75 +199,86 @@
 
       <div id="pdf-settings-panel" class="pdf-settings-panel" hidden>
         <div class="pdf-settings-inner">
-          <div class="pdf-setting-group">
-            <span class="pdf-setting-label">Language</span>
-            <div class="pdf-segmented" role="group" aria-label="Language in PDF mode">
-              <button type="button" class="pdf-seg-btn is-active" data-lang="en" aria-pressed="true">EN</button>
-              <button type="button" class="pdf-seg-btn" data-lang="both" aria-pressed="false">EN | FR</button>
-              <button type="button" class="pdf-seg-btn" data-lang="fr" aria-pressed="false">FR</button>
+          <div class="pdf-settings-top-row">
+            <div class="pdf-setting-group">
+              <span class="pdf-setting-label">Language</span>
+              <div class="pdf-segmented" role="group" aria-label="Language in PDF mode">
+                <button type="button" class="pdf-seg-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+                <button type="button" class="pdf-seg-btn" data-lang="both" aria-pressed="false">EN | FR</button>
+                <button type="button" class="pdf-seg-btn" data-lang="fr" aria-pressed="false">FR</button>
+              </div>
             </div>
-          </div>
 
-          <div class="pdf-setting-group">
-            <span class="pdf-setting-label">Layout</span>
-            <div class="pdf-segmented" role="group" aria-label="PDF column layout">
-              <button type="button" class="pdf-seg-btn is-active" data-pdf-col="1" aria-pressed="true">1 col</button>
-              <button type="button" class="pdf-seg-btn" data-pdf-col="2" aria-pressed="false">2 col</button>
+            <div class="pdf-setting-group">
+              <span class="pdf-setting-label">Layout</span>
+              <div class="pdf-segmented" role="group" aria-label="PDF column layout">
+                <button type="button" class="pdf-seg-btn is-active" data-pdf-col="1" aria-pressed="true">1 col</button>
+                <button type="button" class="pdf-seg-btn" data-pdf-col="2" aria-pressed="false">2 col</button>
+              </div>
             </div>
-          </div>
 
-          <div class="pdf-setting-group">
-            <span class="pdf-setting-label">Content</span>
-            <div class="pdf-inline-toggles">
-              <button type="button" id="btn-pdf-toc" class="pdf-btn pdf-toggle" aria-pressed="true" title="Show or hide BIOF chapters table of contents">
-                TOC: ON
-              </button>
-              <button type="button" id="btn-pdf-solutions" class="pdf-btn pdf-toggle" aria-pressed="true" title="Include or hide solutions when printing">
-                Solutions: ON
-              </button>
-              <button type="button" id="btn-pdf-meta" class="pdf-btn pdf-toggle" aria-pressed="true" title="Show exercise ID and chapter">
-                Metadata
-              </button>
-              <button type="button" id="btn-pdf-export-html" class="pdf-btn" title="Download a standalone printable HTML file">
-                Export HTML
-              </button>
+            <div class="pdf-setting-group">
+              <span class="pdf-setting-label">Content</span>
+              <div class="pdf-inline-toggles">
+                <button type="button" id="btn-pdf-toc" class="pdf-btn pdf-toggle" aria-pressed="true" title="Show or hide BIOF chapters table of contents">
+                  TOC: ON
+                </button>
+                <button type="button" id="btn-pdf-solutions" class="pdf-btn pdf-toggle" aria-pressed="true" title="Include or hide solutions when printing">
+                  Solutions: ON
+                </button>
+                <button type="button" id="btn-pdf-meta" class="pdf-btn pdf-toggle" aria-pressed="true" title="Show exercise ID and chapter">
+                  Metadata
+                </button>
+              </div>
+            </div>
+
+            <div class="pdf-setting-group pdf-export-inline">
+              <span class="pdf-setting-label">Quick Export</span>
+              <div class="pdf-inline-toggles">
+                <button type="button" id="btn-pdf-export-html" class="pdf-btn" title="Download a standalone printable HTML file">
+                  HTML
+                </button>
+                <button type="button" id="btn-pdf-export-json" class="pdf-btn" title="Download filtered exercises as JSON">
+                  JSON
+                </button>
+              </div>
             </div>
           </div>
 
           <div class="pdf-setting-group">
             <span class="pdf-setting-label">Paper palette</span>
             <div class="pdf-palette-group" role="group" aria-label="PDF paper color palette">
-              <button type="button" class="pdf-swatch swatch-classic is-active" data-pdf-palette="classic" aria-pressed="true" title="Classic">
+              <button type="button" class="pdf-swatch swatch-classic is-active" data-pdf-palette="classic" aria-pressed="true" title="Archival Press — crisp white &amp; vermilion">
                 <span class="swatch-dot" aria-hidden="true"></span>
-                <span>Classic</span>
+                <span>Archival</span>
               </button>
-              <button type="button" class="pdf-swatch swatch-ivory" data-pdf-palette="ivory" aria-pressed="false" title="Ivory">
+              <button type="button" class="pdf-swatch swatch-print-classic" data-pdf-palette="print-classic" aria-pressed="false" title="Monochrome Print — high-contrast black &amp; white">
                 <span class="swatch-dot" aria-hidden="true"></span>
-                <span>Ivory</span>
+                <span>Mono Print</span>
               </button>
-              <button type="button" class="pdf-swatch swatch-sepia" data-pdf-palette="sepia" aria-pressed="false" title="Sepia">
+              <button type="button" class="pdf-swatch swatch-cotton" data-pdf-palette="cotton" aria-pressed="false" title="Cotton Rag — natural white &amp; garnet">
                 <span class="swatch-dot" aria-hidden="true"></span>
-                <span>Sepia</span>
+                <span>Cotton</span>
               </button>
-              <button type="button" class="pdf-swatch swatch-sand" data-pdf-palette="sand" aria-pressed="false" title="Sand">
+              <button type="button" class="pdf-swatch swatch-mineral" data-pdf-palette="mineral" aria-pressed="false" title="Mineral Slate — cool paper &amp; steel cobalt">
                 <span class="swatch-dot" aria-hidden="true"></span>
-                <span>Sand</span>
+                <span>Mineral</span>
               </button>
-              <button type="button" class="pdf-swatch swatch-sage" data-pdf-palette="sage" aria-pressed="false" title="Sage">
+              <button type="button" class="pdf-swatch swatch-linen" data-pdf-palette="linen" aria-pressed="false" title="Botanical Linen — pale sage-stone &amp; pine">
                 <span class="swatch-dot" aria-hidden="true"></span>
-                <span>Sage</span>
+                <span>Linen</span>
               </button>
-              <button type="button" class="pdf-swatch swatch-chalk" data-pdf-palette="chalk" aria-pressed="false" title="Chalkboard">
+              <button type="button" class="pdf-swatch swatch-vellum" data-pdf-palette="vellum" aria-pressed="false" title="Library Vellum — warm parchment &amp; umber">
                 <span class="swatch-dot" aria-hidden="true"></span>
-                <span>Chalk</span>
+                <span>Vellum</span>
               </button>
-              <button type="button" class="pdf-swatch swatch-oxford" data-pdf-palette="oxford" aria-pressed="false" title="Oxford">
+              <button type="button" class="pdf-swatch swatch-blueprint" data-pdf-palette="blueprint" aria-pressed="false" title="Drafting Sheet — pale technical blue">
                 <span class="swatch-dot" aria-hidden="true"></span>
-                <span>Oxford</span>
+                <span>Drafting</span>
               </button>
-              <button type="button" class="pdf-swatch swatch-nord" data-pdf-palette="nord" aria-pressed="false" title="Nord">
+              <button type="button" class="pdf-swatch swatch-obsidian" data-pdf-palette="obsidian" aria-pressed="false" title="Night Folio — deep carbon &amp; brass">
                 <span class="swatch-dot" aria-hidden="true"></span>
-                <span>Nord</span>
+                <span>Night Folio</span>
               </button>
             </div>
           </div>
@@ -333,43 +361,18 @@
             </svg>
           </button>
           <span class="topbar-brand-sep" aria-hidden="true"></span>
-          <a href="#top" id="brand-link" class="brand" aria-label="Axiom — Home">
-            <span class="brand-emblem" aria-hidden="true">
-              <svg class="brand-logo" viewBox="0 0 36 36" width="34" height="34" fill="none">
-                <defs>
-                  <linearGradient id="axiomLogoBg" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#172c5e" />
-                    <stop offset="55%" stop-color="#101f44" />
-                    <stop offset="100%" stop-color="#0a132a" />
-                  </linearGradient>
-                  <linearGradient id="axiomLogoRim" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.65" />
-                    <stop offset="50%" stop-color="#93c5fd" stop-opacity="0.2" />
-                    <stop offset="100%" stop-color="#f6cc68" stop-opacity="0.55" />
-                  </linearGradient>
-                  <linearGradient id="axiomArcGrad" x1="11" y1="21" x2="25" y2="21" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#60a5fa" />
-                    <stop offset="100%" stop-color="#f6cc68" />
-                  </linearGradient>
-                </defs>
-                <rect x="0.6" y="0.6" width="34.8" height="34.8" rx="9.4" fill="url(#axiomLogoBg)" stroke="url(#axiomLogoRim)" stroke-width="1.2" />
-                <circle cx="18" cy="19.5" r="10.2" stroke="#93c5fd" stroke-opacity="0.16" stroke-width="0.9" stroke-dasharray="2 2.2" />
-                <line x1="18" y1="5.5" x2="18" y2="30.5" stroke="#93c5fd" stroke-opacity="0.14" stroke-width="0.8" />
-                <path d="M10.2 26.8L18 8.8L25.8 26.8" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M11.7 21.3C15.2 18.7 20.8 18.7 24.3 21.3" stroke="url(#axiomArcGrad)" stroke-width="1.75" stroke-linecap="round" />
-                <circle cx="10.2" cy="26.8" r="1.15" fill="#93c5fd" />
-                <circle cx="25.8" cy="26.8" r="1.15" fill="#93c5fd" />
-                <circle cx="18" cy="8.8" r="2.4" fill="#f6cc68" />
-                <circle cx="18" cy="8.8" r="0.9" fill="#0c1630" />
+          <a href="#top" id="brand-link" class="brand" aria-label="Kestrel — Home">
+            <span class="brand-emblem kestrel-host kestrel-perched" aria-hidden="true">
+              <svg class="brand-logo kestrel-svg" viewBox="0 0 36 36" width="32" height="32" fill="none">
+                <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="5" fill="var(--brand-bg)" stroke="var(--brand-border)" stroke-width="1.25" />
+                <g class="kestrel-body">
+                  <path class="kestrel-silhouette" d="M7.5 26.5 L15.2 12.2 C16.6 9.8 19.6 9.1 22.4 10.1 L28.8 12.6 L23.5 14.8 C23.1 21.4 18.6 26.5 12 26.5 Z" fill="var(--brand-ink)" />
+                  <path class="kestrel-wing" d="M10.2 24.4 L18.4 15.6 C20 17.5 20.1 20.2 18.2 22.4 C16.2 24.6 13.1 25.3 10.2 24.4 Z" fill="var(--accent)" />
+                  <circle class="kestrel-eye" cx="21.6" cy="12.6" r="1.25" fill="var(--brand-bg)" />
+                </g>
               </svg>
             </span>
-            <span class="brand-stack">
-              <span class="brand-word">Axiom<span class="brand-dot" aria-hidden="true">.</span></span>
-              <span class="brand-subrow">
-                <span class="brand-rule" aria-hidden="true"></span>
-                <span class="brand-tag">Math Reader</span>
-              </span>
-            </span>
+            <span class="brand-word">Kestrel</span>
           </a>
         </div>
 
@@ -378,8 +381,8 @@
             type="button"
             id="btn-settings"
             class="icon-btn"
-            title="Manifest settings"
-            aria-label="Open manifest settings"
+            title="Reader &amp; PDF settings"
+            aria-label="Open settings"
           >
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3" />
@@ -454,6 +457,31 @@
             <button type="button" id="btn-reset-filters" class="link-btn" hidden>Reset</button>
           </div>
 
+          <div class="filter-group status-filter-group">
+            <div class="filter-label-row">
+              <span class="filter-label" id="label-filter-status">Status</span>
+              <span class="filter-label-hint" id="status-filter-hint">Multi-select</span>
+            </div>
+            <div class="status-filter-grid" role="group" aria-labelledby="label-filter-status">
+              <button type="button" class="status-filter-btn is-all is-active" data-quick-status="" aria-pressed="true" title="Show all exercises">
+                <span class="status-filter-lbl">All</span>
+                <span class="status-filter-val tabular-nums" id="progress-count-all">0</span>
+              </button>
+              <button type="button" class="status-filter-btn is-todo" data-quick-status="todo" aria-pressed="false" title="Toggle exercises to do (multi-select)">
+                <span class="status-filter-lbl">To do</span>
+                <span class="status-filter-val tabular-nums" id="progress-count-todo">0</span>
+              </button>
+              <button type="button" class="status-filter-btn is-solved" data-quick-status="solved" aria-pressed="false" title="Toggle solved exercises (multi-select)">
+                <span class="status-filter-lbl">Solved</span>
+                <span class="status-filter-val tabular-nums" id="progress-count-solved">0</span>
+              </button>
+              <button type="button" class="status-filter-btn is-none" data-quick-status="none" aria-pressed="false" title="Toggle unmarked exercises (multi-select)">
+                <span class="status-filter-lbl">None</span>
+                <span class="status-filter-val tabular-nums" id="progress-count-none">0</span>
+              </button>
+            </div>
+          </div>
+
           <div class="filter-group">
             <span class="filter-label" id="label-filter-chapter">BIOF Chapter</span>
             <div class="multi-select" id="filter-chapter-ms" data-ms="chapter">
@@ -485,55 +513,90 @@
           </div>
 
           <div class="filter-group">
-            <label for="filter-provenance" class="filter-label">Provenance</label>
-            <select id="filter-provenance" class="filter-select">
-              <option value="">All sources</option>
-              <option value="Moroccan exercises">Moroccan exercises</option>
-              <option value="SAT sample">SAT sample</option>
-              <option value="OpenDoors tasks">OpenDoors tasks</option>
-              <option value="OTHER">OTHER</option>
-              <option value="IMO shortlist">IMO shortlist</option>
-            </select>
+            <span class="filter-label" id="label-filter-provenance">Provenance</span>
+            <div class="multi-select" id="filter-provenance-ms" data-ms="provenance">
+              <button
+                type="button"
+                id="btn-filter-provenance"
+                class="filter-select multi-select-trigger"
+                aria-labelledby="label-filter-provenance filter-provenance-label"
+                aria-expanded="false"
+                aria-haspopup="true"
+                aria-controls="filter-provenance-menu"
+              >
+                <span class="multi-select-label" id="filter-provenance-label">All sources</span>
+                <svg class="multi-select-caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+              <div id="filter-provenance-menu" class="multi-select-menu" role="group" aria-label="Filter by source provenance" hidden>
+                <div class="multi-select-head">
+                  <input type="search" id="filter-provenance-search" class="multi-select-search" placeholder="Search sources…" aria-label="Search provenances" />
+                  <div class="multi-select-bulk">
+                    <button type="button" class="multi-select-bulk-btn" id="btn-ms-provenance-all" data-ms-action="all" data-ms-target="provenance">All</button>
+                    <button type="button" class="multi-select-bulk-btn" id="btn-ms-provenance-none" data-ms-action="none" data-ms-target="provenance">None</button>
+                  </div>
+                </div>
+                <div id="filter-provenance-list" class="multi-select-list"></div>
+              </div>
+            </div>
           </div>
 
           <div class="filter-group">
-            <span class="filter-label">Difficulty (AoPS scale)</span>
+            <label class="filter-label" for="filter-difficulty-min">Difficulty (AoPS scale 0–10)</label>
             <div class="filter-range-row">
-              <select id="filter-difficulty-min" class="filter-select" aria-label="Minimum AoPS difficulty">
-                <option value="">Min</option>
-                <option value="0.5">0.5</option>
-                <option value="1">1</option>
-                <option value="1.5">1.5</option>
-                <option value="2">2</option>
-                <option value="2.5">2.5</option>
-                <option value="3">3</option>
-                <option value="3.5">3.5</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-                <option value="7">7</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                <option value="10">10</option>
-              </select>
+              <input
+                type="number"
+                id="filter-difficulty-min"
+                class="filter-select filter-diff-input tabular-nums"
+                min="0"
+                max="10"
+                step="0.05"
+                inputmode="decimal"
+                list="aops-diff-datalist"
+                placeholder="Min"
+                aria-label="Minimum AoPS difficulty"
+              />
               <span class="filter-range-sep" aria-hidden="true">to</span>
-              <select id="filter-difficulty-max" class="filter-select" aria-label="Maximum AoPS difficulty">
-                <option value="">Max</option>
-                <option value="0.5">0.5</option>
-                <option value="1">1</option>
-                <option value="1.5">1.5</option>
-                <option value="2">2</option>
-                <option value="2.5">2.5</option>
-                <option value="3">3</option>
-                <option value="3.5">3.5</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-                <option value="7">7</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                <option value="10">10</option>
-              </select>
+              <input
+                type="number"
+                id="filter-difficulty-max"
+                class="filter-select filter-diff-input tabular-nums"
+                min="0"
+                max="10"
+                step="0.05"
+                inputmode="decimal"
+                list="aops-diff-datalist"
+                placeholder="Max"
+                aria-label="Maximum AoPS difficulty"
+              />
+            </div>
+            <datalist id="aops-diff-datalist">
+              <option value="0.25"></option>
+              <option value="0.50"></option>
+              <option value="0.75"></option>
+              <option value="1.00"></option>
+              <option value="1.25"></option>
+              <option value="1.50"></option>
+              <option value="1.75"></option>
+              <option value="2.00"></option>
+              <option value="2.25"></option>
+              <option value="2.50"></option>
+              <option value="3.00"></option>
+              <option value="3.50"></option>
+              <option value="4.00"></option>
+              <option value="5.00"></option>
+              <option value="6.00"></option>
+              <option value="7.00"></option>
+              <option value="8.00"></option>
+              <option value="9.00"></option>
+              <option value="10.00"></option>
+            </datalist>
+            <div class="diff-preset-grid" role="group" aria-label="AoPS difficulty tier presets">
+              <button type="button" class="diff-preset-btn" data-diff-range="0..0.99" title="Foundational (&lt; 1.00)">&lt; 1</button>
+              <button type="button" class="diff-preset-btn" data-diff-range="1..1.74" title="Standard (1.00–1.74)">1–1.74</button>
+              <button type="button" class="diff-preset-btn" data-diff-range="1.75..2.49" title="Intermediate (1.75–2.49)">1.75–2.49</button>
+              <button type="button" class="diff-preset-btn" data-diff-range="2.5..10" title="Challenging &amp; Olympiad (≥ 2.50)">2.5+</button>
             </div>
           </div>
 
@@ -568,64 +631,6 @@
           </div>
 
           <div class="filter-group">
-            <label for="filter-original-lang" class="filter-label">Source language</label>
-            <select id="filter-original-lang" class="filter-select">
-              <option value="">All languages</option>
-              <option value="en">Original in English (EN)</option>
-              <option value="fr">Original in French (FR)</option>
-              <option value="both-orig">Both extracted (EN &amp; FR)</option>
-              <option value="both-syn">Both synthetic / translated</option>
-            </select>
-          </div>
-
-          <div class="filter-group">
-            <label for="filter-authenticity" class="filter-label">Exercise authenticity</label>
-            <select id="filter-authenticity" class="filter-select">
-              <option value="">All</option>
-              <option value="directly extracted">Identical to source</option>
-              <option value="minimal change not affecting the statement">Minor wording edit</option>
-              <option value="correction of an error or typo in the statement">Typo / error fixed</option>
-              <option value="statement altered">Altered / adapted</option>
-            </select>
-          </div>
-
-          <div class="filter-group">
-            <label for="filter-stmt-en-origin" class="filter-label">English statement origin</label>
-            <select id="filter-stmt-en-origin" class="filter-select">
-              <option value="">All</option>
-              <option value="orig">Extracted (original)</option>
-              <option value="syn">Synthetic / translated</option>
-            </select>
-          </div>
-
-          <div class="filter-group">
-            <label for="filter-stmt-fr-origin" class="filter-label">French statement origin</label>
-            <select id="filter-stmt-fr-origin" class="filter-select">
-              <option value="">All</option>
-              <option value="orig">Extracted (original)</option>
-              <option value="syn">Synthetic / translated</option>
-            </select>
-          </div>
-
-          <div class="filter-group">
-            <label for="filter-sol-en-origin" class="filter-label">English answer origin</label>
-            <select id="filter-sol-en-origin" class="filter-select">
-              <option value="">All</option>
-              <option value="orig">Extracted (original)</option>
-              <option value="syn">Synthetic / written</option>
-            </select>
-          </div>
-
-          <div class="filter-group">
-            <label for="filter-sol-fr-origin" class="filter-label">French answer origin</label>
-            <select id="filter-sol-fr-origin" class="filter-select">
-              <option value="">All</option>
-              <option value="orig">Extracted (original)</option>
-              <option value="syn">Synthetic / written</option>
-            </select>
-          </div>
-
-          <div class="filter-group">
             <label for="filter-content" class="filter-label">Content</label>
             <select id="filter-content" class="filter-select">
               <option value="">All exercises</option>
@@ -635,6 +640,124 @@
               <option value="no-subq">Standalone (no sub-questions)</option>
             </select>
           </div>
+
+          <details class="filter-subdetails" id="filter-origins-details">
+            <summary class="filter-subsummary">
+              <span>Origin &amp; Authenticity</span>
+              <span class="filter-subcount tabular-nums" id="origins-active-count" hidden>0</span>
+            </summary>
+            <div class="filter-subbody">
+              <div class="filter-group">
+                <label for="filter-original-lang" class="filter-label">Source language</label>
+                <select id="filter-original-lang" class="filter-select">
+                  <option value="">All languages</option>
+                  <option value="en">Original in English (EN)</option>
+                  <option value="fr">Original in French (FR)</option>
+                  <option value="both-orig">Both extracted (EN &amp; FR)</option>
+                  <option value="both-syn">Both synthetic / translated</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label for="filter-authenticity" class="filter-label">Exercise authenticity</label>
+                <select id="filter-authenticity" class="filter-select">
+                  <option value="">All</option>
+                  <option value="directly extracted">Identical to source</option>
+                  <option value="minimal change not affecting the statement">Minor wording edit</option>
+                  <option value="correction of an error or typo in the statement">Typo / error fixed</option>
+                  <option value="statement altered">Altered / adapted</option>
+                </select>
+              </div>
+
+              <div class="filter-row-2">
+                <div class="filter-group">
+                  <label for="filter-stmt-en-origin" class="filter-label">Stmt EN</label>
+                  <select id="filter-stmt-en-origin" class="filter-select">
+                    <option value="">All</option>
+                    <option value="orig">Extracted</option>
+                    <option value="syn">Synthetic</option>
+                  </select>
+                </div>
+
+                <div class="filter-group">
+                  <label for="filter-stmt-fr-origin" class="filter-label">Stmt FR</label>
+                  <select id="filter-stmt-fr-origin" class="filter-select">
+                    <option value="">All</option>
+                    <option value="orig">Extracted</option>
+                    <option value="syn">Synthetic</option>
+                  </select>
+                </div>
+
+                <div class="filter-group">
+                  <label for="filter-sol-en-origin" class="filter-label">Ans EN</label>
+                  <select id="filter-sol-en-origin" class="filter-select">
+                    <option value="">All</option>
+                    <option value="orig">Extracted</option>
+                    <option value="syn">Synthetic</option>
+                  </select>
+                </div>
+
+                <div class="filter-group">
+                  <label for="filter-sol-fr-origin" class="filter-label">Ans FR</label>
+                  <select id="filter-sol-fr-origin" class="filter-select">
+                    <option value="">All</option>
+                    <option value="orig">Extracted</option>
+                    <option value="syn">Synthetic</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <section class="sidebar-section" aria-labelledby="heading-progress">
+          <div class="section-row">
+            <h2 id="heading-progress" class="sidebar-heading">Progress</h2>
+            <span id="progress-file-label" class="mono-quiet" title="JSON file storing exercise statuses">progress.json</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <span id="progress-bar-solved" class="progress-fill-solved"></span>
+            <span id="progress-bar-todo" class="progress-fill-todo"></span>
+          </div>
+          <button type="button" id="btn-open-activity-sidebar" class="goal-mini-card" title="Open calendar, daily goal, and GitHub-style activity graph">
+            <div class="goal-mini-head">
+              <span class="goal-mini-title">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <span id="sidebar-goal-label">Daily goal</span>
+              </span>
+              <span id="sidebar-goal-badge" class="goal-mini-badge tabular-nums">0 / 3</span>
+            </div>
+            <div class="goal-mini-track" aria-hidden="true">
+              <span id="sidebar-goal-fill" class="goal-mini-fill"></span>
+            </div>
+            <div class="goal-mini-foot">
+              <span id="sidebar-streak-text" class="tabular-nums">0d streak</span>
+              <span class="goal-mini-link">Calendar &amp; graph →</span>
+            </div>
+          </button>
+          <div class="progress-actions-grid">
+            <button type="button" id="btn-progress-link" class="progress-action-btn" title="Link a local progress.json file for automatic direct saving">
+              Link JSON
+            </button>
+            <button type="button" id="btn-progress-import" class="progress-action-btn" title="Import statuses from a JSON file">
+              Import
+            </button>
+            <button type="button" id="btn-progress-export" class="progress-action-btn" title="Download progress.json with exercise IDs and statuses">
+              Export JSON
+            </button>
+            <button type="button" id="btn-progress-clear" class="progress-action-btn is-danger" title="Reset all exercise statuses to none">
+              Clear
+            </button>
+          </div>
+          <input type="file" id="progress-file-input" accept=".json,application/json" hidden />
+          <p id="progress-link-note" class="help-text progress-link-note">
+            Saved locally. Link <code>progress.json</code> to auto-write directly to disk.
+          </p>
         </section>
 
         <section class="sidebar-section" aria-labelledby="heading-files">
@@ -667,14 +790,14 @@
           <div id="reader-palette-row" class="filter-group reader-palette-row" hidden>
             <label for="reader-palette-select" class="filter-label">Paper palette</label>
             <select id="reader-palette-select" class="filter-select" aria-label="Select paper palette for reader mode">
-              <option value="classic">Classic</option>
-              <option value="ivory">Ivory</option>
-              <option value="sepia">Sepia</option>
-              <option value="sand">Sand</option>
-              <option value="sage">Sage</option>
-              <option value="chalk">Chalkboard</option>
-              <option value="oxford">Oxford</option>
-              <option value="nord">Nord</option>
+              <option value="classic">Archival Press (White)</option>
+              <option value="print-classic">Monochrome Print (B&amp;W)</option>
+              <option value="cotton">Cotton Rag (Natural)</option>
+              <option value="mineral">Mineral Slate (Steel Blue)</option>
+              <option value="linen">Botanical Linen (Pine)</option>
+              <option value="vellum">Library Vellum (Parchment)</option>
+              <option value="blueprint">Drafting Sheet (Blueprint)</option>
+              <option value="obsidian">Night Folio (Carbon Dark)</option>
             </select>
           </div>
 
@@ -719,10 +842,10 @@
                   <span>Ignore brightness on figures</span>
                 </label>
               </div>
-              <div class="comfort-presets">
-                <button type="button" class="copy-mini" data-comfort-preset="soft">Soft</button>
-                <button type="button" class="copy-mini" data-comfort-preset="night">Night</button>
-                <button type="button" class="copy-mini" data-comfort-preset="reset">Reset</button>
+              <div class="comfort-presets" role="group" aria-label="Comfort presets">
+                <button type="button" class="comfort-preset-btn" data-comfort-preset="soft">Soft</button>
+                <button type="button" class="comfort-preset-btn" data-comfort-preset="night">Night</button>
+                <button type="button" class="comfort-preset-btn" data-comfort-preset="reset">Reset</button>
               </div>
             </div>
           </details>
@@ -731,44 +854,90 @@
             Uncheck translations to keep only the directly extracted source text for each exercise.
           </p>
         </section>
-
-        <section class="sidebar-section sidebar-help" aria-labelledby="heading-help">
-          <h2 id="heading-help" class="sidebar-heading">Local launch</h2>
-          <p class="help-text">
-            List your JSON filenames in <code>manifest.json</code> and open this folder via:
-          </p>
-          <div class="server-cmd-box">
-            <code>python -m http.server 8000</code>
-            <button type="button" class="copy-mini" data-copy-text="python -m http.server 8000" title="Copy command" aria-label="Copy python -m http.server 8000">
-              Copy
-            </button>
-          </div>
-          <p class="help-text help-shortcuts">
-            Shortcuts: <kbd>/</kbd> search · <kbd>j</kbd>/<kbd>k</kbd> navigate · <kbd>s</kbd> solution
-          </p>
-        </section>
       </aside>
 
       <main id="main-content" class="main-content">
         <section class="page-intro" aria-label="Library overview">
-          <h1 class="page-title">Bilingual Math Exercises</h1>
-          <p id="page-subtitle" class="page-subtitle">
-            Manifest-indexed bilingual mathematics exercise collections.
-          </p>
+          <div class="page-intro-head">
+            <div class="page-intro-copy">
+              <h1 class="page-title">Bilingual Math Exercises</h1>
+              <p id="page-subtitle" class="page-subtitle">
+                Local workbench for manifest-indexed JSON collections and theorem references.
+              </p>
+            </div>
+            <div class="intro-mascot kestrel-host kestrel-perched" aria-hidden="true">
+              <svg class="kestrel-svg" viewBox="0 0 48 36" width="52" height="39" fill="none">
+                <line x1="4" y1="31.5" x2="44" y2="31.5" stroke="var(--border-strong)" stroke-width="1.2" stroke-linecap="round" />
+                <g class="kestrel-body">
+                  <path class="kestrel-silhouette" d="M11 30.5 L20 13.5 C21.8 10.2 25.5 9.2 29 10.4 L37 13.4 L30.4 16 C30 24.1 24.4 30.5 16.4 30.5 Z" fill="var(--text)" />
+                  <path class="kestrel-wing" d="M14.4 27.8 L24.4 17.2 C26.4 19.6 26.5 22.9 24.2 25.5 C21.8 28.1 18 29 14.4 27.8 Z" fill="var(--accent)" />
+                  <circle class="kestrel-eye" cx="28.1" cy="13.5" r="1.45" fill="var(--bg)" />
+                </g>
+              </svg>
+            </div>
+          </div>
         </section>
 
         <section class="toolbar" aria-label="Search and display">
-          <div class="search-field">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
-              type="search"
-              id="search-input"
-              placeholder="Search by ID, statement, solution, chapter…"
-              aria-label="Search exercises"
-            />
+          <div class="search-wrap" id="search-wrap">
+            <div class="search-field">
+              <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="text"
+                id="search-input"
+                placeholder="Search math, theorems, ID, chap:, src:, diff:>=2…"
+                aria-label="Search exercises"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <kbd class="search-kbd-hint" id="search-kbd-hint" aria-hidden="true">/</kbd>
+              <button
+                type="button"
+                id="btn-clear-search"
+                class="search-clear-btn"
+                title="Clear search (Esc)"
+                aria-label="Clear search"
+                hidden
+              >
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="btn-search-tips"
+                class="search-tips-btn"
+                title="Search operators & shortcuts"
+                aria-label="Search syntax help"
+                aria-expanded="false"
+                aria-controls="search-tips-popover"
+              >
+                ?
+              </button>
+            </div>
+
+            <div id="search-tips-popover" class="search-tips-popover" role="dialog" aria-label="Search syntax" hidden>
+              <div class="search-tips-head">
+                <span class="search-tips-title">Smart Mathematical Search</span>
+                <span class="search-tips-sub">Accents &amp; LaTeX commands normalized automatically</span>
+              </div>
+              <div class="search-tips-grid">
+                <button type="button" class="search-tip-chip" data-search-sample='"mean value"'><code>"phrase"</code><span>Exact match</span></button>
+                <button type="button" class="search-tip-chip" data-search-sample="sin | cos"><code>a | b</code><span>Either term</span></button>
+                <button type="button" class="search-tip-chip" data-search-sample="-imo"><code>-term</code><span>Exclude</span></button>
+                <button type="button" class="search-tip-chip" data-search-sample="src:maroc"><code>src:</code><span>Provenance</span></button>
+                <button type="button" class="search-tip-chip" data-search-sample="diff:>=1.75"><code>diff:&gt;=1.75</code><span>AoPS rating</span></button>
+                <button type="button" class="search-tip-chip" data-search-sample="th:cauchy"><code>th:</code><span>Theorem</span></button>
+                <button type="button" class="search-tip-chip" data-search-sample="chap:logarithm"><code>chap:</code><span>Chapter</span></button>
+                <button type="button" class="search-tip-chip" data-search-sample="has:fig"><code>has:fig</code><span>With figure</span></button>
+                <button type="button" class="search-tip-chip" data-search-sample="status:solved"><code>status:solved</code><span>Solved</span></button>
+                <button type="button" class="search-tip-chip" data-search-sample="status:todo"><code>status:todo</code><span>To do</span></button>
+              </div>
+            </div>
           </div>
 
           <div class="toolbar-controls">
@@ -796,30 +965,111 @@
               <span>PDF style</span>
             </button>
 
+            <div class="toolbar-export-wrap" id="toolbar-export-wrap">
+              <button
+                type="button"
+                id="btn-toolbar-export"
+                class="btn btn-secondary btn-compact toolbar-export-btn"
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-controls="toolbar-export-menu"
+                title="Export filtered exercises as PDF, HTML, or JSON"
+              >
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Export</span>
+                <svg class="export-caret" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+              <div id="toolbar-export-menu" class="toolbar-export-menu" role="menu" aria-label="Export format" hidden>
+                <div class="toolbar-menu-header">
+                  <span class="toolbar-menu-title">Export active view</span>
+                </div>
+                <button type="button" id="btn-toolbar-export-pdf" class="toolbar-export-item" role="menuitem">
+                  <span class="export-fmt-badge is-pdf">PDF</span>
+                  <span class="export-item-text">
+                    <span class="export-item-title">Export PDF</span>
+                    <span class="export-item-sub">Preview PDF sheet &amp; download (.pdf)</span>
+                  </span>
+                </button>
+                <button type="button" id="btn-toolbar-export-html" class="toolbar-export-item" role="menuitem">
+                  <span class="export-fmt-badge is-html">HTML</span>
+                  <span class="export-item-text">
+                    <span class="export-item-title">Export HTML</span>
+                    <span class="export-item-sub">Preview styled web sheet (.html)</span>
+                  </span>
+                </button>
+                <button type="button" id="btn-toolbar-export-json" class="toolbar-export-item" role="menuitem">
+                  <span class="export-fmt-badge is-json">JSON</span>
+                  <span class="export-item-text">
+                    <span class="export-item-title">Filtered JSON</span>
+                    <span class="export-item-sub">Structured dataset (.json)</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
             <button
               type="button"
-              id="btn-pdf-mode"
+              id="btn-open-library"
               class="btn btn-secondary btn-compact"
-              title="Open fullscreen printable PDF mathematical reader mode"
+              title="Upload exercises JSON, compare &amp; merge theorems, manage local files"
             >
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="16" y1="13" x2="8" y2="13" />
-                <line x1="16" y1="17" x2="8" y2="17" />
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
               </svg>
-              <span>PDF Mode</span>
+              <span>Files</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-open-activity"
+              class="btn btn-secondary btn-compact"
+              title="Open activity calendar, daily goal calculator, and contribution graph"
+            >
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="1" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <span>Activity</span>
             </button>
           </div>
         </section>
 
         <div id="load-progress" class="load-progress" hidden aria-live="polite">
+          <svg class="kestrel-svg kestrel-soar" viewBox="0 0 36 28" width="24" height="19" fill="none" aria-hidden="true">
+            <g class="kestrel-body">
+              <path class="kestrel-silhouette" d="M4 22.5 L12.5 8.5 C14.2 5.9 17.6 5.2 20.6 6.4 L28 9.2 L22 11.4 C21.4 17.8 16.4 22.5 9.2 22.5 Z" fill="currentColor" />
+              <path class="kestrel-wing" d="M7 20.2 L16.2 11.2 C18 13.4 18 16.3 15.8 18.6 C13.5 20.9 10 21.5 7 20.2 Z" fill="var(--accent)" />
+            </g>
+          </svg>
           <span id="load-progress-text">Loading manifest.json…</span>
         </div>
 
         <div id="results-bar" class="results-bar" aria-live="polite">
-          <span id="results-count" class="tabular-nums">0 exercises</span>
+          <div class="results-left">
+            <span id="results-count" class="tabular-nums">0 exercises</span>
+            <span id="results-range" class="results-range tabular-nums" hidden></span>
+          </div>
           <div class="results-right">
+            <label class="results-size-label" for="results-page-size">
+              <span>Per page</span>
+              <select id="results-page-size" class="results-size-select tabular-nums" aria-label="Exercises per page">
+                <option value="10">10</option>
+                <option value="20" selected>20</option>
+                <option value="30">30</option>
+                <option value="50">50</option>
+                <option value="all">All</option>
+              </select>
+            </label>
             <span id="latex-mode-note" class="results-note"></span>
           </div>
         </div>
@@ -830,11 +1080,21 @@
         <section id="exercises-list" class="exercises-list" aria-label="Exercise list"></section>
 
         <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-mascot kestrel-host kestrel-scan" aria-hidden="true">
+            <svg class="kestrel-svg" viewBox="0 0 48 36" width="52" height="39" fill="none">
+              <line x1="6" y1="31.5" x2="42" y2="31.5" stroke="var(--border-strong)" stroke-width="1.2" stroke-linecap="round" />
+              <g class="kestrel-body">
+                <path class="kestrel-silhouette" d="M11 30.5 L20 13.5 C21.8 10.2 25.5 9.2 29 10.4 L37 13.4 L30.4 16 C30 24.1 24.4 30.5 16.4 30.5 Z" fill="var(--text)" />
+                <path class="kestrel-wing" d="M14.4 27.8 L24.4 17.2 C26.4 19.6 26.5 22.9 24.2 25.5 C21.8 28.1 18 29 14.4 27.8 Z" fill="var(--accent)" />
+                <circle class="kestrel-eye" cx="28.1" cy="13.5" r="1.45" fill="var(--surface)" />
+              </g>
+            </svg>
+          </div>
           <h2 id="empty-title" class="empty-title">No exercises loaded</h2>
           <p id="empty-description" class="empty-description"></p>
           <div id="empty-command" class="empty-command" hidden>
-            <code>python -m http.server 8000</code>
-            <button type="button" class="btn btn-secondary btn-compact" data-copy-text="python -m http.server 8000">
+            <code>node server.mjs</code>
+            <button type="button" class="btn btn-secondary btn-compact" data-copy-text="node server.mjs">
               Copy command
             </button>
           </div>
@@ -845,16 +1105,57 @@
         </div>
 
         <nav id="pagination" class="pagination" hidden aria-label="Exercise pagination">
-          <button type="button" id="btn-prev-page" class="btn btn-secondary btn-compact">Previous</button>
-          <span id="page-indicator" class="page-indicator tabular-nums">Page 1 / 1</span>
-          <button type="button" id="btn-next-page" class="btn btn-secondary btn-compact">Next</button>
+          <div class="pagination-summary tabular-nums" id="pagination-summary">1–20 / 60</div>
+
+          <div class="pagination-controls">
+            <button type="button" id="btn-first-page" class="page-btn page-btn-nav" title="First page" aria-label="First page">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="11 17 6 12 11 7" />
+                <polyline points="18 17 13 12 18 7" />
+              </svg>
+            </button>
+            <button type="button" id="btn-prev-page" class="page-btn page-btn-nav" title="Previous page" aria-label="Previous page">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+              <span class="page-btn-text">Prev</span>
+            </button>
+            <div id="pagination-pages" class="pagination-pages" role="group" aria-label="Page numbers"></div>
+            <button type="button" id="btn-next-page" class="page-btn page-btn-nav" title="Next page" aria-label="Next page">
+              <span class="page-btn-text">Next</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+            <button type="button" id="btn-last-page" class="page-btn page-btn-nav" title="Last page" aria-label="Last page">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="13 17 18 12 13 7" />
+                <polyline points="6 17 11 12 6 7" />
+              </svg>
+            </button>
+          </div>
+
+          <form id="pagination-jump-form" class="pagination-jump" autocomplete="off">
+            <label for="pagination-jump-input" class="pagination-jump-label">Page</label>
+            <input
+              type="number"
+              id="pagination-jump-input"
+              class="pagination-jump-input tabular-nums"
+              min="1"
+              step="1"
+              inputmode="numeric"
+              aria-label="Go to page number"
+            />
+            <span id="pagination-jump-max" class="pagination-jump-max tabular-nums">/ 1</span>
+            <button type="submit" class="page-btn page-btn-go">Go</button>
+          </form>
         </nav>
 
         <footer class="footer">
           <p>
-            Axiom — Bilingual Mathematics Exercise Reader.
+            Kestrel — Local Bilingual Math Workbench.
             <span class="sep" aria-hidden="true">·</span>
-            Pure HTML5, CSS &amp; vanilla JavaScript.
+            Lightweight local Node.js file server.
           </p>
         </footer>
       </main>
@@ -863,7 +1164,7 @@
     <dialog id="settings-dialog" class="modal-dialog" aria-labelledby="settings-title">
       <form method="dialog" id="settings-form" class="modal-card">
         <div class="modal-header">
-          <h2 id="settings-title" class="modal-title">Manifest settings</h2>
+          <h2 id="settings-title" class="modal-title">Settings</h2>
           <button type="button" class="icon-btn" data-close-dialog="settings-dialog" aria-label="Close">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18" />
@@ -885,16 +1186,453 @@
               Enable LaTeX rendering via KaTeX
             </label>
           </div>
+
+          <div class="form-field">
+            <div class="form-checkbox-row">
+              <input type="checkbox" id="setting-print-classic" />
+              <label for="setting-print-classic" class="form-label-inline">
+                Print Classic mode (adapt colors for paper printing)
+              </label>
+            </div>
+            <p class="form-hint">Applies pure white paper, deep black ink, and high-contrast monochrome accents across reading view and PDF export.</p>
+          </div>
         </div>
 
         <div class="modal-footer">
           <button type="button" id="btn-settings-defaults" class="link-btn">Restore defaults</button>
           <div class="modal-footer-right">
             <button type="button" class="btn btn-secondary" data-close-dialog="settings-dialog">Cancel</button>
-            <button type="submit" class="btn btn-primary">Apply &amp; reload</button>
+            <button type="submit" class="btn btn-primary">Apply</button>
           </div>
         </div>
       </form>
+    </dialog>
+
+    <dialog id="activity-dialog" class="modal-dialog activity-dialog" aria-labelledby="activity-title">
+      <div class="modal-card activity-card">
+        <div class="modal-header">
+          <div class="activity-header-main">
+            <div class="activity-title-row">
+              <span id="activity-mascot" class="kestrel-host kestrel-perched" aria-hidden="true">
+                <svg class="kestrel-svg" viewBox="0 0 36 36" width="28" height="28" fill="none">
+                  <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="5" fill="var(--brand-bg)" stroke="var(--brand-border)" stroke-width="1.25" />
+                  <g class="kestrel-body">
+                    <path class="kestrel-silhouette" d="M7.5 26.5 L15.2 12.2 C16.6 9.8 19.6 9.1 22.4 10.1 L28.8 12.6 L23.5 14.8 C23.1 21.4 18.6 26.5 12 26.5 Z" fill="var(--brand-ink)" />
+                    <path class="kestrel-wing" d="M10.2 24.4 L18.4 15.6 C20 17.5 20.1 20.2 18.2 22.4 C16.2 24.6 13.1 25.3 10.2 24.4 Z" fill="var(--accent)" />
+                    <circle class="kestrel-eye" cx="21.6" cy="12.6" r="1.25" fill="var(--brand-bg)" />
+                  </g>
+                </svg>
+              </span>
+              <h2 id="activity-title" class="modal-title">Activity &amp; Daily Goal</h2>
+            </div>
+            <p id="activity-subtitle" class="activity-subtitle">Solve timestamps, streaks, yearly calendar &amp; pace calculator</p>
+          </div>
+          <button type="button" class="icon-btn" data-close-dialog="activity-dialog" aria-label="Close activity panel">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="activity-body">
+          <section class="activity-top-strip" aria-label="Daily goal and statistics">
+            <div class="activity-goal-box">
+              <div class="activity-goal-top">
+                <span class="activity-goal-kicker" id="activity-goal-kicker">Daily goal</span>
+                <div class="activity-goal-stepper" role="group" aria-label="Adjust daily goal">
+                  <button type="button" id="btn-goal-dec" class="goal-step-btn" aria-label="Decrease daily goal">−</button>
+                  <input type="number" id="activity-goal-input" class="goal-num-input tabular-nums" min="1" max="50" step="1" value="3" aria-label="Exercises per day goal" />
+                  <button type="button" id="btn-goal-inc" class="goal-step-btn" aria-label="Increase daily goal">+</button>
+                </div>
+              </div>
+              <div class="activity-goal-progress-row">
+                <strong id="activity-today-progress" class="tabular-nums">0 / 3</strong>
+                <span id="activity-today-status" class="activity-today-status">3 remaining today</span>
+              </div>
+              <div class="activity-goal-track" aria-hidden="true">
+                <span id="activity-goal-bar" class="activity-goal-bar"></span>
+              </div>
+            </div>
+
+            <div class="activity-kpi-grid">
+              <div class="activity-kpi">
+                <span class="activity-kpi-val tabular-nums" id="kpi-current-streak">0d</span>
+                <span class="activity-kpi-lbl" id="kpi-current-streak-lbl">Current streak</span>
+              </div>
+              <div class="activity-kpi">
+                <span class="activity-kpi-val tabular-nums" id="kpi-best-streak">0d</span>
+                <span class="activity-kpi-lbl" id="kpi-best-streak-lbl">Best streak</span>
+              </div>
+              <div class="activity-kpi">
+                <span class="activity-kpi-val tabular-nums" id="kpi-total-solved">0</span>
+                <span class="activity-kpi-lbl" id="kpi-total-solved-lbl">Total solved</span>
+              </div>
+              <div class="activity-kpi">
+                <span class="activity-kpi-val tabular-nums" id="kpi-active-days">0</span>
+                <span class="activity-kpi-lbl" id="kpi-active-days-lbl">Active days</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="goal-calc-panel" aria-labelledby="goal-calc-title">
+            <div class="goal-calc-head">
+              <div>
+                <h3 id="goal-calc-title" class="activity-section-title">Daily Goal Calculator</h3>
+                <p id="goal-calc-sub" class="activity-section-meta">Plan your daily pace from selected exercises and target duration</p>
+              </div>
+              <button type="button" id="btn-goal-calc-apply" class="btn btn-primary btn-compact">Apply goal</button>
+            </div>
+            <div class="goal-calc-grid">
+              <label class="goal-calc-field">
+                <span id="goal-calc-scope-lbl">Exercises</span>
+                <select id="goal-calc-scope" class="ep-select">
+                  <option value="filtered">Filtered selection</option>
+                  <option value="unsolved">Unsolved in selection</option>
+                  <option value="todo">Marked To do</option>
+                  <option value="custom">Custom count</option>
+                </select>
+              </label>
+              <label class="goal-calc-field" id="goal-calc-count-wrap">
+                <span id="goal-calc-count-lbl">Count</span>
+                <input type="number" id="goal-calc-count" class="goal-calc-input tabular-nums" min="1" max="5000" step="1" value="20" />
+              </label>
+              <label class="goal-calc-field">
+                <span id="goal-calc-duration-lbl">Duration</span>
+                <div class="goal-calc-inline">
+                  <input type="number" id="goal-calc-duration" class="goal-calc-input tabular-nums" min="1" max="3650" step="1" value="14" />
+                  <select id="goal-calc-unit" class="ep-select">
+                    <option value="days">days</option>
+                    <option value="weeks">weeks</option>
+                    <option value="months">months</option>
+                  </select>
+                </div>
+              </label>
+              <label class="goal-calc-field">
+                <span id="goal-calc-dayswk-lbl">Study days / wk</span>
+                <select id="goal-calc-dayswk" class="ep-select tabular-nums">
+                  <option value="7">7 days</option>
+                  <option value="6">6 days</option>
+                  <option value="5" selected>5 days</option>
+                  <option value="4">4 days</option>
+                  <option value="3">3 days</option>
+                </select>
+              </label>
+              <label class="goal-calc-field">
+                <span id="goal-calc-deadline-lbl">Or target date</span>
+                <input type="date" id="goal-calc-deadline" class="goal-calc-input tabular-nums" />
+              </label>
+            </div>
+            <div class="goal-calc-result" id="goal-calc-result">
+              <div class="goal-calc-metric">
+                <span class="goal-calc-metric-lbl" id="goal-calc-rec-lbl">Recommended</span>
+                <strong id="goal-calc-rec-val" class="goal-calc-rec tabular-nums">2 ex./day</strong>
+              </div>
+              <div class="goal-calc-meta-row tabular-nums" id="goal-calc-breakdown">
+                <span id="goal-calc-exact">1.43 ex./study day</span>
+                <span aria-hidden="true">·</span>
+                <span id="goal-calc-study-days">10 study days</span>
+                <span aria-hidden="true">·</span>
+                <span id="goal-calc-finish">Finish: —</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="activity-heatmap-section" aria-labelledby="heading-heatmap">
+            <div class="activity-section-head">
+              <div class="activity-section-title-wrap">
+                <h3 id="heading-heatmap" class="activity-section-title">Contribution graph</h3>
+                <span id="heatmap-summary" class="activity-section-meta tabular-nums">0 solved</span>
+              </div>
+              <div class="heatmap-head-controls">
+                <div id="heatmap-year-pills" class="heatmap-year-pills" role="group" aria-label="Contribution graph year"></div>
+                <div class="heatmap-legend" aria-hidden="true">
+                  <span id="heatmap-legend-less">Less</span>
+                  <span class="hm-swatch lv-0"></span>
+                  <span class="hm-swatch lv-1"></span>
+                  <span class="hm-swatch lv-2"></span>
+                  <span class="hm-swatch lv-3"></span>
+                  <span class="hm-swatch lv-4"></span>
+                  <span id="heatmap-legend-more">More</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="heatmap-scroll-wrap" id="heatmap-scroll-wrap">
+              <div class="heatmap-matrix-outer">
+                <div id="activity-heatmap-months" class="heatmap-months" aria-hidden="true"></div>
+                <div class="heatmap-matrix-row">
+                  <div class="heatmap-weekdays" aria-hidden="true">
+                    <span></span>
+                    <span id="hm-wd-mon">Mon</span>
+                    <span></span>
+                    <span id="hm-wd-wed">Wed</span>
+                    <span></span>
+                    <span id="hm-wd-fri">Fri</span>
+                    <span></span>
+                  </div>
+                  <div id="activity-heatmap-grid" class="heatmap-grid" role="grid" aria-label="Daily solved exercises contribution heatmap"></div>
+                </div>
+              </div>
+            </div>
+            <div id="activity-heatmap-tooltip" class="heatmap-tooltip" hidden></div>
+          </section>
+
+          <section class="activity-bottom-grid" aria-label="Calendar and daily log">
+            <div class="activity-cal-card">
+              <div class="cal-header">
+                <div class="cal-selectors">
+                  <select id="cal-month-select" class="ep-select" aria-label="Select month"></select>
+                  <select id="cal-year-select" class="ep-select tabular-nums" aria-label="Select year"></select>
+                </div>
+                <div class="cal-nav-group">
+                  <div class="ep-segmented" role="group" aria-label="Calendar view mode">
+                    <button type="button" id="btn-cal-view-month" class="ep-seg-btn is-active" data-cal-view="month" aria-pressed="true">Month</button>
+                    <button type="button" id="btn-cal-view-year" class="ep-seg-btn" data-cal-view="year" aria-pressed="false">Year</button>
+                  </div>
+                  <button type="button" id="btn-cal-prev" class="cal-nav-btn" aria-label="Previous period" title="Previous">‹</button>
+                  <button type="button" id="btn-cal-today" class="cal-today-btn">Today</button>
+                  <button type="button" id="btn-cal-next" class="cal-nav-btn" aria-label="Next period" title="Next">›</button>
+                </div>
+              </div>
+              <h3 id="cal-month-label" class="cal-month-title">December 2026</h3>
+              <div id="cal-month-view">
+                <div id="cal-weekdays" class="cal-weekdays" aria-hidden="true"></div>
+                <div id="cal-grid" class="cal-grid" role="grid" aria-label="Monthly solve calendar"></div>
+              </div>
+              <div id="cal-year-view" class="cal-year-grid" hidden aria-label="Full year overview"></div>
+            </div>
+
+            <div class="activity-log-card">
+              <div class="day-log-head">
+                <div>
+                  <h3 id="day-log-title" class="day-log-title">Today</h3>
+                  <p id="day-log-sub" class="day-log-sub tabular-nums">0 solved · Goal: 3</p>
+                </div>
+                <span id="day-log-badge" class="day-log-badge is-empty">0 / 3</span>
+              </div>
+              <ul id="day-log-list" class="day-log-list"></ul>
+              <p id="day-log-empty" class="day-log-empty">No exercises solved on this date yet.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="library-dialog" class="modal-dialog library-dialog" aria-labelledby="library-title">
+      <div class="modal-card library-card">
+        <div class="modal-header">
+          <div class="activity-header-main">
+            <h2 id="library-title" class="modal-title">Local Files &amp; Theorem Merge</h2>
+            <p class="activity-subtitle" id="library-subtitle">Upload generated exercise JSON files and merge theorems without losing existing entries</p>
+          </div>
+          <button type="button" class="icon-btn" data-close-dialog="library-dialog" aria-label="Close files dialog">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="library-tabs" role="tablist" aria-label="Library management tabs">
+          <button type="button" role="tab" id="tab-lib-exercises" class="lib-tab is-active" data-lib-tab="exercises" aria-selected="true" aria-controls="panel-lib-exercises">Upload Exercises JSON</button>
+          <button type="button" role="tab" id="tab-lib-theorems" class="lib-tab" data-lib-tab="theorems" aria-selected="false" aria-controls="panel-lib-theorems">Compare &amp; Merge Theorems</button>
+          <button type="button" role="tab" id="tab-lib-manage" class="lib-tab" data-lib-tab="manage" aria-selected="false" aria-controls="panel-lib-manage">Files on Disk</button>
+        </div>
+
+        <div class="library-body">
+          <div id="lib-server-warning" class="lib-notice is-warn" hidden>
+            Local Node server API not reachable. Start with <code>node server.mjs</code> to save files directly to disk.
+          </div>
+
+          <section id="panel-lib-exercises" role="tabpanel" aria-labelledby="tab-lib-exercises" class="lib-panel">
+            <label class="lib-dropzone" id="lib-ex-dropzone" for="lib-ex-file-input">
+              <input type="file" id="lib-ex-file-input" accept=".json,application/json" hidden />
+              <strong>Choose or drop a generated exercises JSON file</strong>
+              <span>Saved straight to <code>public/</code> and registered in <code>manifest.json</code></span>
+            </label>
+
+            <div id="lib-ex-meta" class="lib-form-grid" hidden>
+              <label class="form-field">
+                <span class="form-label">Filename</span>
+                <input type="text" id="lib-ex-filename" class="form-input mono-input" placeholder="new_exercises.json" />
+              </label>
+              <label class="form-field">
+                <span class="form-label">Display title</span>
+                <input type="text" id="lib-ex-title" class="form-input" placeholder="Generated Set — Analysis" />
+              </label>
+              <label class="form-checkbox-row lib-span-2">
+                <input type="checkbox" id="lib-ex-overwrite" />
+                <span class="form-label-inline">Overwrite if a file with this name already exists</span>
+              </label>
+              <div id="lib-ex-summary" class="lib-summary-box lib-span-2"></div>
+              <div class="lib-actions lib-span-2">
+                <button type="button" id="btn-lib-ex-save" class="btn btn-primary">Save to library</button>
+              </div>
+            </div>
+            <div id="lib-ex-feedback" class="lib-notice" hidden></div>
+          </section>
+
+          <section id="panel-lib-theorems" role="tabpanel" aria-labelledby="tab-lib-theorems" class="lib-panel" hidden>
+            <label class="lib-dropzone" id="lib-th-dropzone" for="lib-th-file-input">
+              <input type="file" id="lib-th-file-input" accept=".json,application/json" hidden />
+              <strong>Choose or drop a generated theorems JSON file</strong>
+              <span>Compared against existing <code>theorems.json</code> — existing entries are always preserved untouched</span>
+            </label>
+
+            <div id="lib-th-report" hidden>
+              <div id="lib-th-stats" class="lib-stats-strip"></div>
+              <div id="lib-th-lists" class="lib-diff-lists"></div>
+              <div class="lib-actions">
+                <button type="button" id="btn-lib-th-apply" class="btn btn-primary">Merge selected new theorems</button>
+              </div>
+            </div>
+            <div id="lib-th-feedback" class="lib-notice" hidden></div>
+          </section>
+
+          <section id="panel-lib-manage" role="tabpanel" aria-labelledby="tab-lib-manage" class="lib-panel" hidden>
+            <div class="lib-manage-head">
+              <span id="lib-manage-meta" class="activity-section-meta tabular-nums">Loading files…</span>
+              <button type="button" id="btn-lib-refresh" class="btn btn-secondary btn-compact">Refresh</button>
+            </div>
+            <div id="lib-files-table" class="lib-files-list"></div>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="export-preview-dialog" class="modal-dialog export-preview-dialog" aria-labelledby="export-preview-title">
+      <div class="modal-card export-preview-card">
+        <div class="modal-header export-preview-header">
+          <div class="export-preview-title-block">
+            <div class="export-preview-title-row">
+              <span id="export-preview-fmt-badge" class="export-fmt-badge is-pdf">PDF</span>
+              <h2 id="export-preview-title" class="modal-title">PDF Export Preview</h2>
+            </div>
+            <p id="export-preview-meta" class="export-preview-meta tabular-nums">0 exercises · A4 · Standard · Print Classic</p>
+          </div>
+          <div class="export-preview-header-actions">
+            <button type="button" id="btn-export-preview-print" class="btn btn-secondary btn-compact" title="Print preview (Ctrl+P)">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9" />
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <rect x="6" y="14" width="12" height="8" />
+              </svg>
+              <span>Print</span>
+            </button>
+            <button type="button" id="btn-export-preview-download" class="btn btn-primary btn-compact">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span id="export-preview-download-label">Download PDF (.pdf)</span>
+            </button>
+            <button type="button" class="icon-btn" data-close-dialog="export-preview-dialog" aria-label="Close preview">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="export-preview-controls-pdf" class="export-preview-controls">
+          <div class="ep-ctrl-group">
+            <span class="ep-ctrl-label">Language</span>
+            <div class="ep-segmented" role="group" aria-label="Preview language">
+              <button type="button" class="ep-seg-btn" data-ep-lang="en" aria-pressed="false">EN</button>
+              <button type="button" class="ep-seg-btn" data-ep-lang="both" aria-pressed="false">EN | FR</button>
+              <button type="button" class="ep-seg-btn" data-ep-lang="fr" aria-pressed="false">FR</button>
+            </div>
+          </div>
+
+          <div class="ep-ctrl-group">
+            <span class="ep-ctrl-label">Layout</span>
+            <div class="ep-segmented" role="group" aria-label="PDF column layout">
+              <button type="button" class="ep-seg-btn" data-ep-col="1" aria-pressed="false">1 col</button>
+              <button type="button" class="ep-seg-btn" data-ep-col="2" aria-pressed="false">2 col</button>
+            </div>
+          </div>
+
+          <div class="ep-ctrl-group">
+            <span class="ep-ctrl-label">Paper</span>
+            <div class="ep-segmented" role="group" aria-label="Paper size">
+              <button type="button" class="ep-seg-btn" data-ep-size="a4" aria-pressed="false">A4</button>
+              <button type="button" class="ep-seg-btn" data-ep-size="letter" aria-pressed="false">Letter</button>
+            </div>
+          </div>
+
+          <div class="ep-ctrl-group">
+            <span class="ep-ctrl-label">Margins</span>
+            <div class="ep-segmented" role="group" aria-label="Page margins">
+              <button type="button" class="ep-seg-btn" data-ep-margin="compact" aria-pressed="false">Compact</button>
+              <button type="button" class="ep-seg-btn" data-ep-margin="standard" aria-pressed="false">Standard</button>
+              <button type="button" class="ep-seg-btn" data-ep-margin="wide" aria-pressed="false">Wide</button>
+            </div>
+          </div>
+
+          <div class="ep-ctrl-group">
+            <span class="ep-ctrl-label">Colors</span>
+            <div class="ep-segmented" role="group" aria-label="PDF color mode">
+              <button type="button" class="ep-seg-btn" data-ep-color="bw" aria-pressed="false">Print Classic</button>
+              <button type="button" class="ep-seg-btn" data-ep-color="palette" aria-pressed="false">Palette</button>
+            </div>
+          </div>
+
+          <div class="ep-ctrl-group">
+            <label class="ep-ctrl-label" for="ep-palette-select">Palette</label>
+            <select id="ep-palette-select" class="ep-select" aria-label="PDF paper palette">
+              <option value="classic">Archival Press</option>
+              <option value="print-classic">Monochrome Print</option>
+              <option value="cotton">Cotton Rag</option>
+              <option value="mineral">Mineral Slate</option>
+              <option value="linen">Botanical Linen</option>
+              <option value="vellum">Library Vellum</option>
+              <option value="blueprint">Drafting Sheet</option>
+              <option value="obsidian">Night Folio</option>
+            </select>
+          </div>
+
+          <div class="ep-ctrl-group ep-toggles">
+            <button type="button" id="btn-ep-toc" class="ep-toggle-btn" aria-pressed="true">TOC</button>
+            <button type="button" id="btn-ep-solutions" class="ep-toggle-btn" aria-pressed="true">Solutions</button>
+            <button type="button" id="btn-ep-hints" class="ep-toggle-btn" aria-pressed="true">Hints</button>
+            <button type="button" id="btn-ep-meta" class="ep-toggle-btn" aria-pressed="true">Metadata</button>
+          </div>
+        </div>
+
+        <div id="export-preview-controls-html" class="export-preview-controls" hidden>
+          <div class="ep-ctrl-group">
+            <span class="ep-ctrl-label">Language</span>
+            <div class="ep-segmented" role="group" aria-label="HTML preview language">
+              <button type="button" class="ep-seg-btn" data-ep-html-lang="en" aria-pressed="false">EN</button>
+              <button type="button" class="ep-seg-btn" data-ep-html-lang="both" aria-pressed="false">EN | FR</button>
+              <button type="button" class="ep-seg-btn" data-ep-html-lang="fr" aria-pressed="false">FR</button>
+            </div>
+          </div>
+
+          <div class="ep-ctrl-group">
+            <span class="ep-ctrl-label">Theme</span>
+            <div class="ep-segmented" role="group" aria-label="HTML export theme">
+              <button type="button" class="ep-seg-btn" data-ep-html-theme="light" aria-pressed="false">Light</button>
+              <button type="button" class="ep-seg-btn" data-ep-html-theme="dark" aria-pressed="false">Dark</button>
+            </div>
+          </div>
+
+          <div class="ep-ctrl-group ep-toggles">
+            <button type="button" id="btn-ep-html-solutions" class="ep-toggle-btn" aria-pressed="true">Solutions</button>
+            <button type="button" id="btn-ep-html-hints" class="ep-toggle-btn" aria-pressed="true">Hints</button>
+            <button type="button" id="btn-ep-html-origins" class="ep-toggle-btn" aria-pressed="true">Origin labels</button>
+          </div>
+        </div>
+
+        <div id="export-preview-stage" class="export-preview-stage">
+          <div id="export-preview-status" class="export-preview-status" hidden aria-live="polite">Generating 3-page PDF preview…</div>
+          <div id="export-preview-pdf-pages" class="export-preview-pdf-pages" hidden aria-label="PDF page previews"></div>
+          <iframe id="export-preview-frame" class="export-preview-frame" title="Export preview"></iframe>
+        </div>
+      </div>
     </dialog>
 
     <dialog id="lightbox-dialog" class="modal-dialog lightbox-dialog" aria-labelledby="lightbox-caption">
