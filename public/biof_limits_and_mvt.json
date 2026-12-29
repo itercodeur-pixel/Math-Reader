@@ -28,7 +28,6 @@
       }
     ],
     "best_matching_chapter": "Limites et continuité",
-    "second_best_matching_chapter": "Limite d'une fonction numérique",
     "difficulty": 2.5,
     "source_provenance": "Moroccan exercises",
     "recommended_theorems": [
@@ -68,8 +67,6 @@
       }
     ],
     "best_matching_chapter": "Théorème des Accroissements Finis (TAF)",
-    "second_best_matching_chapter": "Fonctions logarithmiques",
-    "third_best_matching_chapter": "Les suites numériques",
     "difficulty": 3,
     "source_provenance": "Moroccan exercises",
     "recommended_theorems": [

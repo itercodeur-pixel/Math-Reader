@@ -115,8 +115,6 @@
   const ALLOWED_EXERCISE_KEYS = new Set([
     ...REQUIRED_KEYS,
     "figures",
-    "second_best_matching_chapter",
-    "third_best_matching_chapter",
     "difficulty",
     "source_provenance",
     "recommended_theorems",
@@ -756,15 +754,6 @@
       errors.push(`[${index}] Unrecognized "best_matching_chapter": ${JSON.stringify(item.best_matching_chapter)}`);
     }
 
-    for (const optChap of ["second_best_matching_chapter", "third_best_matching_chapter"]) {
-      if (optChap in item) {
-        const val = item[optChap];
-        if (typeof val !== "string" || (val !== "" && !BIOF_CHAPTER_SET.has(val))) {
-          errors.push(`[${index}] Unrecognized "${optChap}": ${JSON.stringify(val)}`);
-        }
-      }
-    }
-
     return errors;
   }
 
@@ -1354,14 +1343,8 @@
 
       if (hasChapterSubset) {
         if (state.selectedChapters.size === 0) return false;
-        const exChapters = [
-          raw.best_matching_chapter,
-          raw.second_best_matching_chapter,
-          raw.third_best_matching_chapter,
-        ]
-          .filter((c) => typeof c === "string" && c.trim() !== "")
-          .map((c) => c.trim());
-        if (exChapters.length === 0 || exChapters.some((c) => !state.selectedChapters.has(c))) {
+        const ch = typeof raw.best_matching_chapter === "string" ? raw.best_matching_chapter.trim() : "";
+        if (!ch || !state.selectedChapters.has(ch)) {
           return false;
         }
       }
@@ -1380,8 +1363,7 @@
       if (hasConceptSubset) {
         if (state.selectedConcepts.size === 0) return false;
         const list = getTheoremIdsForRecord(raw);
-        if (list.length === 0) return false;
-        if (list.some((id) => !state.selectedConcepts.has(id))) {
+        if (!list.some((id) => state.selectedConcepts.has(id))) {
           return false;
         }
       }
@@ -1436,8 +1418,6 @@
           raw.solution_en,
           raw.solution_fr,
           raw.best_matching_chapter,
-          raw.second_best_matching_chapter,
-          raw.third_best_matching_chapter,
           raw.source_provenance,
           raw.difficulty != null ? `aops ${raw.difficulty}` : "",
           raw.authenticity,
@@ -1489,7 +1469,11 @@
         counts = new Map();
         bucketThCounts.set(bKey, counts);
       }
-      for (const thId of getTheoremIdsForRecord(rec.raw)) {
+      const rawThList = getTheoremIdsForRecord(rec.raw);
+      const activeThList = hasConceptSubset
+        ? rawThList.filter((id) => state.selectedConcepts.has(id))
+        : rawThList;
+      for (const thId of activeThList) {
         counts.set(thId, (counts.get(thId) || 0) + 1);
       }
     }
@@ -1498,7 +1482,11 @@
     const commonTheoremByKey = new Map();
     for (const rec of filtered) {
       const raw = rec.raw || {};
-      const thList = getTheoremIdsForRecord(raw);
+      const rawThList = getTheoremIdsForRecord(raw);
+      const thList =
+        hasConceptSubset && rawThList.some((id) => state.selectedConcepts.has(id))
+          ? rawThList.filter((id) => state.selectedConcepts.has(id))
+          : rawThList;
       if (thList.length === 0) {
         commonTheoremByKey.set(rec.key, "");
         continue;
@@ -1690,11 +1678,6 @@
       if (typeof ch === "string" && ch.trim()) {
         const clean = ch.trim();
         counts.set(clean, (counts.get(clean) || 0) + 1);
-      }
-      for (const opt of [rec.raw.second_best_matching_chapter, rec.raw.third_best_matching_chapter]) {
-        if (typeof opt === "string" && opt.trim() && !counts.has(opt.trim())) {
-          counts.set(opt.trim(), 0);
-        }
       }
     }
 
@@ -2176,9 +2159,6 @@
     const authDisplay = state.langMode === "fr" ? authInfo.fr : authInfo.en;
 
     const primaryChapter = raw.best_matching_chapter || "";
-    const secondaryChapters = [raw.second_best_matching_chapter, raw.third_best_matching_chapter]
-      .filter(Boolean)
-      .join(", ");
     const provenance = typeof raw.source_provenance === "string" ? raw.source_provenance : "";
     const difficulty = typeof raw.difficulty === "number" && Number.isFinite(raw.difficulty) ? raw.difficulty : null;
     const theorems = Array.isArray(raw.recommended_theorems)
@@ -2188,7 +2168,6 @@
     if (provenance) metaTooltipParts.push(provenance);
     if (difficulty !== null) metaTooltipParts.push(`AoPS ${difficulty}`);
     metaTooltipParts.push(`Authenticity: ${authDisplay}`);
-    if (secondaryChapters) metaTooltipParts.push(`Also: ${secondaryChapters}`);
     const metaTooltip = metaTooltipParts.join(" · ");
     const numLabel = String((rec.indexInFile ?? 0) + 1).padStart(2, "0");
 
