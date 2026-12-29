@@ -1,0 +1,6 @@
+{
+  "name": "MathEx — Lecteur d'exercices bilingues",
+  "description": "Lecteur local one-page pour fichiers JSON numérotés d'exercices de mathématiques bilingues FR/EN conformes au schéma Draft 2020-12 (BIOF Maroc), sans framework ni étape de build.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

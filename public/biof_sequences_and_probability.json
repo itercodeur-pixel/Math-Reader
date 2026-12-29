@@ -1,0 +1,63 @@
+[
+  {
+    "exercise_id": "examen_2024_suites_ex1",
+    "statement_fr": "Soit $(u_n)_{n \\in \\mathbb{N}}$ la suite numérique définie par :\n$$\\begin{cases} u_0 = 2 \\\\ u_{n+1} = \\frac{1}{3}u_n + 2 & \\forall n \\in \\mathbb{N} \\end{cases}$$\nOn pose, pour tout $n \\in \\mathbb{N}$, $v_n = u_n - 3$.",
+    "statement_en": "Let $(u_n)_{n \\in \\mathbb{N}}$ be the numerical sequence defined by:\n$$\\begin{cases} u_0 = 2 \\\\ u_{n+1} = \\frac{1}{3}u_n + 2 & \\forall n \\in \\mathbb{N} \\end{cases}$$\nFor all $n \\in \\mathbb{N}$, set $v_n = u_n - 3$.",
+    "solution_fr": "1) Démonstration par récurrence que $u_n < 3$ :\n- Initialisation : pour $n = 0$, $u_0 = 2 < 3$, la propriété est vraie.\n- Hérédité : supposons $u_n < 3$ pour un entier $n$. Alors $\\frac{1}{3}u_n < 1$, donc $\\frac{1}{3}u_n + 2 < 3$, soit $u_{n+1} < 3$.\nAinsi, pour tout $n \\in \\mathbb{N}$, $u_n < 3$.\n\n2) Pour tout $n \\in \\mathbb{N}$ :\n$$v_{n+1} = u_{n+1} - 3 = \\frac{1}{3}u_n + 2 - 3 = \\frac{1}{3}u_n - 1 = \\frac{1}{3}(u_n - 3) = \\frac{1}{3}v_n$$\nDonc $(v_n)$ est une suite géométrique de raison $q = \\frac{1}{3}$ et de premier terme $v_0 = u_0 - 3 = -1$.\n\n3) On a $v_n = v_0 q^n = -\\left(\\frac{1}{3}\\right)^n$, d'où :\n$$u_n = 3 - \\left(\\frac{1}{3}\\right)^n$$\nComme $-1 < \\frac{1}{3} < 1$, on a $\\lim_{n \\to +\\infty} \\left(\\frac{1}{3}\\right)^n = 0$, donc $\\lim_{n \\to +\\infty} u_n = 3$.",
+    "solution_en": "1) Proof by induction that $u_n < 3$:\n- Base case: for $n = 0$, $u_0 = 2 < 3$, so the property holds.\n- Inductive step: assume $u_n < 3$ for some integer $n$. Then $\\frac{1}{3}u_n < 1$, so $\\frac{1}{3}u_n + 2 < 3$, i.e. $u_{n+1} < 3$.\nHence, for all $n \\in \\mathbb{N}$, $u_n < 3$.\n\n2) For all $n \\in \\mathbb{N}$:\n$$v_{n+1} = u_{n+1} - 3 = \\frac{1}{3}u_n + 2 - 3 = \\frac{1}{3}u_n - 1 = \\frac{1}{3}(u_n - 3) = \\frac{1}{3}v_n$$\nTherefore, $(v_n)$ is a geometric sequence with common ratio $q = \\frac{1}{3}$ and first term $v_0 = u_0 - 3 = -1$.\n\n3) We have $v_n = v_0 q^n = -\\left(\\frac{1}{3}\\right)^n$, hence:\n$$u_n = 3 - \\left(\\frac{1}{3}\\right)^n$$\nSince $-1 < \\frac{1}{3} < 1$, $\\lim_{n \\to +\\infty} \\left(\\frac{1}{3}\\right)^n = 0$, so $\\lim_{n \\to +\\infty} u_n = 3$.",
+    "authenticity": "minimal change not affecting the statement",
+    "statement_is_synthetic_fr": false,
+    "statement_is_synthetic_en": true,
+    "solution_is_synthetic_fr": false,
+    "solution_is_synthetic_en": true,
+    "sub_questions": [
+      {
+        "label": "1)",
+        "statement_fr": "Montrer par récurrence que pour tout $n \\in \\mathbb{N}$, $u_n < 3$.",
+        "statement_en": "Prove by induction that for all $n \\in \\mathbb{N}$, $u_n < 3$."
+      },
+      {
+        "label": "2)",
+        "statement_fr": "Montrer que $(v_n)$ est une suite géométrique en précisant sa raison et son premier terme.",
+        "statement_en": "Show that $(v_n)$ is a geometric sequence, stating its ratio and first term."
+      },
+      {
+        "label": "3)",
+        "statement_fr": "Exprimer $u_n$ en fonction de $n$, puis calculer $\\lim_{n \\to +\\infty} u_n$.",
+        "statement_en": "Express $u_n$ in terms of $n$, then compute $\\lim_{n \\to +\\infty} u_n$."
+      }
+    ],
+    "best_matching_chapter": "Les suites numériques",
+    "difficulty": 2.5,
+    "source_provenance": "Moroccan exercises",
+    "recommended_theorems": [
+      "Mathematical induction",
+      "Arithmetic-geometric recurrence (auxiliary sequence shift)",
+      "Definition and general term of a geometric sequence",
+      "Limit of a geometric sequence (|q| < 1)"
+    ]
+  },
+  {
+    "exercise_id": "bac_2022_proba_ex2",
+    "statement_fr": "Une urne contient $5$ boules rouges et $3$ boules vertes, indiscernables au toucher. On tire simultanément et au hasard $2$ boules de l'urne.\n\nOn considère les événements :\n- $A$ : « les deux boules tirées sont rouges » ;\n- $B$ : « les deux boules tirées sont de la même couleur » ;\n- $C$ : « au moins une boule tirée est verte ».",
+    "statement_en": "An urn contains $5$ red balls and $3$ green balls, indistinguishable to the touch. Two balls are drawn simultaneously and at random from the urn.\n\nConsider the events:\n- $A$: \"both drawn balls are red\";\n- $B$: \"both drawn balls have the same color\";\n- $C$: \"at least one drawn ball is green\".",
+    "solution_fr": "L'urne contient $5 + 3 = 8$ boules. Le nombre total de tirages simultanés possibles est :\n$$\\operatorname{card}(\\Omega) = \\binom{8}{2} = \\frac{8 \\times 7}{2} = 28$$\n\n- Événement $A$ : $\\operatorname{card}(A) = \\binom{5}{2} = 10$, donc :\n$$P(A) = \\frac{10}{28} = \\frac{5}{14}$$\n\n- Événement $B$ : tirer deux boules rouges ou deux boules vertes :\n$$\\operatorname{card}(B) = \\binom{5}{2} + \\binom{3}{2} = 10 + 3 = 13 \\implies P(B) = \\frac{13}{28}$$\n\n- Événement $C$ : $C$ est l'événement contraire de $A$ ($C = \\overline{A}$), donc :\n$$P(C) = 1 - P(A) = 1 - \\frac{5}{14} = \\frac{9}{14}$$",
+    "solution_en": "The urn contains $5 + 3 = 8$ balls. The total number of possible simultaneous draws is:\n$$\\operatorname{card}(\\Omega) = \\binom{8}{2} = \\frac{8 \\times 7}{2} = 28$$\n\n- Event $A$: $\\operatorname{card}(A) = \\binom{5}{2} = 10$, so:\n$$P(A) = \\frac{10}{28} = \\frac{5}{14}$$\n\n- Event $B$: drawing two red balls or two green balls:\n$$\\operatorname{card}(B) = \\binom{5}{2} + \\binom{3}{2} = 10 + 3 = 13 \\implies P(B) = \\frac{13}{28}$$\n\n- Event $C$: $C$ is the complement of $A$ ($C = \\overline{A}$), so:\n$$P(C) = 1 - P(A) = 1 - \\frac{5}{14} = \\frac{9}{14}$$",
+    "authenticity": "correction of an error or typo in the statement",
+    "statement_is_synthetic_fr": false,
+    "statement_is_synthetic_en": true,
+    "solution_is_synthetic_fr": false,
+    "solution_is_synthetic_en": true,
+    "sub_questions": [],
+    "best_matching_chapter": "Probabilités",
+    "second_best_matching_chapter": "Dénombrement",
+    "difficulty": 2,
+    "source_provenance": "Moroccan exercises",
+    "recommended_theorems": [
+      "Equiprobable sample space formula P(A) = |A| / |Ω|",
+      "Binomial coefficient (combinations without order or replacement)",
+      "Addition rule for mutually exclusive events",
+      "Complement rule P(Ā) = 1 - P(A)"
+    ]
+  }
+]

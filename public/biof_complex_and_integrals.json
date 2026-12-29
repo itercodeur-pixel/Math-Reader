@@ -1,0 +1,76 @@
+[
+  {
+    "exercise_id": "bac_2023_complexes_ex1",
+    "statement_fr": "On considère dans l'ensemble des nombres complexes $\\mathbb{C}$ l'équation :\n$$(E) : \\quad z^2 - 4z + 8 = 0$$",
+    "statement_en": "Consider in the set of complex numbers $\\mathbb{C}$ the equation:\n$$(E) : \\quad z^2 - 4z + 8 = 0$$",
+    "solution_fr": "1) Le discriminant de l'équation $(E)$ est :\n$$\\Delta = (-4)^2 - 4 \\times 1 \\times 8 = 16 - 32 = -16 = (4i)^2$$\nL'équation admet donc deux solutions complexes conjuguées :\n$$z_1 = \\frac{4 - 4i}{2} = 2 - 2i \\qquad \\text{et} \\qquad z_2 = \\frac{4 + 4i}{2} = 2 + 2i$$\n\n2) Pour $z_2 = 2 + 2i$, son module est $|z_2| = \\sqrt{2^2 + 2^2} = 2\\sqrt{2}$.\nAinsi :\n$$z_2 = 2\\sqrt{2}\\left(\\frac{\\sqrt{2}}{2} + i\\frac{\\sqrt{2}}{2}\\right) = 2\\sqrt{2}\\left(\\cos\\frac{\\pi}{4} + i\\sin\\frac{\\pi}{4}\\right) = 2\\sqrt{2} e^{i\\frac{\\pi}{4}}$$\n\n3) On en déduit :\n$$z_2^8 = \\left(2\\sqrt{2}\\right)^8 e^{i 8 \\cdot \\frac{\\pi}{4}} = 2^{12} e^{2i\\pi} = 4096$$",
+    "solution_en": "1) The discriminant of equation $(E)$ is:\n$$\\Delta = (-4)^2 - 4 \\times 1 \\times 8 = 16 - 32 = -16 = (4i)^2$$\nHence the equation has two complex conjugate roots:\n$$z_1 = \\frac{4 - 4i}{2} = 2 - 2i \\qquad \\text{and} \\qquad z_2 = \\frac{4 + 4i}{2} = 2 + 2i$$\n\n2) For $z_2 = 2 + 2i$, its modulus is $|z_2| = \\sqrt{2^2 + 2^2} = 2\\sqrt{2}$.\nThus:\n$$z_2 = 2\\sqrt{2}\\left(\\frac{\\sqrt{2}}{2} + i\\frac{\\sqrt{2}}{2}\\right) = 2\\sqrt{2}\\left(\\cos\\frac{\\pi}{4} + i\\sin\\frac{\\pi}{4}\\right) = 2\\sqrt{2} e^{i\\frac{\\pi}{4}}$$\n\n3) It follows that:\n$$z_2^8 = \\left(2\\sqrt{2}\\right)^8 e^{i 8 \\cdot \\frac{\\pi}{4}} = 2^{12} e^{2i\\pi} = 4096$$",
+    "authenticity": "directly extracted",
+    "statement_is_synthetic_fr": false,
+    "statement_is_synthetic_en": true,
+    "solution_is_synthetic_fr": false,
+    "solution_is_synthetic_en": true,
+    "sub_questions": [
+      {
+        "label": "1)",
+        "statement_fr": "Résoudre l'équation $(E)$ dans $\\mathbb{C}$.",
+        "statement_en": "Solve equation $(E)$ in $\\mathbb{C}$."
+      },
+      {
+        "label": "2)",
+        "statement_fr": "Écrire la solution $z_2$ de partie imaginaire positive sous forme exponentielle.",
+        "statement_en": "Write the root $z_2$ with positive imaginary part in exponential form."
+      },
+      {
+        "label": "3)",
+        "statement_fr": "Montrer que $z_2^8$ est un entier naturel et préciser sa valeur.",
+        "statement_en": "Show that $z_2^8$ is a positive integer and state its value."
+      }
+    ],
+    "best_matching_chapter": "Nombres complexes",
+    "difficulty": 2.5,
+    "source_provenance": "Moroccan exercises",
+    "recommended_theorems": [
+      "Quadratic formula in the complex plane (discriminant Δ < 0)",
+      "Complex conjugate roots theorem",
+      "Modulus and argument of a complex number",
+      "Euler's exponential form of a complex number",
+      "De Moivre's theorem",
+      "Periodicity of the complex exponential (e^(2iπ) = 1)"
+    ]
+  },
+  {
+    "exercise_id": "devoir_2024_integrale_ex2",
+    "statement_fr": "On considère les deux intégrales suivantes : \\(I = \\int_0^1 x e^x \\, dx\\) et \\(J = \\int_0^1 x^2 e^x \\, dx\\).",
+    "statement_en": "Consider the two integrals: \\(I = \\int_0^1 x e^x \\, dx\\) and \\(J = \\int_0^1 x^2 e^x \\, dx\\).",
+    "solution_fr": "a) On effectue une intégration par parties en posant $u(x) = x$ et $v'(x) = e^x$, donc $u'(x) = 1$ et $v(x) = e^x$ :\n$$I = \\left[x e^x\\right]_0^1 - \\int_0^1 e^x \\, dx = e - \\left[e^x\\right]_0^1 = e - (e - 1) = 1$$\n\nb) De même, en posant $u(x) = x^2$ et $v'(x) = e^x$, donc $u'(x) = 2x$ et $v(x) = e^x$ :\n$$J = \\left[x^2 e^x\\right]_0^1 - 2\\int_0^1 x e^x \\, dx = e - 2I = e - 2$$",
+    "solution_en": "a) Using integration by parts with $u(x) = x$ and $v'(x) = e^x$, so $u'(x) = 1$ and $v(x) = e^x$:\n$$I = \\left[x e^x\\right]_0^1 - \\int_0^1 e^x \\, dx = e - \\left[e^x\\right]_0^1 = e - (e - 1) = 1$$\n\nb) Similarly, taking $u(x) = x^2$ and $v'(x) = e^x$, so $u'(x) = 2x$ and $v(x) = e^x$:\n$$J = \\left[x^2 e^x\\right]_0^1 - 2\\int_0^1 x e^x \\, dx = e - 2I = e - 2$$",
+    "authenticity": "directly extracted",
+    "statement_is_synthetic_fr": false,
+    "statement_is_synthetic_en": true,
+    "solution_is_synthetic_fr": true,
+    "solution_is_synthetic_en": true,
+    "sub_questions": [
+      {
+        "label": "a)",
+        "statement_fr": "À l'aide d'une intégration par parties, montrer que $I = 1$.",
+        "statement_en": "Using integration by parts, show that $I = 1$."
+      },
+      {
+        "label": "b)",
+        "statement_fr": "Exprimer $J$ en fonction de $I$, puis en déduire la valeur exacte de $J$.",
+        "statement_en": "Express $J$ in terms of $I$, then deduce the exact value of $J$."
+      }
+    ],
+    "best_matching_chapter": "Calcul intégral",
+    "second_best_matching_chapter": "Fonctions exponentielles",
+    "difficulty": 2.5,
+    "source_provenance": "Moroccan exercises",
+    "recommended_theorems": [
+      "Integration by parts formula",
+      "Fundamental Theorem of Calculus",
+      "Antiderivative of the exponential function",
+      "Reduction formula for definite integrals"
+    ]
+  }
+]

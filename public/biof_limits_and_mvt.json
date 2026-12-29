@@ -1,0 +1,85 @@
+[
+  {
+    "exercise_id": "bac_2024_limites_ex1",
+    "statement_fr": "On considère la fonction numérique $f$ définie sur $[0; +\\infty[ \\setminus \\{1\\}$ par :\n$$f(x) = \\frac{\\sqrt{x^2 + 3} - 2}{x - 1}$$",
+    "statement_en": "Consider the real-valued function $f$ defined on $[0, +\\infty) \\setminus \\{1\\}$ by:\n$$f(x) = \\frac{\\sqrt{x^2 + 3} - 2}{x - 1}$$",
+    "solution_fr": "1) En $x = 1$, la substitution directe donne la forme indéterminée $\\frac{0}{0}$. En multipliant par l'expression conjuguée :\n$$f(x) = \\frac{(\\sqrt{x^2 + 3} - 2)(\\sqrt{x^2 + 3} + 2)}{(x - 1)(\\sqrt{x^2 + 3} + 2)} = \\frac{x^2 - 1}{(x - 1)(\\sqrt{x^2 + 3} + 2)} = \\frac{x + 1}{\\sqrt{x^2 + 3} + 2}$$\nAinsi, $\\lim_{x \\to 1} f(x) = \\frac{1 + 1}{\\sqrt{4} + 2} = \\frac{2}{4} = 0,5$.\n\n2) Puisque $\\lim_{x \\to 1} f(x) = \\frac{1}{2}$ est finie, $f$ admet un prolongement par continuité en $1$ défini par $\\tilde{f}(1) = 0,5$.\n\n3) Pour $x > 1$, factorisons par $x$ :\n$$f(x) = \\frac{x\\sqrt{1 + \\frac{3}{x^2}} - 2}{x\\left(1 - \\frac{1}{x}\\right)} = \\frac{\\sqrt{1 + \\frac{3}{x^2}} - \\frac{2}{x}}{1 - \\frac{1}{x}}$$\nOn obtient $\\lim_{x \\to +\\infty} f(x) = \\frac{1 - 0}{1 - 0} = 1$. La courbe $(\\mathcal{C}_f)$ admet donc une asymptote horizontale d'équation $y = 1$ au voisinage de $+\\infty$.",
+    "solution_en": "1) At $x = 1$, direct substitution yields the indeterminate form $\\frac{0}{0}$. Rationalizing the numerator:\n$$f(x) = \\frac{(\\sqrt{x^2 + 3} - 2)(\\sqrt{x^2 + 3} + 2)}{(x - 1)(\\sqrt{x^2 + 3} + 2)} = \\frac{x^2 - 1}{(x - 1)(\\sqrt{x^2 + 3} + 2)} = \\frac{x + 1}{\\sqrt{x^2 + 3} + 2}$$\nTherefore, $\\lim_{x \\to 1} f(x) = \\frac{1 + 1}{\\sqrt{4} + 2} = \\frac{2}{4} = 0.5$.\n\n2) Since $\\lim_{x \\to 1} f(x) = \\frac{1}{2}$ is finite, $f$ can be extended by continuity at $1$ by setting $\\tilde{f}(1) = 0.5$.\n\n3) For $x > 1$, factor out $x$:\n$$f(x) = \\frac{x\\sqrt{1 + \\frac{3}{x^2}} - 2}{x\\left(1 - \\frac{1}{x}\\right)} = \\frac{\\sqrt{1 + \\frac{3}{x^2}} - \\frac{2}{x}}{1 - \\frac{1}{x}}$$\nWe obtain $\\lim_{x \\to +\\infty} f(x) = \\frac{1 - 0}{1 - 0} = 1$. Thus the curve $(\\mathcal{C}_f)$ has a horizontal asymptote $y = 1$ as $x \\to +\\infty$.",
+    "authenticity": "directly extracted",
+    "statement_is_synthetic_fr": false,
+    "statement_is_synthetic_en": true,
+    "solution_is_synthetic_fr": false,
+    "solution_is_synthetic_en": true,
+    "sub_questions": [
+      {
+        "label": "1)",
+        "statement_fr": "Calculer $\\lim_{x \\to 1} f(x)$.",
+        "statement_en": "Compute $\\lim_{x \\to 1} f(x)$."
+      },
+      {
+        "label": "2)",
+        "statement_fr": "Montrer que $f$ admet un prolongement par continuité en $x_0 = 1$ et le définir.",
+        "statement_en": "Show that $f$ admits a continuous extension at $x_0 = 1$ and define it."
+      },
+      {
+        "label": "3)",
+        "statement_fr": "Calculer $\\lim_{x \\to +\\infty} f(x)$ et interpréter géométriquement le résultat.",
+        "statement_en": "Compute $\\lim_{x \\to +\\infty} f(x)$ and interpret the result geometrically."
+      }
+    ],
+    "best_matching_chapter": "Limites et continuité",
+    "second_best_matching_chapter": "Limite d'une fonction numérique",
+    "difficulty": 2.5,
+    "source_provenance": "Moroccan exercises",
+    "recommended_theorems": [
+      "Indeterminate form 0/0",
+      "Rationalization using the conjugate expression",
+      "Difference of squares identity",
+      "Continuous extension at a point",
+      "Limit of a rational or radical function at infinity",
+      "Horizontal asymptote criterion"
+    ]
+  },
+  {
+    "exercise_id": "controle_2024_taf_ex2",
+    "statement_fr": "Pour tout entier naturel non nul $n$, on pose :\n\\[S_n = \\sum_{k=n}^{2n-1} \\frac{1}{k}\\]\nOn se propose d'encadrer $S_n$ à l'aide du Théorème des Accroissements Finis (TAF).",
+    "statement_en": "For every positive integer $n$, let:\n\\[S_n = \\sum_{k=n}^{2n-1} \\frac{1}{k}\\]\nWe aim to bound $S_n$ using the Mean Value Theorem (MVT).",
+    "solution_fr": "1) Pour tout $x > 0$, la fonction $g(t) = \\ln(t)$ est continue sur $[x; x+1]$ et dérivable sur $]x; x+1[$, de dérivée $g'(t) = \\frac{1}{t}$. D'après le Théorème des Accroissements Finis (TAF), il existe $c \\in ]x; x+1[$ tel que :\n$$\\ln(x + 1) - \\ln(x) = g'(c)(x + 1 - x) = \\frac{1}{c}$$\nOr $x < c < x + 1$, d'où :\n$$\\frac{1}{x + 1} < \\ln(x + 1) - \\ln(x) < \\frac{1}{x}$$\n\n2) En appliquant cet encadrement pour $x = k$ avec $k \\in \\{n, n+1, \\dots, 2n-1\\}$ puis en sommant membre à membre, les sommes logarithmiques se télescopent :\n$$\\sum_{k=n}^{2n-1} \\frac{1}{k + 1} < \\ln(2n) - \\ln(n) < \\sum_{k=n}^{2n-1} \\frac{1}{k}$$\nComme $\\ln(2n) - \\ln(n) = \\ln(2)$ et $\\sum_{k=n}^{2n-1} \\frac{1}{k + 1} = S_n - \\frac{1}{n} + \\frac{1}{2n} = S_n - \\frac{1}{2n}$, on obtient :\n$$\\ln(2) < S_n < \\ln(2) + \\frac{1}{2n}$$\n\n3) Puisque $\\lim_{n \\to +\\infty} \\left(\\ln(2) + \\frac{1}{2n}\\right) = \\ln(2)$, le théorème des gendarmes donne :\n$$\\lim_{n \\to +\\infty} S_n = \\ln(2)$$",
+    "solution_en": "1) For every $x > 0$, the function $g(t) = \\ln(t)$ is continuous on $[x, x+1]$ and differentiable on $(x, x+1)$, with derivative $g'(t) = \\frac{1}{t}$. By the Mean Value Theorem (MVT), there exists $c \\in (x, x+1)$ such that:\n$$\\ln(x + 1) - \\ln(x) = g'(c)(x + 1 - x) = \\frac{1}{c}$$\nSince $x < c < x + 1$, it follows that:\n$$\\frac{1}{x + 1} < \\ln(x + 1) - \\ln(x) < \\frac{1}{x}$$\n\n2) Applying this inequality for $x = k$ with $k \\in \\{n, n+1, \\dots, 2n-1\\}$ and summing side by side, the logarithmic terms telescope:\n$$\\sum_{k=n}^{2n-1} \\frac{1}{k + 1} < \\ln(2n) - \\ln(n) < \\sum_{k=n}^{2n-1} \\frac{1}{k}$$\nSince $\\ln(2n) - \\ln(n) = \\ln(2)$ and $\\sum_{k=n}^{2n-1} \\frac{1}{k + 1} = S_n - \\frac{1}{n} + \\frac{1}{2n} = S_n - \\frac{1}{2n}$, we obtain:\n$$\\ln(2) < S_n < \\ln(2) + \\frac{1}{2n}$$\n\n3) Because $\\lim_{n \\to +\\infty} \\left(\\ln(2) + \\frac{1}{2n}\\right) = \\ln(2)$, the Squeeze Theorem yields:\n$$\\lim_{n \\to +\\infty} S_n = \\ln(2)$$",
+    "authenticity": "directly extracted",
+    "statement_is_synthetic_fr": false,
+    "statement_is_synthetic_en": true,
+    "solution_is_synthetic_fr": true,
+    "solution_is_synthetic_en": true,
+    "sub_questions": [
+      {
+        "label": "1)",
+        "statement_fr": "Montrer à l'aide du TAF que pour tout $x > 0$ : $\\frac{1}{x+1} < \\ln(x+1) - \\ln(x) < \\frac{1}{x}$.",
+        "statement_en": "Show using the MVT that for all $x > 0$: $\\frac{1}{x+1} < \\ln(x+1) - \\ln(x) < \\frac{1}{x}$."
+      },
+      {
+        "label": "2)",
+        "statement_fr": "En déduire que $\\ln(2) < S_n < \\ln(2) + \\frac{1}{2n}$.",
+        "statement_en": "Deduce that $\\ln(2) < S_n < \\ln(2) + \\frac{1}{2n}$."
+      },
+      {
+        "label": "3)",
+        "statement_fr": "Calculer $\\lim_{n \\to +\\infty} S_n$.",
+        "statement_en": "Find $\\lim_{n \\to +\\infty} S_n$."
+      }
+    ],
+    "best_matching_chapter": "Théorème des Accroissements Finis (TAF)",
+    "second_best_matching_chapter": "Fonctions logarithmiques",
+    "third_best_matching_chapter": "Les suites numériques",
+    "difficulty": 3,
+    "source_provenance": "Moroccan exercises",
+    "recommended_theorems": [
+      "Mean Value Theorem (Théorème des accroissements finis)",
+      "Derivative of the natural logarithm",
+      "Telescoping sums",
+      "Logarithm quotient rule",
+      "Squeeze Theorem (Théorème des gendarmes)",
+      "Strict inequality inversion for positive reals"
+    ]
+  }
+]

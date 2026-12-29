@@ -1,0 +1,21 @@
+{
+  "title": "Bilingual Math Exercise Library",
+  "files": [
+    {
+      "file": "sat_practice_test_8_math_exercises_bilingual.json",
+      "title": "SAT Practice Test 8 — Math"
+    },
+    {
+      "file": "biof_limits_and_mvt.json",
+      "title": "BIOF — Limits & Mean Value Theorem"
+    },
+    {
+      "file": "biof_complex_and_integrals.json",
+      "title": "BIOF — Complex Numbers & Integrals"
+    },
+    {
+      "file": "biof_sequences_and_probability.json",
+      "title": "BIOF — Sequences & Probability"
+    }
+  ]
+}
