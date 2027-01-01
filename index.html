@@ -1711,55 +1711,7 @@
           <div id="ep-preset-gallery-grid" class="ep-preset-gallery-grid" role="list"></div>
         </section>
 
-        <section id="ep-common-controls" class="export-common-controls" aria-label="Shared reader and export settings">
-          <div class="ep-common-head">
-            <div>
-              <span class="ep-common-kicker">SHARED CONTENT</span>
-              <h3>Common settings</h3>
-              <p>These options affect the interactive reader, PDF and HTML exports.</p>
-            </div>
-            <span class="ep-common-scope">Reader · PDF · HTML</span>
-          </div>
-          <div class="ep-common-grid">
-            <div class="ep-ctrl-group">
-              <span class="ep-ctrl-label">Language</span>
-              <div class="ep-segmented" role="group" aria-label="Shared content language">
-                <button type="button" class="ep-seg-btn" data-common-lang="en" aria-pressed="false">EN</button>
-                <button type="button" class="ep-seg-btn" data-common-lang="both" aria-pressed="false">EN | FR</button>
-                <button type="button" class="ep-seg-btn" data-common-lang="fr" aria-pressed="false">FR</button>
-              </div>
-            </div>
-            <div class="ep-ctrl-group">
-              <span class="ep-ctrl-label">Language order</span>
-              <div class="ep-segmented" role="group" aria-label="Shared language order">
-                <button type="button" class="ep-seg-btn" data-common-langorder="en-fr" aria-pressed="false">EN → FR</button>
-                <button type="button" class="ep-seg-btn" data-common-langorder="fr-en" aria-pressed="false">FR → EN</button>
-              </div>
-            </div>
-            <div class="ep-ctrl-group">
-              <span class="ep-ctrl-label">Hint / solution order</span>
-              <div class="ep-segmented" role="group" aria-label="Shared hint and solution order">
-                <button type="button" class="ep-seg-btn" data-common-block="hint-first" aria-pressed="false">Hint → Solution</button>
-                <button type="button" class="ep-seg-btn" data-common-block="solution-first" aria-pressed="false">Solution → Hint</button>
-              </div>
-            </div>
-            <div class="ep-ctrl-group">
-              <span class="ep-ctrl-label">Separate multilingual blocks</span>
-              <div class="ep-segmented" role="group" aria-label="Separate language blocks">
-                <button type="button" class="ep-seg-btn" data-common-separation="together" aria-pressed="false">No · together</button>
-                <button type="button" class="ep-seg-btn" data-common-separation="separate" aria-pressed="false">Yes · separate</button>
-              </div>
-            </div>
-          </div>
-          <div class="ep-common-toggles">
-            <button type="button" class="ep-toggle-btn" data-common-bool="showStatementTranslations" aria-pressed="true">Translated statements</button>
-            <button type="button" class="ep-toggle-btn" data-common-bool="showSolutionTranslations" aria-pressed="true">Translated solutions</button>
-            <button type="button" class="ep-toggle-btn" data-common-bool="showOriginLabels" aria-pressed="true">Source / synthetic labels</button>
-            <button type="button" class="ep-toggle-btn" data-common-bool="showHints" aria-pressed="true">Hints</button>
-            <button type="button" class="ep-toggle-btn" data-common-bool="showSolutions" aria-pressed="true">Solutions</button>
-            <button type="button" class="ep-toggle-btn" data-common-bool="figuresKeepColor" aria-pressed="true">Keep figure colors</button>
-          </div>
-        </section>
+
 
 
 
@@ -2357,6 +2309,58 @@
         </div>
       </div>
     </dialog>
+
+    <div class="export-common-standalone">
+<section id="ep-common-controls" class="export-common-controls" aria-label="Shared reader and export settings">
+  <div class="ep-common-head">
+    <div>
+      <span class="ep-common-kicker">SHARED CONTENT</span>
+      <h3>Common settings</h3>
+      <p>These options affect the interactive reader, PDF and HTML exports.</p>
+    </div>
+    <span class="ep-common-scope">Reader · PDF · HTML</span>
+  </div>
+  <div class="ep-common-grid">
+    <div class="ep-ctrl-group">
+      <span class="ep-ctrl-label">Language</span>
+      <div class="ep-segmented" role="group" aria-label="Shared content language">
+        <button type="button" class="ep-seg-btn" data-common-lang="en" aria-pressed="false">EN</button>
+        <button type="button" class="ep-seg-btn" data-common-lang="both" aria-pressed="false">EN | FR</button>
+        <button type="button" class="ep-seg-btn" data-common-lang="fr" aria-pressed="false">FR</button>
+      </div>
+    </div>
+    <div class="ep-ctrl-group">
+      <span class="ep-ctrl-label">Language order</span>
+      <div class="ep-segmented" role="group" aria-label="Shared language order">
+        <button type="button" class="ep-seg-btn" data-common-langorder="en-fr" aria-pressed="false">EN → FR</button>
+        <button type="button" class="ep-seg-btn" data-common-langorder="fr-en" aria-pressed="false">FR → EN</button>
+      </div>
+    </div>
+    <div class="ep-ctrl-group">
+      <span class="ep-ctrl-label">Hint / solution order</span>
+      <div class="ep-segmented" role="group" aria-label="Shared hint and solution order">
+        <button type="button" class="ep-seg-btn" data-common-block="hint-first" aria-pressed="false">Hint → Solution</button>
+        <button type="button" class="ep-seg-btn" data-common-block="solution-first" aria-pressed="false">Solution → Hint</button>
+      </div>
+    </div>
+    <div class="ep-ctrl-group">
+      <span class="ep-ctrl-label">Separate multilingual blocks</span>
+      <div class="ep-segmented" role="group" aria-label="Separate language blocks">
+        <button type="button" class="ep-seg-btn" data-common-separation="together" aria-pressed="false">No · together</button>
+        <button type="button" class="ep-seg-btn" data-common-separation="separate" aria-pressed="false">Yes · separate</button>
+      </div>
+    </div>
+  </div>
+  <div class="ep-common-toggles">
+    <button type="button" class="ep-toggle-btn" data-common-bool="showStatementTranslations" aria-pressed="true">Translated statements</button>
+    <button type="button" class="ep-toggle-btn" data-common-bool="showSolutionTranslations" aria-pressed="true">Translated solutions</button>
+    <button type="button" class="ep-toggle-btn" data-common-bool="showOriginLabels" aria-pressed="true">Source / synthetic labels</button>
+    <button type="button" class="ep-toggle-btn" data-common-bool="showHints" aria-pressed="true">Hints</button>
+    <button type="button" class="ep-toggle-btn" data-common-bool="showSolutions" aria-pressed="true">Solutions</button>
+    <button type="button" class="ep-toggle-btn" data-common-bool="figuresKeepColor" aria-pressed="true">Keep figure colors</button>
+  </div>
+</section>
+    </div>
 
     <dialog id="gen-prompt-dialog" class="modal-dialog gen-prompt-dialog" aria-labelledby="gen-prompt-title">
       <div class="modal-card gen-prompt-card">
