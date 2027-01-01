@@ -718,7 +718,6 @@
     settingsForm: document.getElementById("settings-form"),
     settingManifestPath: document.getElementById("setting-manifest-path"),
     settingRenderKatex: document.getElementById("setting-render-katex"),
-    settingPrintClassic: document.getElementById("setting-print-classic"),
     settingStmtTranslations: document.getElementById("setting-stmt-translations"),
     settingSolTranslations: document.getElementById("setting-sol-translations"),
     settingOriginLabels: document.getElementById("setting-origin-labels"),
@@ -3211,7 +3210,7 @@
       pdfStyleOutside: false,
       pdfPageSize: "a4",
       pdfMargins: "standard",
-      pdfPrintColor: "bw",
+      pdfPrintColor: "palette",
       pdfPrintHints: true,
       pdfBodyFont: "serif",
       pdfMathFont: "katex",
@@ -3288,6 +3287,7 @@
       nord: "blueprint",
     };
     const resolvePalette = (raw) => {
+      if (raw === "print-classic") return "classic";
       if (validPalettes.has(raw)) return raw;
       if (raw && legacyPaletteMap[raw]) return legacyPaletteMap[raw];
       return "classic";
@@ -3345,7 +3345,7 @@
           pdfStyleOutside: saved.pdfStyleOutside === true,
           pdfPageSize: validPageSizes.has(saved.pdfPageSize) ? saved.pdfPageSize : "a4",
           pdfMargins: validMargins.has(saved.pdfMargins) ? saved.pdfMargins : "standard",
-          pdfPrintColor: validPrintColors.has(saved.pdfPrintColor) ? saved.pdfPrintColor : "bw",
+          pdfPrintColor: "palette",
           pdfPrintHints: saved.pdfPrintHints !== false,
           pdfBodyFont: validBodyFonts.has(saved.pdfBodyFont) ? saved.pdfBodyFont : "serif",
           pdfMathFont: validMathFonts.has(saved.pdfMathFont) ? saved.pdfMathFont : "katex",
@@ -7462,9 +7462,6 @@
   function openSettingsDialog() {
     el.settingManifestPath.value = state.settings.manifestPath;
     el.settingRenderKatex.checked = state.settings.renderKatex;
-    if (el.settingPrintClassic) {
-      el.settingPrintClassic.checked = state.pdfPalette === "print-classic";
-    }
     if (el.settingStmtTranslations) el.settingStmtTranslations.checked = state.showStatementTranslations;
     if (el.settingSolTranslations) el.settingSolTranslations.checked = state.showSolutionTranslations;
     if (el.settingOriginLabels) el.settingOriginLabels.checked = state.showOriginLabels;
@@ -7650,7 +7647,6 @@
     el.btnSettingsDefaults.addEventListener("click", () => {
       el.settingManifestPath.value = DEFAULT_SETTINGS.manifestPath;
       el.settingRenderKatex.checked = DEFAULT_SETTINGS.renderKatex;
-      if (el.settingPrintClassic) el.settingPrintClassic.checked = false;
       if (el.settingStmtTranslations) el.settingStmtTranslations.checked = true;
       if (el.settingSolTranslations) el.settingSolTranslations.checked = true;
       if (el.settingOriginLabels) el.settingOriginLabels.checked = true;
@@ -7689,18 +7685,6 @@
         displayChanged = true;
       }
 
-      if (el.settingPrintClassic) {
-        const wantPrintClassic = el.settingPrintClassic.checked;
-        if (wantPrintClassic) {
-          state.pdfPalette = "print-classic";
-          state.pdfPrintColor = "bw";
-          if (!state.pdfMode) state.pdfStyleOutside = true;
-        } else if (state.pdfPalette === "print-classic") {
-          state.pdfPalette = "classic";
-        }
-        displayChanged = true;
-      }
-
       if (displayChanged) {
         savePrefs();
         syncLanguageAndPdfControls();
@@ -7711,9 +7695,7 @@
         loadFromManifest();
       } else {
         if (displayChanged) renderResults();
-        showToast(
-          state.pdfPalette === "print-classic" ? "Print Classic mode enabled" : "Options updated"
-        );
+        showToast("Options updated");
       }
     });
 
@@ -8412,9 +8394,7 @@
       el.readerPaletteSelect.addEventListener("change", () => {
         const chosen = el.readerPaletteSelect.value || "classic";
         state.pdfPalette = chosen;
-        if (chosen === "print-classic") {
-          state.pdfPrintColor = "bw";
-        }
+        state.pdfPrintColor = "palette";
         savePrefs();
         syncLanguageAndPdfControls();
       });
@@ -8505,9 +8485,7 @@
       btn.addEventListener("click", () => {
         const chosen = btn.getAttribute("data-pdf-palette") || "classic";
         state.pdfPalette = chosen;
-        if (chosen === "print-classic") {
-          state.pdfPrintColor = "bw";
-        }
+        state.pdfPrintColor = "palette";
         savePrefs();
         syncLanguageAndPdfControls();
       });
@@ -13221,7 +13199,7 @@
       el.epPaletteSelect.addEventListener("change", () => {
         const chosen = el.epPaletteSelect.value;
         state.pdfPalette = chosen;
-        state.pdfPrintColor = chosen === "print-classic" ? "bw" : "palette";
+        state.pdfPrintColor = "palette";
         savePrefs();
         syncLanguageAndPdfControls();
         refreshExportPreview();
