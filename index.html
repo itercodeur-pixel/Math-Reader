@@ -92,7 +92,7 @@
               aria-expanded="false"
               aria-controls="pdf-print-popover"
               aria-label="PDF export and print options"
-              title="PDF options (paper size, margins, Print Classic colors)"
+              title="PDF options (paper size and margins)"
             >
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="6 9 12 15 18 9" />
@@ -102,7 +102,7 @@
             <div id="pdf-print-popover" class="pdf-print-popover" role="dialog" aria-label="PDF and print options" hidden>
               <div class="pdf-popover-header">
                 <span class="pdf-popover-title">PDF &amp; Print Options</span>
-                <span class="pdf-popover-sub" id="pdf-popover-summary">A4 · Standard · Print Classic</span>
+                <span class="pdf-popover-sub" id="pdf-popover-summary">A4 · Standard · Palette</span>
               </div>
 
               <div class="pdf-popover-row">
@@ -119,14 +119,6 @@
                   <button type="button" class="pdf-seg-btn" data-print-margin="compact" aria-pressed="false">Compact</button>
                   <button type="button" class="pdf-seg-btn is-active" data-print-margin="standard" aria-pressed="true">Standard</button>
                   <button type="button" class="pdf-seg-btn" data-print-margin="wide" aria-pressed="false">Wide</button>
-                </div>
-              </div>
-
-              <div class="pdf-popover-row">
-                <span class="pdf-popover-label">Colors</span>
-                <div class="pdf-segmented" role="group" aria-label="PDF color mode">
-                  <button type="button" class="pdf-seg-btn is-active" data-print-color="bw" aria-pressed="true">Print Classic</button>
-                  <button type="button" class="pdf-seg-btn" data-print-color="palette" aria-pressed="false">Keep Palette</button>
                 </div>
               </div>
 
@@ -247,10 +239,6 @@
               <button type="button" class="pdf-swatch swatch-classic is-active" data-pdf-palette="classic" aria-pressed="true" title="Archival Press — crisp white &amp; vermilion">
                 <span class="swatch-dot" aria-hidden="true"></span>
                 <span>Archival</span>
-              </button>
-              <button type="button" class="pdf-swatch swatch-print-classic" data-pdf-palette="print-classic" aria-pressed="false" title="Monochrome Print — high-contrast black &amp; white">
-                <span class="swatch-dot" aria-hidden="true"></span>
-                <span>Mono Print</span>
               </button>
               <button type="button" class="pdf-swatch swatch-cotton" data-pdf-palette="cotton" aria-pressed="false" title="Cotton Rag — natural white &amp; garnet">
                 <span class="swatch-dot" aria-hidden="true"></span>
@@ -889,7 +877,6 @@
             <label for="reader-palette-select" class="filter-label">Paper palette</label>
             <select id="reader-palette-select" class="filter-select" aria-label="Select paper palette for reader mode">
               <option value="classic">Archival Press (White)</option>
-              <option value="print-classic">Monochrome Print (B&amp;W)</option>
               <option value="cotton">Cotton Rag (Natural)</option>
               <option value="mineral">Mineral Slate (Steel Blue)</option>
               <option value="linen">Botanical Linen (Pine)</option>
@@ -1305,16 +1292,6 @@
             <label for="setting-render-katex" class="form-label-inline">
               Enable LaTeX rendering via KaTeX
             </label>
-          </div>
-
-          <div class="form-field">
-            <div class="form-checkbox-row">
-              <input type="checkbox" id="setting-print-classic" />
-              <label for="setting-print-classic" class="form-label-inline">
-                Print Classic mode (adapt colors for paper printing)
-              </label>
-            </div>
-            <p class="form-hint">Applies pure white paper, deep black ink, and high-contrast monochrome accents across reading view and PDF export.</p>
           </div>
 
           <div class="form-field settings-display-group">
