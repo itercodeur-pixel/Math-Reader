@@ -1700,7 +1700,7 @@
           <button type="button" id="btn-ep-preset-save" class="ep-toggle-btn" title="Save current style as a new preset">Save preset</button>
           <button type="button" id="btn-ep-preset-update" class="ep-toggle-btn" title="Overwrite selected preset" disabled>Update</button>
           <button type="button" id="btn-ep-preset-delete" class="ep-toggle-btn ep-preset-del-btn" title="Delete selected preset" disabled>Delete</button>
-          <button type="button" id="btn-ep-preset-gallery" class="ep-toggle-btn ep-gallery-toggle-btn" aria-expanded="false" aria-controls="ep-preset-gallery" title="Open visual gallery of all presets with multi-select & bulk actions">Gallery (100)</button>
+          <button type="button" id="btn-ep-preset-gallery" class="ep-toggle-btn ep-gallery-toggle-btn" aria-expanded="false" aria-controls="ep-preset-gallery" title="Open visual gallery of all presets with multi-select & bulk actions">Gallery</button>
           <form id="ep-preset-form" class="ep-preset-form" hidden>
             <input type="text" id="ep-preset-name" class="ep-preset-input" maxlength="40" placeholder="Preset name…" autocomplete="off" aria-label="New preset name" />
             <button type="submit" class="btn btn-primary btn-compact">Save</button>
@@ -1789,10 +1789,18 @@
             </div>
 
             <div class="ep-ctrl-group">
-              <span class="ep-ctrl-label">Colors</span>
-              <div class="ep-segmented" role="group" aria-label="PDF color mode">
-                <button type="button" class="ep-seg-btn" data-ep-color="bw" aria-pressed="false">Print Classic</button>
-                <button type="button" class="ep-seg-btn" data-ep-color="palette" aria-pressed="false">Palette</button>
+              <span class="ep-ctrl-label">Block order</span>
+              <div class="ep-segmented" role="group" aria-label="PDF block order">
+                <button type="button" class="ep-seg-btn" data-ep-block="hint-first" aria-pressed="false">Hint &rarr; Solution</button>
+                <button type="button" class="ep-seg-btn" data-ep-block="solution-first" aria-pressed="false">Solution &rarr; Hint</button>
+              </div>
+            </div>
+
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Language order</span>
+              <div class="ep-segmented" role="group" aria-label="PDF language order">
+                <button type="button" class="ep-seg-btn" data-ep-langorder="en-fr" aria-pressed="false">EN &rarr; FR</button>
+                <button type="button" class="ep-seg-btn" data-ep-langorder="fr-en" aria-pressed="false">FR &rarr; EN</button>
               </div>
             </div>
 
