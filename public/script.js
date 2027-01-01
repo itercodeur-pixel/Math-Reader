@@ -6763,6 +6763,7 @@
 
     const canSideBySideSolution =
       state.pdfShowSolutions &&
+      state.blockOrder !== "solution-first" &&
       state.pdfColumns === 1 &&
       state.langMode !== "both" &&
       figCount <= 1 &&
@@ -6920,13 +6921,15 @@
             const blocks = [];
             const enContent = textEn || (state.langMode === "en" ? textFr : "");
             const frContent = textFr || (state.langMode === "fr" ? textEn : "");
-            if (showEn && enContent) {
-              const inner = `<div class="hint-text math-prose" lang="en">${renderMathText(enContent)}</div>`;
-              blocks.push(isBoth ? `<div class="hint-lang-row"><span class="hint-lang-badge">EN</span>${inner}</div>` : inner);
-            }
-            if (showFr && frContent) {
-              const inner = `<div class="hint-text math-prose" lang="fr">${renderMathText(frContent)}</div>`;
-              blocks.push(isBoth ? `<div class="hint-lang-row"><span class="hint-lang-badge">FR</span>${inner}</div>` : inner);
+            const orderedLanguages = state.langOrder === "fr-en" ? ["fr", "en"] : ["en", "fr"];
+            for (const language of orderedLanguages) {
+              if (language === "en" && showEn && enContent) {
+                const inner = `<div class="hint-text math-prose" lang="en">${renderMathText(enContent)}</div>`;
+                blocks.push(isBoth ? `<div class="hint-lang-row"><span class="hint-lang-badge">EN</span>${inner}</div>` : inner);
+              } else if (language === "fr" && showFr && frContent) {
+                const inner = `<div class="hint-text math-prose" lang="fr">${renderMathText(frContent)}</div>`;
+                blocks.push(isBoth ? `<div class="hint-lang-row"><span class="hint-lang-badge">FR</span>${inner}</div>` : inner);
+              }
             }
             return blocks;
           };
@@ -6966,7 +6969,6 @@
       </section>
       ${subqHtml}
       ${figuresHtml}
-      ${pdfHintsHtml}
     `;
 
     const solutionBlockHtml = `
@@ -6982,9 +6984,12 @@
       </section>
     `;
 
+    const orderedHintSolutionHtml = state.blockOrder === "solution-first"
+      ? `${solutionBlockHtml}${pdfHintsHtml}`
+      : `${pdfHintsHtml}${solutionBlockHtml}`;
     const bodyHtml = canSideBySideSolution
-      ? `<div class="pdf-ex-split"><div class="pdf-ex-question-col">${questionBlockHtml}</div>${solutionBlockHtml}</div>`
-      : `${questionBlockHtml}${solutionBlockHtml}`;
+      ? `<div class="pdf-ex-split"><div class="pdf-ex-question-col">${questionBlockHtml}${pdfHintsHtml}</div>${solutionBlockHtml}</div>`
+      : `${questionBlockHtml}${orderedHintSolutionHtml}`;
 
     return `
       <article class="exercise-card ${canSideBySideSolution ? "is-pdf-split" : ""}" data-record-key="${escapeHtml(rec.key)}" id="ex-${safeDomId}">
