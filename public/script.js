@@ -166,8 +166,6 @@
     pdfMargins: savedPrefs.pdfMargins,
     pdfPrintColor: savedPrefs.pdfPrintColor,
     pdfPrintHints: savedPrefs.pdfPrintHints,
-    pdfBlockOrder: savedPref(s.blockOrder || s.pdfBlockOrder) === "solution-first" ? "solution-first" : "hint-first",
-    pdfLangOrder: savedPref(s.langOrder || s.pdfLangOrder) === "fr-en" ? "fr-en" : "en-fr",
     pdfBodyFont: savedPrefs.pdfBodyFont,
     pdfMathFont: savedPrefs.pdfMathFont,
     pdfFontSize: savedPrefs.pdfFontSize,
@@ -923,8 +921,6 @@
         pdfMargins: state.pdfMargins,
         pdfPrintColor: state.pdfPrintColor,
         pdfPrintHints: state.pdfPrintHints,
-        pdfBlockOrder: state.blockOrder,
-        pdfLangOrder: state.langOrder,
         pdfBodyFont: state.pdfBodyFont,
         pdfMathFont: state.pdfMathFont,
         pdfFontSize: state.pdfFontSize,
@@ -3458,8 +3454,6 @@
         pdfMargins: state.pdfMargins,
         pdfPrintColor: state.pdfPrintColor,
         pdfPrintHints: state.pdfPrintHints,
-        pdfBlockOrder: state.blockOrder,
-        pdfLangOrder: state.langOrder,
         pdfBodyFont: state.pdfBodyFont,
         pdfMathFont: state.pdfMathFont,
         pdfFontSize: state.pdfFontSize,
@@ -5745,7 +5739,37 @@
     document.body.classList.toggle("print-hide-hints", !state.pdfPrintHints);
   }
 
+  function syncCommonContentControls() {
+    for (const b of el.epCommonLangButtons || []) {
+      const active = b.getAttribute("data-common-lang") === state.langMode;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    for (const b of el.epCommonBlockButtons || []) {
+      const active = b.getAttribute("data-common-block") === state.blockOrder;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    for (const b of el.epCommonLangOrderButtons || []) {
+      const active = b.getAttribute("data-common-langorder") === state.langOrder;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    for (const b of el.epCommonSeparationButtons || []) {
+      const active = b.getAttribute("data-common-separation") === (state.separateLangBlocks ? "separate" : "together");
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    for (const b of el.epCommonBoolButtons || []) {
+      const key = b.getAttribute("data-common-bool");
+      const active = Boolean(key && state[key]);
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+  }
+
   function syncLanguageAndPdfControls() {
+    syncCommonContentControls();
     for (const btn of el.langButtons) {
       const active = btn.getAttribute("data-lang") === state.langMode;
       btn.classList.toggle("is-active", active);
@@ -12280,6 +12304,8 @@
       if (el.exportPreviewControlsPdf) el.exportPreviewControlsPdf.hidden = !isPdf;
       if (el.exportPreviewControlsHtml) el.exportPreviewControlsHtml.hidden = !isHtml;
       if (el.exportPreviewControlsJson) el.exportPreviewControlsJson.hidden = !isJson;
+      if (el.exportCommonControls) el.exportCommonControls.hidden = isJson;
+      syncCommonContentControls();
       if (typeof renderExportPresetBar === "function") renderExportPresetBar();
 
       if (isPdf) {
@@ -13201,20 +13227,48 @@
         refreshExportPreview();
       });
     }
-    for (const b of el.epBlockOrderButtons || []) {
+    const commitSharedContentChange = () => {
+      savePrefs();
+      safeStorageSet(STORAGE_KEY_LANG, state.langMode);
+      scheduleDiskPrefsSave();
+      syncLanguageAndPdfControls();
+      syncExportPreviewControls();
+      renderResults();
+      if (state.exportPreviewMode === "pdf" || state.exportPreviewMode === "html") {
+        refreshExportPreview({ immediate: true });
+      }
+    };
+    for (const b of el.epCommonLangButtons || []) {
       b.addEventListener("click", () => {
-        state.blockOrder = b.getAttribute("data-ep-block") === "solution-first" ? "solution-first" : "hint-first";
-        savePrefs();
-        syncExportPreviewControls();
-        refreshExportPreview();
+        const next = b.getAttribute("data-common-lang");
+        state.langMode = ["en", "fr", "both"].includes(next) ? next : "en";
+        commitSharedContentChange();
       });
     }
-    for (const b of el.epLangOrderButtons || []) {
+    for (const b of el.epCommonBlockButtons || []) {
       b.addEventListener("click", () => {
-        state.langOrder = b.getAttribute("data-ep-langorder") === "fr-en" ? "fr-en" : "en-fr";
-        savePrefs();
-        syncExportPreviewControls();
-        refreshExportPreview();
+        state.blockOrder = b.getAttribute("data-common-block") === "solution-first" ? "solution-first" : "hint-first";
+        commitSharedContentChange();
+      });
+    }
+    for (const b of el.epCommonLangOrderButtons || []) {
+      b.addEventListener("click", () => {
+        state.langOrder = b.getAttribute("data-common-langorder") === "fr-en" ? "fr-en" : "en-fr";
+        commitSharedContentChange();
+      });
+    }
+    for (const b of el.epCommonSeparationButtons || []) {
+      b.addEventListener("click", () => {
+        state.separateLangBlocks = b.getAttribute("data-common-separation") === "separate";
+        commitSharedContentChange();
+      });
+    }
+    for (const b of el.epCommonBoolButtons || []) {
+      b.addEventListener("click", () => {
+        const key = b.getAttribute("data-common-bool");
+        if (!["showStatementTranslations", "showSolutionTranslations", "showOriginLabels"].includes(key)) return;
+        state[key] = !state[key];
+        commitSharedContentChange();
       });
     }
     if (el.epPaletteSelect) {
@@ -13888,8 +13942,6 @@
           pdfShowToc: state.pdfShowToc,
           pdfShowSolutions: state.pdfShowSolutions,
           pdfPrintHints: state.pdfPrintHints,
-          pdfBlockOrder: state.blockOrder,
-          pdfLangOrder: state.langOrder,
           pdfShowMeta: state.pdfShowMeta,
           pdfCustomBg: state.pdfCustomBg,
           pdfCustomText: state.pdfCustomText,
