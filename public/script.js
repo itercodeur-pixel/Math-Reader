@@ -150,6 +150,8 @@
     showStatementTranslations: savedPrefs.showStatementTranslations,
     showSolutionTranslations: savedPrefs.showSolutionTranslations,
     showOriginLabels: savedPrefs.showOriginLabels,
+    showSolutions: savedPrefs.showSolutions,
+    showHints: savedPrefs.showHints,
     blockOrder: savedPrefs.blockOrder === "solution-first" ? "solution-first" : "hint-first",
     langOrder: savedPrefs.langOrder === "fr-en" ? "fr-en" : "en-fr",
     separateLangBlocks: savedPrefs.separateLangBlocks === true,
@@ -157,7 +159,6 @@
     pdfMode: false,
     readerColumns: savedPrefs.readerColumns, // "auto" | 1 | 2 | 3 | 4 | 5
     pdfColumns: savedPrefs.pdfColumns,
-    pdfShowSolutions: savedPrefs.pdfShowSolutions,
     pdfShowMeta: savedPrefs.pdfShowMeta,
     pdfShowToc: savedPrefs.pdfShowToc,
     pdfPalette: savedPrefs.pdfPalette,
@@ -165,7 +166,6 @@
     pdfPageSize: savedPrefs.pdfPageSize,
     pdfMargins: savedPrefs.pdfMargins,
     pdfPrintColor: savedPrefs.pdfPrintColor,
-    pdfPrintHints: savedPrefs.pdfPrintHints,
     pdfBodyFont: savedPrefs.pdfBodyFont,
     pdfMathFont: savedPrefs.pdfMathFont,
     pdfFontSize: savedPrefs.pdfFontSize,
@@ -288,8 +288,6 @@
     htmlExportFont: "sans",
     htmlExportFigSize: "medium",
     htmlExportToc: true,
-    htmlExportSolutions: true,
-    htmlExportHints: true,
     htmlExportBg: savedPrefs.htmlExportBg,
     htmlExportText: savedPrefs.htmlExportText,
     htmlExportAccent: savedPrefs.htmlExportAccent,
@@ -899,13 +897,14 @@
         showStatementTranslations: state.showStatementTranslations,
         showSolutionTranslations: state.showSolutionTranslations,
         showOriginLabels: state.showOriginLabels,
+        showSolutions: state.showSolutions,
+        showHints: state.showHints,
         blockOrder: state.blockOrder,
         langOrder: state.langOrder,
         separateLangBlocks: state.separateLangBlocks,
         hideBorders: state.hideBorders,
         readerColumns: state.readerColumns,
         pdfColumns: state.pdfColumns,
-        pdfShowSolutions: state.pdfShowSolutions,
         pdfShowMeta: state.pdfShowMeta,
         pdfShowToc: state.pdfShowToc,
         pdfPalette: state.pdfPalette,
@@ -913,7 +912,6 @@
         pdfPageSize: state.pdfPageSize,
         pdfMargins: state.pdfMargins,
         pdfPrintColor: state.pdfPrintColor,
-        pdfPrintHints: state.pdfPrintHints,
         pdfBodyFont: state.pdfBodyFont,
         pdfMathFont: state.pdfMathFont,
         pdfFontSize: state.pdfFontSize,
@@ -988,8 +986,8 @@
         htmlExportRadius: state.htmlExportRadius,
         htmlExportMaxWidth: state.htmlExportMaxWidth,
         htmlExportToc: state.htmlExportToc,
-        htmlExportSolutions: state.htmlExportSolutions,
-        htmlExportHints: state.htmlExportHints,
+        htmlExportSolutions: state.showSolutions,
+        htmlExportHints: state.showHints,
         jsonExportLang: state.jsonExportLang,
         jsonExportIndent: state.jsonExportIndent,
         jsonExportMeta: state.jsonExportMeta,
@@ -3199,13 +3197,14 @@
       showStatementTranslations: true,
       showSolutionTranslations: true,
       showOriginLabels: true,
+      showSolutions: true,
+      showHints: true,
       blockOrder: "hint-first",
       langOrder: "en-fr",
       separateLangBlocks: false,
       hideBorders: false,
       readerColumns: "auto",
       pdfColumns: 1,
-      pdfShowSolutions: true,
       pdfShowMeta: true,
       pdfShowToc: true,
       pdfPalette: "classic",
@@ -3213,7 +3212,6 @@
       pdfPageSize: "a4",
       pdfMargins: "standard",
       pdfPrintColor: "palette",
-      pdfPrintHints: true,
       pdfBodyFont: "serif",
       pdfMathFont: "katex",
       pdfFontSize: 10,
@@ -3337,13 +3335,14 @@
           showStatementTranslations: saved.showStatementTranslations !== false,
           showSolutionTranslations: saved.showSolutionTranslations !== false,
           showOriginLabels: saved.showOriginLabels !== false,
+          showSolutions: saved.showSolutions !== undefined ? saved.showSolutions !== false : (saved.pdfShowSolutions !== false && saved.htmlExportSolutions !== false),
+          showHints: saved.showHints !== undefined ? saved.showHints !== false : (saved.pdfPrintHints !== false && saved.htmlExportHints !== false),
           blockOrder: saved.blockOrder === "solution-first" || saved.pdfBlockOrder === "solution-first" ? "solution-first" : "hint-first",
           langOrder: saved.langOrder === "fr-en" || saved.pdfLangOrder === "fr-en" ? "fr-en" : "en-fr",
           separateLangBlocks: saved.separateLangBlocks === true,
           hideBorders: saved.hideBorders === true,
           readerColumns: [1, 2, 3, 4, 5].includes(saved.readerColumns) ? saved.readerColumns : "auto",
           pdfColumns: saved.pdfColumns === 3 ? 3 : saved.pdfColumns === 2 ? 2 : 1,
-          pdfShowSolutions: saved.pdfShowSolutions !== false,
           pdfShowMeta: saved.pdfShowMeta !== false,
           pdfShowToc: saved.pdfShowToc !== false,
           pdfPalette: resolvePalette(saved.pdfPalette),
@@ -3351,7 +3350,6 @@
           pdfPageSize: validPageSizes.has(saved.pdfPageSize) ? saved.pdfPageSize : "a4",
           pdfMargins: validMargins.has(saved.pdfMargins) ? saved.pdfMargins : "standard",
           pdfPrintColor: "palette",
-          pdfPrintHints: saved.pdfPrintHints !== false,
           pdfBodyFont: validBodyFonts.has(saved.pdfBodyFont) ? saved.pdfBodyFont : "serif",
           pdfMathFont: validMathFonts.has(saved.pdfMathFont) ? saved.pdfMathFont : "katex",
           pdfFontSize: clampHalf(saved.pdfFontSize, 8, 13.5, 10),
@@ -3430,13 +3428,14 @@
         showStatementTranslations: state.showStatementTranslations,
         showSolutionTranslations: state.showSolutionTranslations,
         showOriginLabels: state.showOriginLabels,
+        showSolutions: state.showSolutions,
+        showHints: state.showHints,
         blockOrder: state.blockOrder,
         langOrder: state.langOrder,
         separateLangBlocks: state.separateLangBlocks,
         hideBorders: state.hideBorders,
         readerColumns: state.readerColumns,
         pdfColumns: state.pdfColumns,
-        pdfShowSolutions: state.pdfShowSolutions,
         pdfShowMeta: state.pdfShowMeta,
         pdfShowToc: state.pdfShowToc,
         pdfPalette: state.pdfPalette,
@@ -3444,7 +3443,6 @@
         pdfPageSize: state.pdfPageSize,
         pdfMargins: state.pdfMargins,
         pdfPrintColor: state.pdfPrintColor,
-        pdfPrintHints: state.pdfPrintHints,
         pdfBodyFont: state.pdfBodyFont,
         pdfMathFont: state.pdfMathFont,
         pdfFontSize: state.pdfFontSize,
@@ -5727,7 +5725,7 @@
     }
     styleEl.textContent = buildDynamicPageCss();
     document.body.classList.toggle("print-keep-palette", state.pdfPrintColor === "palette");
-    document.body.classList.toggle("print-hide-hints", !state.pdfPrintHints);
+    document.body.classList.toggle("print-hide-hints", !state.showHints);
   }
 
   function syncCommonContentControls() {
@@ -5830,8 +5828,8 @@
     }
 
     if (el.btnPdfSolutions) {
-      el.btnPdfSolutions.setAttribute("aria-pressed", state.pdfShowSolutions ? "true" : "false");
-      el.btnPdfSolutions.textContent = state.pdfShowSolutions ? "Solutions: ON" : "Solutions: OFF";
+      el.btnPdfSolutions.setAttribute("aria-pressed", state.showSolutions ? "true" : "false");
+      el.btnPdfSolutions.textContent = state.showSolutions ? "Solutions: ON" : "Solutions: OFF";
     }
 
     if (el.btnPdfMeta) {
@@ -5882,7 +5880,7 @@
     }
 
     for (const btn of el.pdfPrintHintsButtons) {
-      const active = (btn.getAttribute("data-print-hints") === "show") === state.pdfPrintHints;
+      const active = (btn.getAttribute("data-print-hints") === "show") === state.showHints;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     }
@@ -5920,7 +5918,7 @@
     document.body.classList.toggle("use-pdf-style", state.pdfStyleOutside && !state.pdfMode);
     document.body.classList.toggle("pdf-2col", state.pdfMode && state.pdfColumns === 2);
     document.body.classList.toggle("pdf-3col", state.pdfMode && state.pdfColumns === 3);
-    document.body.classList.toggle("pdf-hide-solutions", state.pdfMode && !state.pdfShowSolutions);
+    document.body.classList.toggle("pdf-hide-solutions", state.pdfMode && !state.showSolutions);
     document.body.setAttribute("data-pdf-palette", state.pdfPalette);
     syncReaderColumnsLayout();
     applyDynamicPrintRules();
@@ -6753,7 +6751,7 @@
     const solDisplayEqs = (solPrimary.match(/\$\$|\\\[/g) || []).length;
 
     const canSideBySideSolution =
-      state.pdfShowSolutions &&
+      state.showSolutions &&
       state.blockOrder !== "solution-first" &&
       state.pdfColumns === 1 &&
       state.langMode !== "both" &&
@@ -6880,7 +6878,7 @@
     const pdfProvenanceTag = buildProvenanceTagHtml(raw);
     const pdfDiffPill = buildDifficultyPillHtml(raw);
 
-    const isHintsOpen = state.pdfPrintHints && state.openHints.has(rec.key);
+    const isHintsOpen = state.showHints && state.openHints.has(rec.key);
     const theorems = Array.isArray(raw.recommended_theorems)
       ? raw.recommended_theorems.filter((id) => typeof id === "string" && id.trim().length > 0)
       : [];
@@ -7048,7 +7046,7 @@
       `${totalCount} exercise${totalCount !== 1 ? "s" : ""}`,
       langLabels[state.langMode] || "English",
       ...transParts,
-      state.pdfShowSolutions ? "With solutions" : "Without solutions",
+      state.showSolutions ? "With solutions" : "Without solutions",
       dateStr,
     ];
 
@@ -8480,7 +8478,7 @@
 
     if (el.btnPdfSolutions) {
       el.btnPdfSolutions.addEventListener("click", () => {
-        state.pdfShowSolutions = !state.pdfShowSolutions;
+        state.showSolutions = !state.showSolutions;
         savePrefs();
         syncLanguageAndPdfControls();
         renderResults();
@@ -8561,7 +8559,7 @@
 
     for (const btn of el.pdfPrintHintsButtons) {
       btn.addEventListener("click", () => {
-        state.pdfPrintHints = btn.getAttribute("data-print-hints") === "show";
+        state.showHints = btn.getAttribute("data-print-hints") === "show";
         savePrefs();
         syncLanguageAndPdfControls();
       });
@@ -10912,8 +10910,8 @@
         showFooter: state.pdfShowFooter,
         showPageNumbers: state.pdfShowPageNumbers,
         showToc: state.pdfShowToc,
-        showSolutions: state.pdfShowSolutions,
-        showHints: state.pdfPrintHints,
+        showSolutions: state.showSolutions,
+        showHints: state.showHints,
         showMeta: state.pdfShowMeta,
         customBgColor: state.pdfCustomBg,
         customTextColor: state.pdfCustomText,
@@ -11129,8 +11127,8 @@
       const fontStyle = opts.font || state.htmlExportFont || "sans";
       const figSize = opts.figSize || state.htmlExportFigSize || "medium";
       const showToc = opts.showToc !== undefined ? opts.showToc : state.htmlExportToc;
-      const showSolutions = opts.showSolutions !== undefined ? opts.showSolutions : state.htmlExportSolutions;
-      const showHints = opts.showHints !== undefined ? opts.showHints : state.htmlExportHints;
+      const showSolutions = opts.showSolutions !== undefined ? opts.showSolutions : state.showSolutions;
+      const showHints = opts.showHints !== undefined ? opts.showHints : state.showHints;
       const showOrigins = opts.showOrigins !== undefined ? opts.showOrigins : state.showOriginLabels;
       const subqStyle = opts.subqStyle || state.htmlExportSubqStyle || "plain";
       const subqLabels = opts.subqLabels || state.htmlExportSubqLabels || "default";
@@ -12415,8 +12413,8 @@
         }
         if (typeof renderMetaOrderChips === "function") renderMetaOrderChips("pdf");
         if (el.btnEpToc) el.btnEpToc.setAttribute("aria-pressed", state.pdfShowToc ? "true" : "false");
-        if (el.btnEpSolutions) el.btnEpSolutions.setAttribute("aria-pressed", state.pdfShowSolutions ? "true" : "false");
-        if (el.btnEpHints) el.btnEpHints.setAttribute("aria-pressed", state.pdfPrintHints ? "true" : "false");
+        if (el.btnEpSolutions) el.btnEpSolutions.setAttribute("aria-pressed", state.showSolutions ? "true" : "false");
+        if (el.btnEpHints) el.btnEpHints.setAttribute("aria-pressed", state.showHints ? "true" : "false");
         if (el.btnEpMeta) el.btnEpMeta.setAttribute("aria-pressed", state.pdfShowMeta ? "true" : "false");
       } else if (isHtml) {
         const langLbl = state.langMode === "both" ? "EN | FR" : state.langMode.toUpperCase();
@@ -12536,8 +12534,8 @@
         }
         if (typeof renderMetaOrderChips === "function") renderMetaOrderChips("html");
         if (el.btnEpHtmlToc) el.btnEpHtmlToc.setAttribute("aria-pressed", state.htmlExportToc ? "true" : "false");
-        if (el.btnEpHtmlSolutions) el.btnEpHtmlSolutions.setAttribute("aria-pressed", state.htmlExportSolutions ? "true" : "false");
-        if (el.btnEpHtmlHints) el.btnEpHtmlHints.setAttribute("aria-pressed", state.htmlExportHints ? "true" : "false");
+        if (el.btnEpHtmlSolutions) el.btnEpHtmlSolutions.setAttribute("aria-pressed", state.showSolutions ? "true" : "false");
+        if (el.btnEpHtmlHints) el.btnEpHtmlHints.setAttribute("aria-pressed", state.showHints ? "true" : "false");
         if (el.btnEpHtmlKeepFigColors) el.btnEpHtmlKeepFigColors.setAttribute("aria-pressed", state.figuresKeepColor ? "true" : "false");
       } else if (isJson) {
         const langLbl = state.jsonExportLang === "both" ? "EN | FR" : state.jsonExportLang.toUpperCase();
@@ -12827,7 +12825,7 @@
       const colFactor = state.pdfColumns === 3 ? 2.8 : state.pdfColumns === 2 ? 1.7 : 1;
       const langFactor = state.langMode === "both" ? 0.55 : 1;
       const marginFactor = state.pdfMargins === "compact" ? 1.15 : state.pdfMargins === "wide" ? 0.85 : 1;
-      const solFactor = state.pdfShowSolutions ? 0.6 : 1;
+      const solFactor = state.showSolutions ? 0.6 : 1;
       return Math.max(1, Math.min(24, Math.round(baseRows * colFactor * langFactor * marginFactor * solFactor)));
     }
 
@@ -13254,7 +13252,7 @@
     }
     if (el.btnEpSolutions) {
       el.btnEpSolutions.addEventListener("click", () => {
-        state.pdfShowSolutions = !state.pdfShowSolutions;
+        state.showSolutions = !state.showSolutions;
         savePrefs();
         syncLanguageAndPdfControls();
         refreshExportPreview();
@@ -13262,7 +13260,7 @@
     }
     if (el.btnEpHints) {
       el.btnEpHints.addEventListener("click", () => {
-        state.pdfPrintHints = !state.pdfPrintHints;
+        state.showHints = !state.showHints;
         savePrefs();
         syncLanguageAndPdfControls();
         refreshExportPreview();
@@ -13903,9 +13901,7 @@
           pdfShowFooter: state.pdfShowFooter,
           pdfShowPageNumbers: state.pdfShowPageNumbers,
           pdfShowToc: state.pdfShowToc,
-          pdfShowSolutions: state.pdfShowSolutions,
-          pdfPrintHints: state.pdfPrintHints,
-          pdfShowMeta: state.pdfShowMeta,
+              pdfShowMeta: state.pdfShowMeta,
           pdfCustomBg: state.pdfCustomBg,
           pdfCustomText: state.pdfCustomText,
           pdfCustomAccent: state.pdfCustomAccent,
@@ -13963,8 +13959,8 @@
           htmlExportRadius: state.htmlExportRadius,
           htmlExportMaxWidth: state.htmlExportMaxWidth,
           htmlExportToc: state.htmlExportToc,
-          htmlExportSolutions: state.htmlExportSolutions,
-          htmlExportHints: state.htmlExportHints,
+          htmlExportSolutions: state.showSolutions,
+          htmlExportHints: state.showHints,
             htmlExportSubqStyle: state.htmlExportSubqStyle,
           htmlExportSubqLabels: state.htmlExportSubqLabels,
           htmlExportSubqGap: state.htmlExportSubqGap,
@@ -14860,13 +14856,13 @@
     }
     if (el.btnEpHtmlSolutions) {
       el.btnEpHtmlSolutions.addEventListener("click", () => {
-        state.htmlExportSolutions = !state.htmlExportSolutions;
+        state.showSolutions = !state.showSolutions;
         refreshExportPreview();
       });
     }
     if (el.btnEpHtmlHints) {
       el.btnEpHtmlHints.addEventListener("click", () => {
-        state.htmlExportHints = !state.htmlExportHints;
+        state.showHints = !state.showHints;
         refreshExportPreview();
       });
     }
