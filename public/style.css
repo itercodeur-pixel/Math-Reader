@@ -8874,9 +8874,19 @@ body.hide-borders .exercise-card {
   white-space: nowrap;
 }
 .ep-common-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
   gap: 0.75rem;
+  min-width: 0;
+}
+.ep-common-grid > .ep-ctrl-group {
+  flex: 1 1 205px;
+  min-width: 0;
+}
+.ep-common-grid .ep-segmented {
+  max-width: 100%;
+  flex-wrap: wrap;
 }
 .ep-common-toggles {
   display: flex;
@@ -8907,5 +8917,5 @@ body.is-pdf-mode.pdf-3col .bilingual-grid.is-separated .bilingual-divider {
 @media (max-width: 640px) {
   .export-common-controls { padding: 0.75rem; }
   .ep-common-head { flex-direction: column; gap: 0.45rem; }
-  .ep-common-grid { grid-template-columns: minmax(0, 1fr); }
+  .ep-common-grid > .ep-ctrl-group { flex-basis: 100%; }
 }
