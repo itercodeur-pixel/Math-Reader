@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./public/assets/katex/katex.min.css" />
@@ -33,6 +33,7 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = "./public/assets/pdf/pdf.worker.min.mjs";
       window.pdfjsLib = pdfjsLib;
     </script>
+    <script defer src="./public/i18n.js"></script>
     <script defer src="./public/script.js"></script>
   </head>
   <body>
@@ -129,7 +130,7 @@
               <div class="pdf-popover-row">
                 <span class="pdf-popover-label">Colors</span>
                 <div class="pdf-segmented" role="group" aria-label="PDF color mode">
-                  <button type="button" class="pdf-seg-btn is-active" data-print-color="bw" aria-pressed="true">Print Classic</button>
+                  <button type="button" class="pdf-seg-btn is-active" data-print-color="bw" aria-pressed="true">Classic print</button>
                   <button type="button" class="pdf-seg-btn" data-print-color="palette" aria-pressed="false">Keep Palette</button>
                 </div>
               </div>
@@ -211,9 +212,9 @@
             <div class="pdf-setting-group">
               <span class="pdf-setting-label">Layout</span>
               <div class="pdf-segmented" role="group" aria-label="PDF column layout">
-                <button type="button" class="pdf-seg-btn is-active" data-pdf-col="1" aria-pressed="true">1 col</button>
-                <button type="button" class="pdf-seg-btn" data-pdf-col="2" aria-pressed="false">2 col</button>
-                <button type="button" class="pdf-seg-btn" data-pdf-col="3" aria-pressed="false">3 col</button>
+                <button type="button" class="pdf-seg-btn is-active" data-pdf-col="1" aria-pressed="true">1 column</button>
+                <button type="button" class="pdf-seg-btn" data-pdf-col="2" aria-pressed="false">2 columns</button>
+                <button type="button" class="pdf-seg-btn" data-pdf-col="3" aria-pressed="false">3 columns</button>
               </div>
             </div>
 
@@ -458,6 +459,15 @@
             </svg>
             <span class="topbar-btn-label">Options</span>
           </button>
+
+          <label class="ui-lang-picker" title="Interface language">
+            <span class="sr-only">Interface language</span>
+            <select id="ui-lang-select" class="ui-lang-select" data-no-i18n>
+              <option value="en" lang="en">English</option>
+              <option value="fr" lang="fr">Français</option>
+              <option value="ar" lang="ar">العربية</option>
+            </select>
+          </label>
 
           <span class="topbar-actions-sep" aria-hidden="true"></span>
 
@@ -833,7 +843,7 @@
             <h2 id="heading-collections" class="sidebar-heading">Collections</h2>
             <div class="col-header-actions">
               <button type="button" id="btn-export-collections" class="col-add-btn" title="Export all collections (JSON)">Export</button>
-              <button type="button" id="btn-new-collection" class="col-add-btn" title="Create a new exercise collection">+ New</button>
+              <button type="button" id="btn-new-collection" class="col-add-btn" title="Create a new exercise collection">New collection</button>
             </div>
           </div>
           <form id="new-collection-form" class="col-create-form" hidden>
@@ -1167,7 +1177,7 @@
               Page
             </button>
             <span id="sel-count-badge" class="sel-count-badge tabular-nums" hidden>0 selected</span>
-            <button type="button" id="btn-sel-clear" class="link-btn" hidden>Deselect</button>
+            <button type="button" id="btn-sel-clear" class="link-btn" hidden>Clear selection</button>
           </div>
           <div id="bulk-sel-actions" class="bulk-sel-actions" hidden>
             <button type="button" id="btn-sel-mark-solved" class="btn btn-primary btn-compact" title="Mark all selected exercises as solved">
@@ -1226,7 +1236,7 @@
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="15 18 9 12 15 6" />
               </svg>
-              <span class="page-btn-text">Prev</span>
+              <span class="page-btn-text">Previous</span>
             </button>
             <div id="pagination-pages" class="pagination-pages" role="group" aria-label="Page numbers"></div>
             <button type="button" id="btn-next-page" class="page-btn page-btn-nav" title="Next page" aria-label="Next page">
@@ -1671,7 +1681,7 @@
               <button type="button" id="btn-ep-zoom-out" class="ep-zoom-btn" title="Zoom out" aria-label="Zoom out">−</button>
               <button type="button" id="btn-ep-zoom-reset" class="ep-zoom-btn ep-zoom-val tabular-nums" title="Reset zoom (100%)" aria-label="Reset zoom to 100%">100%</button>
               <button type="button" id="btn-ep-zoom-in" class="ep-zoom-btn" title="Zoom in" aria-label="Zoom in">+</button>
-              <button type="button" id="btn-ep-zoom-fit" class="ep-zoom-btn" title="Fit width" aria-label="Fit page width">Fit</button>
+              <button type="button" id="btn-ep-zoom-fit" class="ep-zoom-btn" title="Fit width" aria-label="Fit page width">Fit width</button>
             </div>
             <button type="button" id="btn-export-preview-download" class="btn btn-primary btn-compact">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1696,7 +1706,7 @@
             <option value="">— Saved presets —</option>
           </select>
           <button type="button" id="btn-ep-preset-save" class="ep-toggle-btn" title="Save current style as a new preset">Save preset</button>
-          <button type="button" id="btn-ep-preset-update" class="ep-toggle-btn" title="Overwrite selected preset" disabled>Update</button>
+          <button type="button" id="btn-ep-preset-update" class="ep-toggle-btn" title="Overwrite selected preset" disabled>Update preset</button>
           <button type="button" id="btn-ep-preset-delete" class="ep-toggle-btn ep-preset-del-btn" title="Delete selected preset" disabled>Delete</button>
           <button type="button" id="btn-ep-preset-gallery" class="ep-toggle-btn ep-gallery-toggle-btn" aria-expanded="false" aria-controls="ep-preset-gallery" title="Open visual gallery of all presets with multi-select & bulk actions">Gallery (100)</button>
           <form id="ep-preset-form" class="ep-preset-form" hidden>
@@ -1740,7 +1750,7 @@
               <option value="tinted-head">Effect: Tinted head</option>
             </select>
             <button type="button" id="btn-ep-bulk-border" class="ep-toggle-btn" title="Toggle normal border on selected">Toggle border</button>
-            <button type="button" id="btn-ep-bulk-lisiere" class="ep-toggle-btn" title="Toggle lisière on selected">Toggle lisière</button>
+            <button type="button" id="btn-ep-bulk-lisiere" class="ep-toggle-btn" title="Toggle lisière on selected">Toggle side bar</button>
             <button type="button" id="btn-ep-bulk-duplicate" class="ep-toggle-btn">Duplicate</button>
             <button type="button" id="btn-ep-bulk-export" class="ep-toggle-btn">Export JSON</button>
             <button type="button" id="btn-ep-bulk-delete" class="ep-toggle-btn ep-preset-del-btn">Delete selected</button>
@@ -1763,9 +1773,9 @@
             <div class="ep-ctrl-group">
               <span class="ep-ctrl-label">Layout</span>
               <div class="ep-segmented" role="group" aria-label="PDF column layout">
-                <button type="button" class="ep-seg-btn" data-ep-col="1" aria-pressed="false">1 col</button>
-                <button type="button" class="ep-seg-btn" data-ep-col="2" aria-pressed="false">2 col</button>
-                <button type="button" class="ep-seg-btn" data-ep-col="3" aria-pressed="false">3 col</button>
+                <button type="button" class="ep-seg-btn" data-ep-col="1" aria-pressed="false">1 column</button>
+                <button type="button" class="ep-seg-btn" data-ep-col="2" aria-pressed="false">2 columns</button>
+                <button type="button" class="ep-seg-btn" data-ep-col="3" aria-pressed="false">3 columns</button>
               </div>
             </div>
 
@@ -1789,7 +1799,7 @@
             <div class="ep-ctrl-group">
               <span class="ep-ctrl-label">Colors</span>
               <div class="ep-segmented" role="group" aria-label="PDF color mode">
-                <button type="button" class="ep-seg-btn" data-ep-color="bw" aria-pressed="false">Print Classic</button>
+                <button type="button" class="ep-seg-btn" data-ep-color="bw" aria-pressed="false">Classic print</button>
                 <button type="button" class="ep-seg-btn" data-ep-color="palette" aria-pressed="false">Palette</button>
               </div>
             </div>
@@ -1811,7 +1821,7 @@
             <div class="ep-drawer-tabs" role="tablist" aria-label="More PDF export settings">
               <button type="button" role="tab" class="ep-tab-btn is-active" data-ep-tab="typo" aria-selected="true" aria-controls="ep-panel-typo">Typography</button>
               <button type="button" role="tab" class="ep-tab-btn" data-ep-tab="style" aria-selected="false" aria-controls="ep-panel-style">Colors &amp; Spacing</button>
-              <button type="button" role="tab" class="ep-tab-btn" data-ep-tab="effects" aria-selected="false" aria-controls="ep-panel-effects">Subq &amp; Effects</button>
+              <button type="button" role="tab" class="ep-tab-btn" data-ep-tab="effects" aria-selected="false" aria-controls="ep-panel-effects">Sub-questions &amp; effects</button>
               <button type="button" role="tab" class="ep-tab-btn" data-ep-tab="figures" aria-selected="false" aria-controls="ep-panel-figures">Figures</button>
               <button type="button" role="tab" class="ep-tab-btn" data-ep-tab="content" aria-selected="false" aria-controls="ep-panel-content">Content &amp; Meta</button>
             </div>
@@ -1898,7 +1908,7 @@
                 </button>
               </div>
               <div class="ep-ctrl-group ep-color-group">
-                <span class="ep-ctrl-label">Lisière</span>
+                <span class="ep-ctrl-label">Side bar</span>
                 <button type="button" class="ep-color-swatch-btn" data-color-picker="pdf:pdfCustomLisiere" data-picker-label="PDF · Left stripe (Lisière) color" aria-label="Pick PDF left stripe lisière color">
                   <span class="ep-color-chip"></span>
                   <span class="ep-color-hex tabular-nums"></span>
@@ -1957,14 +1967,14 @@
               </div>
               <div class="ep-ctrl-group ep-toggles">
                 <button type="button" class="ep-toggle-btn is-active" data-pdf-bool="pdfNormalBorder" aria-pressed="true" title="Toggle normal outer borders & separator rules">Normal border</button>
-                <button type="button" class="ep-toggle-btn is-active" data-pdf-bool="pdfLisiere" aria-pressed="true" title="Toggle left accent bar (lisière) on solutions & hints">Lisière (left bar)</button>
+                <button type="button" class="ep-toggle-btn is-active" data-pdf-bool="pdfLisiere" aria-pressed="true" title="Toggle left accent bar (lisière) on solutions & hints">Side bar</button>
               </div>
               <div class="ep-ctrl-group">
                 <span class="ep-ctrl-label">Header align</span>
                 <div class="ep-segmented" role="group" aria-label="Sheet header alignment">
-                  <button type="button" class="ep-seg-btn" data-pdf-seg="headerAlign" data-val="left" aria-pressed="true">L</button>
-                  <button type="button" class="ep-seg-btn" data-pdf-seg="headerAlign" data-val="center" aria-pressed="false">C</button>
-                  <button type="button" class="ep-seg-btn" data-pdf-seg="headerAlign" data-val="right" aria-pressed="false">R</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="headerAlign" data-val="left" aria-pressed="true">Left</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="headerAlign" data-val="center" aria-pressed="false">Center</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="headerAlign" data-val="right" aria-pressed="false">Right</button>
                 </div>
               </div>
             </div>
@@ -1976,7 +1986,7 @@
                   <button type="button" class="ep-seg-btn" data-pdf-seg="subqStyle" data-val="plain" aria-pressed="true">Plain</button>
                   <button type="button" class="ep-seg-btn" data-pdf-seg="subqStyle" data-val="indented" aria-pressed="false">Indented</button>
                   <button type="button" class="ep-seg-btn" data-pdf-seg="subqStyle" data-val="boxed" aria-pressed="false">Boxed</button>
-                  <button type="button" class="ep-seg-btn" data-pdf-seg="subqStyle" data-val="lisiere" aria-pressed="false">Lisière</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="subqStyle" data-val="lisiere" aria-pressed="false">Side bar</button>
                 </div>
               </div>
               <div class="ep-ctrl-group">
@@ -2059,17 +2069,31 @@
                 <button type="button" id="btn-ep-footer" class="ep-toggle-btn" data-pdf-bool="showFooter" aria-pressed="true">Footer</button>
                 <button type="button" id="btn-ep-pagenums" class="ep-toggle-btn" data-pdf-bool="showPageNumbers" aria-pressed="true">Page numbers</button>
                 <button type="button" id="btn-ep-normal-border" class="ep-toggle-btn is-active" data-pdf-bool="pdfNormalBorder" aria-pressed="true">Normal border</button>
-                <button type="button" id="btn-ep-lisiere" class="ep-toggle-btn is-active" data-pdf-bool="pdfLisiere" aria-pressed="true">Lisière (left bar)</button>
+                <button type="button" id="btn-ep-lisiere" class="ep-toggle-btn is-active" data-pdf-bool="pdfLisiere" aria-pressed="true">Side bar</button>
               </div>
               <div class="ep-ctrl-group">
                 <span class="ep-ctrl-label">Group / Titles</span>
                 <div class="ep-segmented" role="group" aria-label="PDF exercise grouping">
                   <button type="button" class="ep-seg-btn" data-pdf-seg="groupBy" data-val="chapter" aria-pressed="true">Chapter</button>
                   <button type="button" class="ep-seg-btn" data-pdf-seg="groupBy" data-val="provenance" aria-pressed="false">Provenance</button>
-                  <button type="button" class="ep-seg-btn" data-pdf-seg="groupBy" data-val="chapter_provenance" aria-pressed="false">Ch. + Prov.</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="groupBy" data-val="chapter_provenance" aria-pressed="false">Chapter + source</button>
                   <button type="button" class="ep-seg-btn" data-pdf-seg="groupBy" data-val="none" aria-pressed="false">None</button>
                 </div>
-                <button type="button" class="ep-toggle-btn" data-pdf-bool="showProvSubtitles" aria-pressed="false" title="Show provenance subtitle under exercise title">Prov. subtitle</button>
+                <button type="button" class="ep-toggle-btn" data-pdf-bool="showProvSubtitles" aria-pressed="false" title="Show provenance subtitle under exercise title">Source subtitle</button>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Hints and solution order</span>
+                <div class="ep-segmented" role="group" aria-label="Order of hints and solution in the PDF">
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="blockOrder" data-val="hints-first" aria-pressed="true">Hints first</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="blockOrder" data-val="solution-first" aria-pressed="false">Solution first</button>
+                </div>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Language order (both languages)</span>
+                <div class="ep-segmented" role="group" aria-label="Order of English and French in the PDF">
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="langOrder" data-val="en-first" aria-pressed="true">English first</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="langOrder" data-val="fr-first" aria-pressed="false">French first</button>
+                </div>
               </div>
               <div class="ep-ctrl-group ep-meta-order-group">
                 <span class="ep-ctrl-label">Meta order &amp; fields</span>
@@ -2101,9 +2125,9 @@
             <div class="ep-ctrl-group">
               <span class="ep-ctrl-label">Layout</span>
               <div class="ep-segmented" role="group" aria-label="HTML columns">
-                <button type="button" class="ep-seg-btn" data-ep-html-col="1" aria-pressed="true">1 col</button>
-                <button type="button" class="ep-seg-btn" data-ep-html-col="2" aria-pressed="false">2 col</button>
-                <button type="button" class="ep-seg-btn" data-ep-html-col="3" aria-pressed="false">3 col</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-col="1" aria-pressed="true">1 column</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-col="2" aria-pressed="false">2 columns</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-col="3" aria-pressed="false">3 columns</button>
               </div>
             </div>
 
@@ -2172,7 +2196,7 @@
                 </button>
               </div>
               <div class="ep-ctrl-group ep-color-group">
-                <span class="ep-ctrl-label">Lisière</span>
+                <span class="ep-ctrl-label">Side bar</span>
                 <button type="button" class="ep-color-swatch-btn" data-color-picker="html:htmlExportLisiereColor" data-picker-label="HTML · Left stripe (Lisière) color" aria-label="Pick HTML lisière color">
                   <span class="ep-color-chip"></span>
                   <span class="ep-color-hex tabular-nums"></span>
@@ -2233,7 +2257,7 @@
                 </div>
               </div>
               <div class="ep-ctrl-group">
-                <span class="ep-ctrl-label">Lisière</span>
+                <span class="ep-ctrl-label">Side bar</span>
                 <button type="button" id="btn-ep-html-lisiere" class="ep-toggle-btn is-active" aria-pressed="true" title="Toggle left accent stripe on solutions & hints">Left stripe</button>
               </div>
               <div class="ep-ctrl-group ep-range-group">
@@ -2247,7 +2271,7 @@
                   <button type="button" class="ep-seg-btn" data-ep-html-subq-style="plain" aria-pressed="true">Plain</button>
                   <button type="button" class="ep-seg-btn" data-ep-html-subq-style="indented" aria-pressed="false">Indented</button>
                   <button type="button" class="ep-seg-btn" data-ep-html-subq-style="boxed" aria-pressed="false">Boxed</button>
-                  <button type="button" class="ep-seg-btn" data-ep-html-subq-style="lisiere" aria-pressed="false">Lisière</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-subq-style="lisiere" aria-pressed="false">Side bar</button>
                 </div>
               </div>
               <div class="ep-ctrl-group">
@@ -2288,10 +2312,10 @@
                 <div class="ep-segmented" role="group" aria-label="HTML exercise grouping">
                   <button type="button" class="ep-seg-btn" data-ep-html-groupby="chapter" aria-pressed="true">Chapter</button>
                   <button type="button" class="ep-seg-btn" data-ep-html-groupby="provenance" aria-pressed="false">Provenance</button>
-                  <button type="button" class="ep-seg-btn" data-ep-html-groupby="chapter_provenance" aria-pressed="false">Ch. + Prov.</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-groupby="chapter_provenance" aria-pressed="false">Chapter + source</button>
                   <button type="button" class="ep-seg-btn" data-ep-html-groupby="none" aria-pressed="false">None</button>
                 </div>
-                <button type="button" id="btn-ep-html-prov-sub" class="ep-toggle-btn" aria-pressed="false" title="Show provenance subtitle under exercise title">Prov. subtitle</button>
+                <button type="button" id="btn-ep-html-prov-sub" class="ep-toggle-btn" aria-pressed="false" title="Show provenance subtitle under exercise title">Source subtitle</button>
               </div>
               <div class="ep-ctrl-group ep-meta-order-group">
                 <span class="ep-ctrl-label">Meta order &amp; fields</span>
@@ -2322,7 +2346,7 @@
             </div>
 
             <div class="ep-ctrl-group ep-toggles">
-              <button type="button" id="btn-ep-json-meta" class="ep-toggle-btn" aria-pressed="true">Metadata wrapper</button>
+              <button type="button" id="btn-ep-json-meta" class="ep-toggle-btn" aria-pressed="true">Include metadata</button>
               <button type="button" id="btn-ep-json-solutions" class="ep-toggle-btn" aria-pressed="true">Solutions</button>
               <button type="button" id="btn-ep-json-hints" class="ep-toggle-btn" aria-pressed="true">Hints</button>
               <button type="button" id="btn-ep-json-figures" class="ep-toggle-btn" aria-pressed="true">Figures</button>
@@ -2374,7 +2398,7 @@
         </div>
         <div id="st-cp-swatches" class="st-cp-swatches" aria-label="Quick color swatches"></div>
         <div class="st-cp-foot">
-          <button type="button" id="st-cp-reset" class="ep-toggle-btn">Reset slot</button>
+          <button type="button" id="st-cp-reset" class="ep-toggle-btn">Reset color</button>
           <button type="button" id="st-cp-done" class="btn btn-primary btn-compact">Done</button>
         </div>
       </div>

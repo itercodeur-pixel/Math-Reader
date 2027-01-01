@@ -11,6 +11,9 @@
   const COOKIE_MAX_AGE_DAYS = 365;
   const PAGE_SIZE = 20;
 
+  // UI language is independent from the exercise content language (state.langMode).
+  const getUiLang = () => (window.MathReaderI18n ? window.MathReaderI18n.getLang() : "en");
+
   const DEFAULT_SETTINGS = {
     manifestPath: "./public/manifest.json",
     renderKatex: true,
@@ -227,6 +230,8 @@
     pdfShadow: savedPrefs.pdfShadow,
     pdfEffect: savedPrefs.pdfEffect,
     pdfGroupBy: savedPrefs.pdfGroupBy,
+    pdfBlockOrder: savedPrefs.pdfBlockOrder,
+    pdfLangOrder: savedPrefs.pdfLangOrder,
     pdfShowProvSubtitles: savedPrefs.pdfShowProvSubtitles,
     pdfMetaOrder: savedPrefs.pdfMetaOrder,
     pdfMetaVisible: savedPrefs.pdfMetaVisible,
@@ -946,6 +951,8 @@
         pdfShadow: state.pdfShadow,
         pdfEffect: state.pdfEffect,
         pdfGroupBy: state.pdfGroupBy,
+        pdfBlockOrder: state.pdfBlockOrder,
+        pdfLangOrder: state.pdfLangOrder,
         pdfShowProvSubtitles: state.pdfShowProvSubtitles,
         pdfMetaOrder: state.pdfMetaOrder,
         pdfMetaVisible: state.pdfMetaVisible,
@@ -1360,7 +1367,7 @@
 
   function syncBulkSelectionBar() {
     if (!el.bulkSelectionBar) return;
-    const isFr = state.langMode === "fr";
+    const isFr = getUiLang() === "fr";
     const filtered = getFilteredRecords();
     const total = filtered.length;
     const selCount = state.selectedExerciseIds ? state.selectedExerciseIds.size : 0;
@@ -1375,7 +1382,7 @@
     }
     if (el.btnSelPage) {
       el.btnSelPage.disabled = total === 0;
-      el.btnSelPage.textContent = isFr ? "Page" : "Page";
+      el.btnSelPage.textContent = isFr ? "Sélectionner la page" : "Select page";
     }
     if (el.selCountBadge) {
       el.selCountBadge.hidden = selCount === 0;
@@ -1385,7 +1392,7 @@
     }
     if (el.btnSelClear) {
       el.btnSelClear.hidden = selCount === 0;
-      el.btnSelClear.textContent = isFr ? "Tout désélectionner" : "Deselect";
+      el.btnSelClear.textContent = isFr ? "Tout désélectionner" : "Clear selection";
     }
     if (el.bulkSelActions) {
       el.bulkSelActions.hidden = selCount === 0;
@@ -1394,14 +1401,14 @@
       el.btnSelMarkSolved.textContent = isFr ? "Marquer résolus" : "Mark solved";
     }
     if (el.btnSelMarkTodo) {
-      el.btnSelMarkTodo.textContent = isFr ? "À faire" : "To do";
+      el.btnSelMarkTodo.textContent = isFr ? "Marquer à faire" : "Mark to do";
     }
   }
 
   async function applyBulkStatus(rawNextStatus, anchorEl) {
     const ids = Array.from(state.selectedExerciseIds || []).filter((s) => typeof s === "string" && s.trim());
     if (ids.length === 0) return;
-    const isFr = state.langMode === "fr";
+    const isFr = getUiLang() === "fr";
     const nextStatus = normalizeStatusValue(rawNextStatus);
     const nowIso = new Date().toISOString();
     for (const id of ids) {
@@ -1619,7 +1626,7 @@
 
   async function solveCollectionSinceCreation(colId, anchorEl) {
     const col = getCollectionById(colId);
-    const isFr = state.langMode === "fr";
+    const isFr = getUiLang() === "fr";
     if (!col) return;
     if (col.solved_once) {
       showToast(
@@ -1792,7 +1799,7 @@
     const normalized = Math.min(1, totalRate / Math.max(1, goal));
     const tintPct = Math.round(Math.min(88, Math.max(10, 10 + 78 * normalized)));
     const borderPct = Math.round(Math.min(72, Math.max(20, 20 + 52 * normalized)));
-    const isFr = state.langMode === "fr";
+    const isFr = getUiLang() === "fr";
     const solvedSpans = covering.filter((s) => s.solvedCount > 0);
     const summary =
       solvedSpans.length === 1
@@ -1810,7 +1817,7 @@
 
   function renderCollectionsList() {
     if (!el.collectionsList) return;
-    const isFr = state.langMode === "fr";
+    const isFr = getUiLang() === "fr";
     const list = state.collections || [];
     if (el.btnExportCollections) {
       el.btnExportCollections.disabled = list.length === 0;
@@ -2075,7 +2082,7 @@
   }
 
   function statusLabel(st) {
-    const isFr = state.langMode === "fr";
+    const isFr = getUiLang() === "fr";
     if (st === "solved") return isFr ? "Résolu" : "Solved";
     if (st === "todo") return isFr ? "À faire" : "To do";
     return isFr ? "Rien" : "None";
@@ -2132,7 +2139,7 @@
     const byDay = getSolvedByDayMap();
     const stats = computeActivityStats(byDay, state.dailyGoal);
     const goalPct = Math.min(100, stats.goal > 0 ? (stats.todayCount / stats.goal) * 100 : 0);
-    const isFr = state.langMode === "fr";
+    const isFr = getUiLang() === "fr";
     if (el.sidebarGoalLabel) el.sidebarGoalLabel.textContent = isFr ? "Objectif du jour" : "Daily goal";
     if (el.sidebarGoalBadge) el.sidebarGoalBadge.textContent = `${stats.todayCount} / ${stats.goal}`;
     if (el.sidebarGoalFill) el.sidebarGoalFill.style.width = `${goalPct.toFixed(2)}%`;
@@ -2263,7 +2270,7 @@
       const card = btn.closest(".exercise-card");
       if (card) touchedCards.add(card);
     }
-    const isFr = state.langMode === "fr";
+    const isFr = getUiLang() === "fr";
     for (const card of touchedCards) {
       card.classList.toggle("is-status-solved", nextStatus === "solved");
       card.classList.toggle("is-status-todo", nextStatus === "todo");
@@ -2394,7 +2401,7 @@
 
   function renderHeatmap(byDayMap, stats) {
     if (!el.activityHeatmapGrid || !el.activityHeatmapMonths) return;
-    const isFr = state.langMode === "fr";
+    const isFr = getUiLang() === "fr";
     const locale = getUiLocaleTag();
     const todayDate = parseDateKey(stats.todayKey) || new Date();
     todayDate.setHours(12, 0, 0, 0);
@@ -2543,7 +2550,7 @@
 
   function renderCalendar(byDayMap, stats) {
     if (!el.calGrid || !el.calWeekdays) return;
-    const isFr = state.langMode === "fr";
+    const isFr = getUiLang() === "fr";
     const locale = getUiLocaleTag();
     const year = state.activityCalYear;
     const month = state.activityCalMonth;
@@ -2701,7 +2708,7 @@
     if (!el.dayLogList || !el.dayLogTitle || !el.dayLogSub || !el.dayLogBadge || !el.dayLogEmpty) {
       return;
     }
-    const isFr = state.langMode === "fr";
+    const isFr = getUiLang() === "fr";
     const selKey = state.activitySelectedDate || stats.todayKey;
     const entries = byDayMap.get(selKey) || [];
     const count = entries.length;
@@ -2763,7 +2770,7 @@
   function renderActivityDialog(precomputedByDay, precomputedStats) {
     const byDay = precomputedByDay || getSolvedByDayMap();
     const stats = precomputedStats || computeActivityStats(byDay, state.dailyGoal);
-    const isFr = state.langMode === "fr";
+    const isFr = getUiLang() === "fr";
 
     if (!state.activitySelectedDate) state.activitySelectedDate = stats.todayKey;
 
@@ -2881,7 +2888,7 @@
 
   function renderGoalCalculator() {
     if (!el.goalCalcRecVal || !el.goalCalcScope) return;
-    const isFr = state.langMode === "fr";
+    const isFr = getUiLang() === "fr";
     const locale = getUiLocaleTag();
     const calc = computeGoalCalculator();
 
@@ -3234,6 +3241,8 @@
       pdfShadow: "none",
       pdfEffect: "none",
       pdfGroupBy: "chapter",
+      pdfBlockOrder: "hints-first",
+      pdfLangOrder: "en-first",
       pdfShowProvSubtitles: false,
       pdfMetaOrder: ["title", "provenance", "difficulty", "id", "chapter", "origin"],
       pdfMetaVisible: { title: true, provenance: true, difficulty: true, id: true, chapter: true, origin: true },
@@ -3368,6 +3377,8 @@
           pdfShadow: validShadows.has(saved.pdfShadow) ? saved.pdfShadow : "none",
           pdfEffect: validEffects.has(saved.pdfEffect) ? saved.pdfEffect : "none",
           pdfGroupBy: validGroupBys.has(saved.pdfGroupBy) ? saved.pdfGroupBy : "chapter",
+          pdfBlockOrder: saved.pdfBlockOrder === "solution-first" ? "solution-first" : "hints-first",
+          pdfLangOrder: saved.pdfLangOrder === "fr-first" ? "fr-first" : "en-first",
           pdfShowProvSubtitles: saved.pdfShowProvSubtitles === true,
           pdfMetaOrder: normMetaOrder(saved.pdfMetaOrder, defaults.pdfMetaOrder),
           pdfMetaVisible: normMetaVis(saved.pdfMetaVisible),
@@ -3458,6 +3469,8 @@
         pdfShadow: state.pdfShadow,
         pdfEffect: state.pdfEffect,
         pdfGroupBy: state.pdfGroupBy,
+        pdfBlockOrder: state.pdfBlockOrder,
+        pdfLangOrder: state.pdfLangOrder,
         pdfShowProvSubtitles: state.pdfShowProvSubtitles,
         pdfMetaOrder: state.pdfMetaOrder,
         pdfMetaVisible: state.pdfMetaVisible,
@@ -5470,6 +5483,15 @@
   }
 
   /* Rendering Functions */
+  window.addEventListener("mathreader:uilangchange", () => {
+    try {
+      renderAll();
+      syncBulkSelectionBar();
+    } catch (err) {
+      console.warn("UI language re-render failed", err);
+    }
+  });
+
   function renderAll() {
     updateProtocolBanner();
     syncLanguageAndPdfControls();
@@ -5767,6 +5789,8 @@
       else if (key === "shadow") active = state.pdfShadow === val;
       else if (key === "effect") active = state.pdfEffect === val;
       else if (key === "groupBy") active = state.pdfGroupBy === val;
+      else if (key === "blockOrder") active = state.pdfBlockOrder === val;
+      else if (key === "langOrder") active = state.pdfLangOrder === val;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     }
@@ -7139,7 +7163,7 @@
   }
 
   function buildPdfTocInnerHtml(groups, totalCount) {
-    const isFr = state.langMode === "fr";
+    const isFr = getUiLang() === "fr";
     const heading = isFr ? "Table des matières" : "Table of Contents";
     const subText = isFr
       ? `${groups.length} chapitre${groups.length > 1 ? "s" : ""} BIOF · ${totalCount} ex.`
@@ -9971,7 +9995,7 @@
         const cols = [];
         if (en) cols.push({ lang: "en", label: "ENGLISH", text: en, isSyn: synEn === true });
         if (fr) cols.push({ lang: "fr", label: "FRANÇAIS", text: fr, isSyn: synFr === true });
-        return cols;
+        return cfg.langOrder === "fr-first" ? cols.reverse() : cols;
       };
 
       const drawPdfSynthTag = (page, xMm, yBaseMm) => {
@@ -10366,6 +10390,7 @@
           }
         }
 
+        const hintsBlockIdx = bodyBlocks.length;
         const thIds = cfg.showHints && Array.isArray(raw.recommended_theorems)
           ? raw.recommended_theorems.filter((id) => typeof id === "string" && id.trim().length > 0)
           : [];
@@ -10384,7 +10409,9 @@
             const thTitle = isFr
               ? th.name_fr || th.name_en || thId
               : cfg.langMode === "both" && th.name_fr && th.name_fr !== th.name_en
-                ? `${th.name_en} / ${th.name_fr}`
+                ? cfg.langOrder === "fr-first"
+                  ? `${th.name_fr} / ${th.name_en}`
+                  : `${th.name_en} / ${th.name_fr}`
                 : th.name_en || th.name_fr || thId;
             const parts = [];
             const defP = planBilingualBlock(th.definition_en, th.definition_fr, hintInnerW, hintPt, pal.inkSecondary, { hideHeaders: true });
@@ -10463,6 +10490,13 @@
               },
             });
           }
+        }
+
+        const hasHintsBlock = thIds.length > 0;
+        const hasSolutionBlock = bodyBlocks.length > hintsBlockIdx + (hasHintsBlock ? 1 : 0);
+        if (cfg.blockOrder === "solution-first" && hasHintsBlock && hasSolutionBlock) {
+          const [hintsBlock] = bodyBlocks.splice(hintsBlockIdx, 1);
+          bodyBlocks.push(hintsBlock);
         }
 
         const blockGap = cfg.blockMarginMm;
@@ -10873,6 +10907,8 @@
         showProvSubtitles: state.pdfShowProvSubtitles,
         metaOrder: state.pdfMetaOrder,
         metaVisible: state.pdfMetaVisible,
+        blockOrder: state.pdfBlockOrder,
+        langOrder: state.pdfLangOrder,
       };
     }
 
@@ -12333,6 +12369,8 @@
           else if (sk === "shadow") on = sv === state.pdfShadow;
           else if (sk === "effect") on = sv === state.pdfEffect;
           else if (sk === "groupBy") on = sv === state.pdfGroupBy;
+          else if (sk === "blockOrder") on = sv === state.pdfBlockOrder;
+          else if (sk === "langOrder") on = sv === state.pdfLangOrder;
           if (on !== null) {
             btn.classList.toggle("is-active", on);
             btn.setAttribute("aria-pressed", on ? "true" : "false");
@@ -13599,6 +13637,8 @@
         else if (key === "shadow") state.pdfShadow = val;
         else if (key === "effect") state.pdfEffect = val;
         else if (key === "groupBy") state.pdfGroupBy = val;
+        else if (key === "blockOrder") state.pdfBlockOrder = val === "solution-first" ? "solution-first" : "hints-first";
+        else if (key === "langOrder") state.pdfLangOrder = val === "fr-first" ? "fr-first" : "en-first";
         savePrefs();
         syncLanguageAndPdfControls();
         syncExportPreviewControls();
@@ -13816,6 +13856,8 @@
           pdfShadow: state.pdfShadow,
           pdfEffect: state.pdfEffect,
           pdfGroupBy: state.pdfGroupBy,
+        pdfBlockOrder: state.pdfBlockOrder,
+        pdfLangOrder: state.pdfLangOrder,
           pdfShowProvSubtitles: state.pdfShowProvSubtitles,
           pdfMetaOrder: [...state.pdfMetaOrder],
           pdfMetaVisible: { ...state.pdfMetaVisible },
@@ -13894,6 +13936,8 @@
         if (!("pdfShadow" in settings)) state.pdfShadow = "none";
         if (!("pdfEffect" in settings)) state.pdfEffect = "none";
         if (!("pdfGroupBy" in settings)) state.pdfGroupBy = "chapter";
+        if (!("pdfBlockOrder" in settings)) state.pdfBlockOrder = "hints-first";
+        if (!("pdfLangOrder" in settings)) state.pdfLangOrder = "en-first";
         if (!("pdfShowProvSubtitles" in settings)) state.pdfShowProvSubtitles = false;
         state.pdfMetaOrder = normalizeExportMetaOrder(settings.pdfMetaOrder, ["title", "provenance", "difficulty", "id", "chapter", "origin"]);
         state.pdfMetaVisible = normalizeExportMetaVisible(settings.pdfMetaVisible);
@@ -13962,7 +14006,7 @@
       for (const e of allEntries) counts[e.fmt] += 1;
 
       if (el.btnEpPresetGallery) {
-        el.btnEpPresetGallery.textContent = `Gallery (${counts.all})`;
+        el.btnEpPresetGallery.textContent = `All presets (${counts.all})`;
         el.btnEpPresetGallery.classList.toggle("is-active", Boolean(state.presetGalleryOpen));
         el.btnEpPresetGallery.setAttribute("aria-expanded", state.presetGalleryOpen ? "true" : "false");
       }
