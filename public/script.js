@@ -495,12 +495,9 @@
     jsonPreviewCode: document.getElementById("json-preview-code"),
     exportPreviewStatus: document.getElementById("export-preview-status"),
     exportPreviewStatusText: document.getElementById("export-preview-status-text"),
-    epLangButtons: Array.from(document.querySelectorAll("[data-ep-lang]")),
     epColButtons: Array.from(document.querySelectorAll("[data-ep-col]")),
     epSizeButtons: Array.from(document.querySelectorAll("[data-ep-size]")),
     epMarginButtons: Array.from(document.querySelectorAll("[data-ep-margin]")),
-    epBlockOrderButtons: Array.from(document.querySelectorAll("[data-ep-block]")),
-    epLangOrderButtons: Array.from(document.querySelectorAll("[data-ep-langorder]")),
     epColorButtons: Array.from(document.querySelectorAll("[data-ep-color]")),
     epPaletteSelect: document.getElementById("ep-palette-select"),
     btnEpToc: document.getElementById("btn-ep-toc"),
@@ -516,7 +513,6 @@
     btnEpPdfResetColors: document.getElementById("btn-ep-pdf-reset-colors"),
     pdfSegButtons: Array.from(document.querySelectorAll("[data-pdf-seg]")),
     pdfBoolButtons: Array.from(document.querySelectorAll("[data-pdf-bool]")),
-    epHtmlLangButtons: Array.from(document.querySelectorAll("[data-ep-html-lang]")),
     epHtmlThemeButtons: Array.from(document.querySelectorAll("[data-ep-html-theme]")),
     epHtmlColButtons: Array.from(document.querySelectorAll("[data-ep-html-col]")),
     epHtmlFontButtons: Array.from(document.querySelectorAll("[data-ep-html-font]")),
@@ -12323,11 +12319,6 @@
         if (el.exportPreviewMeta) {
           el.exportPreviewMeta.textContent = `${filtered.length} ex. · ${sizeLbl} · ${marginLbl} · ${colorLbl}`;
         }
-        for (const b of el.epLangButtons) {
-          const active = b.getAttribute("data-ep-lang") === state.langMode;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", active ? "true" : "false");
-        }
         for (const b of el.epColButtons) {
           const active = Number(b.getAttribute("data-ep-col")) === state.pdfColumns;
           b.classList.toggle("is-active", active);
@@ -12340,16 +12331,6 @@
         }
         for (const b of el.epMarginButtons) {
           const active = b.getAttribute("data-ep-margin") === state.pdfMargins;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", active ? "true" : "false");
-        }
-        for (const b of el.epBlockOrderButtons || []) {
-          const active = b.getAttribute("data-ep-block") === (state.blockOrder || "hint-first");
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", active ? "true" : "false");
-        }
-        for (const b of el.epLangOrderButtons || []) {
-          const active = b.getAttribute("data-ep-langorder") === (state.langOrder || "en-fr");
           b.classList.toggle("is-active", active);
           b.setAttribute("aria-pressed", active ? "true" : "false");
         }
@@ -12449,11 +12430,6 @@
         const fontLbl = state.htmlExportFont === "serif" ? "Serif" : state.htmlExportFont === "mono" ? "Mono" : "Sans";
         if (el.exportPreviewMeta) {
           el.exportPreviewMeta.textContent = `${filtered.length} ex. · ${langLbl} · ${themeLbl} · ${colLbl} · ${fontLbl}`;
-        }
-        for (const b of el.epHtmlLangButtons) {
-          const active = b.getAttribute("data-ep-html-lang") === state.htmlExportLang;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", active ? "true" : "false");
         }
         for (const b of el.epHtmlThemeButtons) {
           const active = b.getAttribute("data-ep-html-theme") === state.htmlExportTheme;
@@ -13043,7 +13019,6 @@
       previewShowAll = false;
       state.exportPreviewMode = mode === "html" ? "html" : mode === "json" ? "json" : "pdf";
       if (state.exportPreviewMode === "html") {
-        state.htmlExportLang = state.langMode;
         state.htmlExportTheme = state.theme;
         state.htmlExportOrigins = state.showOriginLabels;
         state.htmlExportFigSize = state.pdfFigureSize || "medium";
@@ -13173,16 +13148,6 @@
       el.btnEpZoomFit.addEventListener("click", () => fitExportPreviewZoom());
     }
 
-    for (const b of el.epLangButtons) {
-      b.addEventListener("click", () => {
-        state.langMode = b.getAttribute("data-ep-lang") || "en";
-        safeStorageSet(STORAGE_KEY_LANG, state.langMode);
-        scheduleDiskPrefsSave();
-        syncLanguageAndPdfControls();
-        renderResults();
-        refreshExportPreview();
-      });
-    }
     for (const b of el.epColButtons) {
       b.addEventListener("click", () => {
         const parsed = Number(b.getAttribute("data-ep-col"));
@@ -14046,6 +14011,10 @@
           state.langMode = ["en", "fr", "both"].includes(v) ? v : state.langMode;
           continue;
         }
+        if (k === "htmlExportOrigins") {
+          state.showOriginLabels = v !== false;
+          continue;
+        }
         if (k === "blockOrder") {
           state.blockOrder = v === "solution-first" ? "solution-first" : "hint-first";
           continue;
@@ -14714,12 +14683,6 @@
     }
 
     // HTML export customization handlers
-    for (const b of el.epHtmlLangButtons) {
-      b.addEventListener("click", () => {
-        state.htmlExportLang = b.getAttribute("data-ep-html-lang") || "both";
-        refreshExportPreview();
-      });
-    }
     for (const b of el.epHtmlThemeButtons) {
       b.addEventListener("click", () => {
         state.htmlExportTheme = b.getAttribute("data-ep-html-theme") === "dark" ? "dark" : "light";
