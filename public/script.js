@@ -176,6 +176,9 @@
     pdfShowHeader: savedPrefs.pdfShowHeader,
     pdfShowFooter: savedPrefs.pdfShowFooter,
     pdfShowPageNumbers: savedPrefs.pdfShowPageNumbers,
+    pdfNormalBorder: savedPrefs.pdfNormalBorder,
+    pdfLisiere: savedPrefs.pdfLisiere,
+    pdfHideBorders: !savedPrefs.pdfNormalBorder,
     exportPreviewZoom: 1,
     comfortBrightness: savedPrefs.comfortBrightness,
     comfortContrast: savedPrefs.comfortContrast,
@@ -194,6 +197,7 @@
     exerciseStatuses: {},
     exerciseSolvedAt: {},
     collections: [],
+    solvedSpans: [],
     selectedCollectionId: "",
     collectionPickerExId: "",
     collectionExportId: "",
@@ -201,17 +205,31 @@
     exportSelectedOnly: false,
     selectedExerciseIds: new Set(),
     lastSelectedCardId: "",
-    pdfCustomBg: "",
-    pdfCustomText: "",
-    pdfCustomAccent: "",
-    pdfCustomCardBg: "",
+    pdfCustomBg: savedPrefs.pdfCustomBg,
+    pdfCustomText: savedPrefs.pdfCustomText,
+    pdfCustomAccent: savedPrefs.pdfCustomAccent,
+    pdfCustomCardBg: savedPrefs.pdfCustomCardBg,
+    pdfCustomBorder: savedPrefs.pdfCustomBorder,
+    pdfCustomLisiere: savedPrefs.pdfCustomLisiere,
     pdfMarginTopMm: 12,
     pdfMarginRightMm: 13,
     pdfMarginBottomMm: 15,
     pdfMarginLeftMm: 13,
-    pdfCardPaddingMm: 2.5,
+    pdfCardPaddingMm: savedPrefs.pdfCardPaddingMm,
+    pdfBlockMarginMm: savedPrefs.pdfBlockMarginMm,
+    pdfSolutionMarginMm: savedPrefs.pdfSolutionMarginMm,
     pdfColGapMm: 5,
-    pdfBorderWidthMm: 0.2,
+    pdfBorderWidthMm: savedPrefs.pdfBorderWidthMm,
+    pdfLisiereWidthMm: savedPrefs.pdfLisiereWidthMm,
+    pdfSubqStyle: savedPrefs.pdfSubqStyle,
+    pdfSubqLabels: savedPrefs.pdfSubqLabels,
+    pdfSubqGapMm: savedPrefs.pdfSubqGapMm,
+    pdfShadow: savedPrefs.pdfShadow,
+    pdfEffect: savedPrefs.pdfEffect,
+    pdfGroupBy: savedPrefs.pdfGroupBy,
+    pdfShowProvSubtitles: savedPrefs.pdfShowProvSubtitles,
+    pdfMetaOrder: savedPrefs.pdfMetaOrder,
+    pdfMetaVisible: savedPrefs.pdfMetaVisible,
     pdfHeaderAlign: "left",
     dailyGoal: 3,
     progressUpdatedAt: null,
@@ -271,18 +289,38 @@
     htmlExportSolutions: true,
     htmlExportHints: true,
     htmlExportOrigins: true,
-    htmlExportBg: "",
-    htmlExportText: "",
-    htmlExportAccent: "",
-    htmlExportCardBg: "",
+    htmlExportBg: savedPrefs.htmlExportBg,
+    htmlExportText: savedPrefs.htmlExportText,
+    htmlExportAccent: savedPrefs.htmlExportAccent,
+    htmlExportCardBg: savedPrefs.htmlExportCardBg,
+    htmlExportBorderColor: savedPrefs.htmlExportBorderColor,
+    htmlExportLisiereColor: savedPrefs.htmlExportLisiereColor,
     htmlExportMargin: 22,
     htmlExportCardPad: 20,
+    htmlExportBlockMargin: savedPrefs.htmlExportBlockMargin,
+    htmlExportSolutionMargin: savedPrefs.htmlExportSolutionMargin,
     htmlExportCardGap: 18,
     htmlExportFontSize: 15,
     htmlExportLineHeight: 1.55,
     htmlExportRadius: 0,
     htmlExportMaxWidth: 1240,
     htmlExportBorder: "thin",
+    htmlExportLisiere: savedPrefs.htmlExportLisiere,
+    htmlExportLisiereWidth: savedPrefs.htmlExportLisiereWidth,
+    htmlExportSubqStyle: savedPrefs.htmlExportSubqStyle,
+    htmlExportSubqLabels: savedPrefs.htmlExportSubqLabels,
+    htmlExportSubqGap: savedPrefs.htmlExportSubqGap,
+    htmlExportShadow: savedPrefs.htmlExportShadow,
+    htmlExportEffect: savedPrefs.htmlExportEffect,
+    htmlExportGroupBy: savedPrefs.htmlExportGroupBy,
+    htmlExportProvSubtitles: savedPrefs.htmlExportProvSubtitles,
+    htmlExportMetaOrder: savedPrefs.htmlExportMetaOrder,
+    htmlExportMetaVisible: savedPrefs.htmlExportMetaVisible,
+    presetGalleryOpen: false,
+    presetGalleryFormat: "all",
+    presetGallerySearch: "",
+    selectedPresetIds: new Set(),
+    lastSelectedPresetId: "",
     jsonExportLang: "both",
     jsonExportIndent: 2,
     jsonExportMeta: true,
@@ -415,6 +453,29 @@
     btnEpPresetSave: document.getElementById("btn-ep-preset-save"),
     btnEpPresetUpdate: document.getElementById("btn-ep-preset-update"),
     btnEpPresetDelete: document.getElementById("btn-ep-preset-delete"),
+    btnEpPresetGallery: document.getElementById("btn-ep-preset-gallery"),
+    epPresetGallery: document.getElementById("ep-preset-gallery"),
+    epPresetGalleryGrid: document.getElementById("ep-preset-gallery-grid"),
+    epGallerySearch: document.getElementById("ep-gallery-search"),
+    epGalleryFmtButtons: Array.from(document.querySelectorAll("[data-gallery-fmt]")),
+    epGalCntAll: document.getElementById("ep-gal-cnt-all"),
+    epGalCntPdf: document.getElementById("ep-gal-cnt-pdf"),
+    epGalCntHtml: document.getElementById("ep-gal-cnt-html"),
+    epGalCntJson: document.getElementById("ep-gal-cnt-json"),
+    btnEpGalSelAll: document.getElementById("btn-ep-gal-sel-all"),
+    btnEpGalSelNone: document.getElementById("btn-ep-gal-sel-none"),
+    epGalSelCount: document.getElementById("ep-gal-sel-count"),
+    btnEpGalClose: document.getElementById("btn-ep-gal-close"),
+    epGalleryBulkBar: document.getElementById("ep-gallery-bulk-bar"),
+    epBulkShadow: document.getElementById("ep-bulk-shadow"),
+    epBulkEffect: document.getElementById("ep-bulk-effect"),
+    btnEpBulkBorder: document.getElementById("btn-ep-bulk-border"),
+    btnEpBulkLisiere: document.getElementById("btn-ep-bulk-lisiere"),
+    btnEpBulkDuplicate: document.getElementById("btn-ep-bulk-duplicate"),
+    btnEpBulkExport: document.getElementById("btn-ep-bulk-export"),
+    btnEpBulkDelete: document.getElementById("btn-ep-bulk-delete"),
+    epPdfMetaOrderList: document.getElementById("ep-pdf-meta-order-list"),
+    epHtmlMetaOrderList: document.getElementById("ep-html-meta-order-list"),
     epPresetForm: document.getElementById("ep-preset-form"),
     epPresetName: document.getElementById("ep-preset-name"),
     btnEpPresetCancel: document.getElementById("btn-ep-preset-cancel"),
@@ -440,7 +501,7 @@
     pdfOptSelects: Array.from(document.querySelectorAll("[data-pdf-opt]")),
     pdfRangeInputs: Array.from(document.querySelectorAll("[data-pdf-range]")),
     pdfRangeOutputs: Array.from(document.querySelectorAll("[data-pdf-out]")),
-    pdfColorInputs: Array.from(document.querySelectorAll("[data-pdf-color]")),
+    colorSwatchButtons: Array.from(document.querySelectorAll("[data-color-picker]")),
     btnEpPdfResetColors: document.getElementById("btn-ep-pdf-reset-colors"),
     pdfSegButtons: Array.from(document.querySelectorAll("[data-pdf-seg]")),
     pdfBoolButtons: Array.from(document.querySelectorAll("[data-pdf-bool]")),
@@ -450,7 +511,13 @@
     epHtmlFontButtons: Array.from(document.querySelectorAll("[data-ep-html-font]")),
     epHtmlFigSizeButtons: Array.from(document.querySelectorAll("[data-ep-html-figsize]")),
     epHtmlBorderButtons: Array.from(document.querySelectorAll("[data-ep-html-border]")),
-    htmlColorInputs: Array.from(document.querySelectorAll("[data-html-color]")),
+    epHtmlSubqStyleButtons: Array.from(document.querySelectorAll("[data-ep-html-subq-style]")),
+    epHtmlSubqLabelButtons: Array.from(document.querySelectorAll("[data-ep-html-subq-labels]")),
+    epHtmlShadowButtons: Array.from(document.querySelectorAll("[data-ep-html-shadow]")),
+    epHtmlEffectButtons: Array.from(document.querySelectorAll("[data-ep-html-effect]")),
+    epHtmlGroupByButtons: Array.from(document.querySelectorAll("[data-ep-html-groupby]")),
+    btnEpHtmlProvSub: document.getElementById("btn-ep-html-prov-sub"),
+    btnEpHtmlLisiere: document.getElementById("btn-ep-html-lisiere"),
     btnEpHtmlResetColors: document.getElementById("btn-ep-html-reset-colors"),
     htmlRangeInputs: Array.from(document.querySelectorAll("[data-html-range]")),
     htmlRangeOutputs: Array.from(document.querySelectorAll("[data-html-out]")),
@@ -466,6 +533,19 @@
     btnEpHtmlHints: document.getElementById("btn-ep-html-hints"),
     btnEpHtmlOrigins: document.getElementById("btn-ep-html-origins"),
     btnEpHtmlKeepFigColors: document.getElementById("btn-ep-html-keep-fig-colors"),
+    stColorPickerPopover: document.getElementById("st-color-picker-popover"),
+    stCpPreviewSwatch: document.getElementById("st-cp-preview-swatch"),
+    stCpTitle: document.getElementById("st-cp-title"),
+    stCpClose: document.getElementById("st-cp-close"),
+    stCpSvCanvas: document.getElementById("st-cp-sv-canvas"),
+    stCpSvCursor: document.getElementById("st-cp-sv-cursor"),
+    stCpHueCanvas: document.getElementById("st-cp-hue-canvas"),
+    stCpHueThumb: document.getElementById("st-cp-hue-thumb"),
+    stCpHexInput: document.getElementById("st-cp-hex-input"),
+    stCpRgbReadout: document.getElementById("st-cp-rgb-readout"),
+    stCpSwatches: document.getElementById("st-cp-swatches"),
+    stCpReset: document.getElementById("st-cp-reset"),
+    stCpDone: document.getElementById("st-cp-done"),
     bulkSelectionBar: document.getElementById("bulk-selection-bar"),
     btnSelAllFiltered: document.getElementById("btn-sel-all-filtered"),
     selAllFilteredCount: document.getElementById("sel-all-filtered-count"),
@@ -541,9 +621,6 @@
     paginationJumpInput: document.getElementById("pagination-jump-input"),
     paginationJumpMax: document.getElementById("pagination-jump-max"),
     activityDialog: document.getElementById("activity-dialog"),
-    activityCollectionsList: document.getElementById("activity-collections-list"),
-    activityCollectionsTitle: document.getElementById("activity-collections-title"),
-    activityCollectionsSub: document.getElementById("activity-collections-sub"),
     activityMascot: document.getElementById("activity-mascot"),
     activityTitle: document.getElementById("activity-title"),
     activitySubtitle: document.getElementById("activity-subtitle"),
@@ -638,6 +715,10 @@
     settingManifestPath: document.getElementById("setting-manifest-path"),
     settingRenderKatex: document.getElementById("setting-render-katex"),
     settingPrintClassic: document.getElementById("setting-print-classic"),
+    settingStmtTranslations: document.getElementById("setting-stmt-translations"),
+    settingSolTranslations: document.getElementById("setting-sol-translations"),
+    settingOriginLabels: document.getElementById("setting-origin-labels"),
+    settingHideBorders: document.getElementById("setting-hide-borders"),
     btnSettingsDefaults: document.getElementById("btn-settings-defaults"),
     lightboxDialog: document.getElementById("lightbox-dialog"),
     lightboxCaption: document.getElementById("lightbox-caption"),
@@ -657,8 +738,14 @@
     gpLang: document.getElementById("gp-lang"),
     gpProvenance: document.getElementById("gp-provenance"),
     gpDifficulty: document.getElementById("gp-difficulty"),
+    gpAuthenticity: document.getElementById("gp-authenticity"),
+    gpSubquestions: document.getElementById("gp-subquestions"),
+    gpSynthetic: document.getElementById("gp-synthetic"),
+    gpNotes: document.getElementById("gp-notes"),
     gpIncludeTheorems: document.getElementById("gp-include-theorems"),
     gpIncludeThDetails: document.getElementById("gp-include-th-details"),
+    gpIncludeFigures: document.getElementById("gp-include-figures"),
+    gpIncludeSchema: document.getElementById("gp-include-schema"),
     gpThCount: document.getElementById("gp-th-count"),
     gpMeta: document.getElementById("gp-meta"),
     gpTextarea: document.getElementById("gp-textarea"),
@@ -834,17 +921,34 @@
         pdfShowHeader: state.pdfShowHeader,
         pdfShowFooter: state.pdfShowFooter,
         pdfShowPageNumbers: state.pdfShowPageNumbers,
+        pdfNormalBorder: state.pdfNormalBorder,
+        pdfLisiere: state.pdfLisiere,
+        pdfHideBorders: !state.pdfNormalBorder,
         pdfCustomBg: state.pdfCustomBg,
         pdfCustomText: state.pdfCustomText,
         pdfCustomAccent: state.pdfCustomAccent,
         pdfCustomCardBg: state.pdfCustomCardBg,
+        pdfCustomBorder: state.pdfCustomBorder,
+        pdfCustomLisiere: state.pdfCustomLisiere,
         pdfMarginTopMm: state.pdfMarginTopMm,
         pdfMarginRightMm: state.pdfMarginRightMm,
         pdfMarginBottomMm: state.pdfMarginBottomMm,
         pdfMarginLeftMm: state.pdfMarginLeftMm,
         pdfCardPaddingMm: state.pdfCardPaddingMm,
+        pdfBlockMarginMm: state.pdfBlockMarginMm,
+        pdfSolutionMarginMm: state.pdfSolutionMarginMm,
         pdfColGapMm: state.pdfColGapMm,
         pdfBorderWidthMm: state.pdfBorderWidthMm,
+        pdfLisiereWidthMm: state.pdfLisiereWidthMm,
+        pdfSubqStyle: state.pdfSubqStyle,
+        pdfSubqLabels: state.pdfSubqLabels,
+        pdfSubqGapMm: state.pdfSubqGapMm,
+        pdfShadow: state.pdfShadow,
+        pdfEffect: state.pdfEffect,
+        pdfGroupBy: state.pdfGroupBy,
+        pdfShowProvSubtitles: state.pdfShowProvSubtitles,
+        pdfMetaOrder: state.pdfMetaOrder,
+        pdfMetaVisible: state.pdfMetaVisible,
         pdfHeaderAlign: state.pdfHeaderAlign,
         htmlExportLang: state.htmlExportLang,
         htmlExportTheme: state.htmlExportTheme,
@@ -852,12 +956,27 @@
         htmlExportFont: state.htmlExportFont,
         htmlExportFigSize: state.htmlExportFigSize,
         htmlExportBorder: state.htmlExportBorder,
+        htmlExportLisiere: state.htmlExportLisiere,
+        htmlExportLisiereWidth: state.htmlExportLisiereWidth,
+        htmlExportSubqStyle: state.htmlExportSubqStyle,
+        htmlExportSubqLabels: state.htmlExportSubqLabels,
+        htmlExportSubqGap: state.htmlExportSubqGap,
+        htmlExportShadow: state.htmlExportShadow,
+        htmlExportEffect: state.htmlExportEffect,
+        htmlExportGroupBy: state.htmlExportGroupBy,
+        htmlExportProvSubtitles: state.htmlExportProvSubtitles,
+        htmlExportMetaOrder: state.htmlExportMetaOrder,
+        htmlExportMetaVisible: state.htmlExportMetaVisible,
         htmlExportBg: state.htmlExportBg,
         htmlExportText: state.htmlExportText,
         htmlExportAccent: state.htmlExportAccent,
         htmlExportCardBg: state.htmlExportCardBg,
+        htmlExportBorderColor: state.htmlExportBorderColor,
+        htmlExportLisiereColor: state.htmlExportLisiereColor,
         htmlExportMargin: state.htmlExportMargin,
         htmlExportCardPad: state.htmlExportCardPad,
+        htmlExportBlockMargin: state.htmlExportBlockMargin,
+        htmlExportSolutionMargin: state.htmlExportSolutionMargin,
         htmlExportCardGap: state.htmlExportCardGap,
         htmlExportFontSize: state.htmlExportFontSize,
         htmlExportLineHeight: state.htmlExportLineHeight,
@@ -1033,7 +1152,44 @@
         typeof rawCol.created_at === "string" && !Number.isNaN(Date.parse(rawCol.created_at))
           ? new Date(rawCol.created_at).toISOString()
           : new Date().toISOString();
-      out.push({ id, name, exercise_ids: Array.from(exSet), created_at: createdAt });
+      out.push({
+        id,
+        name,
+        exercise_ids: Array.from(exSet),
+        created_at: createdAt,
+        solved_once: Boolean(rawCol.solved_once),
+      });
+    }
+    return out;
+  }
+
+  function parseSolvedSpansArray(rawList) {
+    const out = [];
+    if (!Array.isArray(rawList)) return out;
+    const seen = new Set();
+    const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+    for (const rawSpan of rawList) {
+      if (!isPlainObject(rawSpan)) continue;
+      const id = String(rawSpan.id || "").trim().slice(0, 80);
+      const startDate = String(rawSpan.start_date || "").trim();
+      const endDate = String(rawSpan.end_date || "").trim();
+      if (!id || seen.has(id) || !DATE_KEY_RE.test(startDate) || !DATE_KEY_RE.test(endDate)) continue;
+      if (startDate > endDate) continue;
+      seen.add(id);
+      const exSet = new Set();
+      if (Array.isArray(rawSpan.exercise_ids)) {
+        for (const exId of rawSpan.exercise_ids) {
+          const clean = String(exId || "").trim();
+          if (clean) exSet.add(clean);
+        }
+      }
+      if (exSet.size === 0) continue;
+      out.push({
+        id,
+        start_date: startDate,
+        end_date: endDate,
+        exercise_ids: Array.from(exSet),
+      });
     }
     return out;
   }
@@ -1044,7 +1200,8 @@
     let updatedAt = null;
     let dailyGoal = 3;
     let collections = [];
-    if (!isPlainObject(data)) return { statuses, solvedAt, updatedAt, dailyGoal, collections };
+    let solvedSpans = [];
+    if (!isPlainObject(data)) return { statuses, solvedAt, updatedAt, dailyGoal, collections, solvedSpans };
 
     const isWrapped = isPlainObject(data.statuses);
     const sourceMap = isWrapped ? data.statuses : data;
@@ -1058,6 +1215,9 @@
       if (Array.isArray(data.collections)) {
         collections = parseCollectionsArray(data.collections);
       }
+      if (Array.isArray(data.solved_spans)) {
+        solvedSpans = parseSolvedSpansArray(data.solved_spans);
+      }
     }
 
     for (const [key, rawVal] of Object.entries(sourceMap)) {
@@ -1070,7 +1230,8 @@
           id === "statuses" ||
           id === "solved_at" ||
           id === "daily_goal" ||
-          id === "collections")
+          id === "collections" ||
+          id === "solved_spans")
       ) {
         continue;
       }
@@ -1093,17 +1254,17 @@
       }
     }
 
-    return { statuses, solvedAt, updatedAt, dailyGoal, collections };
+    return { statuses, solvedAt, updatedAt, dailyGoal, collections, solvedSpans };
   }
 
   function loadLocalProgress() {
     try {
       const raw = safeStorageGet(STORAGE_KEY_PROGRESS);
-      if (!raw) return { statuses: {}, solvedAt: {}, updatedAt: null, dailyGoal: 3, collections: [] };
+      if (!raw) return { statuses: {}, solvedAt: {}, updatedAt: null, dailyGoal: 3, collections: [], solvedSpans: [] };
       const parsed = JSON.parse(raw);
       return parseProgressPayload(parsed);
     } catch (_err) {
-      return { statuses: {}, solvedAt: {}, updatedAt: null, dailyGoal: 3, collections: [] };
+      return { statuses: {}, solvedAt: {}, updatedAt: null, dailyGoal: 3, collections: [], solvedSpans: [] };
     }
   }
 
@@ -1120,6 +1281,12 @@
         }
       }
     }
+    const activeSolvedSpans = parseSolvedSpansArray(state.solvedSpans)
+      .map((sp) => ({
+        ...sp,
+        exercise_ids: sp.exercise_ids.filter((id) => sortedStatuses[id] === "solved"),
+      }))
+      .filter((sp) => sp.exercise_ids.length > 0);
     return {
       version: 2,
       updated_at: state.progressUpdatedAt || null,
@@ -1127,6 +1294,7 @@
       statuses: sortedStatuses,
       solved_at: sortedSolvedAt,
       collections: parseCollectionsArray(state.collections),
+      solved_spans: activeSolvedSpans,
     };
   }
 
@@ -1408,6 +1576,7 @@
       name,
       exercise_ids: initialExId ? [initialExId] : [],
       created_at: new Date().toISOString(),
+      solved_once: false,
     };
     state.collections = [...(state.collections || []), col];
     persistCollectionsChange();
@@ -1440,35 +1609,26 @@
     el.activeCollectionChipName.textContent = `${col.name} (${col.exercise_ids.length})`;
   }
 
-  function computeSpreadTimestamps(count, createdAtIso, nowMs = Date.now()) {
-    const n = Math.max(0, Math.floor(Number(count) || 0));
-    if (n === 0) return [];
-    const safeNow = Number.isFinite(nowMs) ? nowMs : Date.now();
-    const parsedStart = Date.parse(String(createdAtIso || ""));
-    const startMs = Number.isFinite(parsedStart) && parsedStart <= safeNow ? parsedStart : safeNow;
-    if (n === 1) {
-      return [new Date(safeNow).toISOString()];
-    }
-    const span = safeNow - startMs;
-    const out = [];
-    for (let i = 0; i < n; i++) {
-      const t = startMs + Math.round((span * i) / (n - 1));
-      out.push(new Date(t).toISOString());
-    }
-    return out;
-  }
-
-  function formatShortDate(iso) {
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return "—";
-    const loc = state.langMode === "fr" ? "fr-FR" : "en-US";
-    return d.toLocaleDateString(loc, { year: "numeric", month: "short", day: "numeric" });
+  function diffDaysInclusive(startKey, endKey) {
+    const d1 = parseDateKey(startKey);
+    const d2 = parseDateKey(endKey);
+    if (!d1 || !d2) return 1;
+    const diff = Math.round((d2.getTime() - d1.getTime()) / 86400000) + 1;
+    return Math.max(1, diff);
   }
 
   async function solveCollectionSinceCreation(colId, anchorEl) {
     const col = getCollectionById(colId);
     const isFr = state.langMode === "fr";
     if (!col) return;
+    if (col.solved_once) {
+      showToast(
+        isFr
+          ? `« ${col.name} » a déjà été entièrement résolue (une seule fois par collection).`
+          : `"${col.name}" has already been solved once.`
+      );
+      return;
+    }
     const seen = new Set();
     const ids = [];
     for (const rawId of col.exercise_ids || []) {
@@ -1482,15 +1642,35 @@
       showToast(isFr ? `La collection « ${col.name} » est vide.` : `Collection "${col.name}" is empty.`);
       return;
     }
+    const allAlreadySolved = ids.every((id) => getExerciseStatus(id) === "solved");
+    if (allAlreadySolved) {
+      col.solved_once = true;
+      state.progressUpdatedAt = new Date().toISOString();
+      saveLocalProgress();
+      if (state.serverWritable) await writeProgressToServer();
+      else if (state.progressFileHandle) await writeProgressToLinkedFile();
+      renderCollectionsList();
+      showToast(
+        isFr
+          ? `« ${col.name} » est déjà entièrement résolue.`
+          : `"${col.name}" is already completely solved.`
+      );
+      return;
+    }
 
     const nowMs = Date.now();
-    const timestamps = computeSpreadTimestamps(ids.length, col.created_at, nowMs);
-    for (let i = 0; i < ids.length; i++) {
-      const id = ids[i];
+    const nowIso = new Date(nowMs).toISOString();
+    let newlySolved = 0;
+    for (const id of ids) {
+      const wasSolved = getExerciseStatus(id) === "solved";
       state.exerciseStatuses[id] = "solved";
-      state.exerciseSolvedAt[id] = timestamps[i];
+      if (!wasSolved || !state.exerciseSolvedAt[id]) {
+        state.exerciseSolvedAt[id] = nowIso;
+        newlySolved += 1;
+      }
     }
-    state.progressUpdatedAt = new Date(nowMs).toISOString();
+    col.solved_once = true;
+    state.progressUpdatedAt = nowIso;
     saveLocalProgress();
 
     const wroteServer = state.serverWritable ? await writeProgressToServer() : false;
@@ -1508,70 +1688,124 @@
     triggerMiterSnap(el.activityMascot);
     spawnMiterMiniEffect(anchorEl || document.getElementById("results-mini-mark"));
 
-    const startLabel = formatShortDate(timestamps[0]);
-    const endLabel = formatShortDate(timestamps[timestamps.length - 1]);
+    const startKey = col.created_at ? toLocalDateKey(new Date(col.created_at)) : toLocalDateKey(new Date(nowMs));
+    const endKey = toLocalDateKey(new Date(nowMs));
+    const spanDays = diffDaysInclusive(startKey, endKey);
+    const rate = ids.length / spanDays;
     const saveSuffix = wroteServer ? " · saved" : wroteDisk ? " · JSON saved" : "";
     showToast(
       isFr
-        ? `« ${col.name} » : ${ids.length} ex. résolus (${startLabel} → ${endLabel})${saveSuffix}`
-        : `"${col.name}": ${ids.length} solved (${startLabel} → ${endLabel})${saveSuffix}`
+        ? `« ${col.name} » : ${ids.length} ex. résolu${ids.length > 1 ? "s" : ""} (+${newlySolved}, ${rate.toFixed(2)} ex/j sur ${spanDays}j)${saveSuffix}`
+        : `"${col.name}": ${ids.length} solved (+${newlySolved}, ${rate.toFixed(2)} ex/d over ${spanDays}d)${saveSuffix}`
     );
   }
 
-  function renderActivityCollections() {
-    if (!el.activityCollectionsList) return;
-    const isFr = state.langMode === "fr";
-    if (el.activityCollectionsTitle) {
-      el.activityCollectionsTitle.textContent = isFr
-        ? "Progression des collections"
-        : "Collection progression";
-    }
-    if (el.activityCollectionsSub) {
-      el.activityCollectionsSub.textContent = isFr
-        ? "Marquer tous les exercices d’une collection comme résolus entre sa date de création et aujourd’hui"
-        : "Mark an entire collection solved spread from its creation date up to now";
-    }
-    const list = state.collections || [];
-    if (list.length === 0) {
-      el.activityCollectionsList.innerHTML = `<p class="activity-col-empty">${
-        isFr
-          ? "Aucune collection créée pour l’instant. Créez-en une dans la barre latérale."
-          : "No collections yet. Create one from the sidebar."
-      }</p>`;
-      return;
-    }
-    el.activityCollectionsList.innerHTML = list
-      .map((col) => {
-        const ids = Array.isArray(col.exercise_ids) ? col.exercise_ids : [];
-        let solvedCount = 0;
-        for (const id of ids) {
-          if (getExerciseStatus(id) === "solved") solvedCount++;
+  function getCollectionActiveSpans(todayKey = toLocalDateKey(new Date())) {
+    const spans = [];
+    for (const col of state.collections || []) {
+      const ids = Array.isArray(col.exercise_ids) ? col.exercise_ids : [];
+      if (ids.length === 0 || !col.created_at) continue;
+      const d = new Date(col.created_at);
+      if (Number.isNaN(d.getTime())) continue;
+      const startKey = toLocalDateKey(d);
+      if (!startKey || startKey > todayKey) continue;
+      const solvedIds = [];
+      const seenSolved = new Set();
+      for (const rawId of ids) {
+        const clean = String(rawId || "").trim();
+        if (clean && !seenSolved.has(clean) && getExerciseStatus(clean) === "solved") {
+          seenSolved.add(clean);
+          solvedIds.push(clean);
         }
-        const total = ids.length;
-        const pct = total > 0 ? Math.round((solvedCount / total) * 100) : 0;
-        const createdLabel = formatShortDate(col.created_at);
-        const btnLabel = isFr ? "Tout résoudre depuis création" : "Solve since creation";
-        return `
-          <div class="activity-col-row">
-            <div class="activity-col-info">
-              <div class="activity-col-name-line">
-                <span class="activity-col-name">${escapeHtml(col.name)}</span>
-                <span class="activity-col-count tabular-nums">${solvedCount} / ${total}</span>
-              </div>
-              <div class="activity-col-meta tabular-nums">
-                ${isFr ? `Créée le ${escapeHtml(createdLabel)}` : `Created ${escapeHtml(createdLabel)}`} · ${pct}%
-              </div>
-              <div class="activity-col-track" aria-hidden="true">
-                <span class="activity-col-fill" style="width:${pct}%"></span>
-              </div>
-            </div>
-            <button type="button" class="btn btn-secondary btn-compact activity-col-solve-btn" data-activity-solve-col="${escapeHtml(col.id)}" ${total === 0 ? "disabled" : ""}>
-              ${escapeHtml(btnLabel)}
-            </button>
-          </div>
-        `;
-      })
-      .join("");
+      }
+      const days = diffDaysInclusive(startKey, todayKey);
+      const solvedCount = solvedIds.length;
+      spans.push({
+        start: startKey,
+        end: todayKey,
+        days,
+        totalCount: ids.length,
+        solvedCount,
+        rate: solvedCount > 0 ? solvedCount / days : 0,
+        isArchived: false,
+      });
+    }
+    for (const sp of state.solvedSpans || []) {
+      if (!sp || !sp.start_date || !sp.end_date) continue;
+      const startKey = sp.start_date;
+      const endKey = sp.end_date <= todayKey ? sp.end_date : todayKey;
+      if (startKey > endKey) continue;
+      const solvedIds = [];
+      const seenSolved = new Set();
+      for (const rawId of sp.exercise_ids || []) {
+        const clean = String(rawId || "").trim();
+        if (clean && !seenSolved.has(clean) && getExerciseStatus(clean) === "solved") {
+          seenSolved.add(clean);
+          solvedIds.push(clean);
+        }
+      }
+      const solvedCount = solvedIds.length;
+      if (solvedCount === 0) continue;
+      const days = diffDaysInclusive(startKey, endKey);
+      spans.push({
+        start: startKey,
+        end: endKey,
+        days,
+        totalCount: solvedCount,
+        solvedCount,
+        rate: solvedCount / days,
+        isArchived: true,
+      });
+    }
+    return spans;
+  }
+
+  function getDurationTintForDate(dateKey, spans, dailyGoal = state.dailyGoal) {
+    if (!dateKey || !spans || spans.length === 0) {
+      return { active: false, rate: 0, solvedCount: 0, tintPct: 0, borderPct: 0, summary: "" };
+    }
+    const covering = [];
+    let totalRate = 0;
+    let totalSolved = 0;
+    let hasActiveUnsolved = false;
+    for (let i = 0; i < spans.length; i++) {
+      const sp = spans[i];
+      if (sp.start <= dateKey && dateKey <= sp.end) {
+        covering.push(sp);
+        totalRate += sp.rate;
+        totalSolved += sp.solvedCount;
+        if (!sp.isArchived && sp.totalCount > 0) {
+          hasActiveUnsolved = true;
+        }
+      }
+    }
+    if (covering.length === 0) {
+      return { active: false, rate: 0, solvedCount: 0, tintPct: 0, borderPct: 0, summary: "" };
+    }
+    if (totalRate <= 0) {
+      if (!hasActiveUnsolved) {
+        return { active: false, rate: 0, solvedCount: 0, tintPct: 0, borderPct: 0, summary: "" };
+      }
+      return { active: true, rate: 0, solvedCount: 0, tintPct: 7, borderPct: 16, summary: "" };
+    }
+    const goal = clampDailyGoal(dailyGoal);
+    const normalized = Math.min(1, totalRate / Math.max(1, goal));
+    const tintPct = Math.round(Math.min(88, Math.max(10, 10 + 78 * normalized)));
+    const borderPct = Math.round(Math.min(72, Math.max(20, 20 + 52 * normalized)));
+    const isFr = state.langMode === "fr";
+    const solvedSpans = covering.filter((s) => s.solvedCount > 0);
+    const summary =
+      solvedSpans.length === 1
+        ? `${solvedSpans[0].solvedCount}/${solvedSpans[0].days}${isFr ? "j" : "d"}`
+        : `${totalRate.toFixed(2)} ex/${isFr ? "j" : "d"}`;
+    return {
+      active: true,
+      rate: totalRate,
+      solvedCount: totalSolved,
+      tintPct,
+      borderPct,
+      summary,
+    };
   }
 
   function renderCollectionsList() {
@@ -1587,24 +1821,31 @@
     if (list.length === 0) {
       el.collectionsList.innerHTML = `<p class="collections-empty">No collections yet. Click <strong>+ New</strong> or bookmark any exercise.</p>`;
       renderActiveCollectionChip();
-      if (el.activityDialog && el.activityDialog.open) renderActivityCollections();
       return;
     }
-    const solveTitle = isFr
-      ? "Résoudre toute la collection (réparti de la création à aujourd’hui)"
-      : "Solve entire collection (spread from creation date to now)";
+    const solveTitleDefault = isFr
+      ? "Résoudre toute la collection (une seule fois)"
+      : "Solve entire collection (once)";
+    const solveTitleDone = isFr
+      ? "Collection déjà entièrement résolue"
+      : "Collection already solved";
     el.collectionsList.innerHTML = list
       .map((col) => {
         const active = col.id === state.selectedCollectionId;
-        const empty = !col.exercise_ids || col.exercise_ids.length === 0;
+        const ids = col.exercise_ids || [];
+        const empty = ids.length === 0;
+        const allSolved = !empty && ids.every((id) => getExerciseStatus(id) === "solved");
+        const solvedOnce = Boolean(col.solved_once) || allSolved;
+        const solveDisabled = empty || solvedOnce;
+        const solveTitle = solvedOnce ? solveTitleDone : solveTitleDefault;
         return `
           <div class="col-item ${active ? "is-active" : ""}" data-col-row="${escapeHtml(col.id)}">
             <button type="button" class="col-item-main" data-select-collection="${escapeHtml(col.id)}" aria-pressed="${active ? "true" : "false"}">
               <span class="col-item-name">${escapeHtml(col.name)}</span>
-              <span class="col-item-count tabular-nums">${col.exercise_ids.length}</span>
+              <span class="col-item-count tabular-nums">${ids.length}</span>
             </button>
             <div class="col-item-actions">
-              <button type="button" class="col-mini-btn is-solve" data-solve-collection="${escapeHtml(col.id)}" title="${escapeHtml(solveTitle)}" aria-label="${escapeHtml(solveTitle)}: ${escapeHtml(col.name)}" ${empty ? "disabled" : ""}>
+              <button type="button" class="col-mini-btn is-solve${solvedOnce ? " is-done" : ""}" data-solve-collection="${escapeHtml(col.id)}" title="${escapeHtml(solveTitle)}" aria-label="${escapeHtml(solveTitle)}: ${escapeHtml(col.name)}" ${solveDisabled ? "disabled" : ""}>
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="2 12 7 17 17 7" />
                   <polyline points="11 17 14 20 22 9" />
@@ -1630,7 +1871,6 @@
       })
       .join("");
     renderActiveCollectionChip();
-    if (el.activityDialog && el.activityDialog.open) renderActivityCollections();
   }
 
   function closeCollectionPicker() {
@@ -2203,6 +2443,7 @@
     let lastLabelCol = -10;
     let periodSolved = 0;
 
+    const colSpans = getCollectionActiveSpans(stats.todayKey);
     const cellsHtml = [];
     for (let w = 0; w < totalWeeks; w++) {
       for (let d = 0; d < 7; d++) {
@@ -2240,6 +2481,11 @@
         const isSelected = state.activitySelectedDate === key;
         const isToday = key === stats.todayKey;
         const isFuture = key > stats.todayKey;
+        const tintInfo = !isFuture ? getDurationTintForDate(key, colSpans, stats.goal) : null;
+        const isColTinted = Boolean(tintInfo && tintInfo.active);
+        const colStyle = isColTinted
+          ? ` style="--col-tint:${tintInfo.tintPct}%;--col-border-tint:${tintInfo.borderPct}%"`
+          : "";
         const dateNice = formatDateKeyHeading(key);
         const goalNote =
           count >= stats.goal
@@ -2247,18 +2493,28 @@
               ? " · Objectif atteint ✓"
               : " · Goal met ✓"
             : "";
+        const spanNote =
+          isColTinted && tintInfo.rate > 0
+            ? isFr
+              ? ` · Durée : ${tintInfo.rate.toFixed(2)} ex/j (${tintInfo.summary})`
+              : ` · Span: ${tintInfo.rate.toFixed(2)} ex/d (${tintInfo.summary})`
+            : isColTinted
+              ? isFr
+                ? " · Collection active"
+                : " · Active collection"
+              : "";
         const tip = isFuture
           ? `${dateNice}`
           : count === 0
             ? isFr
-              ? `Aucun exercice résolu · ${dateNice}`
-              : `No exercises solved · ${dateNice}`
+              ? `Aucun exercice résolu · ${dateNice}${spanNote}`
+              : `No exercises solved · ${dateNice}${spanNote}`
             : isFr
-              ? `${count} exercice${count > 1 ? "s" : ""} résolu${count > 1 ? "s" : ""} · ${dateNice}${goalNote}`
-              : `${count} exercise${count > 1 ? "s" : ""} solved · ${dateNice}${goalNote}`;
+              ? `${count} exercice${count > 1 ? "s" : ""} résolu${count > 1 ? "s" : ""} · ${dateNice}${goalNote}${spanNote}`
+              : `${count} exercise${count > 1 ? "s" : ""} solved · ${dateNice}${goalNote}${spanNote}`;
 
         cellsHtml.push(
-          `<button type="button" class="hm-cell lv-${isFuture ? 0 : lv}${isSelected ? " is-selected" : ""}${isToday ? " is-today" : ""}${isFuture ? " is-outside" : ""}" data-cal-date="${key}" data-tip="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}"></button>`
+          `<button type="button" class="hm-cell lv-${isFuture ? 0 : lv}${isSelected ? " is-selected" : ""}${isToday ? " is-today" : ""}${isFuture ? " is-outside" : ""}${isColTinted ? " is-col-tinted" : ""}"${colStyle} data-cal-date="${key}" data-tip="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}"></button>`
         );
       }
     }
@@ -2342,6 +2598,8 @@
     if (el.calYearView) el.calYearView.hidden = !isYearView;
     if (el.btnCalToday) el.btnCalToday.textContent = isFr ? "Aujourd'hui" : "Today";
 
+    const colSpans = getCollectionActiveSpans(stats.todayKey);
+
     if (isYearView && el.calYearView) {
       const monthLongFmt = new Intl.DateTimeFormat(locale, { month: "short" });
       const cards = [];
@@ -2362,8 +2620,17 @@
           const lv = getHeatmapLevel(count, stats.goal);
           const isToday = k === stats.todayKey;
           const isSel = k === state.activitySelectedDate;
+          const tintInfo = k <= stats.todayKey ? getDurationTintForDate(k, colSpans, stats.goal) : null;
+          const isColTinted = Boolean(tintInfo && tintInfo.active);
+          const colStyle = isColTinted
+            ? ` style="--col-tint:${tintInfo.tintPct}%;--col-border-tint:${tintInfo.borderPct}%"`
+            : "";
+          const spanTip =
+            isColTinted && tintInfo.rate > 0
+              ? ` · ${tintInfo.rate.toFixed(2)} ex/${isFr ? "j" : "d"}`
+              : "";
           miniCells.push(
-            `<span class="cal-mini-cell lv-${lv}${isToday ? " is-today" : ""}${isSel ? " is-selected" : ""}" title="${escapeHtml(`${k}: ${count}`)}"></span>`
+            `<span class="cal-mini-cell lv-${lv}${isToday ? " is-today" : ""}${isSel ? " is-selected" : ""}${isColTinted ? " is-col-tinted" : ""}"${colStyle} title="${escapeHtml(`${k}: ${count}${spanTip}`)}"></span>`
           );
         }
         const mTitle = monthLongFmt.format(first).replace(/\.$/, "");
@@ -2399,14 +2666,24 @@
       const count = list ? list.length : 0;
       const lv = getHeatmapLevel(count, stats.goal);
       const goalMet = count >= stats.goal;
+      const tintInfo =
+        !isOutside && key <= stats.todayKey ? getDurationTintForDate(key, colSpans, stats.goal) : null;
+      const isColTinted = Boolean(tintInfo && tintInfo.active);
+      const colStyle = isColTinted
+        ? ` style="--col-tint:${tintInfo.tintPct}%;--col-border-tint:${tintInfo.borderPct}%"`
+        : "";
       const pct = Math.min(100, stats.goal > 0 ? Math.round((count / stats.goal) * 100) : 0);
+      const spanTip =
+        isColTinted && tintInfo.rate > 0
+          ? ` · ${tintInfo.rate.toFixed(2)} ex/${isFr ? "j" : "d"} (${tintInfo.summary})`
+          : "";
       cells.push(`
         <button
           type="button"
-          class="cal-day lv-${lv}${goalMet ? " is-goal-met" : ""}${isOutside ? " is-outside" : ""}${isToday ? " is-today" : ""}${isSelected ? " is-selected" : ""}"
+          class="cal-day lv-${lv}${goalMet ? " is-goal-met" : ""}${isOutside ? " is-outside" : ""}${isToday ? " is-today" : ""}${isSelected ? " is-selected" : ""}${isColTinted ? " is-col-tinted" : ""}"${colStyle}
           data-cal-date="${key}"
           aria-pressed="${isSelected ? "true" : "false"}"
-          title="${escapeHtml(`${formatDateKeyHeading(key)} · ${count} / ${stats.goal}`)}"
+          title="${escapeHtml(`${formatDateKeyHeading(key)} · ${count} / ${stats.goal}${spanTip}`)}"
         >
           <span class="cal-day-top">
             <span class="cal-day-num">${d.getDate()}</span>
@@ -2541,7 +2818,6 @@
     }
 
     renderGoalCalculator();
-    renderActivityCollections();
     renderHeatmap(byDay, stats);
     renderCalendar(byDay, stats);
     renderDayLog(byDay, stats);
@@ -2754,10 +3030,11 @@
         if (text) {
           const parsed = parseProgressPayload(JSON.parse(text));
           loadedCount = Object.keys(parsed.statuses).length;
-          if (loadedCount > 0 || (parsed.collections && parsed.collections.length > 0)) {
+          if (loadedCount > 0 || (parsed.collections && parsed.collections.length > 0) || (parsed.solvedSpans && parsed.solvedSpans.length > 0)) {
             state.exerciseStatuses = parsed.statuses;
             state.exerciseSolvedAt = parsed.solvedAt;
             state.collections = parsed.collections || [];
+            state.solvedSpans = parsed.solvedSpans || [];
             state.dailyGoal = parsed.dailyGoal;
             state.progressUpdatedAt = parsed.updatedAt || new Date().toISOString();
             saveLocalProgress();
@@ -2804,6 +3081,7 @@
       state.exerciseStatuses = parsed.statuses;
       state.exerciseSolvedAt = parsed.solvedAt;
       state.collections = parsed.collections || [];
+      state.solvedSpans = parsed.solvedSpans || [];
       state.dailyGoal = parsed.dailyGoal;
       state.progressUpdatedAt = parsed.updatedAt || new Date().toISOString();
       saveLocalProgress();
@@ -2846,6 +3124,7 @@
     }
     state.exerciseStatuses = {};
     state.exerciseSolvedAt = {};
+    state.solvedSpans = [];
     state.progressUpdatedAt = new Date().toISOString();
     saveLocalProgress();
     if (state.serverWritable) {
@@ -2862,6 +3141,7 @@
     state.exerciseStatuses = initial.statuses;
     state.exerciseSolvedAt = initial.solvedAt;
     state.collections = initial.collections || [];
+    state.solvedSpans = initial.solvedSpans || [];
     state.dailyGoal = initial.dailyGoal;
     state.progressUpdatedAt = initial.updatedAt;
   })();
@@ -2940,6 +3220,48 @@
       pdfShowHeader: true,
       pdfShowFooter: true,
       pdfShowPageNumbers: true,
+      pdfNormalBorder: true,
+      pdfLisiere: true,
+      pdfHideBorders: false,
+      pdfCardPaddingMm: 2.5,
+      pdfBlockMarginMm: 2.5,
+      pdfSolutionMarginMm: 2.5,
+      pdfBorderWidthMm: 0.2,
+      pdfLisiereWidthMm: 0.7,
+      pdfSubqStyle: "plain",
+      pdfSubqLabels: "default",
+      pdfSubqGapMm: 1.8,
+      pdfShadow: "none",
+      pdfEffect: "none",
+      pdfGroupBy: "chapter",
+      pdfShowProvSubtitles: false,
+      pdfMetaOrder: ["title", "provenance", "difficulty", "id", "chapter", "origin"],
+      pdfMetaVisible: { title: true, provenance: true, difficulty: true, id: true, chapter: true, origin: true },
+      pdfCustomBg: "",
+      pdfCustomText: "",
+      pdfCustomAccent: "",
+      pdfCustomCardBg: "",
+      pdfCustomBorder: "",
+      pdfCustomLisiere: "",
+      htmlExportBg: "",
+      htmlExportText: "",
+      htmlExportAccent: "",
+      htmlExportCardBg: "",
+      htmlExportBorderColor: "",
+      htmlExportLisiereColor: "",
+      htmlExportLisiere: true,
+      htmlExportLisiereWidth: 3.5,
+      htmlExportBlockMargin: 12,
+      htmlExportSolutionMargin: 12,
+      htmlExportSubqStyle: "plain",
+      htmlExportSubqLabels: "default",
+      htmlExportSubqGap: 10,
+      htmlExportShadow: "none",
+      htmlExportEffect: "none",
+      htmlExportGroupBy: "chapter",
+      htmlExportProvSubtitles: false,
+      htmlExportMetaOrder: ["title", "provenance", "chapter", "id", "difficulty", "origin"],
+      htmlExportMetaVisible: { title: true, provenance: true, chapter: true, id: true, difficulty: true, origin: true },
       comfortBrightness: 100,
       comfortContrast: 100,
       comfortWarmth: 0,
@@ -2983,6 +3305,23 @@
       const n = Number(val);
       return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n * 2) / 2)) : fallback;
     };
+    const validSubqStyles = new Set(["plain", "indented", "boxed", "lisiere"]);
+    const validSubqLabels = new Set(["default", "alpha", "numeric", "roman", "pill"]);
+    const validShadows = new Set(["none", "soft", "hard", "accent"]);
+    const validEffects = new Set(["none", "top-bar", "double-frame", "tinted-head"]);
+    const validGroupBys = new Set(["chapter", "provenance", "chapter_provenance", "none"]);
+    const META_CAT_KEYS = ["title", "provenance", "difficulty", "id", "chapter", "origin"];
+    const normMetaOrder = (arr, fb) => {
+      const list = Array.isArray(arr) ? arr.filter((k) => META_CAT_KEYS.includes(k)) : [];
+      const seen = new Set(list);
+      for (const k of fb) if (!seen.has(k)) { list.push(k); seen.add(k); }
+      return list;
+    };
+    const normMetaVis = (obj) => {
+      const out = {};
+      for (const k of META_CAT_KEYS) out[k] = obj && typeof obj === "object" && k in obj ? obj[k] !== false : true;
+      return out;
+    };
     try {
       const saved = JSON.parse(safeStorageGet(STORAGE_KEY_PREFS) || "null");
       if (saved && typeof saved === "object") {
@@ -3015,6 +3354,48 @@
           pdfShowHeader: saved.pdfShowHeader !== false,
           pdfShowFooter: saved.pdfShowFooter !== false,
           pdfShowPageNumbers: saved.pdfShowPageNumbers !== false,
+          pdfNormalBorder: saved.pdfNormalBorder !== undefined ? saved.pdfNormalBorder !== false : saved.pdfHideBorders !== true,
+          pdfLisiere: saved.pdfLisiere !== false,
+          pdfHideBorders: saved.pdfNormalBorder !== undefined ? saved.pdfNormalBorder === false : saved.pdfHideBorders === true,
+          pdfCardPaddingMm: clampHalf(saved.pdfCardPaddingMm, 0.5, 8, 2.5),
+          pdfBlockMarginMm: clampHalf(saved.pdfBlockMarginMm, 0, 8, 2.5),
+          pdfSolutionMarginMm: clampHalf(saved.pdfSolutionMarginMm, 0, 12, 2.5),
+          pdfBorderWidthMm: Number.isFinite(Number(saved.pdfBorderWidthMm)) ? Math.min(0.9, Math.max(0, Math.round(Number(saved.pdfBorderWidthMm) * 20) / 20)) : 0.2,
+          pdfLisiereWidthMm: Number.isFinite(Number(saved.pdfLisiereWidthMm)) ? Math.min(2.5, Math.max(0.2, Math.round(Number(saved.pdfLisiereWidthMm) * 10) / 10)) : 0.7,
+          pdfSubqStyle: validSubqStyles.has(saved.pdfSubqStyle) ? saved.pdfSubqStyle : "plain",
+          pdfSubqLabels: validSubqLabels.has(saved.pdfSubqLabels) ? saved.pdfSubqLabels : "default",
+          pdfSubqGapMm: clampHalf(saved.pdfSubqGapMm, 0.5, 6, 1.8),
+          pdfShadow: validShadows.has(saved.pdfShadow) ? saved.pdfShadow : "none",
+          pdfEffect: validEffects.has(saved.pdfEffect) ? saved.pdfEffect : "none",
+          pdfGroupBy: validGroupBys.has(saved.pdfGroupBy) ? saved.pdfGroupBy : "chapter",
+          pdfShowProvSubtitles: saved.pdfShowProvSubtitles === true,
+          pdfMetaOrder: normMetaOrder(saved.pdfMetaOrder, defaults.pdfMetaOrder),
+          pdfMetaVisible: normMetaVis(saved.pdfMetaVisible),
+          pdfCustomBg: /^#[0-9a-f]{6}$/i.test(String(saved.pdfCustomBg || "")) ? String(saved.pdfCustomBg) : "",
+          pdfCustomText: /^#[0-9a-f]{6}$/i.test(String(saved.pdfCustomText || "")) ? String(saved.pdfCustomText) : "",
+          pdfCustomAccent: /^#[0-9a-f]{6}$/i.test(String(saved.pdfCustomAccent || "")) ? String(saved.pdfCustomAccent) : "",
+          pdfCustomCardBg: /^#[0-9a-f]{6}$/i.test(String(saved.pdfCustomCardBg || "")) ? String(saved.pdfCustomCardBg) : "",
+          pdfCustomBorder: /^#[0-9a-f]{6}$/i.test(String(saved.pdfCustomBorder || "")) ? String(saved.pdfCustomBorder) : "",
+          pdfCustomLisiere: /^#[0-9a-f]{6}$/i.test(String(saved.pdfCustomLisiere || "")) ? String(saved.pdfCustomLisiere) : "",
+          htmlExportBg: /^#[0-9a-f]{6}$/i.test(String(saved.htmlExportBg || "")) ? String(saved.htmlExportBg) : "",
+          htmlExportText: /^#[0-9a-f]{6}$/i.test(String(saved.htmlExportText || "")) ? String(saved.htmlExportText) : "",
+          htmlExportAccent: /^#[0-9a-f]{6}$/i.test(String(saved.htmlExportAccent || "")) ? String(saved.htmlExportAccent) : "",
+          htmlExportCardBg: /^#[0-9a-f]{6}$/i.test(String(saved.htmlExportCardBg || "")) ? String(saved.htmlExportCardBg) : "",
+          htmlExportBorderColor: /^#[0-9a-f]{6}$/i.test(String(saved.htmlExportBorderColor || "")) ? String(saved.htmlExportBorderColor) : "",
+          htmlExportLisiereColor: /^#[0-9a-f]{6}$/i.test(String(saved.htmlExportLisiereColor || "")) ? String(saved.htmlExportLisiereColor) : "",
+          htmlExportLisiere: saved.htmlExportLisiere !== false,
+          htmlExportLisiereWidth: clampHalf(saved.htmlExportLisiereWidth, 1, 10, 3.5),
+          htmlExportBlockMargin: clamp(saved.htmlExportBlockMargin, 0, 36, 12),
+          htmlExportSolutionMargin: clamp(saved.htmlExportSolutionMargin, 0, 40, 12),
+          htmlExportSubqStyle: validSubqStyles.has(saved.htmlExportSubqStyle) ? saved.htmlExportSubqStyle : "plain",
+          htmlExportSubqLabels: validSubqLabels.has(saved.htmlExportSubqLabels) ? saved.htmlExportSubqLabels : "default",
+          htmlExportSubqGap: clamp(saved.htmlExportSubqGap, 4, 24, 10),
+          htmlExportShadow: validShadows.has(saved.htmlExportShadow) ? saved.htmlExportShadow : "none",
+          htmlExportEffect: validEffects.has(saved.htmlExportEffect) ? saved.htmlExportEffect : "none",
+          htmlExportGroupBy: validGroupBys.has(saved.htmlExportGroupBy) ? saved.htmlExportGroupBy : "chapter",
+          htmlExportProvSubtitles: saved.htmlExportProvSubtitles === true,
+          htmlExportMetaOrder: normMetaOrder(saved.htmlExportMetaOrder, defaults.htmlExportMetaOrder),
+          htmlExportMetaVisible: normMetaVis(saved.htmlExportMetaVisible),
           comfortBrightness: clamp(saved.comfortBrightness, 70, 115, 100),
           comfortContrast: clamp(saved.comfortContrast, 80, 125, 100),
           comfortWarmth: clamp(saved.comfortWarmth, 0, 60, 0),
@@ -3063,6 +3444,48 @@
         pdfShowHeader: state.pdfShowHeader,
         pdfShowFooter: state.pdfShowFooter,
         pdfShowPageNumbers: state.pdfShowPageNumbers,
+        pdfNormalBorder: state.pdfNormalBorder,
+        pdfLisiere: state.pdfLisiere,
+        pdfHideBorders: !state.pdfNormalBorder,
+        pdfCardPaddingMm: state.pdfCardPaddingMm,
+        pdfBlockMarginMm: state.pdfBlockMarginMm,
+        pdfSolutionMarginMm: state.pdfSolutionMarginMm,
+        pdfBorderWidthMm: state.pdfBorderWidthMm,
+        pdfLisiereWidthMm: state.pdfLisiereWidthMm,
+        pdfSubqStyle: state.pdfSubqStyle,
+        pdfSubqLabels: state.pdfSubqLabels,
+        pdfSubqGapMm: state.pdfSubqGapMm,
+        pdfShadow: state.pdfShadow,
+        pdfEffect: state.pdfEffect,
+        pdfGroupBy: state.pdfGroupBy,
+        pdfShowProvSubtitles: state.pdfShowProvSubtitles,
+        pdfMetaOrder: state.pdfMetaOrder,
+        pdfMetaVisible: state.pdfMetaVisible,
+        pdfCustomBg: state.pdfCustomBg,
+        pdfCustomText: state.pdfCustomText,
+        pdfCustomAccent: state.pdfCustomAccent,
+        pdfCustomCardBg: state.pdfCustomCardBg,
+        pdfCustomBorder: state.pdfCustomBorder,
+        pdfCustomLisiere: state.pdfCustomLisiere,
+        htmlExportBg: state.htmlExportBg,
+        htmlExportText: state.htmlExportText,
+        htmlExportAccent: state.htmlExportAccent,
+        htmlExportCardBg: state.htmlExportCardBg,
+        htmlExportBorderColor: state.htmlExportBorderColor,
+        htmlExportLisiereColor: state.htmlExportLisiereColor,
+        htmlExportLisiere: state.htmlExportLisiere,
+        htmlExportLisiereWidth: state.htmlExportLisiereWidth,
+        htmlExportBlockMargin: state.htmlExportBlockMargin,
+        htmlExportSolutionMargin: state.htmlExportSolutionMargin,
+        htmlExportSubqStyle: state.htmlExportSubqStyle,
+        htmlExportSubqLabels: state.htmlExportSubqLabels,
+        htmlExportSubqGap: state.htmlExportSubqGap,
+        htmlExportShadow: state.htmlExportShadow,
+        htmlExportEffect: state.htmlExportEffect,
+        htmlExportGroupBy: state.htmlExportGroupBy,
+        htmlExportProvSubtitles: state.htmlExportProvSubtitles,
+        htmlExportMetaOrder: state.htmlExportMetaOrder,
+        htmlExportMetaVisible: state.htmlExportMetaVisible,
         comfortBrightness: state.comfortBrightness,
         comfortContrast: state.comfortContrast,
         comfortWarmth: state.comfortWarmth,
@@ -3789,8 +4212,8 @@
       if (token !== state.loadToken) return;
       if (prRes.ok) {
         const remote = parseProgressPayload(prRes.data);
-        const localCount = Object.keys(state.exerciseStatuses || {}).length + (state.collections || []).length;
-        const remoteCount = Object.keys(remote.statuses || {}).length + (remote.collections || []).length;
+        const localCount = Object.keys(state.exerciseStatuses || {}).length + (state.collections || []).length + (state.solvedSpans || []).length;
+        const remoteCount = Object.keys(remote.statuses || {}).length + (remote.collections || []).length + (remote.solvedSpans || []).length;
         const remoteTs = remote.updatedAt ? Date.parse(remote.updatedAt) : NaN;
         const localTs = state.progressUpdatedAt ? Date.parse(state.progressUpdatedAt) : NaN;
         const remoteIsNewer =
@@ -3799,6 +4222,7 @@
           state.exerciseStatuses = remote.statuses;
           state.exerciseSolvedAt = remote.solvedAt;
           state.collections = remote.collections || [];
+          state.solvedSpans = remote.solvedSpans || [];
           state.dailyGoal = remote.dailyGoal;
           state.progressUpdatedAt = remote.updatedAt;
           saveLocalProgress();
@@ -3826,6 +4250,13 @@
             for (const [k, v] of Object.entries(remote.prefs)) {
               if (k in state && v !== undefined) state[k] = v;
             }
+            if (!("pdfNormalBorder" in remote.prefs) && "pdfHideBorders" in remote.prefs) {
+              state.pdfNormalBorder = remote.prefs.pdfHideBorders !== true;
+            }
+            if (!("pdfLisiere" in remote.prefs)) {
+              state.pdfLisiere = true;
+            }
+            state.pdfHideBorders = !state.pdfNormalBorder;
           }
           document.documentElement.setAttribute("data-theme", state.theme);
           safeStorageSet(STORAGE_KEY_THEME, state.theme);
@@ -3863,6 +4294,7 @@
               json: Array.isArray(rp.json) ? rp.json : [],
             };
             safeStorageSet(STORAGE_KEY_EXPORT_PRESETS, JSON.stringify(state.exportPresets));
+            if (typeof renderExportPresetBar === "function") renderExportPresetBar();
           } else if (state.exportPresets) {
             const localTotal =
               (state.exportPresets.pdf || []).length +
@@ -5151,10 +5583,18 @@
              width: ${figMaxW} !important;
              max-width: ${figMaxW} !important;
            }`;
-    const figBorderRule = state.pdfFigureBorder ? "" : `body.is-pdf-mode .figure-btn { border-color: transparent !important; background: transparent !important; padding: 0 !important; box-shadow: none !important; }`;
+    const figBorderRule =
+      state.pdfFigureBorder && state.pdfNormalBorder && state.pdfBorderWidthMm > 0
+        ? ""
+        : `body.is-pdf-mode .figure-btn { border-color: transparent !important; background: transparent !important; padding: 0 !important; box-shadow: none !important; }`;
     const figCaptionRule = state.pdfFigureCaptions ? "" : `body.is-pdf-mode .figure-caption, body.is-pdf-mode .figure-card figcaption { display: none !important; }`;
     const headerRule = state.pdfShowHeader ? "" : `body.is-pdf-mode #pdf-sheet-header, body.is-pdf-mode .pdf-sheet-header { display: none !important; }`;
     const footerRule = state.pdfShowFooter ? "" : `body.is-pdf-mode .pdf-preview-footer { display: none !important; }`;
+    const pdfNoBorderRule =
+      !state.pdfNormalBorder || state.pdfBorderWidthMm <= 0
+        ? `body.is-pdf-mode .exercise-card, body.is-pdf-mode .solution-body, body.is-pdf-mode .hints-panel, body.is-pdf-mode .hint-theorem-item, body.is-pdf-mode .pdf-toc, body.is-pdf-mode .pdf-sheet-header, body.is-pdf-mode .pdf-chapter-banner, body.is-pdf-mode .ex-header, body.is-pdf-mode .ex-section, body.is-pdf-mode .figure-btn, body.is-pdf-mode .bilingual-divider, body.is-pdf-mode .ex-diff-pill, body.is-pdf-mode .ex-provenance-tag, body.is-pdf-mode .synth-badge { border-color: transparent !important; box-shadow: none !important; }
+           body.is-pdf-mode .bilingual-divider { background: transparent !important; }`
+        : "";
     const filterParts = [];
     if (brightness !== "1.000") filterParts.push(`brightness(${brightness})`);
     if (contrast !== "1.000") filterParts.push(`contrast(${contrast})`);
@@ -5259,6 +5699,7 @@
       ${figCaptionRule}
       ${headerRule}
       ${footerRule}
+      ${pdfNoBorderRule}
       @media screen { ${comfortFilterRule} }
     `;
   }
@@ -5320,6 +5761,12 @@
       else if (key === "figureAlign") active = state.pdfFigureAlign === val;
       else if (key === "figureSize") active = state.pdfFigureSize === val;
       else if (key === "figureFit") active = state.pdfFigureFit === val;
+      else if (key === "headerAlign") active = state.pdfHeaderAlign === val;
+      else if (key === "subqStyle") active = state.pdfSubqStyle === val;
+      else if (key === "subqLabels") active = state.pdfSubqLabels === val;
+      else if (key === "shadow") active = state.pdfShadow === val;
+      else if (key === "effect") active = state.pdfEffect === val;
+      else if (key === "groupBy") active = state.pdfGroupBy === val;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     }
@@ -5331,6 +5778,10 @@
       else if (key === "showHeader") on = state.pdfShowHeader;
       else if (key === "showFooter") on = state.pdfShowFooter;
       else if (key === "showPageNumbers") on = state.pdfShowPageNumbers;
+      else if (key === "pdfNormalBorder") on = state.pdfNormalBorder;
+      else if (key === "pdfLisiere") on = state.pdfLisiere;
+      else if (key === "showProvSubtitles") on = state.pdfShowProvSubtitles;
+      btn.classList.toggle("is-active", on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     }
 
@@ -6602,6 +7053,91 @@
     });
   }
 
+  const EXPORT_META_CATS = ["title", "provenance", "difficulty", "id", "chapter", "origin"];
+  const EXPORT_META_LABELS = {
+    title: "Title",
+    provenance: "Provenance",
+    difficulty: "Difficulty",
+    id: "ID",
+    chapter: "Chapter",
+    origin: "Origin",
+  };
+
+  function normalizeExportMetaOrder(arr, fallback) {
+    const fb = Array.isArray(fallback) && fallback.length ? fallback : EXPORT_META_CATS;
+    const out = [];
+    const seen = new Set();
+    if (Array.isArray(arr)) {
+      for (const k of arr) {
+        if (EXPORT_META_CATS.includes(k) && !seen.has(k)) {
+          out.push(k);
+          seen.add(k);
+        }
+      }
+    }
+    for (const k of fb) {
+      if (EXPORT_META_CATS.includes(k) && !seen.has(k)) {
+        out.push(k);
+        seen.add(k);
+      }
+    }
+    return out;
+  }
+
+  function normalizeExportMetaVisible(obj) {
+    const out = {};
+    for (const k of EXPORT_META_CATS) {
+      out[k] = obj && typeof obj === "object" && k in obj ? obj[k] !== false : true;
+    }
+    return out;
+  }
+
+  function formatExportSubqLabel(rawLabel, idx, mode) {
+    const clean = typeof rawLabel === "string" && rawLabel.trim() ? rawLabel.trim() : "•";
+    if (mode === "alpha") return `${String.fromCharCode(97 + (idx % 26))})`;
+    if (mode === "numeric") return `${idx + 1}.`;
+    if (mode === "roman") {
+      const romans = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv", "xv"];
+      return `(${romans[idx] || String(idx + 1)})`;
+    }
+    if (mode === "pill") {
+      if (clean === "•") return `${String.fromCharCode(97 + (idx % 26))}`;
+      return clean.replace(/[().]+$/, "");
+    }
+    return clean;
+  }
+
+  function groupRecordsByExportMode(records, groupByMode, isFr) {
+    const mode = groupByMode === "provenance" || groupByMode === "chapter_provenance" || groupByMode === "none" ? groupByMode : "chapter";
+    if (mode === "none") return [];
+    const getProv = (rec) => {
+      const raw = rec && rec.raw ? rec.raw : {};
+      const p = typeof raw.source_provenance === "string" ? raw.source_provenance.trim() : "";
+      return p || (isFr ? "Autre provenance" : "Other origin");
+    };
+    if (mode === "provenance") {
+      const map = new Map();
+      for (const rec of records) {
+        const prov = getProv(rec);
+        if (!map.has(prov)) map.set(prov, { chapter: prov, order: 0, records: [], subGroups: null });
+        map.get(prov).records.push(rec);
+      }
+      return Array.from(map.values()).sort((a, b) => a.chapter.localeCompare(b.chapter, isFr ? "fr" : "en"));
+    }
+    const baseGroups = groupRecordsByBiofChapter(records);
+    if (mode === "chapter") return baseGroups;
+    return baseGroups.map((g) => {
+      const subMap = new Map();
+      for (const rec of g.records) {
+        const prov = getProv(rec);
+        if (!subMap.has(prov)) subMap.set(prov, { provenance: prov, records: [] });
+        subMap.get(prov).records.push(rec);
+      }
+      const subGroups = Array.from(subMap.values()).sort((a, b) => a.provenance.localeCompare(b.provenance, isFr ? "fr" : "en"));
+      return { ...g, subGroups };
+    });
+  }
+
   function buildPdfTocInnerHtml(groups, totalCount) {
     const isFr = state.langMode === "fr";
     const heading = isFr ? "Table des matières" : "Table of Contents";
@@ -6921,6 +7457,10 @@
     if (el.settingPrintClassic) {
       el.settingPrintClassic.checked = state.pdfPalette === "print-classic";
     }
+    if (el.settingStmtTranslations) el.settingStmtTranslations.checked = state.showStatementTranslations;
+    if (el.settingSolTranslations) el.settingSolTranslations.checked = state.showSolutionTranslations;
+    if (el.settingOriginLabels) el.settingOriginLabels.checked = state.showOriginLabels;
+    if (el.settingHideBorders) el.settingHideBorders.checked = Boolean(state.hideBorders);
     openDialog(el.settingsDialog);
   }
 
@@ -7103,6 +7643,10 @@
       el.settingManifestPath.value = DEFAULT_SETTINGS.manifestPath;
       el.settingRenderKatex.checked = DEFAULT_SETTINGS.renderKatex;
       if (el.settingPrintClassic) el.settingPrintClassic.checked = false;
+      if (el.settingStmtTranslations) el.settingStmtTranslations.checked = true;
+      if (el.settingSolTranslations) el.settingSolTranslations.checked = true;
+      if (el.settingOriginLabels) el.settingOriginLabels.checked = true;
+      if (el.settingHideBorders) el.settingHideBorders.checked = false;
     });
 
     el.settingsForm.addEventListener("submit", (e) => {
@@ -7118,6 +7662,25 @@
       };
       saveSettings();
 
+      let displayChanged = false;
+      if (el.settingStmtTranslations && state.showStatementTranslations !== el.settingStmtTranslations.checked) {
+        state.showStatementTranslations = el.settingStmtTranslations.checked;
+        displayChanged = true;
+      }
+      if (el.settingSolTranslations && state.showSolutionTranslations !== el.settingSolTranslations.checked) {
+        state.showSolutionTranslations = el.settingSolTranslations.checked;
+        displayChanged = true;
+      }
+      if (el.settingOriginLabels && state.showOriginLabels !== el.settingOriginLabels.checked) {
+        state.showOriginLabels = el.settingOriginLabels.checked;
+        displayChanged = true;
+      }
+      if (el.settingHideBorders && Boolean(state.hideBorders) !== el.settingHideBorders.checked) {
+        state.hideBorders = el.settingHideBorders.checked;
+        applyComfort();
+        displayChanged = true;
+      }
+
       if (el.settingPrintClassic) {
         const wantPrintClassic = el.settingPrintClassic.checked;
         if (wantPrintClassic) {
@@ -7127,6 +7690,10 @@
         } else if (state.pdfPalette === "print-classic") {
           state.pdfPalette = "classic";
         }
+        displayChanged = true;
+      }
+
+      if (displayChanged) {
         savePrefs();
         syncLanguageAndPdfControls();
       }
@@ -7135,8 +7702,9 @@
       if (needReload) {
         loadFromManifest();
       } else {
+        if (displayChanged) renderResults();
         showToast(
-          state.pdfPalette === "print-classic" ? "Print Classic mode enabled" : "Settings updated"
+          state.pdfPalette === "print-classic" ? "Print Classic mode enabled" : "Options updated"
         );
       }
     });
@@ -8290,15 +8858,34 @@
         customTextColor: typeof config.customTextColor === "string" ? config.customTextColor.trim() : "",
         customAccentColor: typeof config.customAccentColor === "string" ? config.customAccentColor.trim() : "",
         customCardBg: typeof config.customCardBg === "string" ? config.customCardBg.trim() : "",
+        customBorderColor: typeof config.customBorderColor === "string" ? config.customBorderColor.trim() : "",
+        customLisiereColor: typeof config.customLisiereColor === "string" ? config.customLisiereColor.trim() : "",
         marginTopMm: Number.isFinite(Number(config.marginTopMm)) ? Math.min(30, Math.max(5, Number(config.marginTopMm))) : null,
         marginRightMm: Number.isFinite(Number(config.marginRightMm)) ? Math.min(30, Math.max(5, Number(config.marginRightMm))) : null,
         marginBottomMm: Number.isFinite(Number(config.marginBottomMm)) ? Math.min(30, Math.max(5, Number(config.marginBottomMm))) : null,
         marginLeftMm: Number.isFinite(Number(config.marginLeftMm)) ? Math.min(30, Math.max(5, Number(config.marginLeftMm))) : null,
         cardPaddingMm: Number.isFinite(Number(config.cardPaddingMm)) ? Math.min(8, Math.max(0.5, Number(config.cardPaddingMm))) : 2.5,
+        blockMarginMm: Number.isFinite(Number(config.blockMarginMm)) ? Math.min(8, Math.max(0, Number(config.blockMarginMm))) : 2.5,
+        solutionMarginMm: Number.isFinite(Number(config.solutionMarginMm)) ? Math.min(12, Math.max(0, Number(config.solutionMarginMm))) : 2.5,
         colGapMm: Number.isFinite(Number(config.colGapMm)) ? Math.min(14, Math.max(2, Number(config.colGapMm))) : null,
         borderWidthMm: Number.isFinite(Number(config.borderWidthMm)) ? Math.min(0.9, Math.max(0, Number(config.borderWidthMm))) : 0.2,
+        lisiereWidthMm: Number.isFinite(Number(config.lisiereWidthMm)) ? Math.min(2.5, Math.max(0.2, Number(config.lisiereWidthMm))) : 0.7,
+        normalBorder: config.normalBorder !== undefined ? config.normalBorder !== false : config.hideBorders !== true,
+        lisiere: config.lisiere !== false,
+        hideBorders: config.hideBorders === true,
         headerAlign: config.headerAlign === "center" || config.headerAlign === "right" ? config.headerAlign : "left",
+        subqStyle: ["plain", "indented", "boxed", "lisiere"].includes(config.subqStyle) ? config.subqStyle : "plain",
+        subqLabels: ["default", "alpha", "numeric", "roman", "pill"].includes(config.subqLabels) ? config.subqLabels : "default",
+        subqGapMm: Number.isFinite(Number(config.subqGapMm)) ? Math.min(6, Math.max(0.5, Number(config.subqGapMm))) : 1.8,
+        shadow: ["none", "soft", "hard", "accent"].includes(config.shadow) ? config.shadow : "none",
+        effect: ["none", "top-bar", "double-frame", "tinted-head"].includes(config.effect) ? config.effect : "none",
+        groupBy: ["chapter", "provenance", "chapter_provenance", "none"].includes(config.groupBy) ? config.groupBy : "chapter",
+        showProvSubtitles: config.showProvSubtitles === true,
+        metaOrder: normalizeExportMetaOrder(config.metaOrder, ["title", "provenance", "difficulty", "id", "chapter", "origin"]),
+        metaVisible: normalizeExportMetaVisible(config.metaVisible),
       };
+      const noBorders = !cfg.normalBorder || cfg.borderWidthMm <= 0;
+      const showLisiere = cfg.lisiere !== false;
 
       const isLetter = cfg.pageSize === "letter";
       const pageWPt = isLetter ? 612 : 595.28;
@@ -8333,6 +8920,8 @@
       const customTextRgb = parseHexRgb(cfg.customTextColor);
       const customAccentRgb = parseHexRgb(cfg.customAccentColor);
       const customCardBgRgb = parseHexRgb(cfg.customCardBg);
+      const customBorderRgb = parseHexRgb(cfg.customBorderColor);
+      const customLisiereRgb = parseHexRgb(cfg.customLisiereColor);
       if (customBgRgb) pal.paper = customBgRgb;
       if (customTextRgb) {
         pal.ink = customTextRgb;
@@ -8354,7 +8943,22 @@
         pal.tocBg = customCardBgRgb;
         pal.paperSubtle = customCardBgRgb;
       }
-      const isBw = Boolean(pal.bw) && !customBgRgb && !customTextRgb && !customAccentRgb && !customCardBgRgb;
+      if (customBorderRgb) {
+        pal.rule = customBorderRgb;
+        pal.ruleStrong = customBorderRgb;
+        pal.solBorder = customBorderRgb;
+        pal.hintBorder = customBorderRgb;
+      }
+      const lisiereHintRgb = customLisiereRgb || pal.hintAccent;
+      const lisiereSolRgb = customLisiereRgb || pal.solHeading;
+      const isBw =
+        Boolean(pal.bw) &&
+        !customBgRgb &&
+        !customTextRgb &&
+        !customAccentRgb &&
+        !customCardBgRgb &&
+        !customBorderRgb &&
+        !customLisiereRgb;
 
       const toRgb = (arr) => rgb((arr[0] || 0) / 255, (arr[1] || 0) / 255, (arr[2] || 0) / 255);
       const yBasePt = (yMm) => pageHPt - yMm * MM_TO_PT;
@@ -8605,6 +9209,38 @@
           color: toRgb(colorArr),
           lineCap: LineCapStyle.Butt,
         });
+      };
+
+      const drawShadowBoxMm = (page, xMm, yTopMm, wMm, hMm) => {
+        if (cfg.shadow === "none" || wMm <= 0 || hMm <= 0) return;
+        const basePaper = pal.paper || [255, 255, 255];
+        if (cfg.shadow === "soft") {
+          const outerCol = [
+            Math.max(0, Math.round(basePaper[0] * 0.91)),
+            Math.max(0, Math.round(basePaper[1] * 0.91)),
+            Math.max(0, Math.round(basePaper[2] * 0.93)),
+          ];
+          const innerCol = [
+            Math.max(0, Math.round(basePaper[0] * 0.82)),
+            Math.max(0, Math.round(basePaper[1] * 0.82)),
+            Math.max(0, Math.round(basePaper[2] * 0.85)),
+          ];
+          fillRectMm(page, xMm + 1.0, yTopMm + 1.1, wMm, hMm, outerCol, null, 0);
+          fillRectMm(page, xMm + 0.5, yTopMm + 0.55, wMm, hMm, innerCol, null, 0);
+        } else if (cfg.shadow === "hard") {
+          fillRectMm(page, xMm + 1.05, yTopMm + 1.05, wMm, hMm, pal.ruleStrong || pal.inkMuted, null, 0);
+        } else if (cfg.shadow === "accent") {
+          fillRectMm(page, xMm + 1.0, yTopMm + 1.0, wMm, hMm, pal.accent, null, 0);
+        }
+      };
+
+      const drawEffectDecorMm = (page, xMm, yTopMm, wMm, hMm) => {
+        if (cfg.effect === "top-bar" && wMm > 0) {
+          const barH = 0.85;
+          drawLineMm(page, xMm, yTopMm + barH / 2, xMm + wMm, yTopMm + barH / 2, pal.accent, barH);
+        } else if (cfg.effect === "double-frame" && wMm > 2.2 && hMm > 2.2) {
+          fillRectMm(page, xMm + 0.85, yTopMm + 0.85, wMm - 1.7, hMm - 1.7, null, pal.accent, 0.16);
+        }
       };
 
       const drawDashedMm = (page, x1Mm, yMm, x2Mm, colorArr, widthMm = 0.18, dashMm = 1.2, gapMm = 1.0) => {
@@ -9379,7 +10015,9 @@
                   drawPdfSynthTag(page, rx + measureMm(cols[1].label, FONTS.uiBold, lblPt) + 1.4, yMm + 2.2);
                 }
               }
-              drawLineMm(page, xMm + halfW + colGap / 2, yMm + 0.6, xMm + halfW + colGap / 2, yMm + h - 0.6, pal.rule, 0.2);
+              if (!noBorders) {
+                drawLineMm(page, xMm + halfW + colGap / 2, yMm + 0.6, xMm + halfW + colGap / 2, yMm + h - 0.6, pal.rule, 0.2);
+              }
               leftPlan.draw(page, xMm, yMm + headH, textRgb);
               rightPlan.draw(page, xMm + halfW + colGap, yMm + headH, textRgb);
               return yMm + h;
@@ -9424,52 +10062,131 @@
         const raw = rec.raw || {};
         const isMulti = cfg.columns >= 2;
         const isFr = cfg.langMode === "fr";
-        const headerH = isMulti ? 6.2 : 7.4;
+        const prov = typeof raw.source_provenance === "string" ? raw.source_provenance.trim() : "";
+        const rating = formatAopsRating(raw.difficulty);
+        const exLabel = isFr ? `Exercice ${displayNum}` : `Exercise ${displayNum}`;
+        const headPt = isMulti ? Math.max(8.2, basePt * 1.06) : Math.max(9.6, basePt * 1.15);
+        const isSyntheticAny =
+          raw.statement_is_synthetic_en === true ||
+          raw.statement_is_synthetic_fr === true ||
+          raw.solution_is_synthetic_en === true ||
+          raw.solution_is_synthetic_fr === true;
+
+        const headerTokens = [];
+        for (const cat of cfg.metaOrder) {
+          if (!cfg.metaVisible[cat]) continue;
+          if (cat !== "title" && !cfg.showMeta) continue;
+          if (cat === "title") {
+            headerTokens.push({
+              kind: "title",
+              text: exLabel,
+              w: measureMm(exLabel, FONTS.uiBold, headPt),
+            });
+          } else if (cat === "provenance" && prov) {
+            headerTokens.push({
+              kind: "chip",
+              text: prov,
+              font: FONTS.uiBold,
+              pt: 6.4,
+              bg: pal.accentSoft,
+              border: noBorders ? null : pal.accent,
+              fg: pal.accent,
+              w: measureMm(prov, FONTS.uiBold, 6.4) + 3.2,
+            });
+          } else if (cat === "difficulty" && rating) {
+            headerTokens.push({
+              kind: "chip",
+              text: rating,
+              font: FONTS.monoBold,
+              pt: 6.4,
+              bg: pal.paperSubtle,
+              border: noBorders ? null : pal.rule,
+              fg: pal.inkSecondary,
+              w: measureMm(rating, FONTS.monoBold, 6.4) + 3.0,
+            });
+          } else if (cat === "id" && raw.exercise_id) {
+            const idTxt = compactPdfExerciseId(raw.exercise_id);
+            headerTokens.push({
+              kind: "mono",
+              text: idTxt,
+              w: measureMm(idTxt, FONTS.monoReg, 6.5),
+            });
+          } else if (cat === "chapter" && raw.best_matching_chapter) {
+            const chTxt = fitTextMm(raw.best_matching_chapter, Math.max(24, availWMm * 0.45), FONTS.monoReg, 6.4);
+            if (chTxt) {
+              headerTokens.push({
+                kind: "mono",
+                text: chTxt,
+                w: measureMm(chTxt, FONTS.monoReg, 6.4),
+              });
+            }
+          } else if (cat === "origin" && cfg.showOriginLabels && isSyntheticAny) {
+            headerTokens.push({
+              kind: "syn",
+              w: measureMm("SYN", FONTS.monoBold, 5.4) + 1.8,
+            });
+          }
+        }
+
+        const headerLines = [[]];
+        let curLineW = 0;
+        for (const tok of headerTokens) {
+          const itemW = Math.min(availWMm, tok.w);
+          const gap = headerLines[headerLines.length - 1].length > 0 ? 2.0 : 0;
+          if (headerLines[headerLines.length - 1].length > 0 && curLineW + gap + itemW > availWMm) {
+            headerLines.push([tok]);
+            curLineW = itemW;
+          } else {
+            headerLines[headerLines.length - 1].push(tok);
+            curLineW += gap + itemW;
+          }
+        }
+        const hasProvSub = Boolean(cfg.showProvSubtitles && prov);
+        const lineStep = 4.6;
+        const baseHeaderH = Math.max(isMulti ? 6.2 : 7.4, headerLines.length * lineStep + 1.8);
+        const headerH = baseHeaderH + (hasProvSub ? 4.0 : 0);
 
         const drawExHeader = (page, xMm, yMm) => {
-          const exLabel = isFr ? `Exercice ${displayNum}` : `Exercise ${displayNum}`;
-          const headPt = isMulti ? Math.max(8.2, basePt * 1.06) : Math.max(9.6, basePt * 1.15);
-          drawTextMm(page, exLabel, xMm, yMm + 4.0, FONTS.uiBold, headPt, pal.ink);
-          let bx = xMm + measureMm(exLabel, FONTS.uiBold, headPt) + 2.6;
-
-          if (cfg.showMeta) {
-            const prov = typeof raw.source_provenance === "string" ? raw.source_provenance.trim() : "";
-            if (prov) {
-              const bw = measureMm(prov, FONTS.uiBold, 6.4) + 3.2;
-              fillRectMm(page, bx, yMm + 0.6, bw, 3.9, pal.accentSoft, pal.accent, 0.2);
-              drawTextMm(page, prov, bx + bw / 2, yMm + 3.3, FONTS.uiBold, 6.4, pal.accent, { align: "center" });
-              bx += bw + 1.8;
-            }
-            const rating = formatAopsRating(raw.difficulty);
-            if (rating) {
-              const rw = measureMm(rating, FONTS.monoBold, 6.4) + 3.0;
-              fillRectMm(page, bx, yMm + 0.6, rw, 3.9, pal.paperSubtle, pal.rule, 0.2);
-              drawTextMm(page, rating, bx + rw / 2, yMm + 3.3, FONTS.monoBold, 6.4, pal.inkSecondary, { align: "center" });
-              bx += rw + 1.8;
-            }
-            const rightParts = [];
-            if (raw.exercise_id) rightParts.push(compactPdfExerciseId(raw.exercise_id));
-            if (!isMulti && raw.best_matching_chapter) rightParts.push(raw.best_matching_chapter);
-            if (!isMulti && cfg.showOriginLabels && (raw.statement_is_synthetic_en === true || raw.statement_is_synthetic_fr === true || raw.solution_is_synthetic_en === true || raw.solution_is_synthetic_fr === true)) {
-              bx += drawPdfSynthTag(page, bx, yMm + 3.45) + 1.8;
-            }
-            const maxRightW = xMm + availWMm - bx - 1.5;
-            if (rightParts.length > 0 && maxRightW > 12) {
-              let chosen = "";
-              for (let k = rightParts.length; k >= 1; k -= 1) {
-                const candidate = rightParts.slice(0, k).join(" · ");
-                if (measureMm(candidate, FONTS.monoReg, 6.5) <= maxRightW) {
-                  chosen = candidate;
-                  break;
-                }
-              }
-              if (!chosen) chosen = fitTextMm(rightParts[0], maxRightW, FONTS.monoReg, 6.5);
-              if (chosen) {
-                drawTextMm(page, chosen, xMm + availWMm, yMm + 3.8, FONTS.monoReg, 6.5, pal.inkMuted, { align: "right" });
-              }
-            }
+          if (cfg.effect === "tinted-head") {
+            fillRectMm(page, xMm, yMm, availWMm, headerH - 1.1, pal.accentSoft, null, 0);
           }
-          drawLineMm(page, xMm, yMm + headerH - 1.2, xMm + availWMm, yMm + headerH - 1.2, pal.rule, 0.22);
+          if (cfg.columns === 1 && cfg.effect === "top-bar") {
+            drawLineMm(page, xMm, yMm + 0.4, xMm + availWMm, yMm + 0.4, pal.accent, 0.8);
+          }
+          const padX = cfg.effect === "tinted-head" ? 1.5 : 0;
+          headerLines.forEach((line, lIdx) => {
+            let bx = xMm + padX;
+            const rowTop = yMm + (cfg.effect === "tinted-head" ? 0.8 : 0.3) + lIdx * lineStep;
+            for (const tok of line) {
+              if (tok.kind === "title") {
+                drawTextMm(page, tok.text, bx, rowTop + 3.6, FONTS.uiBold, headPt, pal.ink);
+                bx += tok.w + 2.4;
+              } else if (tok.kind === "chip") {
+                const cw = Math.min(tok.w, xMm + availWMm - bx);
+                if (cw > 4) {
+                  fillRectMm(page, bx, rowTop + 0.4, cw, 3.8, tok.bg, tok.border, 0.2);
+                  drawTextMm(page, fitTextMm(tok.text, cw - 1.6, tok.font, tok.pt), bx + cw / 2, rowTop + 3.05, tok.font, tok.pt, tok.fg, { align: "center" });
+                  bx += cw + 1.8;
+                }
+              } else if (tok.kind === "mono") {
+                const maxW = xMm + availWMm - bx;
+                if (maxW > 6) {
+                  const txt = fitTextMm(tok.text, maxW, FONTS.monoReg, 6.5);
+                  drawTextMm(page, txt, bx, rowTop + 3.2, FONTS.monoReg, 6.5, pal.inkMuted);
+                  bx += measureMm(txt, FONTS.monoReg, 6.5) + 2.0;
+                }
+              } else if (tok.kind === "syn") {
+                bx += drawPdfSynthTag(page, bx, rowTop + 3.15) + 1.8;
+              }
+            }
+          });
+          if (hasProvSub) {
+            const subTxt = fitTextMm(prov, availWMm - padX * 2, FONTS.bodyItalic, 7.2);
+            drawTextMm(page, subTxt, xMm + padX, yMm + baseHeaderH + 1.6, FONTS.bodyItalic, 7.2, pal.accent);
+          }
+          if (!noBorders) {
+            drawLineMm(page, xMm, yMm + headerH - 1.1, xMm + availWMm, yMm + headerH - 1.1, pal.rule, Math.max(0.15, cfg.borderWidthMm));
+          }
           return yMm + headerH;
         };
 
@@ -9478,7 +10195,7 @@
         const canFloat = cfg.figureAlign === "float" && !isMulti && cfg.langMode !== "both" && rawFigs.length === 1;
 
         if (canFloat) {
-          const pad = cfg.figureBorder ? 0.6 : 0;
+          const pad = cfg.figureBorder && !noBorders ? 0.6 : 0;
           const flW = availWMm * floatWFrac - pad * 2;
           const figAsset = await prepareFigure(rawFigs[0], flW, floatMaxHMm);
           const stmtW = figAsset ? availWMm - (figAsset.drawWMm + pad * 2) - 4.5 : availWMm;
@@ -9500,7 +10217,7 @@
               if (figAsset) {
                 const outerW = figAsset.drawWMm + pad * 2;
                 const fx = xMm + availWMm - outerW;
-                if (cfg.figureBorder) fillRectMm(page, fx, yMm, outerW, figAsset.drawHMm + pad * 2, null, pal.rule, 0.22);
+                if (cfg.figureBorder && !noBorders) fillRectMm(page, fx, yMm, outerW, figAsset.drawHMm + pad * 2, null, pal.rule, 0.22);
                 page.drawImage(figAsset.image, {
                   x: (fx + pad) * MM_TO_PT,
                   y: yRectPt(yMm + pad, figAsset.drawHMm),
@@ -9526,29 +10243,60 @@
         }
 
         const subqs = Array.isArray(raw.sub_questions) ? raw.sub_questions : [];
+        let sqCounter = 0;
         for (const sq of subqs) {
           if (!isPlainObject(sq)) continue;
-          const lbl = sq.label || "•";
-          const lw = Math.max(5.5, measureMm(lbl, FONTS.uiBold, basePt) + 2.2);
-          const sqPlan = planBilingualBlock(sq.statement_en, sq.statement_fr, availWMm - lw, basePt, pal.ink, {
+          const lbl = formatExportSubqLabel(sq.label, sqCounter, cfg.subqLabels);
+          sqCounter += 1;
+          const isPillLbl = cfg.subqLabels === "pill";
+          const lw = isPillLbl
+            ? Math.max(6.2, measureMm(lbl, FONTS.uiBold, Math.max(6.4, basePt * 0.85)) + 3.4)
+            : Math.max(5.5, measureMm(lbl, FONTS.uiBold, basePt) + 2.2);
+          const sqIndent = cfg.subqStyle === "indented" ? 3.6 : cfg.subqStyle === "lisiere" ? 1.8 : 0;
+          const sqPadX = cfg.subqStyle === "boxed" ? 2.0 : cfg.subqStyle === "lisiere" ? 2.2 : 0;
+          const sqPadY = cfg.subqStyle === "boxed" ? 1.35 : cfg.subqStyle === "lisiere" ? 0.85 : 0;
+          const sqOuterW = availWMm - sqIndent;
+          const sqInnerW = Math.max(20, sqOuterW - sqPadX * 2 - lw);
+          const sqPlan = planBilingualBlock(sq.statement_en, sq.statement_fr, sqInnerW, basePt, pal.ink, {
             hideHeaders: true,
             synEn: raw.statement_is_synthetic_en,
             synFr: raw.statement_is_synthetic_fr,
             allowTrans: cfg.showStatementTranslations,
           });
           if (sqPlan.h > 0) {
+            const sqTotalH = sqPlan.h + sqPadY * 2;
             bodyBlocks.push({
-              h: sqPlan.h,
+              h: sqTotalH,
+              marginBeforeMm: cfg.subqGapMm,
               draw: (page, xMm, yMm) => {
-                drawTextMm(page, lbl, xMm, yMm + basePt * PT_TO_MM * 0.95, FONTS.uiBold, basePt, pal.accent);
-                return sqPlan.draw(page, xMm + lw, yMm);
+                const bx = xMm + sqIndent;
+                if (cfg.subqStyle === "boxed") {
+                  drawShadowBoxMm(page, bx, yMm, sqOuterW, sqTotalH);
+                  fillRectMm(page, bx, yMm, sqOuterW, sqTotalH, pal.paperSubtle, noBorders ? null : pal.rule, Math.max(0.15, cfg.borderWidthMm));
+                } else if (cfg.subqStyle === "lisiere") {
+                  fillRectMm(page, bx, yMm, sqOuterW, sqTotalH, pal.paperSubtle, null, 0);
+                  const lx = bx + Math.max(0.35, cfg.lisiereWidthMm * 0.4);
+                  drawLineMm(page, lx, yMm, lx, yMm + sqTotalH, lisiereSolRgb, Math.max(0.5, cfg.lisiereWidthMm * 0.8));
+                }
+                const labelX = bx + sqPadX;
+                const textTop = yMm + sqPadY;
+                if (isPillLbl) {
+                  const pillW = lw - 1.2;
+                  const pillH = Math.max(3.4, basePt * PT_TO_MM * 1.15);
+                  fillRectMm(page, labelX, textTop + 0.1, pillW, pillH, pal.accentSoft, noBorders ? null : pal.accent, 0.18);
+                  drawTextMm(page, lbl, labelX + pillW / 2, textTop + pillH * 0.78, FONTS.uiBold, Math.max(6.2, basePt * 0.82), pal.accent, { align: "center" });
+                } else {
+                  drawTextMm(page, lbl, labelX, textTop + basePt * PT_TO_MM * 0.95, FONTS.uiBold, basePt, pal.accent);
+                }
+                sqPlan.draw(page, labelX + lw, textTop);
+                return yMm + sqTotalH;
               },
             });
           }
         }
 
         if (!canFloat && rawFigs.length > 0) {
-          const pad = cfg.figureBorder ? 0.7 : 0;
+          const pad = cfg.figureBorder && !noBorders ? 0.7 : 0;
           const gapX = 4.0;
           const maxBoxW = Math.max(12, availWMm * figMaxWFrac - pad * 2);
           const preparedFigs = [];
@@ -9593,7 +10341,7 @@
                         : xMm + (availWMm - rowTotalW) / 2;
                   for (const item of row) {
                     const outerW = item.asset.drawWMm + pad * 2;
-                    if (cfg.figureBorder) {
+                    if (cfg.figureBorder && !noBorders) {
                       fillRectMm(page, startX, yMm, outerW, item.asset.drawHMm + pad * 2, null, pal.rule, 0.22);
                     }
                     page.drawImage(item.asset.image, {
@@ -9622,8 +10370,8 @@
           ? raw.recommended_theorems.filter((id) => typeof id === "string" && id.trim().length > 0)
           : [];
         if (thIds.length > 0) {
-          const hintPadX = 2.6;
-          const hintPadY = 2.2;
+          const hintPadX = Math.max(1.4, 1.4 + cfg.blockMarginMm * 0.48 + (showLisiere ? cfg.lisiereWidthMm * 0.55 : 0));
+          const hintPadY = Math.max(1.0, 1.0 + cfg.blockMarginMm * 0.48);
           const hintInnerW = availWMm - hintPadX * 2;
           const hintPt = Math.max(6.8, basePt * 0.9);
           const hintPlans = [];
@@ -9656,9 +10404,15 @@
           });
           bodyBlocks.push({
             h: hTotal,
+            marginBeforeMm: cfg.blockMarginMm,
             draw: (page, xMm, yMm) => {
-              fillRectMm(page, xMm, yMm, availWMm, hTotal, pal.hintBg, pal.hintBorder, 0.24);
-              drawLineMm(page, xMm, yMm, xMm, yMm + hTotal, pal.hintAccent, 0.7);
+              drawShadowBoxMm(page, xMm, yMm, availWMm, hTotal);
+              fillRectMm(page, xMm, yMm, availWMm, hTotal, pal.hintBg, noBorders ? null : pal.hintBorder, Math.max(0.15, cfg.borderWidthMm));
+              drawEffectDecorMm(page, xMm, yMm, availWMm, hTotal);
+              if (showLisiere) {
+                const lx = xMm + cfg.lisiereWidthMm / 2;
+                drawLineMm(page, lx, yMm, lx, yMm + hTotal, lisiereHintRgb, cfg.lisiereWidthMm);
+              }
               let cy = yMm + hintPadY;
               drawTextMm(page, hintHeadLabel, xMm + hintPadX, cy + 2.4, FONTS.uiBold, 6.8, pal.hintAccent);
               cy += 3.6;
@@ -9679,8 +10433,8 @@
         }
 
         if (cfg.showSolutions) {
-          const solPadX = 2.8;
-          const solPadY = 2.4;
+          const solPadX = Math.max(1.4, 1.5 + cfg.solutionMarginMm * 0.52 + (showLisiere ? cfg.lisiereWidthMm * 0.55 : 0));
+          const solPadY = Math.max(1.0, 1.1 + cfg.solutionMarginMm * 0.52);
           const solPt = Math.max(6.8, basePt * 0.94);
           const solPlan = planBilingualBlock(raw.solution_en, raw.solution_fr, availWMm - solPadX * 2, solPt, pal.inkSecondary, {
             synEn: raw.solution_is_synthetic_en,
@@ -9690,21 +10444,32 @@
           if (solPlan.h > 0) {
             const solLabel = isFr ? "CORRIGÉ" : "SOLUTION";
             const solH = solPadY * 2 + 3.6 + solPlan.h;
+            const solMarginAfter = cfg.solutionMarginMm * 0.3;
             bodyBlocks.push({
               h: solH,
+              marginBeforeMm: cfg.solutionMarginMm,
+              marginAfterMm: solMarginAfter,
               draw: (page, xMm, yMm) => {
-                fillRectMm(page, xMm, yMm, availWMm, solH, pal.solBg, pal.solBorder, 0.22);
-                drawLineMm(page, xMm, yMm, xMm, yMm + solH, pal.solHeading, 0.65);
+                drawShadowBoxMm(page, xMm, yMm, availWMm, solH);
+                fillRectMm(page, xMm, yMm, availWMm, solH, pal.solBg, noBorders ? null : pal.solBorder, Math.max(0.15, cfg.borderWidthMm));
+                drawEffectDecorMm(page, xMm, yMm, availWMm, solH);
+                if (showLisiere) {
+                  const lx = xMm + cfg.lisiereWidthMm / 2;
+                  drawLineMm(page, lx, yMm, lx, yMm + solH, lisiereSolRgb, cfg.lisiereWidthMm);
+                }
                 drawTextMm(page, solLabel, xMm + solPadX, yMm + solPadY + 2.4, FONTS.uiBold, 6.8, pal.solHeading);
                 solPlan.draw(page, xMm + solPadX, yMm + solPadY + 3.6);
-                return yMm + solH;
+                return yMm + solH + solMarginAfter;
               },
             });
           }
         }
 
-        const blockGap = 2.6;
-        const bodyH = bodyBlocks.reduce((acc, b, idx) => acc + b.h + (idx > 0 ? blockGap : 0), 0);
+        const blockGap = cfg.blockMarginMm;
+        const bodyH = bodyBlocks.reduce((acc, b, idx) => {
+          const gap = idx > 0 ? (b.marginBeforeMm !== undefined ? b.marginBeforeMm : blockGap) : 0;
+          return acc + gap + b.h + (b.marginAfterMm || 0);
+        }, 0);
         const totalH = headerH + bodyH + 1.8;
         return {
           headerH,
@@ -9715,7 +10480,7 @@
           drawFull: (page, xMm, yMm) => {
             let cy = drawExHeader(page, xMm, yMm);
             bodyBlocks.forEach((b, idx) => {
-              if (idx > 0) cy += blockGap;
+              if (idx > 0) cy += b.marginBeforeMm !== undefined ? b.marginBeforeMm : blockGap;
               cy = b.draw(page, xMm, cy);
             });
             return cy + 1.8;
@@ -9774,25 +10539,27 @@
         }
         drawTextMm(curPage(), metaStr, hAlignX, cursorY + 2.4, FONTS.uiReg, 8, pal.inkMuted, hAlignOpt);
         cursorY += 4.2;
-        if (cfg.borderWidthMm > 0) {
+        if (!noBorders && cfg.borderWidthMm > 0) {
           drawLineMm(curPage(), mLeft, cursorY, mLeft + contentW, cursorY, pal.ruleStrong, Math.max(0.18, cfg.borderWidthMm * 1.8));
         }
         cursorY += 4.5;
       }
 
       // 7. Reserve Table of Contents space on its target page
-      const groups = cfg.showToc ? groupRecordsByBiofChapter(records) : [];
+      const isFrPdfDoc = cfg.langMode === "fr";
+      const groups = cfg.groupBy === "none" ? [] : groupRecordsByExportMode(records, cfg.groupBy, isFrPdfDoc);
       let tocPageIdx = curPageIdx;
       let tocBoxStartY = cursorY;
+      const tocPadV = Math.max(1.2, cfg.blockMarginMm * 0.6);
       const tocRowH = 4.8;
-      const tocBoxH = cfg.showToc && groups.length > 0 ? 9.6 + groups.length * tocRowH + 2.6 : 0;
+      const tocBoxH = cfg.showToc && groups.length > 0 ? 9.6 + tocPadV + groups.length * tocRowH + 2.6 : 0;
       if (tocBoxH > 0) {
         if (cursorY + tocBoxH > contentBottom) {
           nextPage();
           tocPageIdx = curPageIdx;
           tocBoxStartY = mTop;
         }
-        cursorY += tocBoxH + 4.8;
+        cursorY += tocBoxH + 2.3 + cfg.blockMarginMm;
       }
 
       // 8. Paginate chapters & exercises (1-col or 2/3-col masonry)
@@ -9800,7 +10567,7 @@
       const colGap = cfg.colGapMm !== null ? cfg.colGapMm : cfg.columns === 3 ? 4.2 : cfg.columns === 2 ? 5.0 : 0;
       const colPadX = cfg.columns >= 2 ? cfg.cardPaddingMm : 0;
       const colPadY = cfg.columns >= 2 ? Math.max(1, cfg.cardPaddingMm * 0.9) : 0;
-      const ruleW = cfg.borderWidthMm;
+      const ruleW = noBorders ? 0 : cfg.borderWidthMm;
       const colW = cfg.columns > 1 ? (contentW - colGap * (cfg.columns - 1)) / cfg.columns : contentW;
       const colX = Array.from({ length: cfg.columns }, (_, i) => mLeft + i * (colW + colGap));
 
@@ -9815,12 +10582,26 @@
         return y + h + 3.4;
       };
 
+      const drawProvenanceSubBanner = (provName, count, page, x, y, w) => {
+        const h = 5.4;
+        fillRectMm(page, x, y, w, h, pal.paperSubtle, noBorders ? null : pal.rule, 0.16);
+        drawLineMm(page, x + 0.45, y, x + 0.45, y + h, lisiereSolRgb, 0.9);
+        drawTextMm(page, fitTextMm(provName, w - 18, FONTS.uiBold, 8.2), x + 2.4, y + 3.7, FONTS.uiBold, 8.2, pal.accent);
+        drawTextMm(page, `${count} ex.`, x + w - 2.0, y + 3.7, FONTS.monoReg, 7.0, pal.inkMuted, { align: "right" });
+        return y + h + 2.4;
+      };
+
       const placeSingleCol = async (rec, displayNum) => {
         const model = await buildExerciseModel(rec, displayNum, colW);
         if (model.totalH <= contentH) {
           if (cursorY > mTop && cursorY + model.totalH > contentBottom) nextPage();
+          if (cfg.shadow !== "none" || cfg.effect === "double-frame" || customCardBgRgb) {
+            drawShadowBoxMm(curPage(), mLeft - 1.2, cursorY - 0.8, colW + 2.4, model.totalH + 0.8);
+            fillRectMm(curPage(), mLeft - 1.2, cursorY - 0.8, colW + 2.4, model.totalH + 0.8, customCardBgRgb ? pal.solBg : pal.paper, ruleW > 0 ? pal.rule : null, ruleW);
+            drawEffectDecorMm(curPage(), mLeft - 1.2, cursorY - 0.8, colW + 2.4, model.totalH + 0.8);
+          }
           cursorY = model.drawFull(curPage(), mLeft, cursorY);
-          if (ruleW > 0) drawLineMm(curPage(), mLeft, cursorY - 0.8, mLeft + colW, cursorY - 0.8, pal.rule, ruleW);
+          if (ruleW > 0 && cfg.shadow === "none") drawLineMm(curPage(), mLeft, cursorY - 0.8, mLeft + colW, cursorY - 0.8, pal.rule, ruleW);
           cursorY += exGapMm;
         } else {
           const minH = model.headerH + 2.4 + (model.bodyBlocks[0] ? Math.min(26, model.bodyBlocks[0].h) : 12);
@@ -9828,7 +10609,7 @@
           cursorY = model.drawHeader(curPage(), mLeft, cursorY);
           for (let b = 0; b < model.bodyBlocks.length; b += 1) {
             const blk = model.bodyBlocks[b];
-            const gap = b > 0 ? 2.6 : 0;
+            const gap = b > 0 ? (blk.marginBeforeMm !== undefined ? blk.marginBeforeMm : cfg.blockMarginMm) : 0;
             if (cursorY > mTop && cursorY + gap + blk.h > contentBottom) nextPage();
             else cursorY += gap;
             cursorY = model.drawSingleBlock(blk, curPage(), mLeft, cursorY);
@@ -9856,9 +10637,11 @@
           }
           const cx = colX[minIdx];
           const cy = colY[minIdx];
-          if (ruleW > 0 || customCardBgRgb) {
-            fillRectMm(curPage(), cx, cy, colW, cardH, customCardBgRgb ? pal.solBg : null, ruleW > 0 ? pal.rule : null, ruleW);
+          drawShadowBoxMm(curPage(), cx, cy, colW, cardH);
+          if (ruleW > 0 || customCardBgRgb || cfg.shadow !== "none") {
+            fillRectMm(curPage(), cx, cy, colW, cardH, customCardBgRgb ? pal.solBg : pal.paper, ruleW > 0 ? pal.rule : null, ruleW);
           }
+          drawEffectDecorMm(curPage(), cx, cy, colW, cardH);
           model.drawFull(curPage(), cx + colPadX, cy + colPadY);
           colY[minIdx] = cy + cardH + exGapMm;
           displayNum += 1;
@@ -9867,7 +10650,7 @@
         return displayNum;
       };
 
-      if (cfg.showToc && groups.length > 0) {
+      if (groups.length > 0) {
         let displayNum = 1;
         for (let idx = 0; idx < groups.length; idx += 1) {
           const g = groups[idx];
@@ -9882,7 +10665,20 @@
             yMm: cursorY,
           });
           cursorY = drawChapterBanner(idx, g.chapter, g.records.length, curPage(), mLeft, cursorY, contentW);
-          if (cfg.columns === 1) {
+          if (Array.isArray(g.subGroups) && g.subGroups.length > 0) {
+            for (const sg of g.subGroups) {
+              if (cursorY + 18 > contentBottom) nextPage();
+              cursorY = drawProvenanceSubBanner(sg.provenance, sg.records.length, curPage(), mLeft, cursorY, contentW);
+              if (cfg.columns === 1) {
+                for (const rec of sg.records) {
+                  await placeSingleCol(rec, displayNum);
+                  displayNum += 1;
+                }
+              } else {
+                displayNum = await placeMasonry(sg.records, displayNum);
+              }
+            }
+          } else if (cfg.columns === 1) {
             for (const rec of g.records) {
               await placeSingleCol(rec, displayNum);
               displayNum += 1;
@@ -9903,15 +10699,21 @@
       // 9. Backfill Table of Contents on its reserved page with clickable Link annotations
       if (tocBoxH > 0 && tocRecorded.length > 0 && pages[tocPageIdx]) {
         const tocPage = pages[tocPageIdx];
-        fillRectMm(tocPage, mLeft, tocBoxStartY, contentW, tocBoxH, pal.paperSubtle, pal.rule, 0.24);
+        drawShadowBoxMm(tocPage, mLeft, tocBoxStartY, contentW, tocBoxH);
+        fillRectMm(tocPage, mLeft, tocBoxStartY, contentW, tocBoxH, pal.paperSubtle, noBorders ? null : pal.rule, 0.24);
+        drawEffectDecorMm(tocPage, mLeft, tocBoxStartY, contentW, tocBoxH);
         const isFr = cfg.langMode === "fr";
         const tocHeading = isFr ? "TABLE DES MATIÈRES" : "TABLE OF CONTENTS";
+        const groupUnitFr = cfg.groupBy === "provenance" ? "provenance" : "chapitre";
+        const groupUnitEn = cfg.groupBy === "provenance" ? "source" : "chapter";
         const tocSub = isFr
-          ? `${tocRecorded.length} chapitre${tocRecorded.length > 1 ? "s" : ""} · ${records.length} ex.`
-          : `${tocRecorded.length} chapter${tocRecorded.length > 1 ? "s" : ""} · ${records.length} ex.`;
+          ? `${tocRecorded.length} ${groupUnitFr}${tocRecorded.length > 1 ? "s" : ""} · ${records.length} ex.`
+          : `${tocRecorded.length} ${groupUnitEn}${tocRecorded.length > 1 ? "s" : ""} · ${records.length} ex.`;
         drawTextMm(tocPage, tocHeading, mLeft + 3.2, tocBoxStartY + 5.0, FONTS.uiBold, 8.2, pal.ink);
         drawTextMm(tocPage, tocSub, mLeft + contentW - 3.2, tocBoxStartY + 5.0, FONTS.uiReg, 7.4, pal.inkMuted, { align: "right" });
-        drawLineMm(tocPage, mLeft + 3.0, tocBoxStartY + 6.9, mLeft + contentW - 3.0, tocBoxStartY + 6.9, pal.rule, 0.18);
+        if (!noBorders) {
+          drawLineMm(tocPage, mLeft + 3.0, tocBoxStartY + 6.9, mLeft + contentW - 3.0, tocBoxStartY + 6.9, pal.rule, 0.18);
+        }
 
         const linkRefs = [];
         tocRecorded.forEach((tr, idx) => {
@@ -9962,7 +10764,9 @@
         const footerY = pageHMm - Math.max(4.5, mBottom * 0.42);
         const ruleY = footerY - 3.6;
         for (let p = 0; p < totalPages; p += 1) {
-          drawLineMm(pages[p], mLeft, ruleY, pageWMm - mRight, ruleY, pal.rule, 0.16);
+          if (!noBorders) {
+            drawLineMm(pages[p], mLeft, ruleY, pageWMm - mRight, ruleY, pal.rule, 0.16);
+          }
           if (cfg.showFooter) {
             drawTextMm(pages[p], "Starmath", mLeft, footerY, FONTS.uiReg, 8, pal.inkMuted);
           }
@@ -10044,14 +10848,31 @@
         customTextColor: state.pdfCustomText,
         customAccentColor: state.pdfCustomAccent,
         customCardBg: state.pdfCustomCardBg,
+        customBorderColor: state.pdfCustomBorder,
+        customLisiereColor: state.pdfCustomLisiere,
         marginTopMm: state.pdfMarginTopMm,
         marginRightMm: state.pdfMarginRightMm,
         marginBottomMm: state.pdfMarginBottomMm,
         marginLeftMm: state.pdfMarginLeftMm,
         cardPaddingMm: state.pdfCardPaddingMm,
+        blockMarginMm: state.pdfBlockMarginMm,
+        solutionMarginMm: state.pdfSolutionMarginMm,
         colGapMm: state.pdfColGapMm,
         borderWidthMm: state.pdfBorderWidthMm,
+        lisiereWidthMm: state.pdfLisiereWidthMm,
+        normalBorder: state.pdfNormalBorder,
+        lisiere: state.pdfLisiere,
+        hideBorders: !state.pdfNormalBorder,
         headerAlign: state.pdfHeaderAlign,
+        subqStyle: state.pdfSubqStyle,
+        subqLabels: state.pdfSubqLabels,
+        subqGapMm: state.pdfSubqGapMm,
+        shadow: state.pdfShadow,
+        effect: state.pdfEffect,
+        groupBy: state.pdfGroupBy,
+        showProvSubtitles: state.pdfShowProvSubtitles,
+        metaOrder: state.pdfMetaOrder,
+        metaVisible: state.pdfMetaVisible,
       };
     }
 
@@ -10240,6 +11061,15 @@
       const showSolutions = opts.showSolutions !== undefined ? opts.showSolutions : state.htmlExportSolutions;
       const showHints = opts.showHints !== undefined ? opts.showHints : state.htmlExportHints;
       const showOrigins = opts.showOrigins !== undefined ? opts.showOrigins : state.htmlExportOrigins;
+      const subqStyle = opts.subqStyle || state.htmlExportSubqStyle || "plain";
+      const subqLabels = opts.subqLabels || state.htmlExportSubqLabels || "default";
+      const subqGap = Number.isFinite(Number(opts.subqGap ?? state.htmlExportSubqGap)) ? Number(opts.subqGap ?? state.htmlExportSubqGap) : 10;
+      const shadowMode = opts.shadow || state.htmlExportShadow || "none";
+      const effectMode = opts.effect || state.htmlExportEffect || "none";
+      const groupByMode = opts.groupBy || state.htmlExportGroupBy || "chapter";
+      const provSubtitles = opts.provSubtitles !== undefined ? opts.provSubtitles : state.htmlExportProvSubtitles;
+      const metaOrder = normalizeExportMetaOrder(opts.metaOrder || state.htmlExportMetaOrder, ["title", "provenance", "chapter", "id", "difficulty", "origin"]);
+      const metaVisible = normalizeExportMetaVisible(opts.metaVisible || state.htmlExportMetaVisible);
       const isFr = lang === "fr";
       const isBoth = lang === "both";
 
@@ -10277,8 +11107,9 @@
       let bodySectionsHtml = "";
       let tocRailHtml = "";
       let hasAnyHints = false;
-      const groups = showToc ? groupRecordsByBiofChapter(previewItems) : [];
+      const groups = groupByMode === "none" ? [] : groupRecordsByExportMode(previewItems, groupByMode, isFr);
       const hasChapters = showToc && groups.length > 0;
+      const hasSectionGroups = groups.length > 0;
 
       try {
         state.langMode = lang;
@@ -10293,8 +11124,11 @@
         );
 
         const enhanceCardHtml = (rec, idxNum) => {
-          const cardMarkup = buildExerciseCardHtml(rec);
+          let cardMarkup = buildExerciseCardHtml(rec);
           const raw = rec.raw || {};
+          const exId = typeof raw.exercise_id === "string" ? raw.exercise_id : `(index ${rec.indexInFile})`;
+          const primaryChapter = raw.best_matching_chapter || "";
+          const provenance = typeof raw.source_provenance === "string" ? raw.source_provenance.trim() : "";
           const searchBlob = [
             raw.exercise_id || "",
             raw.best_matching_chapter || "",
@@ -10308,27 +11142,73 @@
             .slice(0, 480)
             .toLowerCase();
           const checkBtn = `<button type="button" class="ew-done-btn" data-ew-done-key="${escapeHtml(rec.key)}" aria-pressed="false" title="${isFr ? "Marquer comme fait" : "Mark as studied"}"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.2 8.4 6.5 11.6 12.8 4.8"/></svg><span>${isFr ? "Fait" : "Done"}</span></button>`;
-          return cardMarkup
-            .replace(
-              /^<article\s+class="/,
-              `<article data-ew-idx="${idxNum}" data-ew-search="${escapeHtml(searchBlob)}" class="ew-card `
-            )
-            .replace(
-              '<div class="ex-header-right">',
-              `<div class="ex-header-right">${checkBtn}`
-            );
+
+          const numStr = String(idxNum).padStart(2, "0");
+          const diffPillHtml = buildDifficultyPillHtml(raw);
+          const provTagHtml = buildProvenanceTagHtml(raw);
+          const originFlagsHtml = showOrigins ? buildOriginFlagsHtml(raw) : "";
+          const orderedParts = [];
+          for (const cat of metaOrder) {
+            if (!metaVisible[cat]) continue;
+            if (cat === "title") orderedParts.push(`<span class="ex-num tabular-nums">${numStr}</span>`);
+            else if (cat === "provenance" && provTagHtml) orderedParts.push(provTagHtml);
+            else if (cat === "difficulty" && diffPillHtml) orderedParts.push(diffPillHtml);
+            else if (cat === "id") orderedParts.push(`<span class="ex-id-quiet">${escapeHtml(exId)}</span>`);
+            else if (cat === "chapter" && primaryChapter) orderedParts.push(`<h3 class="ex-chapter-inline">${escapeHtml(primaryChapter)}</h3>`);
+            else if (cat === "origin" && originFlagsHtml) orderedParts.push(originFlagsHtml);
+          }
+          const provSubHtml = provSubtitles && provenance
+            ? `<div class="ew-prov-subtitle">${escapeHtml(provenance)}</div>`
+            : "";
+          const newHeaderHtml = `<header class="ex-header">
+            <div class="ex-heading-inline">${orderedParts.join('<span class="ex-head-sep" aria-hidden="true"></span>')}</div>
+            <div class="ex-header-right">${checkBtn}</div>
+            ${provSubHtml}
+          </header>`;
+          cardMarkup = cardMarkup.replace(/<header class="ex-header">[\s\S]*?<\/header>/, newHeaderHtml);
+
+          if (subqLabels !== "default") {
+            let sqIdx = 0;
+            cardMarkup = cardMarkup.replace(/<span class="subq-label">([^<]*)<\/span>/g, (_m, rawLbl) => {
+              const formatted = formatExportSubqLabel(rawLbl, sqIdx, subqLabels);
+              sqIdx += 1;
+              return `<span class="subq-label">${escapeHtml(formatted)}</span>`;
+            });
+          }
+
+          return cardMarkup.replace(
+            /^<article\s+class="/,
+            `<article data-ew-idx="${idxNum}" data-ew-search="${escapeHtml(searchBlob)}" class="ew-card `
+          );
         };
 
-        if (hasChapters) {
+        if (hasSectionGroups) {
           let runningIdx = 1;
           const tocLinks = [];
           const groupBlocks = [];
           groups.forEach((g, gIdx) => {
             const secId = `ew-ch-${gIdx + 1}`;
             const numLabel = String(gIdx + 1).padStart(2, "0");
-            const chapterCards = g.records
-              .map((rec) => enhanceCardHtml(rec, runningIdx++))
-              .join("\n");
+            let innerContentHtml = "";
+            if (Array.isArray(g.subGroups) && g.subGroups.length > 0) {
+              innerContentHtml = g.subGroups
+                .map((sg) => {
+                  const subCards = sg.records.map((rec) => enhanceCardHtml(rec, runningIdx++)).join("\n");
+                  return `
+                    <div class="ew-prov-group-banner">
+                      <span>${escapeHtml(sg.provenance)}</span>
+                      <span class="tabular-nums">${sg.records.length} ex.</span>
+                    </div>
+                    <div class="ew-cards-grid">${subCards}</div>
+                  `;
+                })
+                .join("\n");
+            } else {
+              const chapterCards = g.records
+                .map((rec) => enhanceCardHtml(rec, runningIdx++))
+                .join("\n");
+              innerContentHtml = `<div class="ew-cards-grid">${chapterCards}</div>`;
+            }
             tocLinks.push(
               `<a class="ew-toc-link" href="#${secId}" data-ew-toc-target="${secId}"><span class="ew-toc-num tabular-nums">${numLabel}</span><span class="ew-toc-name">${escapeHtml(g.chapter)}</span><span class="ew-toc-cnt tabular-nums">${g.records.length}</span></a>`
             );
@@ -10341,20 +11221,22 @@
                   </div>
                   <span class="ew-chapter-count tabular-nums">${g.records.length} ex.</span>
                 </div>
-                <div class="ew-cards-grid">${chapterCards}</div>
+                ${innerContentHtml}
               </section>
             `);
           });
           bodySectionsHtml = groupBlocks.join("\n");
-          tocRailHtml = `
-            <aside id="ew-toc-rail" class="ew-toc-rail" aria-label="${isFr ? "Sommaire des chapitres" : "Chapters index"}">
-              <div class="ew-toc-head">
-                <span class="ew-toc-label">${isFr ? "Chapitres" : "Chapters"}</span>
-                <span class="ew-toc-total tabular-nums">${groups.length}</span>
-              </div>
-              <nav class="ew-toc-nav">${tocLinks.join("")}</nav>
-            </aside>
-          `;
+          if (hasChapters) {
+            tocRailHtml = `
+              <aside id="ew-toc-rail" class="ew-toc-rail" aria-label="${isFr ? "Sommaire des sections" : "Sections index"}">
+                <div class="ew-toc-head">
+                  <span class="ew-toc-label">${groupByMode === "provenance" ? (isFr ? "Provenances" : "Sources") : (isFr ? "Chapitres" : "Chapters")}</span>
+                  <span class="ew-toc-total tabular-nums">${groups.length}</span>
+                </div>
+                <nav class="ew-toc-nav">${tocLinks.join("")}</nav>
+              </aside>
+            `;
+          }
         } else {
           const rawCards = previewItems
             .map((rec, idx) => enhanceCardHtml(rec, idx + 1))
@@ -10396,7 +11278,11 @@
         state.htmlExportText ? `--text: ${state.htmlExportText};` : "",
         state.htmlExportAccent ? `--accent: ${state.htmlExportAccent};` : "",
         state.htmlExportCardBg ? `--surface: ${state.htmlExportCardBg};` : "",
+        state.htmlExportBorderColor
+          ? `--border: ${state.htmlExportBorderColor}; --border-strong: ${state.htmlExportBorderColor}; --border-subtle: color-mix(in srgb, ${state.htmlExportBorderColor} 65%, transparent);`
+          : "",
       ].filter(Boolean).join(" ");
+      const htmlLisiereCol = state.htmlExportLisiereColor || "var(--accent)";
       const scopeStorageKey = `miter_ew_done_${escapeHtml(scopeLabel.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 48))}`;
 
       const previewCapHtml = truncated
@@ -10443,6 +11329,9 @@
             --ew-float-maxh: ${floatMaxH};
             --ew-margin: ${state.htmlExportMargin}px;
             --ew-card-pad: ${state.htmlExportCardPad}px;
+            --ew-block-margin: ${state.htmlExportBlockMargin}px;
+            --ew-sol-margin: ${state.htmlExportSolutionMargin}px;
+            --ew-lisiere-w: ${state.htmlExportLisiereWidth}px;
             --ew-card-gap: ${state.htmlExportCardGap}px;
             --ew-font-size: ${state.htmlExportFontSize}px;
             --ew-line-h: ${state.htmlExportLineHeight};
@@ -10687,6 +11576,55 @@
             border-radius: 0;
           }
           .ew-card, .exercise-card { border-radius: var(--ew-card-radius, 0px) !important; }
+          ${
+            state.htmlExportBorder === "none"
+              ? `.exercise-card, .ew-card, .ex-header, .ex-section, .solution-body, .hint-theorem-item, .hints-panel,
+                 .bilingual-divider, .figure-btn, .ew-toc-rail, .ew-chapter-banner, .export-web-intro,
+                 .export-web-header, .synth-badge, .ex-diff-pill, .ex-provenance-tag, .ew-done-btn {
+                   border-color: transparent !important;
+                   box-shadow: none !important;
+                 }
+                 .bilingual-divider { background-color: transparent !important; }`
+              : ""
+          }
+          .ew-toc-rail {
+            padding: ${Math.max(6, Math.round(6 + state.htmlExportBlockMargin * 0.55))}px !important;
+          }
+          .hints-panel {
+            margin-top: var(--ew-block-margin, 12px) !important;
+            margin-bottom: calc(var(--ew-block-margin, 12px) * 0.25) !important;
+            padding: ${Math.max(6, Math.round(6 + state.htmlExportBlockMargin * 0.65))}px ${Math.max(8, Math.round(8 + state.htmlExportBlockMargin * 0.85))}px !important;
+          }
+          .solution-body {
+            margin-top: var(--ew-sol-margin, 12px) !important;
+            margin-bottom: calc(var(--ew-sol-margin, 12px) * 0.35) !important;
+            padding: ${Math.max(6, Math.round(6 + state.htmlExportSolutionMargin * 0.68))}px ${Math.max(8, Math.round(8 + state.htmlExportSolutionMargin * 0.9))}px !important;
+          }
+          ${
+            state.htmlExportLisiere !== false
+              ? `.solution-body, .hints-panel { border-left: ${state.htmlExportLisiereWidth}px solid ${htmlLisiereCol} !important; }`
+              : `.solution-body, .hints-panel { border-left-width: ${state.htmlExportBorder === "none" ? "0" : state.htmlExportBorder === "strong" ? "2px" : "1px"} !important; }`
+          }
+          .ex-header { flex-wrap: wrap; gap: 0.35rem 0.65rem; }
+          .ew-prov-subtitle { flex-basis: 100%; font-size: 0.76rem; font-style: italic; color: var(--accent); margin-top: 0.1rem; }
+          .ew-prov-group-banner {
+            display: flex; align-items: center; justify-content: space-between;
+            margin: 0.95rem 0 0.65rem; padding: 0.28rem 0.65rem;
+            border-left: 3px solid var(--accent); background: var(--surface);
+            font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; color: var(--text-secondary);
+          }
+          .subq-list { display: flex !important; flex-direction: column !important; gap: ${subqGap}px !important; margin: 0 !important; padding: 0 !important; list-style: none !important; }
+          .subq-item { margin: 0 !important; }
+          ${subqStyle === "indented" ? `.subq-list { padding-left: 1.25rem !important; }` : ""}
+          ${subqStyle === "boxed" ? `.subq-item { padding: 0.52rem 0.75rem !important; border: 1px solid var(--border) !important; background: var(--bg) !important; }` : ""}
+          ${subqStyle === "lisiere" ? `.subq-item { padding: 0.45rem 0.7rem !important; border-left: ${Math.max(2, state.htmlExportLisiereWidth)}px solid ${htmlLisiereCol} !important; background: var(--bg) !important; }` : ""}
+          ${subqLabels === "pill" ? `.subq-label { display: inline-flex !important; align-items: center; justify-content: center; min-width: 22px; padding: 1px 6px !important; border: 1px solid var(--accent) !important; background: color-mix(in srgb, var(--accent) 12%, transparent) !important; color: var(--accent) !important; font-weight: 700 !important; font-size: 0.74em !important; }` : ""}
+          ${shadowMode === "soft" ? `.ew-card, .exercise-card { box-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08) !important; }` : ""}
+          ${shadowMode === "hard" ? `.ew-card, .exercise-card { box-shadow: 5px 5px 0 var(--border-strong) !important; }` : ""}
+          ${shadowMode === "accent" ? `.ew-card, .exercise-card { box-shadow: 5px 5px 0 var(--accent) !important; }` : ""}
+          ${effectMode === "top-bar" ? `.ew-card, .exercise-card { border-top: 4px solid var(--accent) !important; }` : ""}
+          ${effectMode === "double-frame" ? `.ew-card, .exercise-card { outline: 1px solid var(--accent) !important; outline-offset: -5px !important; }` : ""}
+          ${effectMode === "tinted-head" ? `.ew-card .ex-header, .exercise-card .ex-header { background: color-mix(in srgb, var(--accent) 10%, transparent) !important; padding: 0.52rem 0.72rem !important; margin: calc(var(--ew-card-pad, 20px) * -0.45) calc(var(--ew-card-pad, 20px) * -0.45) 0.72rem !important; border-bottom: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border)) !important; }` : ""}
           @media (max-width: 1020px) {
             .export-web-shell { grid-template-columns: 1fr; gap: 1rem; }
             .ew-toc-rail { position: static; max-height: none; }
@@ -10698,7 +11636,12 @@
             .export-web-header, .ew-lightbox, .ew-toc-rail, .ew-done-btn, .ew-top-btn, .ew-search-box { display: none !important; }
             .export-web-shell { display: block; max-width: none; padding: 0; }
             .export-web-main { max-width: none; padding: 0; }
-            .exercise-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: auto; }
+            .exercise-card { box-shadow: none !important; border: ${state.htmlExportBorder === "none" ? "0" : `1px solid ${state.htmlExportBorderColor || "#cbd5e1"}`} !important; break-inside: auto; }
+            ${
+              state.htmlExportLisiere !== false
+                ? `.solution-body, .hints-panel { border-left: ${state.htmlExportLisiereWidth}px solid ${state.htmlExportLisiereColor || state.htmlExportAccent || "#c43626"} !important; }`
+                : `.solution-body, .hints-panel { border-left-width: ${state.htmlExportBorder === "none" ? "0" : "1px"} !important; }`
+            }
             body[data-ew-hide-solutions="true"] .solution-body { display: none !important; }
             body[data-ew-hide-solutions="false"] .solution-body[hidden] { display: block !important; }
             body[data-ew-hide-hints="true"] .hints-panel { display: none !important; }
@@ -11333,8 +12276,12 @@
           else if (k === "marginBottomMm") inp.value = String(state.pdfMarginBottomMm);
           else if (k === "marginLeftMm") inp.value = String(state.pdfMarginLeftMm);
           else if (k === "cardPaddingMm") inp.value = String(state.pdfCardPaddingMm);
+          else if (k === "blockMarginMm") inp.value = String(state.pdfBlockMarginMm);
+          else if (k === "solutionMarginMm") inp.value = String(state.pdfSolutionMarginMm);
           else if (k === "colGapMm") inp.value = String(state.pdfColGapMm);
           else if (k === "borderWidthMm") inp.value = String(state.pdfBorderWidthMm);
+          else if (k === "lisiereWidthMm") inp.value = String(state.pdfLisiereWidthMm);
+          else if (k === "subqGapMm") inp.value = String(state.pdfSubqGapMm);
         }
         for (const out of el.pdfRangeOutputs || []) {
           const k = out.getAttribute("data-pdf-out");
@@ -11343,8 +12290,12 @@
           else if (k === "marginBottomMm") out.textContent = `${state.pdfMarginBottomMm}mm`;
           else if (k === "marginLeftMm") out.textContent = `${state.pdfMarginLeftMm}mm`;
           else if (k === "cardPaddingMm") out.textContent = `${state.pdfCardPaddingMm}mm`;
+          else if (k === "blockMarginMm") out.textContent = `${state.pdfBlockMarginMm}mm`;
+          else if (k === "solutionMarginMm") out.textContent = `${state.pdfSolutionMarginMm}mm`;
           else if (k === "colGapMm") out.textContent = `${state.pdfColGapMm}mm`;
           else if (k === "borderWidthMm") out.textContent = `${state.pdfBorderWidthMm}mm`;
+          else if (k === "lisiereWidthMm") out.textContent = `${state.pdfLisiereWidthMm}mm`;
+          else if (k === "subqGapMm") out.textContent = `${state.pdfSubqGapMm}mm`;
         }
         const rgbToHex = (arr) =>
           Array.isArray(arr) && arr.length === 3
@@ -11353,20 +12304,48 @@
         const effPalKey =
           state.pdfPrintColor === "bw" || state.pdfPalette === "print-classic" ? "print-classic" : state.pdfPalette;
         const effPal = PDF_PALETTES[effPalKey] || PDF_PALETTES.classic;
-        for (const inp of el.pdfColorInputs || []) {
-          const k = inp.getAttribute("data-pdf-color");
-          if (k === "customBgColor") inp.value = state.pdfCustomBg || rgbToHex(effPal.paper);
-          else if (k === "customTextColor") inp.value = state.pdfCustomText || rgbToHex(effPal.ink);
-          else if (k === "customAccentColor") inp.value = state.pdfCustomAccent || rgbToHex(effPal.accent);
-          else if (k === "customCardBg") inp.value = state.pdfCustomCardBg || rgbToHex(effPal.solBg);
+        const pdfSlotDefaults = {
+          pdfCustomBg: rgbToHex(effPal.paper),
+          pdfCustomText: rgbToHex(effPal.ink),
+          pdfCustomAccent: rgbToHex(effPal.accent),
+          pdfCustomCardBg: rgbToHex(effPal.solBg),
+          pdfCustomBorder: rgbToHex(effPal.rule),
+          pdfCustomLisiere: state.pdfCustomAccent || rgbToHex(effPal.solHeading),
+        };
+        for (const btn of el.colorSwatchButtons || []) {
+          const spec = btn.getAttribute("data-color-picker") || "";
+          if (!spec.startsWith("pdf:")) continue;
+          const prop = spec.slice(4);
+          const hex = state[prop] || pdfSlotDefaults[prop] || "#ffffff";
+          const chip = btn.querySelector(".ep-color-chip");
+          const hexEl = btn.querySelector(".ep-color-hex");
+          if (chip) chip.style.backgroundColor = hex;
+          if (hexEl) hexEl.textContent = hex.toUpperCase();
+          btn.classList.toggle("is-custom", Boolean(state[prop]));
         }
         for (const btn of el.pdfSegButtons || []) {
-          if (btn.getAttribute("data-pdf-seg") === "headerAlign") {
-            const on = btn.getAttribute("data-val") === state.pdfHeaderAlign;
+          const sk = btn.getAttribute("data-pdf-seg");
+          const sv = btn.getAttribute("data-val");
+          let on = null;
+          if (sk === "headerAlign") on = sv === state.pdfHeaderAlign;
+          else if (sk === "subqStyle") on = sv === state.pdfSubqStyle;
+          else if (sk === "subqLabels") on = sv === state.pdfSubqLabels;
+          else if (sk === "shadow") on = sv === state.pdfShadow;
+          else if (sk === "effect") on = sv === state.pdfEffect;
+          else if (sk === "groupBy") on = sv === state.pdfGroupBy;
+          if (on !== null) {
             btn.classList.toggle("is-active", on);
             btn.setAttribute("aria-pressed", on ? "true" : "false");
           }
         }
+        for (const btn of el.pdfBoolButtons || []) {
+          if (btn.getAttribute("data-pdf-bool") === "showProvSubtitles") {
+            const on = Boolean(state.pdfShowProvSubtitles);
+            btn.classList.toggle("is-active", on);
+            btn.setAttribute("aria-pressed", on ? "true" : "false");
+          }
+        }
+        if (typeof renderMetaOrderChips === "function") renderMetaOrderChips("pdf");
         if (el.btnEpToc) el.btnEpToc.setAttribute("aria-pressed", state.pdfShowToc ? "true" : "false");
         if (el.btnEpSolutions) el.btnEpSolutions.setAttribute("aria-pressed", state.pdfShowSolutions ? "true" : "false");
         if (el.btnEpHints) el.btnEpHints.setAttribute("aria-pressed", state.pdfPrintHints ? "true" : "false");
@@ -11409,34 +12388,90 @@
           b.classList.toggle("is-active", active);
           b.setAttribute("aria-pressed", active ? "true" : "false");
         }
+        for (const b of el.epHtmlSubqStyleButtons || []) {
+          const active = b.getAttribute("data-ep-html-subq-style") === state.htmlExportSubqStyle;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+        for (const b of el.epHtmlSubqLabelButtons || []) {
+          const active = b.getAttribute("data-ep-html-subq-labels") === state.htmlExportSubqLabels;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+        for (const b of el.epHtmlShadowButtons || []) {
+          const active = b.getAttribute("data-ep-html-shadow") === state.htmlExportShadow;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+        for (const b of el.epHtmlEffectButtons || []) {
+          const active = b.getAttribute("data-ep-html-effect") === state.htmlExportEffect;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+        for (const b of el.epHtmlGroupByButtons || []) {
+          const active = b.getAttribute("data-ep-html-groupby") === state.htmlExportGroupBy;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        }
         for (const inp of el.htmlRangeInputs || []) {
           const k = inp.getAttribute("data-html-range");
           if (k === "margin") inp.value = String(state.htmlExportMargin);
           else if (k === "cardPad") inp.value = String(state.htmlExportCardPad);
+          else if (k === "blockMargin") inp.value = String(state.htmlExportBlockMargin);
+          else if (k === "solutionMargin") inp.value = String(state.htmlExportSolutionMargin);
           else if (k === "cardGap") inp.value = String(state.htmlExportCardGap);
           else if (k === "fontSize") inp.value = String(state.htmlExportFontSize);
           else if (k === "lineHeight") inp.value = String(state.htmlExportLineHeight);
           else if (k === "radius") inp.value = String(state.htmlExportRadius);
           else if (k === "maxWidth") inp.value = String(state.htmlExportMaxWidth);
+          else if (k === "lisiereWidth") inp.value = String(state.htmlExportLisiereWidth);
+          else if (k === "subqGap") inp.value = String(state.htmlExportSubqGap);
         }
         for (const out of el.htmlRangeOutputs || []) {
           const k = out.getAttribute("data-html-out");
           if (k === "margin") out.textContent = `${state.htmlExportMargin}px`;
           else if (k === "cardPad") out.textContent = `${state.htmlExportCardPad}px`;
+          else if (k === "blockMargin") out.textContent = `${state.htmlExportBlockMargin}px`;
+          else if (k === "solutionMargin") out.textContent = `${state.htmlExportSolutionMargin}px`;
           else if (k === "cardGap") out.textContent = `${state.htmlExportCardGap}px`;
           else if (k === "fontSize") out.textContent = `${state.htmlExportFontSize}px`;
           else if (k === "lineHeight") out.textContent = `${state.htmlExportLineHeight}`;
           else if (k === "radius") out.textContent = `${state.htmlExportRadius}px`;
           else if (k === "maxWidth") out.textContent = `${state.htmlExportMaxWidth}px`;
+          else if (k === "lisiereWidth") out.textContent = `${state.htmlExportLisiereWidth}px`;
+          else if (k === "subqGap") out.textContent = `${state.htmlExportSubqGap}px`;
         }
         const isDarkHtml = state.htmlExportTheme === "dark";
-        for (const inp of el.htmlColorInputs || []) {
-          const k = inp.getAttribute("data-html-color");
-          if (k === "bg") inp.value = state.htmlExportBg || (isDarkHtml ? "#111419" : "#ffffff");
-          else if (k === "text") inp.value = state.htmlExportText || (isDarkHtml ? "#e8edf3" : "#15181e");
-          else if (k === "accent") inp.value = state.htmlExportAccent || (isDarkHtml ? "#e05a47" : "#c43626");
-          else if (k === "cardBg") inp.value = state.htmlExportCardBg || (isDarkHtml ? "#171b22" : "#f6f7f9");
+        const htmlSlotDefaults = {
+          htmlExportBg: isDarkHtml ? "#111419" : "#ffffff",
+          htmlExportText: isDarkHtml ? "#e8edf3" : "#15181e",
+          htmlExportAccent: isDarkHtml ? "#e05a47" : "#c43626",
+          htmlExportCardBg: isDarkHtml ? "#171b22" : "#f6f7f9",
+          htmlExportBorderColor: isDarkHtml ? "#2c3340" : "#d5dae1",
+          htmlExportLisiereColor: state.htmlExportAccent || (isDarkHtml ? "#e05a47" : "#c43626"),
+        };
+        for (const btn of el.colorSwatchButtons || []) {
+          const spec = btn.getAttribute("data-color-picker") || "";
+          if (!spec.startsWith("html:")) continue;
+          const prop = spec.slice(5);
+          const hex = state[prop] || htmlSlotDefaults[prop] || "#ffffff";
+          const chip = btn.querySelector(".ep-color-chip");
+          const hexEl = btn.querySelector(".ep-color-hex");
+          if (chip) chip.style.backgroundColor = hex;
+          if (hexEl) hexEl.textContent = hex.toUpperCase();
+          btn.classList.toggle("is-custom", Boolean(state[prop]));
         }
+        if (el.btnEpHtmlLisiere) {
+          const lisOn = state.htmlExportLisiere !== false;
+          el.btnEpHtmlLisiere.classList.toggle("is-active", lisOn);
+          el.btnEpHtmlLisiere.setAttribute("aria-pressed", lisOn ? "true" : "false");
+        }
+        if (el.btnEpHtmlProvSub) {
+          const psOn = Boolean(state.htmlExportProvSubtitles);
+          el.btnEpHtmlProvSub.classList.toggle("is-active", psOn);
+          el.btnEpHtmlProvSub.setAttribute("aria-pressed", psOn ? "true" : "false");
+        }
+        if (typeof renderMetaOrderChips === "function") renderMetaOrderChips("html");
         if (el.btnEpHtmlToc) el.btnEpHtmlToc.setAttribute("aria-pressed", state.htmlExportToc ? "true" : "false");
         if (el.btnEpHtmlSolutions) el.btnEpHtmlSolutions.setAttribute("aria-pressed", state.htmlExportSolutions ? "true" : "false");
         if (el.btnEpHtmlHints) el.btnEpHtmlHints.setAttribute("aria-pressed", state.htmlExportHints ? "true" : "false");
@@ -12185,8 +13220,12 @@
         else if (key === "marginBottomMm") state.pdfMarginBottomMm = Math.min(30, Math.max(5, Math.round(val)));
         else if (key === "marginLeftMm") state.pdfMarginLeftMm = Math.min(30, Math.max(5, Math.round(val)));
         else if (key === "cardPaddingMm") state.pdfCardPaddingMm = Math.min(8, Math.max(0.5, Math.round(val * 2) / 2));
+        else if (key === "blockMarginMm") state.pdfBlockMarginMm = Math.min(8, Math.max(0, Math.round(val * 2) / 2));
+        else if (key === "solutionMarginMm") state.pdfSolutionMarginMm = Math.min(12, Math.max(0, Math.round(val * 2) / 2));
         else if (key === "colGapMm") state.pdfColGapMm = Math.min(14, Math.max(2, Math.round(val * 2) / 2));
         else if (key === "borderWidthMm") state.pdfBorderWidthMm = Math.min(0.9, Math.max(0, Math.round(val * 20) / 20));
+        else if (key === "lisiereWidthMm") state.pdfLisiereWidthMm = Math.min(2.5, Math.max(0.2, Math.round(val * 10) / 10));
+        else if (key === "subqGapMm") state.pdfSubqGapMm = Math.min(6, Math.max(0.5, Math.round(val * 2) / 2));
         savePrefs();
         syncLanguageAndPdfControls();
         if (state.exportPreviewMode === "pdf") {
@@ -12195,14 +13234,338 @@
       });
     }
 
-    for (const inp of el.pdfColorInputs || []) {
-      inp.addEventListener("input", () => {
-        const key = inp.getAttribute("data-pdf-color");
-        if (key === "customBgColor") state.pdfCustomBg = inp.value;
-        else if (key === "customTextColor") state.pdfCustomText = inp.value;
-        else if (key === "customAccentColor") state.pdfCustomAccent = inp.value;
-        else if (key === "customCardBg") state.pdfCustomCardBg = inp.value;
-        if (state.exportPreviewMode === "pdf") refreshExportPreview({ debounce: true });
+    // Integrated Starmath Color Picker Controller (PDF & HTML slots)
+    const cpHexToRgb = (hex) => {
+      const m = String(hex || "").trim().match(/^#?([0-9a-f]{6})$/i);
+      if (!m) return null;
+      const n = parseInt(m[1], 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    };
+    const cpRgbToHex = (r, g, b) =>
+      `#${[r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("")}`;
+    const cpRgbToHsv = (r, g, b) => {
+      const rn = r / 255;
+      const gn = g / 255;
+      const bn = b / 255;
+      const max = Math.max(rn, gn, bn);
+      const min = Math.min(rn, gn, bn);
+      const d = max - min;
+      let h = 0;
+      if (d !== 0) {
+        if (max === rn) h = ((gn - bn) / d) % 6;
+        else if (max === gn) h = (bn - rn) / d + 2;
+        else h = (rn - gn) / d + 4;
+        h *= 60;
+        if (h < 0) h += 360;
+      }
+      const s = max === 0 ? 0 : d / max;
+      return { h, s, v: max };
+    };
+    const cpHsvToRgb = (h, s, v) => {
+      const c = v * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = v - c;
+      let r1 = 0;
+      let g1 = 0;
+      let b1 = 0;
+      if (h < 60) [r1, g1, b1] = [c, x, 0];
+      else if (h < 120) [r1, g1, b1] = [x, c, 0];
+      else if (h < 180) [r1, g1, b1] = [0, c, x];
+      else if (h < 240) [r1, g1, b1] = [0, x, c];
+      else if (h < 300) [r1, g1, b1] = [x, 0, c];
+      else [r1, g1, b1] = [c, 0, x];
+      return [Math.round((r1 + m) * 255), Math.round((g1 + m) * 255), Math.round((b1 + m) * 255)];
+    };
+
+    const ST_CP_SWATCHES = [
+      "#ffffff", "#faf8f4", "#f3efe6", "#eef2f6", "#e2e8f0", "#cbd5e1", "#64748b", "#334155", "#0f1117",
+      "#c43626", "#9f1239", "#b45309", "#15803d", "#0f766e", "#1d4ed8", "#3730a3", "#7c3aed", "#000000",
+    ];
+    let cpActiveSlot = null; // { spec, mode, prop, triggerBtn }
+    let cpHsv = { h: 6, s: 0.81, v: 0.77 };
+
+    const getCpSlotEffectiveHex = (spec) => {
+      const [mode, prop] = String(spec || "").split(":");
+      if (state[prop]) return state[prop];
+      if (mode === "pdf") {
+        const rgbArrToHex = (arr) =>
+          Array.isArray(arr) && arr.length === 3
+            ? cpRgbToHex(arr[0], arr[1], arr[2])
+            : "#ffffff";
+        const effPalKey =
+          state.pdfPrintColor === "bw" || state.pdfPalette === "print-classic" ? "print-classic" : state.pdfPalette;
+        const effPal = PDF_PALETTES[effPalKey] || PDF_PALETTES.classic;
+        if (prop === "pdfCustomBg") return rgbArrToHex(effPal.paper);
+        if (prop === "pdfCustomText") return rgbArrToHex(effPal.ink);
+        if (prop === "pdfCustomAccent") return rgbArrToHex(effPal.accent);
+        if (prop === "pdfCustomCardBg") return rgbArrToHex(effPal.solBg);
+        if (prop === "pdfCustomBorder") return rgbArrToHex(effPal.rule);
+        if (prop === "pdfCustomLisiere") return state.pdfCustomAccent || rgbArrToHex(effPal.solHeading);
+      } else if (mode === "html") {
+        const dark = state.htmlExportTheme === "dark";
+        if (prop === "htmlExportBg") return dark ? "#111419" : "#ffffff";
+        if (prop === "htmlExportText") return dark ? "#e8edf3" : "#15181e";
+        if (prop === "htmlExportAccent") return dark ? "#e05a47" : "#c43626";
+        if (prop === "htmlExportCardBg") return dark ? "#171b22" : "#f6f7f9";
+        if (prop === "htmlExportBorderColor") return dark ? "#2c3340" : "#d5dae1";
+        if (prop === "htmlExportLisiereColor") return state.htmlExportAccent || (dark ? "#e05a47" : "#c43626");
+      }
+      return "#ffffff";
+    };
+
+    const drawCpHueBar = () => {
+      const cvs = el.stCpHueCanvas;
+      if (!cvs) return;
+      const ctx = cvs.getContext("2d");
+      if (!ctx) return;
+      const grad = ctx.createLinearGradient(0, 0, cvs.width, 0);
+      grad.addColorStop(0, "#ff0000");
+      grad.addColorStop(1 / 6, "#ffff00");
+      grad.addColorStop(2 / 6, "#00ff00");
+      grad.addColorStop(3 / 6, "#00ffff");
+      grad.addColorStop(4 / 6, "#0000ff");
+      grad.addColorStop(5 / 6, "#ff00ff");
+      grad.addColorStop(1, "#ff0000");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, cvs.width, cvs.height);
+    };
+
+    const drawCpSvSquare = () => {
+      const cvs = el.stCpSvCanvas;
+      if (!cvs) return;
+      const ctx = cvs.getContext("2d");
+      if (!ctx) return;
+      const [hr, hg, hb] = cpHsvToRgb(cpHsv.h, 1, 1);
+      ctx.fillStyle = `rgb(${hr}, ${hg}, ${hb})`;
+      ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+      const whiteGrad = ctx.createLinearGradient(0, 0, cvs.width, 0);
+      whiteGrad.addColorStop(0, "rgba(255,255,255,1)");
+      whiteGrad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = whiteGrad;
+      ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+      const blackGrad = ctx.createLinearGradient(0, 0, 0, cvs.height);
+      blackGrad.addColorStop(0, "rgba(0,0,0,0)");
+      blackGrad.addColorStop(1, "rgba(0,0,0,1)");
+      ctx.fillStyle = blackGrad;
+      ctx.fillRect(0, 0, cvs.width, cvs.height);
+    };
+
+    const renderCpUi = () => {
+      const [r, g, b] = cpHsvToRgb(cpHsv.h, cpHsv.s, cpHsv.v);
+      const hex = cpRgbToHex(r, g, b).toUpperCase();
+      drawCpSvSquare();
+      if (el.stCpSvCursor && el.stCpSvCanvas) {
+        el.stCpSvCursor.style.left = `${(cpHsv.s * 100).toFixed(2)}%`;
+        el.stCpSvCursor.style.top = `${((1 - cpHsv.v) * 100).toFixed(2)}%`;
+      }
+      if (el.stCpHueThumb) {
+        el.stCpHueThumb.style.left = `${((cpHsv.h / 360) * 100).toFixed(2)}%`;
+      }
+      if (el.stCpPreviewSwatch) el.stCpPreviewSwatch.style.backgroundColor = hex;
+      if (el.stCpHexInput && document.activeElement !== el.stCpHexInput) {
+        el.stCpHexInput.value = hex;
+      }
+      if (el.stCpRgbReadout) el.stCpRgbReadout.textContent = `${r}, ${g}, ${b}`;
+      if (el.stCpSwatches) {
+        for (const sw of el.stCpSwatches.querySelectorAll(".st-cp-swatch-cell")) {
+          const swHex = (sw.getAttribute("data-swatch-hex") || "").toUpperCase();
+          sw.classList.toggle("is-active", swHex === hex);
+        }
+      }
+    };
+
+    const commitCpColor = (hex) => {
+      if (!cpActiveSlot) return;
+      state[cpActiveSlot.prop] = hex.toLowerCase();
+      savePrefs();
+      syncExportPreviewControls();
+      if (cpActiveSlot.mode === "pdf" && state.exportPreviewMode === "pdf") {
+        refreshExportPreview({ debounce: true });
+      } else if (cpActiveSlot.mode === "html" && state.exportPreviewMode === "html") {
+        refreshExportPreview();
+      }
+    };
+
+    const closeIntegratedColorPicker = () => {
+      if (el.stColorPickerPopover) el.stColorPickerPopover.hidden = true;
+      for (const b of el.colorSwatchButtons || []) b.classList.remove("is-open");
+      cpActiveSlot = null;
+    };
+
+    const openIntegratedColorPicker = (triggerBtn) => {
+      const pop = el.stColorPickerPopover;
+      if (!pop || !triggerBtn) return;
+      const spec = triggerBtn.getAttribute("data-color-picker") || "";
+      const [mode, prop] = spec.split(":");
+      if (!mode || !prop) return;
+      if (cpActiveSlot && cpActiveSlot.spec === spec && !pop.hidden) {
+        closeIntegratedColorPicker();
+        return;
+      }
+      closeIntegratedColorPicker();
+      cpActiveSlot = { spec, mode, prop, triggerBtn };
+      triggerBtn.classList.add("is-open");
+
+      const currentHex = getCpSlotEffectiveHex(spec);
+      const rgbArr = cpHexToRgb(currentHex) || [255, 255, 255];
+      cpHsv = cpRgbToHsv(rgbArr[0], rgbArr[1], rgbArr[2]);
+      if (el.stCpTitle) {
+        el.stCpTitle.textContent = triggerBtn.getAttribute("data-picker-label") || "Pick color";
+      }
+      drawCpHueBar();
+      renderCpUi();
+
+      pop.hidden = false;
+      const rect = triggerBtn.getBoundingClientRect();
+      const popW = pop.offsetWidth || 248;
+      const popH = pop.offsetHeight || 310;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      let left = Math.min(vw - popW - 12, Math.max(12, rect.left));
+      let top = rect.bottom + 6;
+      if (top + popH > vh - 12) {
+        top = Math.max(12, rect.top - popH - 6);
+      }
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+    };
+
+    if (el.stCpSwatches && el.stCpSwatches.children.length === 0) {
+      for (const swHex of ST_CP_SWATCHES) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "st-cp-swatch-cell";
+        cell.setAttribute("data-swatch-hex", swHex);
+        cell.setAttribute("aria-label", `Select color ${swHex}`);
+        cell.title = swHex.toUpperCase();
+        cell.style.backgroundColor = swHex;
+        cell.addEventListener("click", () => {
+          const rgbArr = cpHexToRgb(swHex);
+          if (!rgbArr) return;
+          cpHsv = cpRgbToHsv(rgbArr[0], rgbArr[1], rgbArr[2]);
+          renderCpUi();
+          if (el.stCpHexInput) el.stCpHexInput.value = swHex.toUpperCase();
+          commitCpColor(swHex);
+        });
+        el.stCpSwatches.appendChild(cell);
+      }
+    }
+
+    for (const btn of el.colorSwatchButtons || []) {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openIntegratedColorPicker(btn);
+      });
+    }
+
+    if (el.stCpSvCanvas) {
+      const updateFromSvPointer = (e) => {
+        const rect = el.stCpSvCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const s = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const v = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
+        cpHsv = { h: cpHsv.h, s, v };
+        renderCpUi();
+        const [r, g, b] = cpHsvToRgb(cpHsv.h, cpHsv.s, cpHsv.v);
+        commitCpColor(cpRgbToHex(r, g, b));
+      };
+      el.stCpSvCanvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (typeof el.stCpSvCanvas.setPointerCapture === "function") {
+          try { el.stCpSvCanvas.setPointerCapture(e.pointerId); } catch (_err) {}
+        }
+        updateFromSvPointer(e);
+        const onMove = (ev) => updateFromSvPointer(ev);
+        const onUp = () => {
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointercancel", onUp);
+        };
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onUp);
+      });
+    }
+
+    if (el.stCpHueCanvas) {
+      const updateFromHuePointer = (e) => {
+        const rect = el.stCpHueCanvas.getBoundingClientRect();
+        if (!rect.width) return;
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        cpHsv = { h: ratio * 359.9, s: cpHsv.s, v: cpHsv.v };
+        renderCpUi();
+        const [r, g, b] = cpHsvToRgb(cpHsv.h, cpHsv.s, cpHsv.v);
+        commitCpColor(cpRgbToHex(r, g, b));
+      };
+      el.stCpHueCanvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (typeof el.stCpHueCanvas.setPointerCapture === "function") {
+          try { el.stCpHueCanvas.setPointerCapture(e.pointerId); } catch (_err) {}
+        }
+        updateFromHuePointer(e);
+        const onMove = (ev) => updateFromHuePointer(ev);
+        const onUp = () => {
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointercancel", onUp);
+        };
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onUp);
+      });
+    }
+
+    if (el.stCpHexInput) {
+      el.stCpHexInput.addEventListener("input", () => {
+        let raw = el.stCpHexInput.value.trim();
+        if (raw && !raw.startsWith("#")) raw = `#${raw}`;
+        const rgbArr = cpHexToRgb(raw);
+        if (!rgbArr) return;
+        cpHsv = cpRgbToHsv(rgbArr[0], rgbArr[1], rgbArr[2]);
+        renderCpUi();
+        commitCpColor(raw);
+      });
+    }
+
+    if (el.stCpReset) {
+      el.stCpReset.addEventListener("click", () => {
+        if (!cpActiveSlot) return;
+        const { spec, mode, prop } = cpActiveSlot;
+        state[prop] = "";
+        savePrefs();
+        syncExportPreviewControls();
+        const fallbackHex = getCpSlotEffectiveHex(spec);
+        const rgbArr = cpHexToRgb(fallbackHex) || [255, 255, 255];
+        cpHsv = cpRgbToHsv(rgbArr[0], rgbArr[1], rgbArr[2]);
+        renderCpUi();
+        if (mode === "pdf" && state.exportPreviewMode === "pdf") {
+          refreshExportPreview();
+        } else if (mode === "html" && state.exportPreviewMode === "html") {
+          refreshExportPreview();
+        }
+      });
+    }
+
+    if (el.stCpClose) el.stCpClose.addEventListener("click", closeIntegratedColorPicker);
+    if (el.stCpDone) el.stCpDone.addEventListener("click", closeIntegratedColorPicker);
+
+    if (el.exportPreviewDialog) {
+      el.exportPreviewDialog.addEventListener("close", closeIntegratedColorPicker);
+      el.exportPreviewDialog.addEventListener("click", (e) => {
+        if (!el.stColorPickerPopover || el.stColorPickerPopover.hidden) return;
+        if (e.target.closest && (e.target.closest("#st-color-picker-popover") || e.target.closest("[data-color-picker]"))) {
+          return;
+        }
+        closeIntegratedColorPicker();
+      });
+      el.exportPreviewDialog.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && el.stColorPickerPopover && !el.stColorPickerPopover.hidden) {
+          e.preventDefault();
+          e.stopPropagation();
+          closeIntegratedColorPicker();
+        }
       });
     }
 
@@ -12212,6 +13575,10 @@
         state.pdfCustomText = "";
         state.pdfCustomAccent = "";
         state.pdfCustomCardBg = "";
+        state.pdfCustomBorder = "";
+        state.pdfCustomLisiere = "";
+        savePrefs();
+        closeIntegratedColorPicker();
         syncExportPreviewControls();
         if (state.exportPreviewMode === "pdf") refreshExportPreview();
       });
@@ -12227,8 +13594,14 @@
         else if (key === "figureSize") state.pdfFigureSize = val;
         else if (key === "figureFit") state.pdfFigureFit = val === "cover" ? "cover" : "contain";
         else if (key === "headerAlign") state.pdfHeaderAlign = val === "center" || val === "right" ? val : "left";
+        else if (key === "subqStyle") state.pdfSubqStyle = val;
+        else if (key === "subqLabels") state.pdfSubqLabels = val;
+        else if (key === "shadow") state.pdfShadow = val;
+        else if (key === "effect") state.pdfEffect = val;
+        else if (key === "groupBy") state.pdfGroupBy = val;
         savePrefs();
         syncLanguageAndPdfControls();
+        syncExportPreviewControls();
         if (state.exportPreviewMode === "pdf") {
           refreshExportPreview();
         }
@@ -12243,11 +13616,121 @@
         else if (key === "showHeader") state.pdfShowHeader = !state.pdfShowHeader;
         else if (key === "showFooter") state.pdfShowFooter = !state.pdfShowFooter;
         else if (key === "showPageNumbers") state.pdfShowPageNumbers = !state.pdfShowPageNumbers;
+        else if (key === "pdfNormalBorder") {
+          state.pdfNormalBorder = !state.pdfNormalBorder;
+          state.pdfHideBorders = !state.pdfNormalBorder;
+        } else if (key === "pdfLisiere") {
+          state.pdfLisiere = !state.pdfLisiere;
+        } else if (key === "showProvSubtitles") {
+          state.pdfShowProvSubtitles = !state.pdfShowProvSubtitles;
+        }
         savePrefs();
         syncLanguageAndPdfControls();
+        syncExportPreviewControls();
         if (state.exportPreviewMode === "pdf") {
           refreshExportPreview();
         }
+      });
+    }
+
+    let dragMetaState = null;
+    function renderMetaOrderChips(mode) {
+      const container = mode === "pdf" ? el.epPdfMetaOrderList : el.epHtmlMetaOrderList;
+      if (!container) return;
+      const orderProp = mode === "pdf" ? "pdfMetaOrder" : "htmlExportMetaOrder";
+      const visProp = mode === "pdf" ? "pdfMetaVisible" : "htmlExportMetaVisible";
+      const order = normalizeExportMetaOrder(state[orderProp], EXPORT_META_CATS);
+      const vis = normalizeExportMetaVisible(state[visProp]);
+      state[orderProp] = order;
+      state[visProp] = vis;
+      container.innerHTML = "";
+      order.forEach((cat, idx) => {
+        const isOn = vis[cat] !== false;
+        const chip = document.createElement("div");
+        chip.className = `ep-meta-chip${isOn ? "" : " is-off"}`;
+        chip.draggable = true;
+        chip.setAttribute("role", "listitem");
+        chip.setAttribute("data-meta-cat", cat);
+
+        const visBtn = document.createElement("button");
+        visBtn.type = "button";
+        visBtn.className = "ep-meta-chip-vis";
+        visBtn.textContent = EXPORT_META_LABELS[cat] || cat;
+        visBtn.title = isOn ? `Hide ${EXPORT_META_LABELS[cat] || cat}` : `Show ${EXPORT_META_LABELS[cat] || cat}`;
+        visBtn.addEventListener("click", () => {
+          state[visProp] = { ...vis, [cat]: !isOn };
+          savePrefs();
+          renderMetaOrderChips(mode);
+          if (state.exportPreviewMode === mode) refreshExportPreview();
+        });
+        chip.appendChild(visBtn);
+
+        const moveLeft = document.createElement("button");
+        moveLeft.type = "button";
+        moveLeft.className = "ep-meta-chip-move";
+        moveLeft.textContent = "◀";
+        moveLeft.disabled = idx === 0;
+        moveLeft.title = "Move left";
+        moveLeft.addEventListener("click", () => {
+          if (idx <= 0) return;
+          const next = [...order];
+          [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+          state[orderProp] = next;
+          savePrefs();
+          renderMetaOrderChips(mode);
+          if (state.exportPreviewMode === mode) refreshExportPreview();
+        });
+        chip.appendChild(moveLeft);
+
+        const moveRight = document.createElement("button");
+        moveRight.type = "button";
+        moveRight.className = "ep-meta-chip-move";
+        moveRight.textContent = "▶";
+        moveRight.disabled = idx === order.length - 1;
+        moveRight.title = "Move right";
+        moveRight.addEventListener("click", () => {
+          if (idx >= order.length - 1) return;
+          const next = [...order];
+          [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+          state[orderProp] = next;
+          savePrefs();
+          renderMetaOrderChips(mode);
+          if (state.exportPreviewMode === mode) refreshExportPreview();
+        });
+        chip.appendChild(moveRight);
+
+        chip.addEventListener("dragstart", (e) => {
+          dragMetaState = { mode, cat };
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", cat);
+          }
+        });
+        chip.addEventListener("dragover", (e) => {
+          if (!dragMetaState || dragMetaState.mode !== mode || dragMetaState.cat === cat) return;
+          e.preventDefault();
+          chip.classList.add("is-drag-over");
+        });
+        chip.addEventListener("dragleave", () => chip.classList.remove("is-drag-over"));
+        chip.addEventListener("drop", (e) => {
+          chip.classList.remove("is-drag-over");
+          if (!dragMetaState || dragMetaState.mode !== mode || dragMetaState.cat === cat) return;
+          e.preventDefault();
+          const next = order.filter((k) => k !== dragMetaState.cat);
+          const targetIdx = next.indexOf(cat);
+          next.splice(targetIdx >= 0 ? targetIdx : next.length, 0, dragMetaState.cat);
+          dragMetaState = null;
+          state[orderProp] = next;
+          savePrefs();
+          renderMetaOrderChips(mode);
+          if (state.exportPreviewMode === mode) refreshExportPreview();
+        });
+        chip.addEventListener("dragend", () => {
+          dragMetaState = null;
+          for (const c of container.querySelectorAll(".ep-meta-chip")) c.classList.remove("is-drag-over");
+        });
+
+        container.appendChild(chip);
       });
     }
 
@@ -12311,14 +13794,31 @@
           pdfCustomText: state.pdfCustomText,
           pdfCustomAccent: state.pdfCustomAccent,
           pdfCustomCardBg: state.pdfCustomCardBg,
+          pdfCustomBorder: state.pdfCustomBorder,
+          pdfCustomLisiere: state.pdfCustomLisiere,
           pdfMarginTopMm: state.pdfMarginTopMm,
           pdfMarginRightMm: state.pdfMarginRightMm,
           pdfMarginBottomMm: state.pdfMarginBottomMm,
           pdfMarginLeftMm: state.pdfMarginLeftMm,
           pdfCardPaddingMm: state.pdfCardPaddingMm,
+          pdfBlockMarginMm: state.pdfBlockMarginMm,
+          pdfSolutionMarginMm: state.pdfSolutionMarginMm,
           pdfColGapMm: state.pdfColGapMm,
           pdfBorderWidthMm: state.pdfBorderWidthMm,
+          pdfLisiereWidthMm: state.pdfLisiereWidthMm,
+          pdfNormalBorder: state.pdfNormalBorder,
+          pdfLisiere: state.pdfLisiere,
+          pdfHideBorders: !state.pdfNormalBorder,
           pdfHeaderAlign: state.pdfHeaderAlign,
+          pdfSubqStyle: state.pdfSubqStyle,
+          pdfSubqLabels: state.pdfSubqLabels,
+          pdfSubqGapMm: state.pdfSubqGapMm,
+          pdfShadow: state.pdfShadow,
+          pdfEffect: state.pdfEffect,
+          pdfGroupBy: state.pdfGroupBy,
+          pdfShowProvSubtitles: state.pdfShowProvSubtitles,
+          pdfMetaOrder: [...state.pdfMetaOrder],
+          pdfMetaVisible: { ...state.pdfMetaVisible },
         };
       }
       if (mode === "html") {
@@ -12329,12 +13829,18 @@
           htmlExportFont: state.htmlExportFont,
           htmlExportFigSize: state.htmlExportFigSize,
           htmlExportBorder: state.htmlExportBorder,
+          htmlExportLisiere: state.htmlExportLisiere,
+          htmlExportLisiereWidth: state.htmlExportLisiereWidth,
           htmlExportBg: state.htmlExportBg,
           htmlExportText: state.htmlExportText,
           htmlExportAccent: state.htmlExportAccent,
           htmlExportCardBg: state.htmlExportCardBg,
+          htmlExportBorderColor: state.htmlExportBorderColor,
+          htmlExportLisiereColor: state.htmlExportLisiereColor,
           htmlExportMargin: state.htmlExportMargin,
           htmlExportCardPad: state.htmlExportCardPad,
+          htmlExportBlockMargin: state.htmlExportBlockMargin,
+          htmlExportSolutionMargin: state.htmlExportSolutionMargin,
           htmlExportCardGap: state.htmlExportCardGap,
           htmlExportFontSize: state.htmlExportFontSize,
           htmlExportLineHeight: state.htmlExportLineHeight,
@@ -12344,6 +13850,15 @@
           htmlExportSolutions: state.htmlExportSolutions,
           htmlExportHints: state.htmlExportHints,
           htmlExportOrigins: state.htmlExportOrigins,
+          htmlExportSubqStyle: state.htmlExportSubqStyle,
+          htmlExportSubqLabels: state.htmlExportSubqLabels,
+          htmlExportSubqGap: state.htmlExportSubqGap,
+          htmlExportShadow: state.htmlExportShadow,
+          htmlExportEffect: state.htmlExportEffect,
+          htmlExportGroupBy: state.htmlExportGroupBy,
+          htmlExportProvSubtitles: state.htmlExportProvSubtitles,
+          htmlExportMetaOrder: [...state.htmlExportMetaOrder],
+          htmlExportMetaVisible: { ...state.htmlExportMetaVisible },
           figuresKeepColor: state.figuresKeepColor,
         };
       }
@@ -12363,17 +13878,286 @@
       for (const [k, v] of Object.entries(settings)) {
         if (k in state) state[k] = v;
       }
-      if (mode === "pdf" || "figuresKeepColor" in settings) {
+      if (mode === "pdf") {
+        if (!("pdfNormalBorder" in settings)) {
+          state.pdfNormalBorder = settings.pdfHideBorders !== true;
+        }
+        if (!("pdfLisiere" in settings)) state.pdfLisiere = true;
+        if (!("pdfLisiereWidthMm" in settings)) state.pdfLisiereWidthMm = 0.7;
+        if (!("pdfBlockMarginMm" in settings)) state.pdfBlockMarginMm = 2.5;
+        if (!("pdfSolutionMarginMm" in settings)) state.pdfSolutionMarginMm = 2.5;
+        if (!("pdfCustomBorder" in settings)) state.pdfCustomBorder = "";
+        if (!("pdfCustomLisiere" in settings)) state.pdfCustomLisiere = "";
+        if (!("pdfSubqStyle" in settings)) state.pdfSubqStyle = "plain";
+        if (!("pdfSubqLabels" in settings)) state.pdfSubqLabels = "default";
+        if (!("pdfSubqGapMm" in settings)) state.pdfSubqGapMm = 1.8;
+        if (!("pdfShadow" in settings)) state.pdfShadow = "none";
+        if (!("pdfEffect" in settings)) state.pdfEffect = "none";
+        if (!("pdfGroupBy" in settings)) state.pdfGroupBy = "chapter";
+        if (!("pdfShowProvSubtitles" in settings)) state.pdfShowProvSubtitles = false;
+        state.pdfMetaOrder = normalizeExportMetaOrder(settings.pdfMetaOrder, ["title", "provenance", "difficulty", "id", "chapter", "origin"]);
+        state.pdfMetaVisible = normalizeExportMetaVisible(settings.pdfMetaVisible);
+        state.pdfHideBorders = !state.pdfNormalBorder;
+      } else if (mode === "html") {
+        if (!("htmlExportLisiere" in settings)) state.htmlExportLisiere = true;
+        if (!("htmlExportLisiereWidth" in settings)) state.htmlExportLisiereWidth = 3.5;
+        if (!("htmlExportBlockMargin" in settings)) state.htmlExportBlockMargin = 12;
+        if (!("htmlExportSolutionMargin" in settings)) state.htmlExportSolutionMargin = 12;
+        if (!("htmlExportBorderColor" in settings)) state.htmlExportBorderColor = "";
+        if (!("htmlExportLisiereColor" in settings)) state.htmlExportLisiereColor = "";
+        if (!("htmlExportSubqStyle" in settings)) state.htmlExportSubqStyle = "plain";
+        if (!("htmlExportSubqLabels" in settings)) state.htmlExportSubqLabels = "default";
+        if (!("htmlExportSubqGap" in settings)) state.htmlExportSubqGap = 10;
+        if (!("htmlExportShadow" in settings)) state.htmlExportShadow = "none";
+        if (!("htmlExportEffect" in settings)) state.htmlExportEffect = "none";
+        if (!("htmlExportGroupBy" in settings)) state.htmlExportGroupBy = "chapter";
+        if (!("htmlExportProvSubtitles" in settings)) state.htmlExportProvSubtitles = false;
+        state.htmlExportMetaOrder = normalizeExportMetaOrder(settings.htmlExportMetaOrder, ["title", "provenance", "chapter", "id", "difficulty", "origin"]);
+        state.htmlExportMetaVisible = normalizeExportMetaVisible(settings.htmlExportMetaVisible);
+      }
+      if (mode === "pdf" || mode === "html" || "figuresKeepColor" in settings) {
         savePrefs();
         applyComfort();
       }
+      closeIntegratedColorPicker();
       syncLanguageAndPdfControls();
       syncExportPreviewControls();
       refreshExportPreview({ immediate: true });
     };
 
+    function getAllGalleryEntries() {
+      const ep = state.exportPresets || { pdf: [], html: [], json: [] };
+      const out = [];
+      for (const fmt of ["pdf", "html", "json"]) {
+        for (const preset of ep[fmt] || []) {
+          out.push({ fmt, preset, uid: `${fmt}::${preset.id}` });
+        }
+      }
+      return out;
+    }
+
+    function getFilteredGalleryEntries() {
+      const q = (state.presetGallerySearch || "").trim().toLowerCase();
+      const fmt = state.presetGalleryFormat || "all";
+      return getAllGalleryEntries().filter((entry) => {
+        if (fmt !== "all" && entry.fmt !== fmt) return false;
+        if (!q) return true;
+        const s = entry.preset.settings || {};
+        const hay = [
+          entry.preset.name,
+          entry.fmt,
+          s.pdfPalette,
+          s.pdfShadow || s.htmlExportShadow,
+          s.pdfEffect || s.htmlExportEffect,
+          s.pdfSubqStyle || s.htmlExportSubqStyle,
+          s.pdfGroupBy || s.htmlExportGroupBy,
+        ].filter(Boolean).join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function renderPresetGallery() {
+      const allEntries = getAllGalleryEntries();
+      const counts = { all: allEntries.length, pdf: 0, html: 0, json: 0 };
+      for (const e of allEntries) counts[e.fmt] += 1;
+
+      if (el.btnEpPresetGallery) {
+        el.btnEpPresetGallery.textContent = `Gallery (${counts.all})`;
+        el.btnEpPresetGallery.classList.toggle("is-active", Boolean(state.presetGalleryOpen));
+        el.btnEpPresetGallery.setAttribute("aria-expanded", state.presetGalleryOpen ? "true" : "false");
+      }
+      if (el.epPresetGallery) el.epPresetGallery.hidden = !state.presetGalleryOpen;
+      if (el.epGalCntAll) el.epGalCntAll.textContent = `(${counts.all})`;
+      if (el.epGalCntPdf) el.epGalCntPdf.textContent = `(${counts.pdf})`;
+      if (el.epGalCntHtml) el.epGalCntHtml.textContent = `(${counts.html})`;
+      if (el.epGalCntJson) el.epGalCntJson.textContent = `(${counts.json})`;
+
+      for (const b of el.epGalleryFmtButtons || []) {
+        const active = b.getAttribute("data-gallery-fmt") === state.presetGalleryFormat;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+      }
+
+      if (!state.presetGalleryOpen || !el.epPresetGalleryGrid) return;
+
+      const validUids = new Set(allEntries.map((e) => e.uid));
+      for (const uid of Array.from(state.selectedPresetIds)) {
+        if (!validUids.has(uid)) state.selectedPresetIds.delete(uid);
+      }
+
+      const selCount = state.selectedPresetIds.size;
+      if (el.epGalSelCount) el.epGalSelCount.textContent = `${selCount} selected`;
+      if (el.epGalleryBulkBar) el.epGalleryBulkBar.hidden = selCount === 0;
+
+      const rgbArrToCss = (arr) => Array.isArray(arr) ? `rgb(${arr[0]}, ${arr[1]}, ${arr[2]})` : "#ffffff";
+      const filtered = getFilteredGalleryEntries();
+      el.epPresetGalleryGrid.innerHTML = "";
+      const frag = document.createDocumentFragment();
+
+      for (const entry of filtered) {
+        const { fmt, preset, uid } = entry;
+        const s = preset.settings || {};
+        const isSelected = state.selectedPresetIds.has(uid);
+        const isActive = fmt === state.exportPreviewMode && preset.id === state.activeExportPresetId;
+
+        const card = document.createElement("div");
+        card.className = `ep-gallery-card${isActive ? " is-active" : ""}${isSelected ? " is-selected" : ""}`;
+        card.setAttribute("role", "listitem");
+        card.setAttribute("data-preset-uid", uid);
+
+        let bg = "#ffffff";
+        let ink = "#111827";
+        let accent = "#c43626";
+        let cardBg = "#f6f7f9";
+        let borderCol = "#d5dae1";
+        let lisiereCol = "#c43626";
+        let hasBorder = true;
+        let hasLisiere = true;
+        let cols = 1;
+        let shadow = "none";
+        let effect = "none";
+        let subqStyle = "plain";
+        let groupBy = "chapter";
+
+        if (fmt === "pdf") {
+          const palKey = s.pdfPrintColor === "bw" || s.pdfPalette === "print-classic" ? "print-classic" : (s.pdfPalette || "classic");
+          const p = PDF_PALETTES[palKey] || PDF_PALETTES.classic;
+          bg = s.pdfCustomBg || rgbArrToCss(p.paper);
+          ink = s.pdfCustomText || rgbArrToCss(p.ink);
+          accent = s.pdfCustomAccent || rgbArrToCss(p.accent);
+          cardBg = s.pdfCustomCardBg || rgbArrToCss(p.solBg);
+          borderCol = s.pdfCustomBorder || rgbArrToCss(p.rule);
+          lisiereCol = s.pdfCustomLisiere || s.pdfCustomAccent || rgbArrToCss(p.solHeading);
+          hasBorder = s.pdfNormalBorder !== undefined ? s.pdfNormalBorder !== false : s.pdfHideBorders !== true;
+          hasLisiere = s.pdfLisiere !== false;
+          cols = s.pdfColumns || 1;
+          shadow = s.pdfShadow || "none";
+          effect = s.pdfEffect || "none";
+          subqStyle = s.pdfSubqStyle || "plain";
+          groupBy = s.pdfGroupBy || "chapter";
+        } else if (fmt === "html") {
+          const dark = s.htmlExportTheme === "dark";
+          bg = s.htmlExportBg || (dark ? "#111419" : "#ffffff");
+          ink = s.htmlExportText || (dark ? "#e8edf3" : "#15181e");
+          accent = s.htmlExportAccent || (dark ? "#e05a47" : "#c43626");
+          cardBg = s.htmlExportCardBg || (dark ? "#171b22" : "#f6f7f9");
+          borderCol = s.htmlExportBorderColor || (dark ? "#2c3340" : "#d5dae1");
+          lisiereCol = s.htmlExportLisiereColor || accent;
+          hasBorder = s.htmlExportBorder !== "none";
+          hasLisiere = s.htmlExportLisiere !== false;
+          cols = s.htmlExportCols || 1;
+          shadow = s.htmlExportShadow || "none";
+          effect = s.htmlExportEffect || "none";
+          subqStyle = s.htmlExportSubqStyle || "plain";
+          groupBy = s.htmlExportGroupBy || "chapter";
+        } else {
+          bg = "#0f172a";
+          ink = "#e2e8f0";
+          accent = "#14b8a6";
+          cardBg = "#1e293b";
+          borderCol = "#334155";
+          lisiereCol = "#14b8a6";
+          hasBorder = true;
+          hasLisiere = false;
+        }
+
+        const shadowCss =
+          shadow === "soft" ? "0 3px 6px rgba(15,23,42,0.22)"
+            : shadow === "hard" ? `3px 3px 0 ${borderCol}`
+              : shadow === "accent" ? `3px 3px 0 ${accent}`
+                : "none";
+        const effectTop = effect === "top-bar" ? `border-top: 3px solid ${accent};` : "";
+        const effectOutline = effect === "double-frame" ? `outline: 1px solid ${accent}; outline-offset: -3px;` : "";
+        const effectHead = effect === "tinted-head" ? `background: color-mix(in srgb, ${accent} 18%, transparent);` : "";
+
+        const tagParts = [];
+        if (fmt === "json") {
+          tagParts.push((s.jsonExportLang || "both").toUpperCase());
+          tagParts.push(s.jsonExportIndent === 0 ? "Min" : `${s.jsonExportIndent || 2}sp`);
+        } else {
+          tagParts.push(`${cols}col`);
+          if (subqStyle !== "plain") tagParts.push(subqStyle);
+          if (shadow !== "none") tagParts.push(`sh:${shadow}`);
+          if (effect !== "none") tagParts.push(effect);
+          if (groupBy !== "chapter") tagParts.push(`grp:${groupBy}`);
+        }
+
+        const thumbCardsHtml = Array.from({ length: Math.min(3, cols) }, () => `
+          <div class="ep-gal-thumb-card" style="background:${cardBg};border:${hasBorder ? `1px solid ${borderCol}` : "none"};box-shadow:${shadowCss};${effectTop}${effectOutline}">
+            <div class="ep-gal-thumb-line" style="background:${ink};"></div>
+            <div class="ep-gal-thumb-sol" style="background:${bg};border-left:${hasLisiere ? `3px solid ${lisiereCol}` : "none"};">
+              <div class="ep-gal-thumb-line" style="width:62%;background:${accent};"></div>
+            </div>
+          </div>
+        `).join("");
+
+        card.innerHTML = `
+          <div class="ep-gallery-card-head">
+            <label class="ep-gallery-cb-wrap">
+              <input type="checkbox" class="ep-gallery-cb" ${isSelected ? "checked" : ""} aria-label="Select preset ${escapeHtml(preset.name)}" />
+              <span>Select</span>
+            </label>
+            <span class="ep-gallery-fmt is-${fmt}">${fmt}</span>
+          </div>
+          <div class="ep-gallery-thumb" style="background:${bg};border-color:${hasBorder ? borderCol : "transparent"};">
+            <div class="ep-gal-thumb-head" style="${effectHead}">
+              <span class="ep-gal-thumb-pill" style="background:${accent};"></span>
+              <span class="ep-gal-thumb-line" style="width:45%;background:${ink};"></span>
+            </div>
+            <div class="ep-gal-thumb-cols" style="grid-template-columns:repeat(${Math.min(3, cols)}, minmax(0, 1fr));">
+              ${thumbCardsHtml}
+            </div>
+          </div>
+          <div class="ep-gallery-name" title="${escapeHtml(preset.name)}">${escapeHtml(preset.name)}</div>
+          <div class="ep-gallery-tags">${escapeHtml(tagParts.join(" · ") || (hasLisiere ? "Lisière" : "Clean"))}</div>
+        `;
+
+        const cb = card.querySelector(".ep-gallery-cb");
+        const cbWrap = card.querySelector(".ep-gallery-cb-wrap");
+        if (cbWrap) {
+          cbWrap.addEventListener("click", (ev) => ev.stopPropagation());
+        }
+        if (cb) {
+          cb.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (ev.shiftKey && state.lastSelectedPresetId) {
+              const uids = filtered.map((x) => x.uid);
+              const a = uids.indexOf(state.lastSelectedPresetId);
+              const b = uids.indexOf(uid);
+              if (a !== -1 && b !== -1) {
+                const [lo, hi] = a < b ? [a, b] : [b, a];
+                for (let k = lo; k <= hi; k += 1) {
+                  if (cb.checked) state.selectedPresetIds.add(uids[k]);
+                  else state.selectedPresetIds.delete(uids[k]);
+                }
+              }
+            } else if (cb.checked) {
+              state.selectedPresetIds.add(uid);
+            } else {
+              state.selectedPresetIds.delete(uid);
+            }
+            state.lastSelectedPresetId = uid;
+            renderPresetGallery();
+          });
+        }
+
+        card.addEventListener("click", () => {
+          state.exportPreviewMode = fmt;
+          state.activeExportPresetId = preset.id;
+          applyExportPresetSettings(fmt, preset.settings);
+          renderExportPresetBar();
+          showToast(`Preset "${preset.name}" applied`);
+        });
+
+        frag.appendChild(card);
+      }
+
+      el.epPresetGalleryGrid.appendChild(frag);
+    }
+
     function renderExportPresetBar() {
       const mode = state.exportPreviewMode;
+      renderPresetGallery();
       if (!el.epPresetSelect || (mode !== "pdf" && mode !== "html" && mode !== "json")) return;
       const list = (state.exportPresets && state.exportPresets[mode]) || [];
       if (!list.some((p) => p.id === state.activeExportPresetId)) {
@@ -12394,6 +14178,150 @@
       const hasSel = Boolean(state.activeExportPresetId);
       if (el.btnEpPresetUpdate) el.btnEpPresetUpdate.disabled = !hasSel;
       if (el.btnEpPresetDelete) el.btnEpPresetDelete.disabled = !hasSel;
+    }
+
+    if (el.btnEpPresetGallery) {
+      el.btnEpPresetGallery.addEventListener("click", () => {
+        state.presetGalleryOpen = !state.presetGalleryOpen;
+        renderPresetGallery();
+      });
+    }
+    if (el.btnEpGalClose) {
+      el.btnEpGalClose.addEventListener("click", () => {
+        state.presetGalleryOpen = false;
+        renderPresetGallery();
+      });
+    }
+    for (const b of el.epGalleryFmtButtons || []) {
+      b.addEventListener("click", () => {
+        state.presetGalleryFormat = b.getAttribute("data-gallery-fmt") || "all";
+        renderPresetGallery();
+      });
+    }
+    if (el.epGallerySearch) {
+      el.epGallerySearch.addEventListener("input", () => {
+        state.presetGallerySearch = el.epGallerySearch.value || "";
+        renderPresetGallery();
+      });
+    }
+    if (el.btnEpGalSelAll) {
+      el.btnEpGalSelAll.addEventListener("click", () => {
+        for (const e of getFilteredGalleryEntries()) state.selectedPresetIds.add(e.uid);
+        renderPresetGallery();
+      });
+    }
+    if (el.btnEpGalSelNone) {
+      el.btnEpGalSelNone.addEventListener("click", () => {
+        state.selectedPresetIds.clear();
+        state.lastSelectedPresetId = "";
+        renderPresetGallery();
+      });
+    }
+
+    const mutateSelectedPresets = (mutator, toastMsg) => {
+      const entries = getAllGalleryEntries().filter((e) => state.selectedPresetIds.has(e.uid));
+      if (entries.length === 0) return;
+      for (const e of entries) mutator(e);
+      saveExportPresets();
+      renderExportPresetBar();
+      if (toastMsg) showToast(toastMsg(entries.length));
+    };
+
+    if (el.epBulkShadow) {
+      el.epBulkShadow.addEventListener("change", () => {
+        const val = el.epBulkShadow.value;
+        if (!val) return;
+        mutateSelectedPresets((e) => {
+          if (e.fmt === "pdf") e.preset.settings.pdfShadow = val;
+          else if (e.fmt === "html") e.preset.settings.htmlExportShadow = val;
+        }, (n) => `Shadow "${val}" applied to ${n} preset(s)`);
+        el.epBulkShadow.value = "";
+      });
+    }
+    if (el.epBulkEffect) {
+      el.epBulkEffect.addEventListener("change", () => {
+        const val = el.epBulkEffect.value;
+        if (!val) return;
+        mutateSelectedPresets((e) => {
+          if (e.fmt === "pdf") e.preset.settings.pdfEffect = val;
+          else if (e.fmt === "html") e.preset.settings.htmlExportEffect = val;
+        }, (n) => `Effect "${val}" applied to ${n} preset(s)`);
+        el.epBulkEffect.value = "";
+      });
+    }
+    if (el.btnEpBulkBorder) {
+      el.btnEpBulkBorder.addEventListener("click", () => {
+        mutateSelectedPresets((e) => {
+          if (e.fmt === "pdf") {
+            const next = e.preset.settings.pdfNormalBorder === false;
+            e.preset.settings.pdfNormalBorder = next;
+            e.preset.settings.pdfHideBorders = !next;
+          } else if (e.fmt === "html") {
+            e.preset.settings.htmlExportBorder = e.preset.settings.htmlExportBorder === "none" ? "thin" : "none";
+          }
+        }, (n) => `Toggled border on ${n} preset(s)`);
+      });
+    }
+    if (el.btnEpBulkLisiere) {
+      el.btnEpBulkLisiere.addEventListener("click", () => {
+        mutateSelectedPresets((e) => {
+          if (e.fmt === "pdf") e.preset.settings.pdfLisiere = e.preset.settings.pdfLisiere === false;
+          else if (e.fmt === "html") e.preset.settings.htmlExportLisiere = e.preset.settings.htmlExportLisiere === false;
+        }, (n) => `Toggled lisière on ${n} preset(s)`);
+      });
+    }
+    if (el.btnEpBulkDuplicate) {
+      el.btnEpBulkDuplicate.addEventListener("click", () => {
+        const entries = getAllGalleryEntries().filter((e) => state.selectedPresetIds.has(e.uid));
+        if (entries.length === 0) return;
+        for (const e of entries) {
+          const copyId = `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          const copyName = `${e.preset.name} (Copy)`.slice(0, 60);
+          state.exportPresets[e.fmt].push({
+            id: copyId,
+            name: copyName,
+            settings: JSON.parse(JSON.stringify(e.preset.settings)),
+          });
+        }
+        saveExportPresets();
+        renderExportPresetBar();
+        showToast(`Duplicated ${entries.length} preset(s)`);
+      });
+    }
+    if (el.btnEpBulkExport) {
+      el.btnEpBulkExport.addEventListener("click", () => {
+        const entries = getAllGalleryEntries().filter((e) => state.selectedPresetIds.has(e.uid));
+        if (entries.length === 0) return;
+        const payload = { pdf: [], html: [], json: [] };
+        for (const e of entries) payload[e.fmt].push(e.preset);
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `starmath-presets-${entries.length}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Exported ${entries.length} preset(s)`);
+      });
+    }
+    if (el.btnEpBulkDelete) {
+      el.btnEpBulkDelete.addEventListener("click", () => {
+        const selectedUids = new Set(state.selectedPresetIds);
+        if (selectedUids.size === 0) return;
+        let removedCount = 0;
+        for (const fmt of ["pdf", "html", "json"]) {
+          const before = (state.exportPresets[fmt] || []).length;
+          state.exportPresets[fmt] = (state.exportPresets[fmt] || []).filter((p) => !selectedUids.has(`${fmt}::${p.id}`));
+          removedCount += before - state.exportPresets[fmt].length;
+        }
+        state.selectedPresetIds.clear();
+        state.lastSelectedPresetId = "";
+        saveExportPresets();
+        renderExportPresetBar();
+        showToast(`Deleted ${removedCount} preset(s)`);
+      });
     }
 
     if (el.epPresetSelect) {
@@ -12454,6 +14382,7 @@
         if (!preset) return;
         preset.settings = captureExportPresetSettings(mode);
         saveExportPresets();
+        renderExportPresetBar();
         showToast(`Updated preset "${preset.name}"`);
       });
     }
@@ -12588,16 +14517,15 @@
       b.addEventListener("click", () => {
         const v = b.getAttribute("data-ep-html-border");
         state.htmlExportBorder = v === "none" || v === "strong" ? v : "thin";
+        savePrefs();
         refreshExportPreview();
       });
     }
-    for (const inp of el.htmlColorInputs || []) {
-      inp.addEventListener("input", () => {
-        const k = inp.getAttribute("data-html-color");
-        if (k === "bg") state.htmlExportBg = inp.value;
-        else if (k === "text") state.htmlExportText = inp.value;
-        else if (k === "accent") state.htmlExportAccent = inp.value;
-        else if (k === "cardBg") state.htmlExportCardBg = inp.value;
+    if (el.btnEpHtmlLisiere) {
+      el.btnEpHtmlLisiere.addEventListener("click", () => {
+        state.htmlExportLisiere = state.htmlExportLisiere === false;
+        savePrefs();
+        syncExportPreviewControls();
         if (state.exportPreviewMode === "html") refreshExportPreview();
       });
     }
@@ -12607,6 +14535,10 @@
         state.htmlExportText = "";
         state.htmlExportAccent = "";
         state.htmlExportCardBg = "";
+        state.htmlExportBorderColor = "";
+        state.htmlExportLisiereColor = "";
+        savePrefs();
+        closeIntegratedColorPicker();
         syncExportPreviewControls();
         if (state.exportPreviewMode === "html") refreshExportPreview();
       });
@@ -12618,15 +14550,69 @@
         if (!Number.isFinite(val)) return;
         if (k === "margin") state.htmlExportMargin = val;
         else if (k === "cardPad") state.htmlExportCardPad = val;
+        else if (k === "blockMargin") state.htmlExportBlockMargin = Math.min(36, Math.max(0, Math.round(val)));
+        else if (k === "solutionMargin") state.htmlExportSolutionMargin = Math.min(40, Math.max(0, Math.round(val)));
         else if (k === "cardGap") state.htmlExportCardGap = val;
         else if (k === "fontSize") state.htmlExportFontSize = val;
         else if (k === "lineHeight") state.htmlExportLineHeight = Math.round(val * 20) / 20;
         else if (k === "radius") state.htmlExportRadius = val;
         else if (k === "maxWidth") state.htmlExportMaxWidth = val;
+        else if (k === "lisiereWidth") state.htmlExportLisiereWidth = Math.min(10, Math.max(1, Math.round(val * 2) / 2));
+        else if (k === "subqGap") state.htmlExportSubqGap = Math.min(24, Math.max(4, Math.round(val)));
+        savePrefs();
         if (state.exportPreviewMode === "html") {
           syncExportPreviewControls();
           refreshExportPreview();
         }
+      });
+    }
+
+    for (const b of el.epHtmlSubqStyleButtons || []) {
+      b.addEventListener("click", () => {
+        state.htmlExportSubqStyle = b.getAttribute("data-ep-html-subq-style") || "plain";
+        savePrefs();
+        syncExportPreviewControls();
+        if (state.exportPreviewMode === "html") refreshExportPreview();
+      });
+    }
+    for (const b of el.epHtmlSubqLabelButtons || []) {
+      b.addEventListener("click", () => {
+        state.htmlExportSubqLabels = b.getAttribute("data-ep-html-subq-labels") || "default";
+        savePrefs();
+        syncExportPreviewControls();
+        if (state.exportPreviewMode === "html") refreshExportPreview();
+      });
+    }
+    for (const b of el.epHtmlShadowButtons || []) {
+      b.addEventListener("click", () => {
+        state.htmlExportShadow = b.getAttribute("data-ep-html-shadow") || "none";
+        savePrefs();
+        syncExportPreviewControls();
+        if (state.exportPreviewMode === "html") refreshExportPreview();
+      });
+    }
+    for (const b of el.epHtmlEffectButtons || []) {
+      b.addEventListener("click", () => {
+        state.htmlExportEffect = b.getAttribute("data-ep-html-effect") || "none";
+        savePrefs();
+        syncExportPreviewControls();
+        if (state.exportPreviewMode === "html") refreshExportPreview();
+      });
+    }
+    for (const b of el.epHtmlGroupByButtons || []) {
+      b.addEventListener("click", () => {
+        state.htmlExportGroupBy = b.getAttribute("data-ep-html-groupby") || "chapter";
+        savePrefs();
+        syncExportPreviewControls();
+        if (state.exportPreviewMode === "html") refreshExportPreview();
+      });
+    }
+    if (el.btnEpHtmlProvSub) {
+      el.btnEpHtmlProvSub.addEventListener("click", () => {
+        state.htmlExportProvSubtitles = !state.htmlExportProvSubtitles;
+        savePrefs();
+        syncExportPreviewControls();
+        if (state.exportPreviewMode === "html") refreshExportPreview();
       });
     }
 
@@ -13457,15 +15443,6 @@
       });
     }
 
-    if (el.activityCollectionsList) {
-      el.activityCollectionsList.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-activity-solve-col]");
-        if (!btn) return;
-        const cid = btn.getAttribute("data-activity-solve-col") || "";
-        if (cid) solveCollectionSinceCreation(cid, btn);
-      });
-    }
-
     if (el.collectionsList) {
       el.collectionsList.addEventListener("click", (e) => {
         const solveBtn = e.target.closest("[data-solve-collection]");
@@ -13557,6 +15534,30 @@
             }, 3000);
             return;
           }
+          const solvedIds = [];
+          const seenSolved = new Set();
+          for (const rawId of col.exercise_ids || []) {
+            const cleanId = String(rawId || "").trim();
+            if (cleanId && !seenSolved.has(cleanId) && getExerciseStatus(cleanId) === "solved") {
+              seenSolved.add(cleanId);
+              solvedIds.push(cleanId);
+            }
+          }
+          if (solvedIds.length > 0 && col.created_at) {
+            const dStart = new Date(col.created_at);
+            const todayKey = toLocalDateKey(new Date());
+            const startKey = !Number.isNaN(dStart.getTime()) ? toLocalDateKey(dStart) : "";
+            if (startKey && todayKey && startKey <= todayKey) {
+              const filteredSpans = (state.solvedSpans || []).filter((sp) => sp.id !== col.id);
+              filteredSpans.push({
+                id: col.id,
+                start_date: startKey,
+                end_date: todayKey,
+                exercise_ids: solvedIds,
+              });
+              state.solvedSpans = filteredSpans;
+            }
+          }
           state.collections = (state.collections || []).filter((c) => c.id !== cid);
           if (state.selectedCollectionId === cid) state.selectedCollectionId = "";
           if (state.collectionExportId === cid) closeCollectionExportPopover();
@@ -13564,6 +15565,7 @@
           persistCollectionsChange();
           renderCollectionsList();
           renderResults();
+          if (el.activityDialog && el.activityDialog.open) renderActivityDialog();
           showToast(`Deleted "${col.name}"`);
         }
       });
@@ -13648,15 +15650,19 @@
       return JSON.stringify({ theorems: list }, null, 2);
     };
 
-    const populateGenPromptChapters = () => {
-      if (!el.gpChapterSelect) return;
-      const prev = el.gpChapterSelect.value;
-      const names = new Set();
+    const getAllPossibleChapters = () => {
+      const names = new Set(BIOF_CHAPTERS);
       for (const ch of state.allChapters || []) {
         const label = typeof ch === "string" ? ch : ch.id || ch.label || "";
         if (label && label.trim()) names.add(label.trim());
       }
-      const sorted = Array.from(names).sort((a, b) => a.localeCompare(b, "fr"));
+      return Array.from(names).sort((a, b) => a.localeCompare(b, "fr"));
+    };
+
+    const populateGenPromptChapters = () => {
+      if (!el.gpChapterSelect) return;
+      const prev = el.gpChapterSelect.value;
+      const sorted = getAllPossibleChapters();
       el.gpChapterSelect.innerHTML = "";
       const autoOpt = document.createElement("option");
       autoOpt.value = "";
@@ -13689,118 +15695,391 @@
     };
 
     const buildGeneratorPromptText = () => {
-      const isCountAuto = el.gpCountAuto ? el.gpCountAuto.checked : false;
+      const isCountAuto = el.gpCountAuto ? el.gpCountAuto.checked : true;
       const count = Math.max(1, Math.min(100, Number(el.gpCount && el.gpCount.value) || 10));
       const lang = (el.gpLang && el.gpLang.value) || "auto";
       const prov = (el.gpProvenance && el.gpProvenance.value) || "auto";
       const diff = (el.gpDifficulty && el.gpDifficulty.value) || "auto";
+      const auth = (el.gpAuthenticity && el.gpAuthenticity.value) || "auto";
+      const subq = (el.gpSubquestions && el.gpSubquestions.value) || "auto";
+      const synth = (el.gpSynthetic && el.gpSynthetic.value) || "auto";
+      const notes = (el.gpNotes && el.gpNotes.value.trim()) || "";
       const fixedChapter = getChosenFixedChapter();
       const includeTh = el.gpIncludeTheorems ? el.gpIncludeTheorems.checked : true;
       const includeDetails = el.gpIncludeThDetails ? el.gpIncludeThDetails.checked : false;
+      const includeFigures = el.gpIncludeFigures ? el.gpIncludeFigures.checked : true;
+      const includeSchema = el.gpIncludeSchema ? el.gpIncludeSchema.checked : true;
       const thList = getAllLoadedTheorems();
 
-      const chapterChoices = Array.from(
-        new Set(
-          (state.allChapters || [])
-            .map((ch) => (typeof ch === "string" ? ch : ch.id || ch.label || "").trim())
-            .filter(Boolean)
-        )
-      ).sort((a, b) => a.localeCompare(b, "fr"));
+      const chapterChoices = getAllPossibleChapters();
 
-      const baseProvChoices = ["Moroccan exercises", "SAT", "OpenDoors", "IMO / Olympiad"];
+      const canonicalProvenances = [
+        "Moroccan exercises",
+        "SAT sample",
+        "OpenDoors tasks",
+        "IMO shortlist",
+        "OTHER",
+      ];
       const loadedProvChoices = (state.allProvenances || [])
         .map((p) => (typeof p === "string" ? p : p.id || p.label || "").trim())
         .filter(Boolean);
-      const provChoices = Array.from(new Set([...baseProvChoices, ...loadedProvChoices]));
+      const provChoices = Array.from(new Set([...canonicalProvenances, ...loadedProvChoices]));
 
       const langRule =
         lang === "auto"
-          ? `AUTO (choose per exercise from all possible values): "both" (bilingual EN + FR complete statements & solutions), "fr" (French primary: statement_is_synthetic_fr/solution_is_synthetic_fr false when verbatim + English translation synthetic: true), or "en" (English primary: statement_is_synthetic_en/solution_is_synthetic_en false when verbatim + French translation synthetic: true). Always output both EN and FR fields.`
+          ? `AUTO (choose per exercise from all possible modes): "both" (bilingual EN + FR statements & solutions), "fr" (French primary: *_is_synthetic_fr false when verbatim + English translation synthetic: true), or "en" (English primary: *_is_synthetic_en false when verbatim + French translation synthetic: true). ALWAYS populate both EN and FR fields.`
           : lang === "fr"
-            ? "Primary source is French (statement_is_synthetic_fr: false, solution_is_synthetic_fr: false when verbatim); provide faithful English translations (synthetic: true)."
+            ? "FR primary (statement_is_synthetic_fr: false, solution_is_synthetic_fr: false when verbatim); provide academic English translations (synthetic: true)."
             : lang === "en"
-              ? "Primary source is English (statement_is_synthetic_en: false, solution_is_synthetic_en: false when verbatim); provide faithful French translations (synthetic: true)."
-              : "Provide complete, mathematically rigorous bilingual EN and FR statements and step-by-step solutions.";
+              ? "EN primary (statement_is_synthetic_en: false, solution_is_synthetic_en: false when verbatim); provide academic French translations (synthetic: true)."
+              : "Bilingual EN + FR: provide complete, rigorous statements and step-by-step solutions in both English and French.";
 
       const provRule =
         prov === "auto"
-          ? `AUTO (choose the best matching value per exercise for "source_provenance" from: ${provChoices.map((p) => `"${p}"`).join(", ")}).`
-          : prov === "Custom"
-            ? `set "source_provenance" using any of: ${provChoices.map((p) => `"${p}"`).join(", ")} (or a custom label if needed).`
-            : `set "source_provenance" to "${prov}".`;
+          ? `AUTO (choose strictly one exact case-sensitive value per exercise for "source_provenance" from: ${provChoices.map((p) => `"${p}"`).join(", ")}).`
+          : `Set "source_provenance" to "${prov}" (exact case-sensitive enum value) for EVERY exercise.`;
 
       const diffMap = {
-        mixed: "0.5 to 3.5 (varied progression)",
-        easy: "0.5 to 1.5 (foundational / direct application)",
-        medium: "1.5 to 2.5 (standard exam / multi-step)",
-        hard: "2.5 to 3.5 (challenging / synthesis)",
-        olympiad: "3.5+ (olympiad / proof-heavy)",
+        foundational: "0.1 to 0.9 (Foundational — direct definition or single-step exercise)",
+        easy: "0.5 to 1.5 (Easy — introductory / standard application)",
+        medium: "1.5 to 2.5 (Medium — multi-step Bac / standard exam problem)",
+        hard: "2.5 to 3.5 (Hard — challenging / synthesis problem)",
+        olympiad: "3.5 to 10.0 (Olympiad — competition / proof-heavy)",
+        mixed: "0.5 to 3.5 (varied progression across difficulty tiers)",
       };
       const diffRule =
         diff === "auto"
-          ? `AUTO (choose per exercise from all possible ranges): easy (0.5–1.5, foundational), medium (1.5–2.5, standard exam / multi-step), hard (2.5–3.5, challenging / synthesis), olympiad (3.5+, proof-heavy), or mixed (0.5–3.5). Output a numeric value.`
-          : `${diffMap[diff] || diffMap.mixed}.`;
+          ? `AUTO (calibrate every exercise rigorously on the AoPS 0.0–10.0 scale with exact 1 decimal place / multipleOf 0.1, e.g. 0.8, 1.4, 2.3, 3.4, 6.7, across tiers: Foundational < 1.0, Easy 0.5–1.5, Medium 1.5–2.5, Hard 2.5–3.5, Olympiad 3.5–10.0).`
+          : `${diffMap[diff] || diffMap.mixed}, rounded to exact 1 decimal place (multipleOf: 0.1).`;
+
+      const authRule =
+        auth === "auto"
+          ? `AUTO (choose strictly one exact enum per exercise from all 4 allowed values: ${AUTHENTICITY_ENUM.map((a) => `"${a}"`).join(" | ")}).`
+          : `Set "authenticity" to "${auth}" for EVERY exercise (unless a verbatim fidelity rule forces a stricter classification when extracting from source).`;
+
+      const subqRule =
+        subq === "auto"
+          ? `AUTO (choose per exercise): [] when standalone, or an ordered array of { "label", "statement_en", "statement_fr" } (e.g. "1)", "a)", "b)", "a.1)") preserving original order and hierarchy.`
+          : subq === "with"
+            ? `Include numbered/lettered parts in "sub_questions" as an ordered array of { "label", "statement_en", "statement_fr" } for EVERY exercise (never empty).`
+            : `Use standalone exercises with "sub_questions": [] for EVERY exercise.`;
+
+      const synthRule =
+        synth === "auto"
+          ? `AUTO (set the 4 booleans accurately per exercise): false = directly extracted from the source in that language; true = translated, independently solved/authored, or substantially reconstructed in that language.`
+          : synth === "both_orig"
+            ? `Both EN and FR statements & solutions are directly extracted from the source: set statement_is_synthetic_en, statement_is_synthetic_fr, solution_is_synthetic_en, solution_is_synthetic_fr to false.`
+            : synth === "synthetic"
+              ? `Synthetic / independently authored: set statement_is_synthetic_en, statement_is_synthetic_fr, solution_is_synthetic_en, solution_is_synthetic_fr to true.`
+              : `Primary source language is directly extracted (*_is_synthetic_<primary>: false) and the target translation is marked true (*_is_synthetic_<target>: true).`;
 
       const chapterRule = fixedChapter
-        ? `FIXED CHAPTER — IMPORTANT: Set "best_matching_chapter" to EXACTLY "${fixedChapter}" for EVERY single exercise in the output array. Do not invent or vary the chapter name.`
-        : chapterChoices.length > 0
-          ? `AUTO — Assign "best_matching_chapter" per exercise by choosing the exact matching value from all available chapters: ${chapterChoices.map((c) => `"${c}"`).join(", ")}.`
-          : `AUTO — Assign an accurate BIOF chapter name to "best_matching_chapter" for each exercise (keep consistent spelling across exercises).`;
+        ? `FIXED CHAPTER — Set "best_matching_chapter" to EXACTLY "${fixedChapter}" for EVERY exercise. Do not alter or vary the chapter string.`
+        : `AUTO — Assign exactly one "best_matching_chapter" per exercise matching the mathematical knowledge principally assessed (exact spelling from the ${chapterChoices.length} allowed chapters in Section 7).`;
 
-      const sampleChapter = fixedChapter || chapterChoices[0] || "Limites et continuité";
-      const sampleProv = prov === "auto" || prov === "Custom" ? provChoices[0] || "Moroccan exercises" : prov;
+      const sampleChapter = fixedChapter || chapterChoices[0] || "Limite d'une fonction numérique";
+      const sampleProv = prov === "auto" ? provChoices[0] || "Moroccan exercises" : prov;
+      const sampleAuth = auth === "auto" ? AUTHENTICITY_ENUM[0] : auth;
+      const theoremCategories = Object.entries(THEOREM_CATEGORY_FR)
+        .map(([en, fr]) => `"${en}" (FR: "${fr}")`)
+        .join(", ");
 
       const lines = [
+        `# Complete Bilingual Mathematics Exercise Extraction & Generation — Starmath Architecture (Strict JSON)`,
+        ``,
+        `You are an expert bilingual (French & English) mathematics curriculum editor and LaTeX formatter.`,
+        `You may receive attached **PDF/source documents** (containing mathematics exercises and possibly solutions/answer keys) and/or the current centralized **\`theorems.json\`** catalog.`,
+        ``,
         isCountAuto
-          ? `Generate a valid JSON array containing mathematics exercises compatible with Starmath (count: AUTO — include ALL exercises found in the provided source, or choose an appropriate balanced number matching the requested scope).`
-          : `Generate a valid JSON array containing exactly ${count} mathematics exercises compatible with Starmath.`,
+          ? `Extract or generate **ALL applicable mathematics exercises** (Exercises count: **AUTO** — if source PDFs/texts are provided, extract EVERY exercise from the first page to the last page without skipping; otherwise author a cohesive, non-redundant set of 8–15 exercises matching the configuration below) and return:`
+          : `Extract or generate **EXACTLY ${count} mathematics exercises** matching the configuration below and return:`,
+        `1. The **complete updated \`theorems.json\`** (all original entries preserved unchanged in their exact order + any newly needed theorems or variants appended strictly **after the last existing theorem ID**, with zero duplicate IDs).`,
+        `2. The **new exercises JSON array** (\`exercises.json\` or \`<dataset_name>.json\`) referencing valid canonical IDs present in that complete \`theorems.json\`.`,
         ``,
-        `## Requirements`,
-        `- Output ONLY valid JSON (no markdown commentary outside the JSON block).`,
-        `- Language policy: ${langRule}`,
-        `- Provenance: ${provRule}`,
-        `- Difficulty (AoPS-like numeric scale): ${diffRule}`,
-        `- ${chapterRule}`,
-        `- Use clean LaTeX math delimiters: inline $...$ and display $$...$$ (escape backslashes properly in JSON strings).`,
-        `- Keep every "exercise_id" unique, concise, lowercase with underscores.`,
-        `- Include "sub_questions" as an array of { "label", "statement_fr", "statement_en" } when the exercise has numbered parts, or [] otherwise.`,
-        `- Tag every exercise with 1–5 canonical IDs in "recommended_theorems".`,
+        `Return ONLY strictly valid JSON (no conversational text, commentary, or prose outside the required JSON deliverables). If emitting both files in one reply, output strictly two fenced JSON blocks labeled \`theorems.json\` and \`<dataset_name>.json\`.`,
         ``,
-        `## Exact Exercise JSON Schema`,
+        `---`,
+        ``,
+        `## Configuration Summary`,
+        `- **Count**: ${isCountAuto ? "AUTO (extract every exercise from source, or 8–15 if authoring)" : `EXACTLY ${count} exercises`}`,
+        `- **Language policy**: ${langRule}`,
+        `- **Source provenance**: ${provRule}`,
+        `- **Difficulty (AoPS 0.0–10.0)**: ${diffRule}`,
+        `- **Authenticity**: ${authRule}`,
+        `- **Sub-questions**: ${subqRule}`,
+        `- **Synthetic flags**: ${synthRule}`,
+        `- **Chapter classification**: ${chapterRule}`,
+      ];
+
+      if (notes) {
+        lines.push(``, `### Topic Focus / Source Material / Custom Instructions`, notes);
+      }
+
+      lines.push(
+        ``,
+        `---`,
+        ``,
+        `## 1. Completeness & Structure`,
+        `- Process every page of every attached document from start to finish (including supplementary tests, exams, homework, and appendices).`,
+        `- Never skip, merge, or silently omit exercises, and never combine two distinct exercises merely because they share a topic.`,
+        `- Treat every independently numbered exercise as a separate JSON object and preserve original numbering, hypotheses, definitions, domains, and quantifiers.`,
+        `- Omit purely administrative text (dates, school headers, point totals, motivational notes) unless mathematically relevant.`,
+        ``,
+        `## 2. Document-Wide Solution Search & Mandatory Solution Policy`,
+        `**Never assume a solution immediately follows its exercise.** Perform a two-pass search across the entire document:`,
+        `1. Extract all exercises first.`,
+        `2. Re-scan the entire PDF/document specifically for answer keys, correction sections at the end, appendices, worked examples, or separate derivation pages. Match strictly by exercise number, exact wording, expressions, and given values—never by proximity or topic alone.`,
+        ``,
+        `**Every exercise MUST have both \`solution_en\` and \`solution_fr\` populated (NEVER \`""\`):**`,
+        `- **Case A — Solution exists in the source**: Extract it faithfully, preserving its reasoning, intermediate steps, and final answers; translate accurately if monolingual.`,
+        `- **Case B — No solution exists in the source (or newly authored problem)**: Independently solve completely step-by-step with rigorous derivations (never just a bare final answer), verify consistency, and mark \`solution_is_synthetic_en\` / \`solution_is_synthetic_fr\` as \`true\`.`,
+        `- **Partial solution**: Preserve the extracted part and complete only missing steps/sub-questions (marking the completed solution synthetic as \`true\`).`,
+        ``,
+        `## 3. Fidelity, KaTeX & Symbolic Line Breaks`,
+        `- Use **KaTeX-compatible LaTeX**: inline math \`$...$\` (compact) and standalone display equations \`$$...$$\`. Never emit raw HTML tags.`,
+        `- **Intentional line breaks**: Encode symbolic \`\\n\` or \`\\n\\n\` inside JSON strings between hypotheses, distinct conditions, sub-question blocks, and proof steps. Never insert raw physical newlines inside JSON strings; double-escape every backslash (\`\\\\frac{a}{b}\`, \`\\\\mathbb{R}\`) and quote (\`\\"\`).`,
+        `- Verify scanned/ambiguous characters carefully (\`1\` vs \`l\`, \`0\` vs \`O\`, \`x\` vs \`×\`, \`-\` vs \`=\`). Never invent unreadable symbols.`,
+        `- **Authenticity rule (applies to statements)**:`,
+        `  - \`"directly extracted"\`: Faithful verbatim reproduction. Adding symbolic \`\\n\` / \`\\n\\n\` line breaks for readability **keeps** \`"directly extracted"\` as long as zero characters, symbols, or mathematical tokens change.`,
+        `  - \`"minimal change not affecting the statement"\`: At least one non-line-break character/normalization changed without altering the math.`,
+        `  - \`"correction of an error or typo in the statement"\`: Demonstrable typo/error fixed while preserving intended problem.`,
+        `  - \`"statement altered"\`: Substantive wording/problem modification (avoid unless necessary).`,
+        ``,
+        `## 4. Academic Translation & Locale-Strict Mathematical Notation`,
+        `- Use recognized academic terminology (no literal word-for-word translation): e.g. *TAF ↔ Mean Value Theorem (MVT)*, *TVI ↔ Intermediate Value Theorem (IVT)*, *Théorème des gendarmes ↔ Squeeze Theorem*, *Tableau de variations ↔ Variation table*, *Primitive ↔ Antiderivative*, *Forme canonique / sommet $S(\\\\alpha; \\\\beta)$ ↔ Vertex form / vertex $(h, k)$*.`,
+        `- Strictly adapt notation per language across statements, solutions, sub-questions, definitions, formulas, and hints:`,
+        `  | French notation | English notation |`,
+        `  |---|---|`,
+        `  | \`]a; b[\` / \`[a; b[\` | \`(a, b)\` / \`[a, b)\` |`,
+        `  | \`[0,5; 2]\` (decimal comma, \`;\`) | \`[0.5, 2]\` (decimal point, \`,\`) |`,
+        `  | \`\\\\mathbb{R}^*\` | \`\\\\mathbb{R} \\\\setminus \\\\{0\\\\}\` |`,
+        `  | \`\\\\operatorname{ch}(x)\`, \`\\\\operatorname{sh}(x)\` | \`\\\\cosh(x)\`, \`\\\\sinh(x)\` |`,
+        `  | \`\\\\text{si}\`, \`\\\\text{et}\`, \`\\\\text{ou}\`, \`\\\\text{aucune solution}\` | \`\\\\text{if}\`, \`\\\\text{and}\`, \`\\\\text{or}\`, \`\\\\text{no solution}\` |`,
+        `- Mandatory boolean flags on every exercise: \`statement_is_synthetic_en\`, \`statement_is_synthetic_fr\`, \`solution_is_synthetic_en\`, \`solution_is_synthetic_fr\` (\`false\` = directly extracted in that language; \`true\` = translated, authored, or reconstructed).`,
+        ``,
+        `## 5. Sub-Questions`,
+        `- Store sub-questions in \`sub_questions\` as an ordered array of \`{ "label", "statement_en", "statement_fr" }\` preserving original labels and hierarchy (e.g. \`"1)"\`, \`"a)"\`, \`"a.1)"\`), or \`[]\` when none exist.`,
+        ``,
+        includeFigures
+          ? [
+              `## 6. Direct Figure Extraction (Optional \`figures\` Field)`,
+              `- Extract figures ONLY when an actual mathematical diagram/graph exists in the source PDF—NEVER invent, redraw, or generate SVG/placeholders/URLs, and NEVER create a figure merely because an exercise asks the student to draw one.`,
+              `- Crop cleanly, compress as JPEG, encode on a single Base64 line (\`data:image/jpeg;base64,...\` with integer \`width >= 1\`, \`height >= 1\`, and \`label\`).`,
+              `- **If there is no existing figure, OMIT \`figures\` completely (do NOT emit \`[]\` or \`null\`).**`,
+            ].join("\n")
+          : `## 6. Figures\n- Do NOT include the \`figures\` property on exercise objects.`,
+        ``,
+        `## 7. Chapter Classification (\`best_matching_chapter\`)`,
+        fixedChapter
+          ? `- Use strictly: \`"${fixedChapter}"\` for every exercise.`
+          : `- Must be strictly one of these ${chapterChoices.length} exact strings:\n  ${chapterChoices.map((c, idx) => `${idx + 1}. ${c}`).join("\n  ")}`,
+        ``,
+        `## 8. Exercise IDs, AoPS Difficulty & Source Provenance`,
+        `- **\`exercise_id\`**: Unique, concise lowercase slug (e.g. \`bac_sm_2023_ex1\`, \`sat_pt8_m1_q12\`)—never just a page number and never duplicated.`,
+        `- **\`difficulty\`**: Number in \`[0.0, 10.0]\` calibrated rigorously on AoPS scale to **1 decimal place** (\`multipleOf: 0.1\`, e.g. \`1.4\`, \`2.7\`, \`3.8\`) based strictly on mathematical depth and insight rather than arithmetic length.`,
+        `- **\`source_provenance\`**: Strictly one case-sensitive enum from: ${provChoices.map((p) => `\`"${p}"\``).join(", ")}.`,
+        ``,
+        `## 9. Matching & Extending \`theorems.json\` (\`recommended_theorems\`)`,
+        `- Reuse existing canonical theorem \`id\`s from \`theorems.json\` first. Keep every original theorem entry unchanged in exact order.`,
+        `- Append new theorems strictly **after the last existing ID** using unique kebab-case \`id\`s and all 11 required fields: \`id\`, \`name_en\`, \`name_fr\`, \`category\`, \`category_fr\`, \`definition_en\`, \`definition_fr\`, \`formula_en\`, \`formula_fr\`, \`general_hint_en\`, \`general_hint_fr\`.`,
+        `- Allowed theorem categories: ${theoremCategories}.`,
+        `- Every exercise's \`recommended_theorems\` must be a non-empty, duplicate-free array of valid IDs present in the returned \`theorems.json\`.`,
+        ``,
+        `## 10. Example Exercise Output Structure`,
+        `\`\`\`json`,
         `[`,
         `  {`,
         `    "exercise_id": "unique_slug_ex1",`,
-        `    "statement_fr": "Énoncé en français avec LaTeX $x^2$",`,
-        `    "statement_en": "Statement in English with LaTeX $x^2$",`,
-        `    "solution_fr": "Corrigé détaillé en français",`,
-        `    "solution_en": "Detailed solution in English",`,
-        `    "authenticity": "directly extracted",`,
-        `    "statement_is_synthetic_fr": false,`,
+        `    "statement_en": "First paragraph.\\n\\nLet $f(x) = \\\\frac{x^2}{x-1}$ on $(1, +\\\\infty)$.",`,
+        `    "statement_fr": "Premier paragraphe.\\n\\nSoit $f(x) = \\\\frac{x^2}{x-1}$ sur $]1; +\\\\infty[$.",`,
+        `    "solution_en": "Complete English mathematical derivation in LaTeX.",`,
+        `    "solution_fr": "Corrigé mathématique complet en français avec LaTeX.",`,
+        `    "authenticity": "${sampleAuth}",`,
         `    "statement_is_synthetic_en": true,`,
-        `    "solution_is_synthetic_fr": false,`,
+        `    "statement_is_synthetic_fr": false,`,
         `    "solution_is_synthetic_en": true,`,
+        `    "solution_is_synthetic_fr": false,`,
         `    "sub_questions": [`,
-        `      { "label": "1)", "statement_fr": "...", "statement_en": "..." }`,
+        `      { "label": "1)", "statement_en": "...", "statement_fr": "..." }`,
         `    ],`,
         `    "best_matching_chapter": "${sampleChapter}",`,
-        `    "difficulty": 2.1,`,
+        `    "difficulty": 2.4,`,
         `    "source_provenance": "${sampleProv}",`,
         `    "recommended_theorems": ["canonical-theorem-id"]`,
         `  }`,
         `]`,
-      ];
+        `\`\`\``,
+      );
+
+      if (includeSchema) {
+        const schemaChapters = fixedChapter ? [fixedChapter] : chapterChoices;
+        const schemaProvenances = prov === "auto" ? provChoices : [prov];
+        const schemaAuths = auth === "auto" ? AUTHENTICITY_ENUM : [auth];
+        const exercisesSchema = {
+          $schema: "https://json-schema.org/draft/2020-12/schema",
+          $id: "starmath-bilingual-exercises.schema.json",
+          type: "array",
+          minItems: isCountAuto ? 1 : count,
+          ...(isCountAuto ? {} : { maxItems: count }),
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: [
+              "exercise_id",
+              "statement_en",
+              "statement_fr",
+              "solution_en",
+              "solution_fr",
+              "authenticity",
+              "statement_is_synthetic_en",
+              "statement_is_synthetic_fr",
+              "solution_is_synthetic_en",
+              "solution_is_synthetic_fr",
+              "sub_questions",
+              "best_matching_chapter",
+              "difficulty",
+              "source_provenance",
+              "recommended_theorems",
+            ],
+            properties: {
+              exercise_id: { type: "string", minLength: 1 },
+              statement_en: { type: "string", minLength: 1 },
+              statement_fr: { type: "string", minLength: 1 },
+              solution_en: { type: "string", minLength: 1 },
+              solution_fr: { type: "string", minLength: 1 },
+              authenticity: { type: "string", enum: schemaAuths },
+              statement_is_synthetic_en: { type: "boolean" },
+              statement_is_synthetic_fr: { type: "boolean" },
+              solution_is_synthetic_en: { type: "boolean" },
+              solution_is_synthetic_fr: { type: "boolean" },
+              sub_questions: {
+                type: "array",
+                ...(subq === "with" ? { minItems: 1 } : subq === "none" ? { maxItems: 0 } : {}),
+                items: {
+                  type: "object",
+                  additionalProperties: false,
+                  required: ["label", "statement_en", "statement_fr"],
+                  properties: {
+                    label: { type: "string", minLength: 1 },
+                    statement_en: { type: "string", minLength: 1 },
+                    statement_fr: { type: "string", minLength: 1 },
+                  },
+                },
+              },
+              ...(includeFigures
+                ? {
+                    figures: {
+                      type: "array",
+                      minItems: 1,
+                      items: {
+                        type: "object",
+                        additionalProperties: false,
+                        required: ["label", "width", "height", "data_uri"],
+                        properties: {
+                          label: { type: "string", minLength: 1 },
+                          width: { type: "integer", minimum: 1 },
+                          height: { type: "integer", minimum: 1 },
+                          data_uri: {
+                            type: "string",
+                            pattern: "^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$",
+                          },
+                        },
+                      },
+                    },
+                  }
+                : {}),
+              best_matching_chapter: { type: "string", enum: schemaChapters },
+              difficulty: { type: "number", minimum: 0, maximum: 10, multipleOf: 0.1 },
+              source_provenance: { type: "string", enum: schemaProvenances },
+              recommended_theorems: {
+                type: "array",
+                minItems: 1,
+                uniqueItems: true,
+                items: { type: "string", pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+              },
+            },
+          },
+        };
+        const theoremsSchema = {
+          $schema: "https://json-schema.org/draft/2020-12/schema",
+          $id: "starmath-theorems-catalog.schema.json",
+          type: "object",
+          additionalProperties: false,
+          required: ["title", "theorems"],
+          properties: {
+            title: { type: "string", minLength: 1 },
+            theorems: {
+              type: "array",
+              minItems: 1,
+              items: {
+                type: "object",
+                additionalProperties: false,
+                required: [
+                  "id",
+                  "name_en",
+                  "name_fr",
+                  "category",
+                  "category_fr",
+                  "definition_en",
+                  "definition_fr",
+                  "formula_en",
+                  "formula_fr",
+                  "general_hint_en",
+                  "general_hint_fr",
+                ],
+                properties: {
+                  id: { type: "string", pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+                  name_en: { type: "string", minLength: 1 },
+                  name_fr: { type: "string", minLength: 1 },
+                  category: { type: "string", minLength: 1 },
+                  category_fr: { type: "string", minLength: 1 },
+                  definition_en: { type: "string", minLength: 1 },
+                  definition_fr: { type: "string", minLength: 1 },
+                  formula_en: { type: "string", minLength: 1 },
+                  formula_fr: { type: "string", minLength: 1 },
+                  general_hint_en: { type: "string", minLength: 1 },
+                  general_hint_fr: { type: "string", minLength: 1 },
+                },
+              },
+            },
+          },
+        };
+        lines.push(
+          ``,
+          `## 11. Mandatory JSON Schemas (Draft 2020-12)`,
+          `### Exercises Array Schema`,
+          `\`\`\`json`,
+          JSON.stringify(exercisesSchema, null, 2),
+          `\`\`\``,
+          `### Theorems Catalog Schema (\`theorems.json\`)`,
+          `\`\`\`json`,
+          JSON.stringify(theoremsSchema, null, 2),
+          `\`\`\``,
+        );
+      }
+
+      lines.push(
+        ``,
+        `## Final Verification Checklist`,
+        `- Zero unknown keys (\`additionalProperties: false\`); omit \`figures\` completely if absent.`,
+        `- Escaped \`\\n\` / \`\\n\\n\` for readability; zero raw unescaped newlines inside JSON strings.`,
+        `- \`difficulty\` is a number in \`[0, 10]\` rounded to 1 decimal place (\`multipleOf: 0.1\`).`,
+        `- \`solution_en\` and \`solution_fr\` are never empty (\`""\`).`,
+        `- 100% referential integrity between \`recommended_theorems\` and \`theorems.json\`, with existing theorems preserved unchanged in original order.`,
+      );
 
       if (includeTh && thList.length > 0) {
-        lines.push(``);
-        lines.push(`## Existing Canonical Theorems (${thList.length} entries — REUSE these IDs first!)`);
-        lines.push(`Whenever a theorem already exists below, reuse its exact "id" in "recommended_theorems" instead of inventing a duplicate.`);
-        lines.push(`If you genuinely need a new theorem not listed here, output a separate JSON object { "theorems": [...] } matching the schema: { "id", "name_en", "name_fr", "category", "category_fr", "definition_en", "definition_fr", "formula_en", "formula_fr", "general_hint_en", "general_hint_fr" }.`);
-        lines.push(``);
-        lines.push(buildTheoremsCopyText(includeDetails));
+        lines.push(
+          ``,
+          `## Existing Canonical Theorems (${thList.length} entries — REUSE exact IDs first!)`,
+          buildTheoremsCopyText(includeDetails),
+        );
       } else if (includeTh && thList.length === 0) {
-        lines.push(``);
-        lines.push(`## Theorems`);
-        lines.push(`No theorems.json entries are currently loaded. Provide canonical kebab-case IDs in "recommended_theorems" and a companion { "theorems": [...] } JSON file.`);
+        lines.push(
+          ``,
+          `## Theorems Catalog`,
+          `No \`theorems.json\` entries are currently loaded. Provide canonical kebab-case IDs in \`recommended_theorems\` and return the complete \`theorems.json\` object.`,
+        );
       }
 
       return lines.join("\n");
@@ -13863,11 +16142,20 @@
       el.gpLang,
       el.gpProvenance,
       el.gpDifficulty,
+      el.gpAuthenticity,
+      el.gpSubquestions,
+      el.gpSynthetic,
+      el.gpNotes,
       el.gpIncludeTheorems,
       el.gpIncludeThDetails,
+      el.gpIncludeFigures,
+      el.gpIncludeSchema,
     ]) {
       if (!inputEl) continue;
-      const evName = inputEl.tagName === "INPUT" && (inputEl.type === "text" || inputEl.type === "number") ? "input" : "change";
+      const evName =
+        inputEl.tagName === "TEXTAREA" || (inputEl.tagName === "INPUT" && (inputEl.type === "text" || inputEl.type === "number"))
+          ? "input"
+          : "change";
       inputEl.addEventListener(evName, () => {
         if (inputEl === el.gpChapterSelect && el.gpChapterCustomWrap) {
           el.gpChapterCustomWrap.hidden = el.gpChapterSelect.value !== "__custom__";

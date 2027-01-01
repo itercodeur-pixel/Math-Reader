@@ -453,6 +453,35 @@ async function handleApi(req, res, pathname) {
           name: cname,
           exercise_ids: Array.from(exSet),
           created_at: createdAt,
+          solved_once: Boolean(rawCol.solved_once),
+        });
+      }
+    }
+    const solvedSpans = [];
+    if (Array.isArray(body.solved_spans)) {
+      const seenSpanIds = new Set();
+      const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+      for (const rawSpan of body.solved_spans) {
+        if (!isPlainObject(rawSpan)) continue;
+        const sid = String(rawSpan.id || "").trim().slice(0, 80);
+        const startDate = String(rawSpan.start_date || "").trim();
+        const endDate = String(rawSpan.end_date || "").trim();
+        if (!sid || seenSpanIds.has(sid) || !DATE_KEY_RE.test(startDate) || !DATE_KEY_RE.test(endDate)) continue;
+        if (startDate > endDate) continue;
+        seenSpanIds.add(sid);
+        const exSet = new Set();
+        if (Array.isArray(rawSpan.exercise_ids)) {
+          for (const exId of rawSpan.exercise_ids) {
+            const cleanId = String(exId || "").trim();
+            if (cleanId && statuses[cleanId] === "solved") exSet.add(cleanId);
+          }
+        }
+        if (exSet.size === 0) continue;
+        solvedSpans.push({
+          id: sid,
+          start_date: startDate,
+          end_date: endDate,
+          exercise_ids: Array.from(exSet),
         });
       }
     }
@@ -463,6 +492,7 @@ async function handleApi(req, res, pathname) {
       statuses,
       solved_at: solvedAt,
       collections,
+      solved_spans: solvedSpans,
     };
     await atomicWriteJson(path.join(PUBLIC_DIR, "progress.json"), payload);
     return sendJson(res, 200, { ok: true, progress: payload });

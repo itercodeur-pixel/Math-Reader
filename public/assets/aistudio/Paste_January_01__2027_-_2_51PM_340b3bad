@@ -1,0 +1,675 @@
+# Complete Bilingual Mathematics Exercise Extraction — Axiom Architecture (Strict JSON Schemas)
+
+You will receive:
+1. One or more **PDF documents** containing mathematics exercises (and possibly solutions/answer keys).
+2. The current centralized **`theorems.json`** catalog attached as a JSON file.
+
+Extract **EVERY mathematics exercise** from the entire attached PDF (or all attached PDFs) and return:
+1. The **complete updated `theorems.json`** (all original entries preserved in their exact order + any newly needed theorems or advanced theorem variants appended strictly **after the last existing theorem ID**, with zero duplicate IDs).
+2. The **new exercises JSON file** (`exercises.json` or `<dataset_name>.json`) as a strictly valid JSON array referencing valid IDs inside that complete `theorems.json`.
+
+Do not return conversational text, explanations, comments, or prose outside the required JSON deliverables. If both files must be emitted in a single response, output only two fenced JSON blocks labeled `theorems.json` and `<dataset_name>.json` (no extra commentary).
+
+Follow every requirement below carefully.
+
+---
+
+## 1. Completeness — Extract Everything
+
+- Process every page of every attached PDF, from the first page to the last page.
+- Include every exercise, including exercises in supplementary tests, examinations, homework assignments, practice sheets, and additional sections.
+- Never skip, merge, or silently omit exercises.
+- Preserve the original exercise numbering whenever possible.
+- Treat every independently numbered exercise as a separate JSON object.
+- Preserve all sub-questions, including nested questions and their original order.
+- Include introductory instructions, mathematical assumptions, definitions, conditions, and given data.
+- Do not include administrative content such as dates, school names, grading information, or motivational messages unless mathematically relevant.
+- Do not combine two exercises merely because they concern the same mathematical concept.
+
+---
+
+## 2. Critical Requirement — Search for Solutions Throughout the Entire PDF
+
+**This is extremely important: an exercise and its solution may appear in completely different parts of the PDF.**
+
+Never assume that a solution must immediately follow its exercise.
+
+You MUST perform a separate, document-wide solution search:
+
+1. First, identify and extract all exercises from the entire PDF.
+2. Then, inspect the entire PDF again, specifically searching for:
+   - Answer keys.
+   - Detailed corrections.
+   - Solutions.
+   - Worked examples corresponding to the exercises.
+   - Correction sections at the end of the document.
+   - Appendices containing answers.
+   - Separate pages containing mathematical derivations.
+   - Solutions organized by exercise number or question number.
+3. Compare these solution sections against the extracted exercises.
+4. Match solutions using the exercise number, mathematical expressions, exact question wording, given values, and mathematical context.
+5. Do not assume that a solution belongs to the nearest preceding exercise.
+6. Do not assign a solution to an exercise merely because it discusses the same mathematical topic.
+7. If the solution is located several pages after its exercise, associate it with the original exercise.
+8. If multiple versions of an exercise exist, match the solution to the correct version.
+9. If only some sub-questions have solutions, preserve the available solutions and independently solve the remaining sub-questions.
+10. Never overlook a correction section simply because it appears after the last exercise or on a separate page.
+
+**Only after completing this full-document search may you conclude that a solution is missing.**
+
+### Mandatory solution policy
+
+Every exercise MUST have both `solution_en` and `solution_fr` populated.
+
+There are two possible cases:
+
+**Case A — A solution exists somewhere in the PDF**
+
+- Extract the actual solution faithfully.
+- Preserve its mathematical reasoning, intermediate calculations, formulas, and final answers.
+- Associate it with the correct exercise, even if it is located elsewhere in the PDF.
+- If it exists in only one language, translate it accurately into the other language.
+- Set the corresponding synthetic flags according to whether the content is directly extracted or translated.
+- Never replace an existing solution with a newly invented one.
+
+**Case B — No solution exists anywhere in the PDF**
+
+- Independently solve the exercise using rigorous mathematical reasoning.
+- Provide a complete, mathematically correct solution, not merely the final numerical answer.
+- Show the necessary derivations and intermediate steps.
+- Cover all sub-questions.
+- Verify the mathematical consistency of the result.
+- Set `solution_is_synthetic_en` and `solution_is_synthetic_fr` to `true` when the solutions are independently created.
+- If one independently created solution is translated into the other language, its synthetic flag must also be `true`.
+
+**Never leave a solution field empty. Do not use `""` for missing solutions.**
+
+If the PDF contains a partial solution, preserve the extracted part and complete only the missing reasoning. Mark the resulting solution as synthetic if you have added mathematical reasoning that was not present in the source.
+
+---
+
+## 3. Fidelity — Preserve the Original Mathematics & KaTeX Formatting
+
+- Preserve the original mathematical meaning without inventing, simplifying, or changing the exercise.
+- Use **KaTeX-compatible LaTeX**:
+  - Wrap inline mathematical expressions in `$...$` (keep inline expressions compact so equations do not trigger awkward line wraps).
+  - Wrap standalone, multi-line, or central display equations in `$$...$$`.
+- **Line breaks in statements & solutions**: Insert intentional symbolic line breaks (`\n` or `\n\n`) whenever needed for readability (e.g., between introductory hypotheses, distinct conditions, sub-question blocks, or derivation steps), encoded as escaped `\n` inside JSON strings. Never put raw unescaped physical newlines or control characters inside JSON strings.
+- Correctly escape every backslash (`\\`) and double quote (`\"`) when writing JSON strings.
+- Preserve fractions, exponents, roots, limits, sums, products, integrals, matrices, vectors, inequalities, equations, and mathematical symbols.
+- Preserve all mathematical conditions, domains, hypotheses, and quantifiers.
+- Do not omit important mathematical details because the scan is difficult to read.
+- Inspect the original page image whenever extracted text is ambiguous.
+- Do not guess unreadable mathematical expressions.
+- Distinguish carefully between visually similar symbols, such as `1` and `l`, `0` and `O`, `x` and `×`, or `-` and `=`.
+- When an expression cannot be verified, report the uncertainty through the appropriate fidelity classification rather than fabricating content.
+
+### Authenticity classification
+
+Use exactly one of these values:
+
+- `"directly extracted"` — The statement faithfully reproduces the source. Adding symbolic line breaks (`\n` or `\n\n`) for readability **does not** count as an alteration and keeps `authenticity` as `"directly extracted"` (as long as no characters, symbols, words, or mathematical tokens are changed).
+- `"minimal change not affecting the statement"` — Formatting or harmless transcription normalization that changes at least one character (other than symbolic line breaks) was applied.
+- `"correction of an error or typo in the statement"` — A demonstrable error or typo was corrected without changing the intended mathematical problem.
+- `"statement altered"` — A substantive modification was necessary. Avoid this whenever possible.
+
+The `authenticity` field describes the exercise statement, not the solution. Changing even a single character (other than symbolic line breaks) must never remain `"directly extracted"`.
+
+---
+
+## 4. Intelligent Mathematical Translation
+
+Every exercise AND every theorem entry MUST be available in both French and English.
+
+Do not perform literal or naive translation. Use standard academic mathematical terminology.
+
+### Theorem and property names
+
+Always use the recognized academic equivalent in the target language.
+
+Examples:
+
+- Théorème des Accroissements Finis (TAF) ↔ Mean Value Theorem (MVT).
+- Théorème des Valeurs Intermédiaires (TVI) ↔ Intermediate Value Theorem (IVT).
+- Règle d'Hôpital ↔ L'Hôpital's Rule.
+- Théorème des gendarmes ↔ Squeeze Theorem / Sandwich Theorem.
+- Identités remarquables ↔ Special algebraic identities.
+- Tableau de variations ↔ Variation table.
+- Nombre dérivé ↔ Derivative at a point.
+- Fonction croissante ↔ Increasing function.
+- Fonction décroissante ↔ Decreasing function.
+- Branche infinie ↔ Infinite branch / asymptotic behavior, depending on context.
+- Dérivabilité ↔ Differentiability.
+- Primitive d'une fonction ↔ Antiderivative.
+- Suite géométrique ↔ Geometric sequence.
+- $C_n^p$ ou $\binom{n}{p}$ ↔ $\binom{n}{p}$ (Combinations).
+- Équation réduite $y = mx + p$ ↔ Slope-intercept form $y = mx + b$.
+- Forme canonique et sommet $S(\alpha; \beta)$ ↔ Vertex form and vertex $(h, k)$.
+
+Use the terminology appropriate to the mathematical context rather than translating word for word.
+
+### Interval and number conventions
+
+Strictly adapt mathematical notation to the target language (in exercise statements, solutions, sub-questions, theorem definitions, general hints, AND in `formula_en` / `formula_fr`).
+
+| French notation | English notation |
+|---|---|
+| `]a; b[` | `(a, b)` |
+| `[a; b[` | `[a, b)` |
+| `]a; b]` | `(a, b]` |
+| `[0,5; 2]` | `[0.5, 2]` |
+| `\mathbb{R}^*` | `\mathbb{R} \setminus \{0\}` |
+| `\operatorname{ch}(x)` | `\cosh(x)` |
+| `\operatorname{sh}(x)` | `\sinh(x)` |
+
+Additional rules:
+
+- French: decimal comma and semicolon as interval/tuple separator; French labels inside `\text{...}` (`\text{si}`, `\text{et}`, `\text{ou}`, `\text{aucune solution}`, `\text{infinité de solutions}`, `\text{asymptote horizontale}`, `\text{opposé}`, `\text{hypoténuse}`, `\text{adjacent}`, `\text{Médiane}`, `\text{sommet}`).
+- English: decimal point and comma as interval/tuple separator; English labels inside `\text{...}` (`\text{if}`, `\text{no solution}`, `\text{horizontal asymptote}`, `\text{opposite}`, `\text{hypotenuse}`, `\text{adjacent}`, `\text{Median}`, `\text{vertex}`).
+- Preserve standard mathematical notation in both languages.
+- Use `\ln` in both languages where appropriate.
+- Adapt any other notation to standard academic conventions.
+
+### Synthetic flags for bilingual content
+
+The following four Boolean fields are mandatory on every exercise:
+
+- `statement_is_synthetic_en`
+- `statement_is_synthetic_fr`
+- `solution_is_synthetic_en`
+- `solution_is_synthetic_fr`
+
+Their meaning:
+
+- `false`: Directly extracted from the PDF in that language.
+- `true`: Translated, independently written, or substantially reconstructed rather than directly extracted in that language.
+
+Do not mark directly extracted content as synthetic merely because its formatting was normalized.
+
+---
+
+## 5. Sub-Questions
+
+Store sub-questions in `sub_questions` as an ordered array of objects.
+
+Each sub-question must contain:
+
+- `label`: The original numbering or label, such as `"1)"`, `"a)"`, `"b)"`, or `"a.1)"`.
+- `statement_en`: The English version of the sub-question.
+- `statement_fr`: The French version of the sub-question.
+
+Preserve the exact original order and hierarchy.
+
+Do not merge multiple sub-questions into one item.
+
+For nested questions, preserve their original labels and ordering.
+
+If an exercise has no identifiable sub-questions, use:
+
+`"sub_questions": []`
+
+The complete exercise statement fields must also preserve the exercise's complete wording and context.
+
+---
+
+## 6. Direct Figure Extraction
+
+Extract figures only when an actual mathematical figure already exists in the PDF.
+
+Rules:
+
+- Never invent, redraw, recreate, or generate figures.
+- Never create a figure merely because the exercise asks the student to draw one.
+- Extract the actual existing figure directly from the corresponding PDF page.
+- Preserve the original mathematical content and labels.
+- Crop unnecessary surrounding page content when possible.
+- Compress the extracted figure as JPEG.
+- Encode the JPEG bytes using Base64 on a single line with no line breaks or whitespace.
+- Embed the resulting image using a data URI with the prefix `data:image/jpeg;base64,`.
+- Set the correct image width and height in pixels (integers `>= 1`).
+- Give each figure an appropriate label.
+- If an exercise contains multiple figures, include every existing figure.
+
+If there is no existing figure, **omit `figures`** (do not emit `[]` or `null`).
+
+Figure objects must have exactly these fields:
+
+- `label`
+- `width`
+- `height`
+- `data_uri`
+
+Never use SVG, generated illustrations, placeholders, or external image URLs.
+
+---
+
+## 7. Chapter Classification — Morocco BIOF
+
+Every exercise must have exactly one `best_matching_chapter` selected from the following list.
+
+Choose the chapter that most closely matches the mathematical knowledge principally assessed by the exercise.
+
+Do not select a chapter merely because a related concept appears in the statement.
+
+All chapter values must belong to this exact allowed list:
+
+1. Les ensembles de nombres N, Z, Q, D, R
+2. Arithmétique dans N
+3. Calcul vectoriel dans le plan
+4. La projection dans le plan
+5. L'ordre dans R
+6. La droite dans le plan
+7. Les polynômes
+8. Équations, inéquations et systèmes
+9. Trigonométrie 1 (règles du calcul trigonométrique)
+10. Trigonométrie 2 (équations et inéquations trigonométriques)
+11. Généralités sur les fonctions
+12. Transformations du plan
+13. Le produit scalaire
+14. Géométrie dans l'espace
+15. Statistiques
+16. Notions de logique
+17. Ensembles
+18. Applications
+19. Les suites numériques
+20. Dénombrement
+21. Arithmétique dans Z
+22. Le barycentre dans le plan
+23. Étude analytique du produit scalaire
+24. Trigonométrie
+25. La rotation dans le plan
+26. Limite d'une fonction numérique
+27. Dérivabilité d'une fonction numérique
+28. Étude des fonctions numériques
+29. Vecteurs de l'espace
+30. Étude analytique de l'espace
+31. Produit scalaire dans l'espace
+32. Produit vectoriel dans l'espace
+33. Limites et continuité
+34. Dérivation et étude des fonctions
+35. Théorème des Accroissements Finis (TAF)
+36. Fonctions primitives
+37. Fonctions logarithmiques
+38. Fonctions exponentielles
+39. Calcul intégral
+40. Équations différentielles
+41. Nombres complexes
+42. Structures algébriques / Arithmétique
+43. Géométrie dans l'espace (produit scalaire / vectoriel)
+44. Probabilités
+
+---
+
+## 8. Exercise Identification
+
+Every exercise needs a unique, stable `exercise_id`.
+
+Rules:
+
+- IDs must be unique across all attached PDFs and across the Axiom library.
+- Preserve recognizable original exercise numbering when possible.
+- Include a document or examination identifier when necessary to avoid collisions.
+- Do not use page numbers alone as exercise IDs.
+- Do not reuse an ID for two different exercises.
+
+Examples:
+
+- `controle_2017_exercice_1`
+- `devoir_2015_16_exercice_3`
+- `bac_math_exercice_2`
+- `sat_pt8_m1_q12`
+
+---
+
+## 9. Rigorous AoPS Difficulty Calibration (`difficulty`)
+
+Every exercise MUST include a `difficulty` number calibrated rigorously on the **AoPS (Art of Problem Solving) 0.0–10.0 scale** with **exact 1 decimal place** (e.g., `0.5`, `1.0`, `1.8`, `2.4`, `3.5`, `4.2`, `6.7`, `9.3`), within `[0.0, 10.0]`.
+
+Assign a precise rating based strictly on **mathematical depth, number of non-obvious insights, and proof/algebraic sophistication** required—never inflate scores based solely on arithmetic length or wordiness. Avoid rounding to `.0` or `.5` by default when the problem sits genuinely between two levels.
+
+---
+
+## 10. Source Provenance (`source_provenance`)
+
+Every exercise MUST include a `source_provenance` string using **strictly one** of the following exact enum values (case-sensitive):
+
+- `"IMO shortlist"`
+- `"SAT sample"`
+- `"Moroccan exercises"`
+- `"OpenDoors tasks"`
+- `"OTHER"`
+
+---
+
+## 11. Matching & Extending the Attached `theorems.json` (`recommended_theorems`)
+
+- Search the attached `theorems.json` first and reuse exact existing `id`s when appropriate.
+- Preserve all original entries in exact order with exact content.
+- Append new entries strictly **after the last existing ID**, with unique kebab-case `id`s not already present anywhere in `theorems.json`.
+- Every theorem entry MUST contain all 11 required bilingual fields (`id`, `name_en`, `name_fr`, `category`, `category_fr`, `definition_en`, `definition_fr`, `formula_en`, `formula_fr`, `general_hint_en`, `general_hint_fr`).
+- `recommended_theorems` must be a non-empty array of unique IDs present in the returned `theorems.json`.
+
+---
+
+## 12. Strict Output Structure
+
+### A. Exercise JSON file (`exercises.json` / `<dataset_name>.json`)
+
+Return a JSON array. Each exercise must follow the structure below:
+
+```json
+{
+  "exercise_id": "unique_exercise_identifier",
+  "statement_en": "First paragraph.\n\nSecond paragraph.",
+  "statement_fr": "Premier paragraphe.\n\nDeuxième paragraphe.",
+  "solution_en": "Complete English mathematical solution in LaTeX.",
+  "solution_fr": "Complete French mathematical solution in LaTeX.",
+  "authenticity": "directly extracted",
+  "statement_is_synthetic_en": false,
+  "statement_is_synthetic_fr": false,
+  "solution_is_synthetic_en": false,
+  "solution_is_synthetic_fr": false,
+  "sub_questions": [
+    {
+      "label": "a)",
+      "statement_en": "English sub-question.",
+      "statement_fr": "French sub-question."
+    }
+  ],
+  "best_matching_chapter": "Limite d'une fonction numérique",
+  "difficulty": 3.4,
+  "source_provenance": "Moroccan exercises",
+  "recommended_theorems": [
+    "mean-value-theorem",
+    "telescoping-sums",
+    "squeeze-theorem"
+  ]
+}
+```
+
+Optional field on an exercise object: `figures`. Do not add other fields.
+
+### B. Complete Updated `theorems.json`
+
+Preserve the top-level object of the attached `theorems.json`, keeping all existing theorems unchanged in original order and appending every newly created theorem strictly **after the last existing ID**.
+
+---
+
+## 13. Mandatory JSON Schemas — Draft 2020-12 (Updated)
+
+### Schema 1 — New Exercises Array (`exercises.json`)
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bilingual-math-exercise-extraction.schema.json",
+  "title": "Bilingual Mathematics Exercise Extraction",
+  "description": "Strict schema for complete bilingual mathematical exercises, solutions, sub-questions, figures, Morocco BIOF chapter classifications, AoPS difficulty (1 decimal place), source provenance, and canonical theorem IDs.",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "exercise_id",
+      "statement_en",
+      "statement_fr",
+      "solution_en",
+      "solution_fr",
+      "authenticity",
+      "statement_is_synthetic_en",
+      "statement_is_synthetic_fr",
+      "solution_is_synthetic_en",
+      "solution_is_synthetic_fr",
+      "sub_questions",
+      "best_matching_chapter",
+      "difficulty",
+      "source_provenance",
+      "recommended_theorems"
+    ],
+    "properties": {
+      "exercise_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "statement_en": {
+        "type": "string",
+        "minLength": 1
+      },
+      "statement_fr": {
+        "type": "string",
+        "minLength": 1
+      },
+      "solution_en": {
+        "type": "string",
+        "minLength": 1
+      },
+      "solution_fr": {
+        "type": "string",
+        "minLength": 1
+      },
+      "authenticity": {
+        "type": "string",
+        "enum": [
+          "directly extracted",
+          "minimal change not affecting the statement",
+          "correction of an error or typo in the statement",
+          "statement altered"
+        ]
+      },
+      "statement_is_synthetic_en": {
+        "type": "boolean"
+      },
+      "statement_is_synthetic_fr": {
+        "type": "boolean"
+      },
+      "solution_is_synthetic_en": {
+        "type": "boolean"
+      },
+      "solution_is_synthetic_fr": {
+        "type": "boolean"
+      },
+      "sub_questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "statement_en",
+            "statement_fr"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "statement_en": {
+              "type": "string",
+              "minLength": 1
+            },
+            "statement_fr": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "figures": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "width",
+            "height",
+            "data_uri"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "data_uri": {
+              "type": "string",
+              "pattern": "^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$"
+            }
+          }
+        }
+      },
+      "best_matching_chapter": {
+        "type": "string",
+        "enum": [
+          "Les ensembles de nombres N, Z, Q, D, R",
+          "Arithmétique dans N",
+          "Calcul vectoriel dans le plan",
+          "La projection dans le plan",
+          "L'ordre dans R",
+          "La droite dans le plan",
+          "Les polynômes",
+          "Équations, inéquations et systèmes",
+          "Trigonométrie 1 (règles du calcul trigonométrique)",
+          "Trigonométrie 2 (équations et inéquations trigonométriques)",
+          "Généralités sur les fonctions",
+          "Transformations du plan",
+          "Le produit scalaire",
+          "Géométrie dans l'espace",
+          "Statistiques",
+          "Notions de logique",
+          "Ensembles",
+          "Applications",
+          "Les suites numériques",
+          "Dénombrement",
+          "Arithmétique dans Z",
+          "Le barycentre dans le plan",
+          "Étude analytique du produit scalaire",
+          "Trigonométrie",
+          "La rotation dans le plan",
+          "Limite d'une fonction numérique",
+          "Dérivabilité d'une fonction numérique",
+          "Étude des fonctions numériques",
+          "Vecteurs de l'espace",
+          "Étude analytique de l'espace",
+          "Produit scalaire dans l'espace",
+          "Produit vectoriel dans l'espace",
+          "Limites et continuité",
+          "Dérivation et étude des fonctions",
+          "Théorème des Accroissements Finis (TAF)",
+          "Fonctions primitives",
+          "Fonctions logarithmiques",
+          "Fonctions exponentielles",
+          "Calcul intégral",
+          "Équations différentielles",
+          "Nombres complexes",
+          "Structures algébriques / Arithmétique",
+          "Géométrie dans l'espace (produit scalaire / vectoriel)",
+          "Probabilités"
+        ]
+      },
+      "difficulty": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10,
+        "multipleOf": 0.1
+      },
+      "source_provenance": {
+        "type": "string",
+        "enum": [
+          "IMO shortlist",
+          "SAT sample",
+          "Moroccan exercises",
+          "OpenDoors tasks",
+          "OTHER"
+        ]
+      },
+      "recommended_theorems": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        }
+      }
+    }
+  }
+}
+```
+
+### Schema 2 — Complete Centralized Theorems Catalog (`theorems.json`)
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "theorems-catalog.schema.json",
+  "title": "Canonical Mathematics Theorems Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "theorems"],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "theorems": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name_en",
+          "name_fr",
+          "category",
+          "category_fr",
+          "definition_en",
+          "definition_fr",
+          "formula_en",
+          "formula_fr",
+          "general_hint_en",
+          "general_hint_fr"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name_en": { "type": "string", "minLength": 1 },
+          "name_fr": { "type": "string", "minLength": 1 },
+          "category": { "type": "string", "minLength": 1 },
+          "category_fr": { "type": "string", "minLength": 1 },
+          "definition_en": { "type": "string", "minLength": 1 },
+          "definition_fr": { "type": "string", "minLength": 1 },
+          "formula_en": { "type": "string", "minLength": 1 },
+          "formula_fr": { "type": "string", "minLength": 1 },
+          "general_hint_en": { "type": "string", "minLength": 1 },
+          "general_hint_fr": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
+```
+
+---
+
+## 14. Final Verification & Deliverables
+
+Before returning both JSON files (`theorems.json` and `<dataset_name>.json`), confirm:
+- Zero unknown keys (`additionalProperties: false`).
+- `figures` omitted when absent (`minItems: 1` when present).
+- Escaped `\n` / `\n\n` for readability in statements/solutions; zero raw unescaped newlines inside JSON strings; zero line breaks inside Base64.
+- `authenticity` remains `"directly extracted"` when only symbolic line breaks are added, and changes whenever any non-line-break character is modified.
+- `difficulty` is a number in `[0, 10]` rounded to exact 1 decimal place (`multipleOf: 0.1`, no floating-point noise).
+- 100% referential integrity between `recommended_theorems` and `theorems.json`, with original theorem entries preserved in exact order.

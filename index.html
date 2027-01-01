@@ -387,18 +387,80 @@
         </div>
 
         <div class="topbar-actions">
+          <div class="gp-toolbar-pair" role="group" aria-label="Generator prompt">
+            <button
+              type="button"
+              id="btn-open-gen-prompt"
+              class="btn btn-secondary btn-compact"
+              title="Open generator prompt builder (with theorems &amp; fixed chapter)"
+            >
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="8" y1="13" x2="16" y2="13" />
+                <line x1="8" y1="17" x2="13" y2="17" />
+              </svg>
+              <span class="topbar-btn-label">Prompt</span>
+            </button>
+            <button
+              type="button"
+              id="btn-quick-copy-prompt"
+              class="btn btn-secondary btn-compact gp-quick-copy-btn"
+              title="Copy generator prompt with theorems to clipboard"
+              aria-label="Copy generator prompt with theorems"
+            >
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="btn-open-library"
+            class="btn btn-secondary btn-compact"
+            title="Upload exercises JSON, compare &amp; merge theorems, manage local files"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span class="topbar-btn-label">Files</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-open-activity"
+            class="btn btn-secondary btn-compact"
+            title="Open activity calendar, daily goal calculator, and contribution graph"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="1" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <span class="topbar-btn-label">Activity</span>
+          </button>
+
           <button
             type="button"
             id="btn-settings"
-            class="icon-btn"
-            title="Reader &amp; PDF settings"
-            aria-label="Open settings"
+            class="btn btn-secondary btn-compact"
+            title="Reader, display &amp; PDF options"
+            aria-label="Open options"
           >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3" />
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
             </svg>
+            <span class="topbar-btn-label">Options</span>
           </button>
+
+          <span class="topbar-actions-sep" aria-hidden="true"></span>
+
           <button
             type="button"
             id="btn-theme"
@@ -421,12 +483,12 @@
               <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
             </svg>
           </button>
-          <button type="button" id="btn-reload" class="btn btn-primary btn-compact">
+          <button type="button" id="btn-reload" class="btn btn-primary btn-compact" title="Reload manifest and files" aria-label="Reload">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="23 4 23 10 17 10" />
               <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
             </svg>
-            <span>Reload</span>
+            <span class="topbar-btn-label">Reload</span>
           </button>
         </div>
       </div>
@@ -1039,64 +1101,6 @@
                 </button>
               </div>
             </div>
-
-            <div class="gp-toolbar-pair" role="group" aria-label="Generator prompt">
-              <button
-                type="button"
-                id="btn-open-gen-prompt"
-                class="btn btn-secondary btn-compact"
-                title="Open generator prompt builder (with theorems &amp; fixed chapter)"
-              >
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                  <line x1="8" y1="13" x2="16" y2="13" />
-                  <line x1="8" y1="17" x2="13" y2="17" />
-                </svg>
-                <span>Prompt</span>
-              </button>
-              <button
-                type="button"
-                id="btn-quick-copy-prompt"
-                class="btn btn-secondary btn-compact gp-quick-copy-btn"
-                title="Copy generator prompt with theorems to clipboard"
-                aria-label="Copy generator prompt with theorems"
-              >
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                </svg>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              id="btn-open-library"
-              class="btn btn-secondary btn-compact"
-              title="Upload exercises JSON, compare &amp; merge theorems, manage local files"
-            >
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="17 8 12 3 7 8" />
-                <line x1="12" y1="3" x2="12" y2="15" />
-              </svg>
-              <span>Files</span>
-            </button>
-
-            <button
-              type="button"
-              id="btn-open-activity"
-              class="btn btn-secondary btn-compact"
-              title="Open activity calendar, daily goal calculator, and contribution graph"
-            >
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="18" rx="1" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-              <span>Activity</span>
-            </button>
           </div>
         </section>
 
@@ -1277,7 +1281,7 @@
             <span class="settings-mascot miter-host miter-logo-mini-wrap" data-miter="settings" aria-hidden="true">
               <svg class="miter-logo-svg" viewBox="0 0 32 32" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><path d="M16 4L19.4 12.6L28 16L19.4 19.4L16 28L12.6 19.4L4 16L12.6 12.6Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" fill="none"/><circle cx="16" cy="16" r="2.2" fill="var(--accent, #c43626)"/></svg>
             </span>
-            <h2 id="settings-title" class="modal-title">Settings</h2>
+            <h2 id="settings-title" class="modal-title">Options</h2>
           </div>
           <button type="button" class="icon-btn" data-close-dialog="settings-dialog" aria-label="Close">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -1309,6 +1313,28 @@
               </label>
             </div>
             <p class="form-hint">Applies pure white paper, deep black ink, and high-contrast monochrome accents across reading view and PDF export.</p>
+          </div>
+
+          <div class="form-field settings-display-group">
+            <span class="form-label">Display options</span>
+            <div class="settings-display-grid">
+              <label class="form-checkbox-row" for="setting-stmt-translations">
+                <input type="checkbox" id="setting-stmt-translations" checked />
+                <span class="form-label-inline">Show translated statements</span>
+              </label>
+              <label class="form-checkbox-row" for="setting-sol-translations">
+                <input type="checkbox" id="setting-sol-translations" checked />
+                <span class="form-label-inline">Show translated solutions</span>
+              </label>
+              <label class="form-checkbox-row" for="setting-origin-labels">
+                <input type="checkbox" id="setting-origin-labels" checked />
+                <span class="form-label-inline">Show origin labels</span>
+              </label>
+              <label class="form-checkbox-row" for="setting-hide-borders">
+                <input type="checkbox" id="setting-hide-borders" />
+                <span class="form-label-inline">Hide borders</span>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -1380,16 +1406,6 @@
                 <span class="activity-kpi-lbl" id="kpi-active-days-lbl">Active days</span>
               </div>
             </div>
-          </section>
-
-          <section class="activity-collections-section" aria-labelledby="activity-collections-title">
-            <div class="activity-section-head">
-              <div class="activity-section-title-wrap">
-                <h3 id="activity-collections-title" class="activity-section-title">Collection progression</h3>
-                <p id="activity-collections-sub" class="activity-section-meta">Mark an entire collection solved spread from its creation date up to now</p>
-              </div>
-            </div>
-            <div id="activity-collections-list" class="activity-collections-list"></div>
           </section>
 
           <section class="goal-calc-panel" aria-labelledby="goal-calc-title">
@@ -1682,12 +1698,56 @@
           <button type="button" id="btn-ep-preset-save" class="ep-toggle-btn" title="Save current style as a new preset">Save preset</button>
           <button type="button" id="btn-ep-preset-update" class="ep-toggle-btn" title="Overwrite selected preset" disabled>Update</button>
           <button type="button" id="btn-ep-preset-delete" class="ep-toggle-btn ep-preset-del-btn" title="Delete selected preset" disabled>Delete</button>
+          <button type="button" id="btn-ep-preset-gallery" class="ep-toggle-btn ep-gallery-toggle-btn" aria-expanded="false" aria-controls="ep-preset-gallery" title="Open visual gallery of all presets with multi-select & bulk actions">Gallery (100)</button>
           <form id="ep-preset-form" class="ep-preset-form" hidden>
             <input type="text" id="ep-preset-name" class="ep-preset-input" maxlength="40" placeholder="Preset name…" autocomplete="off" aria-label="New preset name" />
             <button type="submit" class="btn btn-primary btn-compact">Save</button>
             <button type="button" id="btn-ep-preset-cancel" class="btn btn-secondary btn-compact">Cancel</button>
           </form>
         </div>
+
+        <section id="ep-preset-gallery" class="ep-preset-gallery" aria-label="Preset visual gallery" hidden>
+          <div class="ep-gallery-toolbar">
+            <div class="ep-segmented" role="group" aria-label="Gallery format filter">
+              <button type="button" class="ep-seg-btn is-active" data-gallery-fmt="all" aria-pressed="true">All <span id="ep-gal-cnt-all">(0)</span></button>
+              <button type="button" class="ep-seg-btn" data-gallery-fmt="pdf" aria-pressed="false">PDF <span id="ep-gal-cnt-pdf">(0)</span></button>
+              <button type="button" class="ep-seg-btn" data-gallery-fmt="html" aria-pressed="false">HTML <span id="ep-gal-cnt-html">(0)</span></button>
+              <button type="button" class="ep-seg-btn" data-gallery-fmt="json" aria-pressed="false">JSON <span id="ep-gal-cnt-json">(0)</span></button>
+            </div>
+            <input type="search" id="ep-gallery-search" class="ep-preset-input ep-gallery-search" placeholder="Filter presets…" aria-label="Filter presets" autocomplete="off" />
+            <div class="ep-gallery-sel-ctrls">
+              <button type="button" id="btn-ep-gal-sel-all" class="ep-toggle-btn">Select all</button>
+              <button type="button" id="btn-ep-gal-sel-none" class="ep-toggle-btn">Clear</button>
+              <span id="ep-gal-sel-count" class="ep-gal-sel-badge tabular-nums">0 selected</span>
+            </div>
+            <button type="button" id="btn-ep-gal-close" class="ep-toggle-btn" title="Close gallery">Close</button>
+          </div>
+
+          <div id="ep-gallery-bulk-bar" class="ep-gallery-bulk-bar" hidden>
+            <span class="ep-ctrl-label">Bulk actions</span>
+            <select id="ep-bulk-shadow" class="ep-select ep-bulk-select" aria-label="Bulk apply shadow">
+              <option value="">Set Shadow…</option>
+              <option value="none">Shadow: None</option>
+              <option value="soft">Shadow: Soft</option>
+              <option value="hard">Shadow: Hard offset</option>
+              <option value="accent">Shadow: Accent</option>
+            </select>
+            <select id="ep-bulk-effect" class="ep-select ep-bulk-select" aria-label="Bulk apply effect">
+              <option value="">Set Effect…</option>
+              <option value="none">Effect: None</option>
+              <option value="top-bar">Effect: Top bar</option>
+              <option value="double-frame">Effect: Double frame</option>
+              <option value="tinted-head">Effect: Tinted head</option>
+            </select>
+            <button type="button" id="btn-ep-bulk-border" class="ep-toggle-btn" title="Toggle normal border on selected">Toggle border</button>
+            <button type="button" id="btn-ep-bulk-lisiere" class="ep-toggle-btn" title="Toggle lisière on selected">Toggle lisière</button>
+            <button type="button" id="btn-ep-bulk-duplicate" class="ep-toggle-btn">Duplicate</button>
+            <button type="button" id="btn-ep-bulk-export" class="ep-toggle-btn">Export JSON</button>
+            <button type="button" id="btn-ep-bulk-delete" class="ep-toggle-btn ep-preset-del-btn">Delete selected</button>
+          </div>
+
+          <div id="ep-preset-gallery-grid" class="ep-preset-gallery-grid" role="list"></div>
+        </section>
 
         <div id="export-preview-controls-pdf" class="export-preview-controls ep-controls-stack">
           <div class="ep-controls-main">
@@ -1751,8 +1811,9 @@
             <div class="ep-drawer-tabs" role="tablist" aria-label="More PDF export settings">
               <button type="button" role="tab" class="ep-tab-btn is-active" data-ep-tab="typo" aria-selected="true" aria-controls="ep-panel-typo">Typography</button>
               <button type="button" role="tab" class="ep-tab-btn" data-ep-tab="style" aria-selected="false" aria-controls="ep-panel-style">Colors &amp; Spacing</button>
+              <button type="button" role="tab" class="ep-tab-btn" data-ep-tab="effects" aria-selected="false" aria-controls="ep-panel-effects">Subq &amp; Effects</button>
               <button type="button" role="tab" class="ep-tab-btn" data-ep-tab="figures" aria-selected="false" aria-controls="ep-panel-figures">Figures</button>
-              <button type="button" role="tab" class="ep-tab-btn" data-ep-tab="content" aria-selected="false" aria-controls="ep-panel-content">Content</button>
+              <button type="button" role="tab" class="ep-tab-btn" data-ep-tab="content" aria-selected="false" aria-controls="ep-panel-content">Content &amp; Meta</button>
             </div>
           </div>
 
@@ -1802,20 +1863,46 @@
 
             <div class="ep-subrow" id="ep-panel-style" role="tabpanel" data-ep-panel="style" hidden>
               <div class="ep-ctrl-group ep-color-group">
-                <label class="ep-ctrl-label" for="ep-pdf-bg">Page bg</label>
-                <input type="color" id="ep-pdf-bg" class="ep-color-input" data-pdf-color="customBgColor" value="#ffffff" aria-label="Custom PDF page background color" />
+                <span class="ep-ctrl-label">Page bg</span>
+                <button type="button" class="ep-color-swatch-btn" data-color-picker="pdf:pdfCustomBg" data-picker-label="PDF · Page background" aria-label="Pick PDF page background color">
+                  <span class="ep-color-chip"></span>
+                  <span class="ep-color-hex tabular-nums"></span>
+                </button>
               </div>
               <div class="ep-ctrl-group ep-color-group">
-                <label class="ep-ctrl-label" for="ep-pdf-ink">Text</label>
-                <input type="color" id="ep-pdf-ink" class="ep-color-input" data-pdf-color="customTextColor" value="#1a1d23" aria-label="Custom PDF text color" />
+                <span class="ep-ctrl-label">Text</span>
+                <button type="button" class="ep-color-swatch-btn" data-color-picker="pdf:pdfCustomText" data-picker-label="PDF · Text ink" aria-label="Pick PDF text color">
+                  <span class="ep-color-chip"></span>
+                  <span class="ep-color-hex tabular-nums"></span>
+                </button>
               </div>
               <div class="ep-ctrl-group ep-color-group">
-                <label class="ep-ctrl-label" for="ep-pdf-accent">Accent</label>
-                <input type="color" id="ep-pdf-accent" class="ep-color-input" data-pdf-color="customAccentColor" value="#c43626" aria-label="Custom PDF accent color" />
+                <span class="ep-ctrl-label">Accent</span>
+                <button type="button" class="ep-color-swatch-btn" data-color-picker="pdf:pdfCustomAccent" data-picker-label="PDF · Accent color" aria-label="Pick PDF accent color">
+                  <span class="ep-color-chip"></span>
+                  <span class="ep-color-hex tabular-nums"></span>
+                </button>
               </div>
               <div class="ep-ctrl-group ep-color-group">
-                <label class="ep-ctrl-label" for="ep-pdf-cardbg">Box bg</label>
-                <input type="color" id="ep-pdf-cardbg" class="ep-color-input" data-pdf-color="customCardBg" value="#f6f7f9" aria-label="Custom PDF box background color" />
+                <span class="ep-ctrl-label">Box bg</span>
+                <button type="button" class="ep-color-swatch-btn" data-color-picker="pdf:pdfCustomCardBg" data-picker-label="PDF · Solution & box bg" aria-label="Pick PDF box background color">
+                  <span class="ep-color-chip"></span>
+                  <span class="ep-color-hex tabular-nums"></span>
+                </button>
+              </div>
+              <div class="ep-ctrl-group ep-color-group">
+                <span class="ep-ctrl-label">Border</span>
+                <button type="button" class="ep-color-swatch-btn" data-color-picker="pdf:pdfCustomBorder" data-picker-label="PDF · Normal border color" aria-label="Pick PDF normal border color">
+                  <span class="ep-color-chip"></span>
+                  <span class="ep-color-hex tabular-nums"></span>
+                </button>
+              </div>
+              <div class="ep-ctrl-group ep-color-group">
+                <span class="ep-ctrl-label">Lisière</span>
+                <button type="button" class="ep-color-swatch-btn" data-color-picker="pdf:pdfCustomLisiere" data-picker-label="PDF · Left stripe (Lisière) color" aria-label="Pick PDF left stripe lisière color">
+                  <span class="ep-color-chip"></span>
+                  <span class="ep-color-hex tabular-nums"></span>
+                </button>
               </div>
               <button type="button" id="btn-ep-pdf-reset-colors" class="ep-toggle-btn" title="Revert to palette colors">Reset colors</button>
               <div class="ep-ctrl-group ep-range-group">
@@ -1844,14 +1931,33 @@
                 <output class="ep-range-out tabular-nums" data-pdf-out="cardPaddingMm">2.5mm</output>
               </div>
               <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-block-margin">Block margin</label>
+                <input type="range" id="ep-block-margin" class="ep-range" data-pdf-range="blockMarginMm" min="0" max="8" step="0.5" value="2.5" title="Margin & spacing for special blocks (Hints, TOC, blocks)" />
+                <output class="ep-range-out tabular-nums" data-pdf-out="blockMarginMm">2.5mm</output>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-sol-margin">Sol. margin</label>
+                <input type="range" id="ep-sol-margin" class="ep-range" data-pdf-range="solutionMarginMm" min="0" max="12" step="0.5" value="2.5" title="Dedicated margin & padding around the Solution block" />
+                <output class="ep-range-out tabular-nums" data-pdf-out="solutionMarginMm">2.5mm</output>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
                 <label class="ep-ctrl-label" for="ep-col-gap">Col gap</label>
                 <input type="range" id="ep-col-gap" class="ep-range" data-pdf-range="colGapMm" min="2" max="14" step="0.5" value="5" />
                 <output class="ep-range-out tabular-nums" data-pdf-out="colGapMm">5mm</output>
               </div>
               <div class="ep-ctrl-group ep-range-group">
-                <label class="ep-ctrl-label" for="ep-border-w">Border</label>
+                <label class="ep-ctrl-label" for="ep-border-w">Border w.</label>
                 <input type="range" id="ep-border-w" class="ep-range" data-pdf-range="borderWidthMm" min="0" max="0.9" step="0.05" value="0.2" />
                 <output class="ep-range-out tabular-nums" data-pdf-out="borderWidthMm">0.2mm</output>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-lisiere-w">Lisière w.</label>
+                <input type="range" id="ep-lisiere-w" class="ep-range" data-pdf-range="lisiereWidthMm" min="0.2" max="2.5" step="0.1" value="0.7" title="Thickness of the left lisière stripe" />
+                <output class="ep-range-out tabular-nums" data-pdf-out="lisiereWidthMm">0.7mm</output>
+              </div>
+              <div class="ep-ctrl-group ep-toggles">
+                <button type="button" class="ep-toggle-btn is-active" data-pdf-bool="pdfNormalBorder" aria-pressed="true" title="Toggle normal outer borders & separator rules">Normal border</button>
+                <button type="button" class="ep-toggle-btn is-active" data-pdf-bool="pdfLisiere" aria-pressed="true" title="Toggle left accent bar (lisière) on solutions & hints">Lisière (left bar)</button>
               </div>
               <div class="ep-ctrl-group">
                 <span class="ep-ctrl-label">Header align</span>
@@ -1859,6 +1965,51 @@
                   <button type="button" class="ep-seg-btn" data-pdf-seg="headerAlign" data-val="left" aria-pressed="true">L</button>
                   <button type="button" class="ep-seg-btn" data-pdf-seg="headerAlign" data-val="center" aria-pressed="false">C</button>
                   <button type="button" class="ep-seg-btn" data-pdf-seg="headerAlign" data-val="right" aria-pressed="false">R</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ep-subrow" id="ep-panel-effects" role="tabpanel" data-ep-panel="effects" hidden>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Subq style</span>
+                <div class="ep-segmented" role="group" aria-label="PDF subquestions visual style">
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="subqStyle" data-val="plain" aria-pressed="true">Plain</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="subqStyle" data-val="indented" aria-pressed="false">Indented</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="subqStyle" data-val="boxed" aria-pressed="false">Boxed</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="subqStyle" data-val="lisiere" aria-pressed="false">Lisière</button>
+                </div>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Subq labels</span>
+                <div class="ep-segmented" role="group" aria-label="PDF subquestion numbering">
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="subqLabels" data-val="default" aria-pressed="true">Auto</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="subqLabels" data-val="alpha" aria-pressed="false">a)</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="subqLabels" data-val="numeric" aria-pressed="false">1.</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="subqLabels" data-val="roman" aria-pressed="false">(i)</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="subqLabels" data-val="pill" aria-pressed="false">[a]</button>
+                </div>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-pdf-subq-gap">Subq gap</label>
+                <input type="range" id="ep-pdf-subq-gap" class="ep-range" data-pdf-range="subqGapMm" min="0.5" max="6" step="0.5" value="1.8" />
+                <output class="ep-range-out tabular-nums" data-pdf-out="subqGapMm">1.8mm</output>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Shadow</span>
+                <div class="ep-segmented" role="group" aria-label="PDF block shadow">
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="shadow" data-val="none" aria-pressed="true">None</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="shadow" data-val="soft" aria-pressed="false">Soft</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="shadow" data-val="hard" aria-pressed="false">Hard</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="shadow" data-val="accent" aria-pressed="false">Accent</button>
+                </div>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Effect</span>
+                <div class="ep-segmented" role="group" aria-label="PDF visual effect">
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="effect" data-val="none" aria-pressed="true">None</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="effect" data-val="top-bar" aria-pressed="false">Top bar</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="effect" data-val="double-frame" aria-pressed="false">Double frame</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="effect" data-val="tinted-head" aria-pressed="false">Tinted head</button>
                 </div>
               </div>
             </div>
@@ -1907,6 +2058,22 @@
                 <button type="button" id="btn-ep-header" class="ep-toggle-btn" data-pdf-bool="showHeader" aria-pressed="true">Sheet header</button>
                 <button type="button" id="btn-ep-footer" class="ep-toggle-btn" data-pdf-bool="showFooter" aria-pressed="true">Footer</button>
                 <button type="button" id="btn-ep-pagenums" class="ep-toggle-btn" data-pdf-bool="showPageNumbers" aria-pressed="true">Page numbers</button>
+                <button type="button" id="btn-ep-normal-border" class="ep-toggle-btn is-active" data-pdf-bool="pdfNormalBorder" aria-pressed="true">Normal border</button>
+                <button type="button" id="btn-ep-lisiere" class="ep-toggle-btn is-active" data-pdf-bool="pdfLisiere" aria-pressed="true">Lisière (left bar)</button>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Group / Titles</span>
+                <div class="ep-segmented" role="group" aria-label="PDF exercise grouping">
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="groupBy" data-val="chapter" aria-pressed="true">Chapter</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="groupBy" data-val="provenance" aria-pressed="false">Provenance</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="groupBy" data-val="chapter_provenance" aria-pressed="false">Ch. + Prov.</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="groupBy" data-val="none" aria-pressed="false">None</button>
+                </div>
+                <button type="button" class="ep-toggle-btn" data-pdf-bool="showProvSubtitles" aria-pressed="false" title="Show provenance subtitle under exercise title">Prov. subtitle</button>
+              </div>
+              <div class="ep-ctrl-group ep-meta-order-group">
+                <span class="ep-ctrl-label">Meta order &amp; fields</span>
+                <div id="ep-pdf-meta-order-list" class="ep-meta-order-list" role="list" aria-label="Dynamic metadata order and visibility"></div>
               </div>
             </div>
           </div>
@@ -1970,20 +2137,46 @@
           <div class="ep-drawer-panels">
             <div class="ep-subrow">
               <div class="ep-ctrl-group ep-color-group">
-                <label class="ep-ctrl-label" for="ep-html-bg">Bg</label>
-                <input type="color" id="ep-html-bg" class="ep-color-input" data-html-color="bg" value="#ffffff" />
+                <span class="ep-ctrl-label">Bg</span>
+                <button type="button" class="ep-color-swatch-btn" data-color-picker="html:htmlExportBg" data-picker-label="HTML · Background" aria-label="Pick HTML background color">
+                  <span class="ep-color-chip"></span>
+                  <span class="ep-color-hex tabular-nums"></span>
+                </button>
               </div>
               <div class="ep-ctrl-group ep-color-group">
-                <label class="ep-ctrl-label" for="ep-html-text">Text</label>
-                <input type="color" id="ep-html-text" class="ep-color-input" data-html-color="text" value="#15181e" />
+                <span class="ep-ctrl-label">Text</span>
+                <button type="button" class="ep-color-swatch-btn" data-color-picker="html:htmlExportText" data-picker-label="HTML · Text ink" aria-label="Pick HTML text color">
+                  <span class="ep-color-chip"></span>
+                  <span class="ep-color-hex tabular-nums"></span>
+                </button>
               </div>
               <div class="ep-ctrl-group ep-color-group">
-                <label class="ep-ctrl-label" for="ep-html-accent">Accent</label>
-                <input type="color" id="ep-html-accent" class="ep-color-input" data-html-color="accent" value="#c43626" />
+                <span class="ep-ctrl-label">Accent</span>
+                <button type="button" class="ep-color-swatch-btn" data-color-picker="html:htmlExportAccent" data-picker-label="HTML · Accent color" aria-label="Pick HTML accent color">
+                  <span class="ep-color-chip"></span>
+                  <span class="ep-color-hex tabular-nums"></span>
+                </button>
               </div>
               <div class="ep-ctrl-group ep-color-group">
-                <label class="ep-ctrl-label" for="ep-html-cardbg">Card</label>
-                <input type="color" id="ep-html-cardbg" class="ep-color-input" data-html-color="cardBg" value="#f6f7f9" />
+                <span class="ep-ctrl-label">Card</span>
+                <button type="button" class="ep-color-swatch-btn" data-color-picker="html:htmlExportCardBg" data-picker-label="HTML · Card background" aria-label="Pick HTML card background color">
+                  <span class="ep-color-chip"></span>
+                  <span class="ep-color-hex tabular-nums"></span>
+                </button>
+              </div>
+              <div class="ep-ctrl-group ep-color-group">
+                <span class="ep-ctrl-label">Border</span>
+                <button type="button" class="ep-color-swatch-btn" data-color-picker="html:htmlExportBorderColor" data-picker-label="HTML · Normal border color" aria-label="Pick HTML border color">
+                  <span class="ep-color-chip"></span>
+                  <span class="ep-color-hex tabular-nums"></span>
+                </button>
+              </div>
+              <div class="ep-ctrl-group ep-color-group">
+                <span class="ep-ctrl-label">Lisière</span>
+                <button type="button" class="ep-color-swatch-btn" data-color-picker="html:htmlExportLisiereColor" data-picker-label="HTML · Left stripe (Lisière) color" aria-label="Pick HTML lisière color">
+                  <span class="ep-color-chip"></span>
+                  <span class="ep-color-hex tabular-nums"></span>
+                </button>
               </div>
               <button type="button" id="btn-ep-html-reset-colors" class="ep-toggle-btn" title="Revert to theme colors">Reset colors</button>
               <div class="ep-ctrl-group ep-range-group">
@@ -1995,6 +2188,16 @@
                 <label class="ep-ctrl-label" for="ep-html-pad">Padding</label>
                 <input type="range" id="ep-html-pad" class="ep-range" data-html-range="cardPad" min="8" max="40" step="2" value="20" />
                 <output class="ep-range-out tabular-nums" data-html-out="cardPad">20px</output>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-html-block-margin">Block margin</label>
+                <input type="range" id="ep-html-block-margin" class="ep-range" data-html-range="blockMargin" min="0" max="36" step="2" value="12" title="Margin & spacing for special blocks (Hints, TOC, blocks)" />
+                <output class="ep-range-out tabular-nums" data-html-out="blockMargin">12px</output>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-html-sol-margin">Sol. margin</label>
+                <input type="range" id="ep-html-sol-margin" class="ep-range" data-html-range="solutionMargin" min="0" max="40" step="2" value="12" title="Dedicated margin & padding for the Solution block" />
+                <output class="ep-range-out tabular-nums" data-html-out="solutionMargin">12px</output>
               </div>
               <div class="ep-ctrl-group ep-range-group">
                 <label class="ep-ctrl-label" for="ep-html-gap">Gap</label>
@@ -2022,12 +2225,77 @@
                 <output class="ep-range-out tabular-nums" data-html-out="maxWidth">1240px</output>
               </div>
               <div class="ep-ctrl-group">
-                <span class="ep-ctrl-label">Border</span>
-                <div class="ep-segmented" role="group" aria-label="HTML card border">
+                <span class="ep-ctrl-label">Normal border</span>
+                <div class="ep-segmented" role="group" aria-label="HTML normal border">
                   <button type="button" class="ep-seg-btn" data-ep-html-border="none" aria-pressed="false">None</button>
                   <button type="button" class="ep-seg-btn" data-ep-html-border="thin" aria-pressed="true">Thin</button>
                   <button type="button" class="ep-seg-btn" data-ep-html-border="strong" aria-pressed="false">Bold</button>
                 </div>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Lisière</span>
+                <button type="button" id="btn-ep-html-lisiere" class="ep-toggle-btn is-active" aria-pressed="true" title="Toggle left accent stripe on solutions & hints">Left stripe</button>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-html-lisiere-w">Lisière w.</label>
+                <input type="range" id="ep-html-lisiere-w" class="ep-range" data-html-range="lisiereWidth" min="1" max="10" step="0.5" value="3.5" title="Thickness of the left lisière stripe" />
+                <output class="ep-range-out tabular-nums" data-html-out="lisiereWidth">3.5px</output>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Subq style</span>
+                <div class="ep-segmented" role="group" aria-label="HTML subquestions style">
+                  <button type="button" class="ep-seg-btn" data-ep-html-subq-style="plain" aria-pressed="true">Plain</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-subq-style="indented" aria-pressed="false">Indented</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-subq-style="boxed" aria-pressed="false">Boxed</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-subq-style="lisiere" aria-pressed="false">Lisière</button>
+                </div>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Subq labels</span>
+                <div class="ep-segmented" role="group" aria-label="HTML subquestions numbering">
+                  <button type="button" class="ep-seg-btn" data-ep-html-subq-labels="default" aria-pressed="true">Auto</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-subq-labels="alpha" aria-pressed="false">a)</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-subq-labels="numeric" aria-pressed="false">1.</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-subq-labels="roman" aria-pressed="false">(i)</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-subq-labels="pill" aria-pressed="false">[a]</button>
+                </div>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-html-subq-gap">Subq gap</label>
+                <input type="range" id="ep-html-subq-gap" class="ep-range" data-html-range="subqGap" min="4" max="24" step="2" value="10" />
+                <output class="ep-range-out tabular-nums" data-html-out="subqGap">10px</output>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Shadow</span>
+                <div class="ep-segmented" role="group" aria-label="HTML card shadow">
+                  <button type="button" class="ep-seg-btn" data-ep-html-shadow="none" aria-pressed="true">None</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-shadow="soft" aria-pressed="false">Soft</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-shadow="hard" aria-pressed="false">Hard</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-shadow="accent" aria-pressed="false">Accent</button>
+                </div>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Effect</span>
+                <div class="ep-segmented" role="group" aria-label="HTML visual effect">
+                  <button type="button" class="ep-seg-btn" data-ep-html-effect="none" aria-pressed="true">None</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-effect="top-bar" aria-pressed="false">Top bar</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-effect="double-frame" aria-pressed="false">Double frame</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-effect="tinted-head" aria-pressed="false">Tinted head</button>
+                </div>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Group / Titles</span>
+                <div class="ep-segmented" role="group" aria-label="HTML exercise grouping">
+                  <button type="button" class="ep-seg-btn" data-ep-html-groupby="chapter" aria-pressed="true">Chapter</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-groupby="provenance" aria-pressed="false">Provenance</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-groupby="chapter_provenance" aria-pressed="false">Ch. + Prov.</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-groupby="none" aria-pressed="false">None</button>
+                </div>
+                <button type="button" id="btn-ep-html-prov-sub" class="ep-toggle-btn" aria-pressed="false" title="Show provenance subtitle under exercise title">Prov. subtitle</button>
+              </div>
+              <div class="ep-ctrl-group ep-meta-order-group">
+                <span class="ep-ctrl-label">Meta order &amp; fields</span>
+                <div id="ep-html-meta-order-list" class="ep-meta-order-list" role="list" aria-label="HTML dynamic metadata order and visibility"></div>
               </div>
             </div>
           </div>
@@ -2080,6 +2348,34 @@
           <div id="json-preview-viewer" class="json-preview-viewer" hidden aria-label="JSON export preview">
             <pre id="json-preview-code" class="json-preview-code"></pre>
           </div>
+        </div>
+      </div>
+
+      <div id="st-color-picker-popover" class="st-color-picker-popover" hidden role="dialog" aria-label="Integrated color picker">
+        <div class="st-cp-head">
+          <div class="st-cp-title-wrap">
+            <span id="st-cp-preview-swatch" class="st-cp-preview-swatch"></span>
+            <span id="st-cp-title" class="st-cp-title">Color</span>
+          </div>
+          <button type="button" id="st-cp-close" class="st-cp-close-btn" aria-label="Close color picker">&times;</button>
+        </div>
+        <div class="st-cp-sv-wrap">
+          <canvas id="st-cp-sv-canvas" class="st-cp-sv-canvas" width="224" height="136"></canvas>
+          <span id="st-cp-sv-cursor" class="st-cp-sv-cursor" aria-hidden="true"></span>
+        </div>
+        <div class="st-cp-hue-wrap">
+          <canvas id="st-cp-hue-canvas" class="st-cp-hue-canvas" width="224" height="14"></canvas>
+          <span id="st-cp-hue-thumb" class="st-cp-hue-thumb" aria-hidden="true"></span>
+        </div>
+        <div class="st-cp-hex-row">
+          <label class="st-cp-hex-label" for="st-cp-hex-input">HEX</label>
+          <input type="text" id="st-cp-hex-input" class="st-cp-hex-input tabular-nums" maxlength="7" spellcheck="false" autocomplete="off" />
+          <span id="st-cp-rgb-readout" class="st-cp-rgb-readout tabular-nums">0, 0, 0</span>
+        </div>
+        <div id="st-cp-swatches" class="st-cp-swatches" aria-label="Quick color swatches"></div>
+        <div class="st-cp-foot">
+          <button type="button" id="st-cp-reset" class="ep-toggle-btn">Reset slot</button>
+          <button type="button" id="st-cp-done" class="btn btn-primary btn-compact">Done</button>
         </div>
       </div>
     </dialog>
@@ -2144,25 +2440,61 @@
               <select id="gp-provenance" class="gp-control">
                 <option value="auto" selected>Auto (choose per exercise)</option>
                 <option value="Moroccan exercises">Moroccan exercises</option>
-                <option value="SAT">SAT</option>
-                <option value="OpenDoors">OpenDoors</option>
-                <option value="IMO / Olympiad">IMO / Olympiad</option>
-                <option value="Custom">Mixed / Custom</option>
+                <option value="SAT sample">SAT sample</option>
+                <option value="OpenDoors tasks">OpenDoors tasks</option>
+                <option value="IMO shortlist">IMO shortlist</option>
+                <option value="OTHER">OTHER</option>
               </select>
             </label>
 
             <label class="gp-field" for="gp-difficulty">
-              <span>Difficulty range</span>
+              <span>Difficulty range (AoPS 0.0–10.0)</span>
               <select id="gp-difficulty" class="gp-control">
                 <option value="auto" selected>Auto (choose per exercise)</option>
-                <option value="mixed">Mixed (0.5 – 3.5)</option>
+                <option value="foundational">Foundational (0.1 – 0.9)</option>
                 <option value="easy">Easy (0.5 – 1.5)</option>
                 <option value="medium">Medium (1.5 – 2.5)</option>
                 <option value="hard">Hard (2.5 – 3.5)</option>
-                <option value="olympiad">Olympiad (3.5+)</option>
+                <option value="olympiad">Olympiad (3.5 – 10.0)</option>
+                <option value="mixed">Mixed (0.5 – 3.5)</option>
+              </select>
+            </label>
+
+            <label class="gp-field" for="gp-authenticity">
+              <span>Authenticity</span>
+              <select id="gp-authenticity" class="gp-control">
+                <option value="auto" selected>Auto (choose per exercise)</option>
+                <option value="directly extracted">Directly extracted (verbatim)</option>
+                <option value="minimal change not affecting the statement">Minor wording edit</option>
+                <option value="correction of an error or typo in the statement">Typo / error fixed</option>
+                <option value="statement altered">Statement altered / adapted</option>
+              </select>
+            </label>
+
+            <label class="gp-field" for="gp-subquestions">
+              <span>Sub-questions</span>
+              <select id="gp-subquestions" class="gp-control">
+                <option value="auto" selected>Auto (choose per exercise)</option>
+                <option value="with">With numbered sub-questions</option>
+                <option value="none">Standalone (empty sub_questions [])</option>
+              </select>
+            </label>
+
+            <label class="gp-field" for="gp-synthetic">
+              <span>Originality / Synthetic flags</span>
+              <select id="gp-synthetic" class="gp-control">
+                <option value="auto" selected>Auto (choose per exercise)</option>
+                <option value="extracted_translated">Primary extracted + translated</option>
+                <option value="both_orig">Both EN &amp; FR extracted verbatim</option>
+                <option value="synthetic">Synthetic / AI-generated</option>
               </select>
             </label>
           </div>
+
+          <label class="gp-field" for="gp-notes">
+            <span>Topic focus / source text / extra instructions (optional)</span>
+            <textarea id="gp-notes" class="gp-notes-input" rows="2" placeholder="Paste source exercises, chapter focus, target exam (e.g. Bac SM, SAT, Olympiad), or custom constraints…"></textarea>
+          </label>
 
           <div class="gp-checks">
             <label class="gp-check">
@@ -2172,6 +2504,14 @@
             <label class="gp-check">
               <input type="checkbox" id="gp-include-th-details" />
               <span>Include full theorem definitions &amp; formulas</span>
+            </label>
+            <label class="gp-check">
+              <input type="checkbox" id="gp-include-figures" checked />
+              <span>Include optional figures schema</span>
+            </label>
+            <label class="gp-check">
+              <input type="checkbox" id="gp-include-schema" checked />
+              <span>Include Draft 2020-12 JSON Schemas</span>
             </label>
           </div>
 
