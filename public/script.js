@@ -150,6 +150,9 @@
     showStatementTranslations: savedPrefs.showStatementTranslations,
     showSolutionTranslations: savedPrefs.showSolutionTranslations,
     showOriginLabels: savedPrefs.showOriginLabels,
+    blockOrder: savedPrefs.blockOrder === "solution-first" ? "solution-first" : "hint-first",
+    langOrder: savedPrefs.langOrder === "fr-en" ? "fr-en" : "en-fr",
+    separateLangBlocks: savedPrefs.separateLangBlocks === true,
     hideBorders: savedPrefs.hideBorders,
     pdfMode: false,
     readerColumns: savedPrefs.readerColumns, // "auto" | 1 | 2 | 3 | 4 | 5
@@ -899,6 +902,9 @@
         showStatementTranslations: state.showStatementTranslations,
         showSolutionTranslations: state.showSolutionTranslations,
         showOriginLabels: state.showOriginLabels,
+        blockOrder: state.blockOrder,
+        langOrder: state.langOrder,
+        separateLangBlocks: state.separateLangBlocks,
         hideBorders: state.hideBorders,
         readerColumns: state.readerColumns,
         pdfColumns: state.pdfColumns,
@@ -911,8 +917,8 @@
         pdfMargins: state.pdfMargins,
         pdfPrintColor: state.pdfPrintColor,
         pdfPrintHints: state.pdfPrintHints,
-        pdfBlockOrder: state.pdfBlockOrder,
-        pdfLangOrder: state.pdfLangOrder,
+        pdfBlockOrder: state.blockOrder,
+        pdfLangOrder: state.langOrder,
         pdfBodyFont: state.pdfBodyFont,
         pdfMathFont: state.pdfMathFont,
         pdfFontSize: state.pdfFontSize,
@@ -3200,6 +3206,9 @@
       showStatementTranslations: true,
       showSolutionTranslations: true,
       showOriginLabels: true,
+      blockOrder: "hint-first",
+      langOrder: "en-fr",
+      separateLangBlocks: false,
       hideBorders: false,
       readerColumns: "auto",
       pdfColumns: 1,
@@ -3335,6 +3344,9 @@
           showStatementTranslations: saved.showStatementTranslations !== false,
           showSolutionTranslations: saved.showSolutionTranslations !== false,
           showOriginLabels: saved.showOriginLabels !== false,
+          blockOrder: saved.blockOrder === "solution-first" || saved.pdfBlockOrder === "solution-first" ? "solution-first" : "hint-first",
+          langOrder: saved.langOrder === "fr-en" || saved.pdfLangOrder === "fr-en" ? "fr-en" : "en-fr",
+          separateLangBlocks: saved.separateLangBlocks === true,
           hideBorders: saved.hideBorders === true,
           readerColumns: [1, 2, 3, 4, 5].includes(saved.readerColumns) ? saved.readerColumns : "auto",
           pdfColumns: saved.pdfColumns === 3 ? 3 : saved.pdfColumns === 2 ? 2 : 1,
@@ -3425,6 +3437,9 @@
         showStatementTranslations: state.showStatementTranslations,
         showSolutionTranslations: state.showSolutionTranslations,
         showOriginLabels: state.showOriginLabels,
+        blockOrder: state.blockOrder,
+        langOrder: state.langOrder,
+        separateLangBlocks: state.separateLangBlocks,
         hideBorders: state.hideBorders,
         readerColumns: state.readerColumns,
         pdfColumns: state.pdfColumns,
@@ -3437,8 +3452,8 @@
         pdfMargins: state.pdfMargins,
         pdfPrintColor: state.pdfPrintColor,
         pdfPrintHints: state.pdfPrintHints,
-        pdfBlockOrder: state.pdfBlockOrder,
-        pdfLangOrder: state.pdfLangOrder,
+        pdfBlockOrder: state.blockOrder,
+        pdfLangOrder: state.langOrder,
         pdfBodyFont: state.pdfBodyFont,
         pdfMathFont: state.pdfMathFont,
         pdfFontSize: state.pdfFontSize,
@@ -5377,7 +5392,7 @@
     if (!th) return thId;
     if (state.langMode === "fr" && th.name_fr) return th.name_fr;
     if (state.langMode === "both" && th.name_fr && th.name_fr !== th.name_en) {
-      return `${th.name_en} / ${th.name_fr}`;
+      return state.langOrder === "fr-en" ? `${th.name_fr} / ${th.name_en}` : `${th.name_en} / ${th.name_fr}`;
     }
     return th.name_en || th.name_fr || thId;
   }
@@ -6107,7 +6122,7 @@
     if (synEn === false) originals.push("en");
     if (synFr === false) originals.push("fr");
 
-    const requested = mode === "fr" ? ["fr"] : mode === "en" ? ["en"] : ["en", "fr"];
+    const requested = mode === "fr" ? ["fr"] : mode === "en" ? ["en"] : state.langOrder === "fr-en" ? ["fr", "en"] : ["en", "fr"];
 
     if (allowTranslation) {
       return { langs: requested, fallbackNote: "" };
@@ -6219,7 +6234,7 @@
       resolved.fallbackNote && !opts.hideHeaders
         ? `<p class="lang-fallback-note">${escapeHtml(resolved.fallbackNote)}</p>`
         : "";
-    const cls = resolved.langs.length === 1 ? "bilingual-grid is-single" : "bilingual-grid";
+    const cls = `bilingual-grid${resolved.langs.length === 1 ? " is-single" : ""}${state.separateLangBlocks ? " is-separated" : ""}`;
     return `${noteHtml}<div class="${cls}">${parts.join("")}</div>`;
   }
 
@@ -6483,7 +6498,7 @@
         state.langMode === "fr"
           ? th.name_fr || th.name_en
           : isBoth && th.name_fr && th.name_fr !== th.name_en
-            ? `${th.name_en} / ${th.name_fr}`
+            ? (state.langOrder === "fr-en" ? `${th.name_fr} / ${th.name_en}` : `${th.name_en} / ${th.name_fr}`)
             : th.name_en || th.name_fr;
       const categoryText = getTheoremCategoryLabel(th);
 
@@ -6492,21 +6507,15 @@
         const enContent = textEn || (state.langMode === "en" ? textFr : "");
         const frContent = textFr || (state.langMode === "fr" ? textEn : "");
 
-        if (showEn && enContent) {
-          const inner = `<div class="hint-text math-prose" lang="en">${renderMathText(enContent)}</div>`;
-          blocks.push(
-            isBoth
-              ? `<div class="hint-lang-row"><span class="hint-lang-badge">EN</span>${inner}</div>`
-              : inner
-          );
-        }
-        if (showFr && frContent) {
-          const inner = `<div class="hint-text math-prose" lang="fr">${renderMathText(frContent)}</div>`;
-          blocks.push(
-            isBoth
-              ? `<div class="hint-lang-row"><span class="hint-lang-badge">FR</span>${inner}</div>`
-              : inner
-          );
+        const orderedLanguages = state.langOrder === "fr-en" ? ["fr", "en"] : ["en", "fr"];
+        for (const language of orderedLanguages) {
+          if (language === "en" && showEn && enContent) {
+            const inner = `<div class="hint-text math-prose" lang="en">${renderMathText(enContent)}</div>`;
+            blocks.push(isBoth ? `<div class="hint-lang-row"><span class="hint-lang-badge">EN</span>${inner}</div>` : inner);
+          } else if (language === "fr" && showFr && frContent) {
+            const inner = `<div class="hint-text math-prose" lang="fr">${renderMathText(frContent)}</div>`;
+            blocks.push(isBoth ? `<div class="hint-lang-row"><span class="hint-lang-badge">FR</span>${inner}</div>` : inner);
+          }
         }
         return blocks;
       };
@@ -6871,7 +6880,7 @@
             state.langMode === "fr"
               ? th.name_fr || th.name_en
               : isBoth && th.name_fr && th.name_fr !== th.name_en
-                ? `${th.name_en} / ${th.name_fr}`
+                ? (state.langOrder === "fr-en" ? `${th.name_fr} / ${th.name_en}` : `${th.name_en} / ${th.name_fr}`)
                 : th.name_en || th.name_fr;
           const renderEntry = (textEn, textFr) => {
             const blocks = [];
@@ -8839,6 +8848,9 @@
         palette: typeof config.palette === "string" ? config.palette : "classic",
         columns: config.columns === 3 ? 3 : config.columns === 2 ? 2 : 1,
         langMode: config.langMode === "fr" || config.langMode === "both" ? config.langMode : "en",
+        blockOrder: config.blockOrder === "solution-first" ? "solution-first" : "hint-first",
+        langOrder: config.langOrder === "fr-en" ? "fr-en" : "en-fr",
+        separateLangBlocks: config.separateLangBlocks === true,
         showStatementTranslations: config.showStatementTranslations !== false,
         showSolutionTranslations: config.showSolutionTranslations !== false,
         showOriginLabels: config.showOriginLabels !== false,
@@ -10003,7 +10015,7 @@
         const anyColSyn = showSynOnCols && cols.some((c) => c.isSyn);
         const showHeaders = cols.length === 2 || (cfg.langMode === "both" && !opts.hideHeaders) || anyColSyn;
         const headH = showHeaders ? 3.2 : 0;
-        const sideBySide = cols.length === 2 && cfg.columns === 1 && availWMm >= 100;
+        const sideBySide = cols.length === 2 && !cfg.separateLangBlocks && cfg.columns === 1 && availWMm >= 100;
         const fontObj = FONTS.bodyReg;
 
         if (sideBySide) {
@@ -10848,8 +10860,9 @@
         palette: state.pdfPalette,
         columns: state.pdfColumns,
         langMode: state.langMode,
-        blockOrder: state.pdfBlockOrder,
-        langOrder: state.pdfLangOrder,
+        blockOrder: state.blockOrder,
+        langOrder: state.langOrder,
+        separateLangBlocks: state.separateLangBlocks,
         showStatementTranslations: state.showStatementTranslations,
         showSolutionTranslations: state.showSolutionTranslations,
         showOriginLabels: state.showOriginLabels,
@@ -11080,7 +11093,7 @@
 
     function buildEditorialHtmlDocument(filtered, opts = {}) {
       const { baseHref, publicPrefix } = getBaseHrefAndPrefix();
-      const lang = opts.lang || state.htmlExportLang || state.langMode;
+      const lang = opts.lang || state.langMode;
       const theme = opts.theme || state.htmlExportTheme || state.theme;
       const cols = opts.cols === 2 || state.htmlExportCols === 2 ? 2 : 1;
       const fontStyle = opts.font || state.htmlExportFont || "sans";
@@ -11146,8 +11159,7 @@
         state.openSolutions = showSolutions ? new Set(previewItems.map((r) => r.key)) : new Set();
         state.openHints = showHints ? new Set(previewItems.map((r) => r.key)) : new Set();
         state.focusedRecordKey = null;
-        state.showStatementTranslations = true;
-        state.showSolutionTranslations = true;
+        // Preserve shared translation visibility preferences in the HTML export.
         hasAnyHints = previewItems.some(
           (r) => Array.isArray(r.raw.recommended_theorems) && r.raw.recommended_theorems.some((t) => typeof t === "string" && t.trim())
         );
@@ -12291,12 +12303,12 @@
           b.setAttribute("aria-pressed", active ? "true" : "false");
         }
         for (const b of el.epBlockOrderButtons || []) {
-          const active = b.getAttribute("data-ep-block") === (state.pdfBlockOrder || "hint-first");
+          const active = b.getAttribute("data-ep-block") === (state.blockOrder || "hint-first");
           b.classList.toggle("is-active", active);
           b.setAttribute("aria-pressed", active ? "true" : "false");
         }
         for (const b of el.epLangOrderButtons || []) {
-          const active = b.getAttribute("data-ep-langorder") === (state.pdfLangOrder || "en-fr");
+          const active = b.getAttribute("data-ep-langorder") === (state.langOrder || "en-fr");
           b.classList.toggle("is-active", active);
           b.setAttribute("aria-pressed", active ? "true" : "false");
         }
@@ -12543,7 +12555,7 @@
     function getPreviewInitialLimit() {
       const cols = state.htmlExportCols === 3 ? 3 : state.htmlExportCols === 2 ? 2 : 1;
       const base = 14;
-      const langFactor = state.htmlExportLang === "both" ? 0.6 : 1;
+      const langFactor = state.langMode === "both" ? 0.6 : 1;
       const sizeFactor = state.htmlExportFontSize >= 17 ? 0.8 : state.htmlExportFontSize <= 13 ? 1.2 : 1;
       return Math.max(4, Math.min(48, Math.round(base * cols * langFactor * sizeFactor)));
     }
@@ -12711,7 +12723,7 @@
         doc.documentElement.setAttribute("data-theme", nextTheme);
         doc.body.classList.toggle("figures-keep-color", Boolean(state.figuresKeepColor));
         doc.body.classList.toggle("figures-keep-brightness", Boolean(state.figuresKeepBrightness));
-        const isFr = state.htmlExportLang === "fr";
+        const isFr = state.langMode === "fr";
         const themeBtn = doc.getElementById("ew-theme-btn");
         if (themeBtn) {
           themeBtn.textContent = nextTheme === "dark" ? (isFr ? "Clair" : "Light") : (isFr ? "Sombre" : "Dark");
@@ -13181,7 +13193,7 @@
     }
     for (const b of el.epBlockOrderButtons || []) {
       b.addEventListener("click", () => {
-        state.pdfBlockOrder = b.getAttribute("data-ep-block") === "solution-first" ? "solution-first" : "hint-first";
+        state.blockOrder = b.getAttribute("data-ep-block") === "solution-first" ? "solution-first" : "hint-first";
         savePrefs();
         syncExportPreviewControls();
         refreshExportPreview();
@@ -13189,7 +13201,7 @@
     }
     for (const b of el.epLangOrderButtons || []) {
       b.addEventListener("click", () => {
-        state.pdfLangOrder = b.getAttribute("data-ep-langorder") === "fr-en" ? "fr-en" : "en-fr";
+        state.langOrder = b.getAttribute("data-ep-langorder") === "fr-en" ? "fr-en" : "en-fr";
         savePrefs();
         syncExportPreviewControls();
         refreshExportPreview();
@@ -13857,8 +13869,8 @@
           pdfShowToc: state.pdfShowToc,
           pdfShowSolutions: state.pdfShowSolutions,
           pdfPrintHints: state.pdfPrintHints,
-          pdfBlockOrder: state.pdfBlockOrder,
-          pdfLangOrder: state.pdfLangOrder,
+          pdfBlockOrder: state.blockOrder,
+          pdfLangOrder: state.langOrder,
           pdfShowMeta: state.pdfShowMeta,
           pdfCustomBg: state.pdfCustomBg,
           pdfCustomText: state.pdfCustomText,
