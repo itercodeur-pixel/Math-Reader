@@ -8799,7 +8799,28 @@
 
     const __miterPdfFontBytesCache = new Map();
 
+    // PDF libraries are large: load them only on first PDF generation.
+    const pdfScriptPromises = new Map();
+    function loadPdfScript(src) {
+      if (!pdfScriptPromises.has(src)) {
+        pdfScriptPromises.set(src, new Promise((resolve) => {
+          const tag = document.createElement("script");
+          tag.src = src;
+          tag.onload = resolve;
+          tag.onerror = () => {
+            pdfScriptPromises.delete(src); // allow a retry
+            tag.remove();
+            resolve();
+          };
+          document.head.appendChild(tag);
+        }));
+      }
+      return pdfScriptPromises.get(src);
+    }
+
     async function generateCustomPdf(data, config = {}) {
+      if (!window.PDFLib) await loadPdfScript("./public/assets/pdf/pdf-lib.min.js");
+      if (!window.fontkit) await loadPdfScript("./public/assets/pdf/fontkit.umd.min.js");
       const startMs = typeof performance !== "undefined" ? performance.now() : Date.now();
       const PDFLib = (data && data.PDFLib) || (typeof window !== "undefined" ? window.PDFLib : null) || (typeof globalThis !== "undefined" ? globalThis.PDFLib : null);
       const fontkitLib = (data && data.fontkit) || (typeof window !== "undefined" ? window.fontkit : null) || (typeof globalThis !== "undefined" ? globalThis.fontkit : null);

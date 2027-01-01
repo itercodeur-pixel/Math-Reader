@@ -785,7 +785,12 @@ function serveStatic(req, res, pathname) {
 const server = http.createServer(async (req, res) => {
   try {
     const parsedUrl = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
-    const pathname = decodeURIComponent(parsedUrl.pathname);
+    let pathname;
+    try {
+      pathname = decodeURIComponent(parsedUrl.pathname);
+    } catch (_err) {
+      throw Object.assign(new Error("Malformed URL"), { status: 400 });
+    }
 
     if (pathname.startsWith("/api/")) {
       await handleApi(req, res, pathname);
