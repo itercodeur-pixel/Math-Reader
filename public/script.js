@@ -6309,7 +6309,7 @@
       typeof raw.difficulty === "number" && Number.isFinite(raw.difficulty)
         ? getAopsScaleInfo(raw.difficulty)
         : null;
-    const theorems = Array.isArray(raw.recommended_theorems)
+    const theorems = state.showHints && Array.isArray(raw.recommended_theorems)
       ? raw.recommended_theorems.filter((t) => typeof t === "string" && t.trim())
       : [];
     const metaTooltipParts = [id, rec.fileName];
@@ -6601,7 +6601,7 @@
           </div>
         `
         : "";
-    const solutionBodyHtml = `
+    const solutionBodyHtml = state.showSolutions ? `
       <div id="${solId}" class="solution-body" ${isSolOpen ? "" : "hidden"}>
         ${buildBilingualColumnsHtml(raw.solution_en, raw.solution_fr, {
           synEn: raw.solution_is_synthetic_en,
@@ -6609,10 +6609,24 @@
           allowTranslation: state.showSolutionTranslations,
         })}
       </div>
-    `;
+    ` : "";
     const orderedHintSolutionHtml = state.blockOrder === "solution-first"
       ? solutionBodyHtml + hintsPanelHtml
       : hintsPanelHtml + solutionBodyHtml;
+    const solutionToggleHtml = state.showSolutions ? `
+      <button
+        type="button"
+        class="solution-toggle-btn"
+        data-toggle-solution="${escapeHtml(rec.key)}"
+        aria-expanded="${isSolOpen ? "true" : "false"}"
+        aria-controls="${solId}"
+      >
+        <span>${isSolOpen ? (isFrUi ? "Masquer la solution" : "Hide solution") : (isFrUi ? "Afficher la solution" : "Show solution")}</span>
+        <svg class="solution-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+    ` : "";
 
     const isSelected = Boolean(id && state.selectedExerciseIds && state.selectedExerciseIds.has(id));
     return `
@@ -6688,27 +6702,17 @@
         ${subqHtml}
         ${figuresHtml}
 
-        <section class="ex-section" aria-label="Hints and solution">
-          <div class="solution-toggle-row">
-            <div class="solution-actions-left">
-              <button
-                type="button"
-                class="solution-toggle-btn"
-                data-toggle-solution="${escapeHtml(rec.key)}"
-                aria-expanded="${isSolOpen ? "true" : "false"}"
-                aria-controls="${solId}"
-              >
-                <span>${isSolOpen ? (isFrUi ? "Masquer la solution" : "Hide solution") : (isFrUi ? "Afficher la solution" : "Show solution")}</span>
-                <svg class="solution-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </button>
-              ${hintsToggleHtml}
+        ${state.showSolutions || state.showHints ? `
+          <section class="ex-section" aria-label="Hints and solution">
+            <div class="solution-toggle-row">
+              <div class="solution-actions-left">
+                ${solutionToggleHtml}
+                ${hintsToggleHtml}
+              </div>
             </div>
-          </div>
-
-          ${orderedHintSolutionHtml}
-        </section>
+            ${orderedHintSolutionHtml}
+          </section>
+        ` : ""}
       </article>
     `;
   }
@@ -6879,7 +6883,7 @@
     const pdfDiffPill = buildDifficultyPillHtml(raw);
 
     const isHintsOpen = state.showHints && state.openHints.has(rec.key);
-    const theorems = Array.isArray(raw.recommended_theorems)
+    const theorems = state.showHints && Array.isArray(raw.recommended_theorems)
       ? raw.recommended_theorems.filter((id) => typeof id === "string" && id.trim().length > 0)
       : [];
     let pdfHintsHtml = "";
@@ -6960,7 +6964,7 @@
       ${figuresHtml}
     `;
 
-    const solutionBlockHtml = `
+    const solutionBlockHtml = state.showSolutions ? `
       <section class="ex-section pdf-solution-section" aria-label="Solution">
         <div class="solution-body">
           <h4 class="pdf-sol-heading">${solHeading}</h4>
@@ -6971,7 +6975,7 @@
           })}
         </div>
       </section>
-    `;
+    ` : "";
 
     const orderedHintSolutionHtml = state.blockOrder === "solution-first"
       ? `${solutionBlockHtml}${pdfHintsHtml}`
