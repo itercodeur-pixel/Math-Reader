@@ -8829,3 +8829,83 @@ body.hide-borders .exercise-card {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+
+/* Common content settings shared by the interactive reader and both export formats */
+.export-common-controls {
+  margin: 0 0 0.85rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+}
+.ep-common-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+.ep-common-kicker {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--accent);
+  font: 700 0.58rem/1.2 var(--font-mono);
+  letter-spacing: 0.1em;
+}
+.ep-common-head h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+.ep-common-head p {
+  margin: 0.22rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+}
+.ep-common-scope {
+  flex: 0 0 auto;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font: 600 0.58rem/1.2 var(--font-mono);
+  white-space: nowrap;
+}
+.ep-common-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  gap: 0.75rem;
+}
+.ep-common-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border);
+}
+.ep-common-toggles .ep-toggle-btn {
+  min-height: 30px;
+}
+body .bilingual-grid.is-separated,
+body.reader-multicol:not(.is-pdf-mode) .bilingual-grid.is-separated,
+body.is-pdf-mode.pdf-2col .bilingual-grid.is-separated,
+body.is-pdf-mode.pdf-3col .bilingual-grid.is-separated {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.65rem;
+}
+body .bilingual-grid.is-separated .bilingual-divider,
+body.reader-multicol:not(.is-pdf-mode) .bilingual-grid.is-separated .bilingual-divider,
+body.is-pdf-mode.pdf-2col .bilingual-grid.is-separated .bilingual-divider,
+body.is-pdf-mode.pdf-3col .bilingual-grid.is-separated .bilingual-divider {
+  width: 100%;
+  height: 1px;
+  align-self: auto;
+}
+@media (max-width: 640px) {
+  .export-common-controls { padding: 0.75rem; }
+  .ep-common-head { flex-direction: column; gap: 0.45rem; }
+  .ep-common-grid { grid-template-columns: minmax(0, 1fr); }
+}

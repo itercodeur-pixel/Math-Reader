@@ -122,14 +122,6 @@
                 </div>
               </div>
 
-              <div class="pdf-popover-row">
-                <span class="pdf-popover-label">Open Hints</span>
-                <div class="pdf-segmented" role="group" aria-label="Include open hints in PDF">
-                  <button type="button" class="pdf-seg-btn is-active" data-print-hints="show" aria-pressed="true">Include</button>
-                  <button type="button" class="pdf-seg-btn" data-print-hints="hide" aria-pressed="false">Hide</button>
-                </div>
-              </div>
-
               <div class="pdf-popover-actions">
                 <button type="button" id="btn-pdf-popover-print" class="pdf-btn pdf-btn-primary pdf-popover-action-btn">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -210,9 +202,6 @@
               <div class="pdf-inline-toggles">
                 <button type="button" id="btn-pdf-toc" class="pdf-btn pdf-toggle" aria-pressed="true" title="Show or hide BIOF chapters table of contents">
                   Table of contents: ON
-                </button>
-                <button type="button" id="btn-pdf-solutions" class="pdf-btn pdf-toggle" aria-pressed="true" title="Include or hide solutions when printing">
-                  Solutions: ON
                 </button>
                 <button type="button" id="btn-pdf-meta" class="pdf-btn pdf-toggle" aria-pressed="true" title="Show exercise ID and chapter">
                   Metadata
@@ -332,10 +321,6 @@
                 <option value="contain" selected>Contain</option>
                 <option value="cover">Cover</option>
               </select>
-            </label>
-            <label class="comfort-check-inline">
-              <input type="checkbox" data-comfort-toggle="figuresKeepColor" checked />
-              <span>Keep original figure colors</span>
             </label>
           </div>
         </div>
@@ -918,10 +903,6 @@
                 <input type="range" data-comfort="fontScale" min="85" max="120" step="1" value="100" />
               </label>
               <div class="comfort-toggles">
-                <label class="toggle-option comfort-check">
-                  <input type="checkbox" data-comfort-toggle="figuresKeepColor" checked />
-                  <span>Keep original figure colors</span>
-                </label>
                 <label class="toggle-option comfort-check">
                   <input type="checkbox" data-comfort-toggle="figuresKeepBrightness" />
                   <span>Ignore brightness on figures</span>
@@ -1669,6 +1650,56 @@
           </div>
         </div>
 
+        <section id="ep-common-controls" class="export-common-controls" aria-label="Shared reader and export settings">
+          <div class="ep-common-head">
+            <div>
+              <span class="ep-common-kicker">SHARED CONTENT</span>
+              <h3>Common settings</h3>
+              <p>These options affect the interactive reader, PDF and HTML exports.</p>
+            </div>
+            <span class="ep-common-scope">Reader · PDF · HTML</span>
+          </div>
+          <div class="ep-common-grid">
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Language</span>
+              <div class="ep-segmented" role="group" aria-label="Shared content language">
+                <button type="button" class="ep-seg-btn" data-common-lang="en" aria-pressed="false">EN</button>
+                <button type="button" class="ep-seg-btn" data-common-lang="both" aria-pressed="false">EN | FR</button>
+                <button type="button" class="ep-seg-btn" data-common-lang="fr" aria-pressed="false">FR</button>
+              </div>
+            </div>
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Language order</span>
+              <div class="ep-segmented" role="group" aria-label="Shared language order">
+                <button type="button" class="ep-seg-btn" data-common-langorder="en-fr" aria-pressed="false">EN → FR</button>
+                <button type="button" class="ep-seg-btn" data-common-langorder="fr-en" aria-pressed="false">FR → EN</button>
+              </div>
+            </div>
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Hint / solution order</span>
+              <div class="ep-segmented" role="group" aria-label="Shared hint and solution order">
+                <button type="button" class="ep-seg-btn" data-common-block="hint-first" aria-pressed="false">Hint → Solution</button>
+                <button type="button" class="ep-seg-btn" data-common-block="solution-first" aria-pressed="false">Solution → Hint</button>
+              </div>
+            </div>
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Separate multilingual blocks</span>
+              <div class="ep-segmented" role="group" aria-label="Separate language blocks">
+                <button type="button" class="ep-seg-btn" data-common-separation="together" aria-pressed="false">No · together</button>
+                <button type="button" class="ep-seg-btn" data-common-separation="separate" aria-pressed="false">Yes · separate</button>
+              </div>
+            </div>
+          </div>
+          <div class="ep-common-toggles">
+            <button type="button" class="ep-toggle-btn" data-common-bool="showStatementTranslations" aria-pressed="true">Translated statements</button>
+            <button type="button" class="ep-toggle-btn" data-common-bool="showSolutionTranslations" aria-pressed="true">Translated solutions</button>
+            <button type="button" class="ep-toggle-btn" data-common-bool="showOriginLabels" aria-pressed="true">Source / synthetic labels</button>
+            <button type="button" class="ep-toggle-btn" data-common-bool="showHints" aria-pressed="true">Hints</button>
+            <button type="button" class="ep-toggle-btn" data-common-bool="showSolutions" aria-pressed="true">Solutions</button>
+            <button type="button" class="ep-toggle-btn" data-common-bool="figuresKeepColor" aria-pressed="true">Keep figure colors</button>
+          </div>
+        </section>
+
         <div id="ep-preset-bar" class="ep-preset-bar" aria-label="Export style presets">
           <span class="ep-ctrl-label">Preset</span>
           <select id="ep-preset-select" class="ep-select ep-preset-select" aria-label="Select saved style preset">
@@ -1728,16 +1759,10 @@
           <div id="ep-preset-gallery-grid" class="ep-preset-gallery-grid" role="list"></div>
         </section>
 
+
+
         <div id="export-preview-controls-pdf" class="export-preview-controls ep-controls-stack">
           <div class="ep-controls-main">
-            <div class="ep-ctrl-group">
-              <span class="ep-ctrl-label">Language</span>
-              <div class="ep-segmented" role="group" aria-label="Preview language">
-                <button type="button" class="ep-seg-btn" data-ep-lang="en" aria-pressed="false">EN</button>
-                <button type="button" class="ep-seg-btn" data-ep-lang="both" aria-pressed="false">EN | FR</button>
-                <button type="button" class="ep-seg-btn" data-ep-lang="fr" aria-pressed="false">FR</button>
-              </div>
-            </div>
 
             <div class="ep-ctrl-group">
               <span class="ep-ctrl-label">Layout</span>
@@ -1762,22 +1787,6 @@
                 <button type="button" class="ep-seg-btn" data-ep-margin="compact" aria-pressed="false">Compact</button>
                 <button type="button" class="ep-seg-btn" data-ep-margin="standard" aria-pressed="false">Standard</button>
                 <button type="button" class="ep-seg-btn" data-ep-margin="wide" aria-pressed="false">Wide</button>
-              </div>
-            </div>
-
-            <div class="ep-ctrl-group">
-              <span class="ep-ctrl-label">Block order</span>
-              <div class="ep-segmented" role="group" aria-label="PDF block order">
-                <button type="button" class="ep-seg-btn" data-ep-block="hint-first" aria-pressed="false">Hint &rarr; Solution</button>
-                <button type="button" class="ep-seg-btn" data-ep-block="solution-first" aria-pressed="false">Solution &rarr; Hint</button>
-              </div>
-            </div>
-
-            <div class="ep-ctrl-group">
-              <span class="ep-ctrl-label">Language order</span>
-              <div class="ep-segmented" role="group" aria-label="PDF language order">
-                <button type="button" class="ep-seg-btn" data-ep-langorder="en-fr" aria-pressed="false">EN &rarr; FR</button>
-                <button type="button" class="ep-seg-btn" data-ep-langorder="fr-en" aria-pressed="false">FR &rarr; EN</button>
               </div>
             </div>
 
@@ -2029,17 +2038,11 @@
                 <button type="button" id="btn-ep-fig-border" class="ep-toggle-btn" data-pdf-bool="figureBorder" aria-pressed="true">Figure border</button>
                 <button type="button" id="btn-ep-fig-captions" class="ep-toggle-btn" data-pdf-bool="figureCaptions" aria-pressed="true">Figure captions</button>
               </div>
-              <label class="ep-check-inline">
-                <input type="checkbox" data-comfort-toggle="figuresKeepColor" checked />
-                <span>Keep original figure colors</span>
-              </label>
             </div>
 
             <div class="ep-subrow" id="ep-panel-content" role="tabpanel" data-ep-panel="content" hidden>
               <div class="ep-ctrl-group ep-toggles">
                 <button type="button" id="btn-ep-toc" class="ep-toggle-btn" aria-pressed="true">Table of contents</button>
-                <button type="button" id="btn-ep-solutions" class="ep-toggle-btn" aria-pressed="true">Solutions</button>
-                <button type="button" id="btn-ep-hints" class="ep-toggle-btn" aria-pressed="true">Hints</button>
                 <button type="button" id="btn-ep-meta" class="ep-toggle-btn" aria-pressed="true">Metadata</button>
                 <button type="button" id="btn-ep-header" class="ep-toggle-btn" data-pdf-bool="showHeader" aria-pressed="true">Sheet header</button>
                 <button type="button" id="btn-ep-footer" class="ep-toggle-btn" data-pdf-bool="showFooter" aria-pressed="true">Footer</button>
@@ -2067,15 +2070,6 @@
 
         <div id="export-preview-controls-html" class="export-preview-controls ep-controls-stack" hidden>
           <div class="ep-controls-main">
-            <div class="ep-ctrl-group">
-              <span class="ep-ctrl-label">Language</span>
-              <div class="ep-segmented" role="group" aria-label="HTML preview language">
-                <button type="button" class="ep-seg-btn" data-ep-html-lang="en" aria-pressed="false">EN</button>
-                <button type="button" class="ep-seg-btn" data-ep-html-lang="both" aria-pressed="false">EN | FR</button>
-                <button type="button" class="ep-seg-btn" data-ep-html-lang="fr" aria-pressed="false">FR</button>
-              </div>
-            </div>
-
             <div class="ep-ctrl-group">
               <span class="ep-ctrl-label">Theme</span>
               <div class="ep-segmented" role="group" aria-label="HTML export theme">
@@ -2113,10 +2107,6 @@
 
             <div class="ep-ctrl-group ep-toggles">
               <button type="button" id="btn-ep-html-toc" class="ep-toggle-btn" aria-pressed="true">Chapters &amp; TOC</button>
-              <button type="button" id="btn-ep-html-solutions" class="ep-toggle-btn" aria-pressed="true">Solutions</button>
-              <button type="button" id="btn-ep-html-hints" class="ep-toggle-btn" aria-pressed="true">Hints</button>
-              <button type="button" id="btn-ep-html-origins" class="ep-toggle-btn" aria-pressed="true">Origin labels</button>
-              <button type="button" id="btn-ep-html-keep-fig-colors" class="ep-toggle-btn" aria-pressed="true">Keep figure colors</button>
             </div>
           </div>
 

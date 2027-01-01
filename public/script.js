@@ -150,11 +150,15 @@
     showStatementTranslations: savedPrefs.showStatementTranslations,
     showSolutionTranslations: savedPrefs.showSolutionTranslations,
     showOriginLabels: savedPrefs.showOriginLabels,
+    showSolutions: savedPrefs.showSolutions,
+    showHints: savedPrefs.showHints,
+    blockOrder: savedPrefs.blockOrder === "solution-first" ? "solution-first" : "hint-first",
+    langOrder: savedPrefs.langOrder === "fr-en" ? "fr-en" : "en-fr",
+    separateLangBlocks: savedPrefs.separateLangBlocks === true,
     hideBorders: savedPrefs.hideBorders,
     pdfMode: false,
     readerColumns: savedPrefs.readerColumns, // "auto" | 1 | 2 | 3 | 4 | 5
     pdfColumns: savedPrefs.pdfColumns,
-    pdfShowSolutions: savedPrefs.pdfShowSolutions,
     pdfShowMeta: savedPrefs.pdfShowMeta,
     pdfShowToc: savedPrefs.pdfShowToc,
     pdfPalette: savedPrefs.pdfPalette,
@@ -162,9 +166,6 @@
     pdfPageSize: savedPrefs.pdfPageSize,
     pdfMargins: savedPrefs.pdfMargins,
     pdfPrintColor: savedPrefs.pdfPrintColor,
-    pdfPrintHints: savedPrefs.pdfPrintHints,
-    pdfBlockOrder: savedPrefs.pdfBlockOrder === "solution-first" ? "solution-first" : "hint-first",
-    pdfLangOrder: savedPrefs.pdfLangOrder === "fr-en" ? "fr-en" : "en-fr",
     pdfBodyFont: savedPrefs.pdfBodyFont,
     pdfMathFont: savedPrefs.pdfMathFont,
     pdfFontSize: savedPrefs.pdfFontSize,
@@ -282,15 +283,11 @@
     filterStatuses: new Set(),
     exportPreviewMode: "",
     activeExportPresetId: "",
-    htmlExportLang: "both",
     htmlExportTheme: "light",
     htmlExportCols: 1,
     htmlExportFont: "sans",
     htmlExportFigSize: "medium",
     htmlExportToc: true,
-    htmlExportSolutions: true,
-    htmlExportHints: true,
-    htmlExportOrigins: true,
     htmlExportBg: savedPrefs.htmlExportBg,
     htmlExportText: savedPrefs.htmlExportText,
     htmlExportAccent: savedPrefs.htmlExportAccent,
@@ -451,6 +448,12 @@
     exportScopePillText: document.getElementById("export-scope-pill-text"),
     btnExportScopeClear: document.getElementById("btn-export-scope-clear"),
     epModeButtons: Array.from(document.querySelectorAll("[data-ep-mode]")),
+    exportCommonControls: document.getElementById("ep-common-controls"),
+    epCommonLangButtons: Array.from(document.querySelectorAll("[data-common-lang]")),
+    epCommonBlockButtons: Array.from(document.querySelectorAll("[data-common-block]")),
+    epCommonLangOrderButtons: Array.from(document.querySelectorAll("[data-common-langorder]")),
+    epCommonSeparationButtons: Array.from(document.querySelectorAll("[data-common-separation]")),
+    epCommonBoolButtons: Array.from(document.querySelectorAll("[data-common-bool]")),
     epPresetSelect: document.getElementById("ep-preset-select"),
     btnEpPresetSave: document.getElementById("btn-ep-preset-save"),
     btnEpPresetUpdate: document.getElementById("btn-ep-preset-update"),
@@ -488,12 +491,9 @@
     jsonPreviewCode: document.getElementById("json-preview-code"),
     exportPreviewStatus: document.getElementById("export-preview-status"),
     exportPreviewStatusText: document.getElementById("export-preview-status-text"),
-    epLangButtons: Array.from(document.querySelectorAll("[data-ep-lang]")),
     epColButtons: Array.from(document.querySelectorAll("[data-ep-col]")),
     epSizeButtons: Array.from(document.querySelectorAll("[data-ep-size]")),
     epMarginButtons: Array.from(document.querySelectorAll("[data-ep-margin]")),
-    epBlockOrderButtons: Array.from(document.querySelectorAll("[data-ep-block]")),
-    epLangOrderButtons: Array.from(document.querySelectorAll("[data-ep-langorder]")),
     epColorButtons: Array.from(document.querySelectorAll("[data-ep-color]")),
     epPaletteSelect: document.getElementById("ep-palette-select"),
     btnEpToc: document.getElementById("btn-ep-toc"),
@@ -509,7 +509,6 @@
     btnEpPdfResetColors: document.getElementById("btn-ep-pdf-reset-colors"),
     pdfSegButtons: Array.from(document.querySelectorAll("[data-pdf-seg]")),
     pdfBoolButtons: Array.from(document.querySelectorAll("[data-pdf-bool]")),
-    epHtmlLangButtons: Array.from(document.querySelectorAll("[data-ep-html-lang]")),
     epHtmlThemeButtons: Array.from(document.querySelectorAll("[data-ep-html-theme]")),
     epHtmlColButtons: Array.from(document.querySelectorAll("[data-ep-html-col]")),
     epHtmlFontButtons: Array.from(document.querySelectorAll("[data-ep-html-font]")),
@@ -535,7 +534,6 @@
     btnEpHtmlToc: document.getElementById("btn-ep-html-toc"),
     btnEpHtmlSolutions: document.getElementById("btn-ep-html-solutions"),
     btnEpHtmlHints: document.getElementById("btn-ep-html-hints"),
-    btnEpHtmlOrigins: document.getElementById("btn-ep-html-origins"),
     btnEpHtmlKeepFigColors: document.getElementById("btn-ep-html-keep-fig-colors"),
     stColorPickerPopover: document.getElementById("st-color-picker-popover"),
     stCpPreviewSwatch: document.getElementById("st-cp-preview-swatch"),
@@ -899,10 +897,14 @@
         showStatementTranslations: state.showStatementTranslations,
         showSolutionTranslations: state.showSolutionTranslations,
         showOriginLabels: state.showOriginLabels,
+        showSolutions: state.showSolutions,
+        showHints: state.showHints,
+        blockOrder: state.blockOrder,
+        langOrder: state.langOrder,
+        separateLangBlocks: state.separateLangBlocks,
         hideBorders: state.hideBorders,
         readerColumns: state.readerColumns,
         pdfColumns: state.pdfColumns,
-        pdfShowSolutions: state.pdfShowSolutions,
         pdfShowMeta: state.pdfShowMeta,
         pdfShowToc: state.pdfShowToc,
         pdfPalette: state.pdfPalette,
@@ -910,9 +912,6 @@
         pdfPageSize: state.pdfPageSize,
         pdfMargins: state.pdfMargins,
         pdfPrintColor: state.pdfPrintColor,
-        pdfPrintHints: state.pdfPrintHints,
-        pdfBlockOrder: state.pdfBlockOrder,
-        pdfLangOrder: state.pdfLangOrder,
         pdfBodyFont: state.pdfBodyFont,
         pdfMathFont: state.pdfMathFont,
         pdfFontSize: state.pdfFontSize,
@@ -955,7 +954,6 @@
         pdfMetaOrder: state.pdfMetaOrder,
         pdfMetaVisible: state.pdfMetaVisible,
         pdfHeaderAlign: state.pdfHeaderAlign,
-        htmlExportLang: state.htmlExportLang,
         htmlExportTheme: state.htmlExportTheme,
         htmlExportCols: state.htmlExportCols,
         htmlExportFont: state.htmlExportFont,
@@ -988,9 +986,8 @@
         htmlExportRadius: state.htmlExportRadius,
         htmlExportMaxWidth: state.htmlExportMaxWidth,
         htmlExportToc: state.htmlExportToc,
-        htmlExportSolutions: state.htmlExportSolutions,
-        htmlExportHints: state.htmlExportHints,
-        htmlExportOrigins: state.htmlExportOrigins,
+        htmlExportSolutions: state.showSolutions,
+        htmlExportHints: state.showHints,
         jsonExportLang: state.jsonExportLang,
         jsonExportIndent: state.jsonExportIndent,
         jsonExportMeta: state.jsonExportMeta,
@@ -3200,10 +3197,14 @@
       showStatementTranslations: true,
       showSolutionTranslations: true,
       showOriginLabels: true,
+      showSolutions: true,
+      showHints: true,
+      blockOrder: "hint-first",
+      langOrder: "en-fr",
+      separateLangBlocks: false,
       hideBorders: false,
       readerColumns: "auto",
       pdfColumns: 1,
-      pdfShowSolutions: true,
       pdfShowMeta: true,
       pdfShowToc: true,
       pdfPalette: "classic",
@@ -3211,7 +3212,6 @@
       pdfPageSize: "a4",
       pdfMargins: "standard",
       pdfPrintColor: "palette",
-      pdfPrintHints: true,
       pdfBodyFont: "serif",
       pdfMathFont: "katex",
       pdfFontSize: 10,
@@ -3335,10 +3335,14 @@
           showStatementTranslations: saved.showStatementTranslations !== false,
           showSolutionTranslations: saved.showSolutionTranslations !== false,
           showOriginLabels: saved.showOriginLabels !== false,
+          showSolutions: saved.showSolutions !== undefined ? saved.showSolutions !== false : (saved.pdfShowSolutions !== false && saved.htmlExportSolutions !== false),
+          showHints: saved.showHints !== undefined ? saved.showHints !== false : (saved.pdfPrintHints !== false && saved.htmlExportHints !== false),
+          blockOrder: saved.blockOrder === "solution-first" || saved.pdfBlockOrder === "solution-first" ? "solution-first" : "hint-first",
+          langOrder: saved.langOrder === "fr-en" || saved.pdfLangOrder === "fr-en" ? "fr-en" : "en-fr",
+          separateLangBlocks: saved.separateLangBlocks === true,
           hideBorders: saved.hideBorders === true,
           readerColumns: [1, 2, 3, 4, 5].includes(saved.readerColumns) ? saved.readerColumns : "auto",
           pdfColumns: saved.pdfColumns === 3 ? 3 : saved.pdfColumns === 2 ? 2 : 1,
-          pdfShowSolutions: saved.pdfShowSolutions !== false,
           pdfShowMeta: saved.pdfShowMeta !== false,
           pdfShowToc: saved.pdfShowToc !== false,
           pdfPalette: resolvePalette(saved.pdfPalette),
@@ -3346,7 +3350,6 @@
           pdfPageSize: validPageSizes.has(saved.pdfPageSize) ? saved.pdfPageSize : "a4",
           pdfMargins: validMargins.has(saved.pdfMargins) ? saved.pdfMargins : "standard",
           pdfPrintColor: "palette",
-          pdfPrintHints: saved.pdfPrintHints !== false,
           pdfBodyFont: validBodyFonts.has(saved.pdfBodyFont) ? saved.pdfBodyFont : "serif",
           pdfMathFont: validMathFonts.has(saved.pdfMathFont) ? saved.pdfMathFont : "katex",
           pdfFontSize: clampHalf(saved.pdfFontSize, 8, 13.5, 10),
@@ -3425,10 +3428,14 @@
         showStatementTranslations: state.showStatementTranslations,
         showSolutionTranslations: state.showSolutionTranslations,
         showOriginLabels: state.showOriginLabels,
+        showSolutions: state.showSolutions,
+        showHints: state.showHints,
+        blockOrder: state.blockOrder,
+        langOrder: state.langOrder,
+        separateLangBlocks: state.separateLangBlocks,
         hideBorders: state.hideBorders,
         readerColumns: state.readerColumns,
         pdfColumns: state.pdfColumns,
-        pdfShowSolutions: state.pdfShowSolutions,
         pdfShowMeta: state.pdfShowMeta,
         pdfShowToc: state.pdfShowToc,
         pdfPalette: state.pdfPalette,
@@ -3436,9 +3443,6 @@
         pdfPageSize: state.pdfPageSize,
         pdfMargins: state.pdfMargins,
         pdfPrintColor: state.pdfPrintColor,
-        pdfPrintHints: state.pdfPrintHints,
-        pdfBlockOrder: state.pdfBlockOrder,
-        pdfLangOrder: state.pdfLangOrder,
         pdfBodyFont: state.pdfBodyFont,
         pdfMathFont: state.pdfMathFont,
         pdfFontSize: state.pdfFontSize,
@@ -5377,7 +5381,7 @@
     if (!th) return thId;
     if (state.langMode === "fr" && th.name_fr) return th.name_fr;
     if (state.langMode === "both" && th.name_fr && th.name_fr !== th.name_en) {
-      return `${th.name_en} / ${th.name_fr}`;
+      return state.langOrder === "fr-en" ? `${th.name_fr} / ${th.name_en}` : `${th.name_en} / ${th.name_fr}`;
     }
     return th.name_en || th.name_fr || thId;
   }
@@ -5721,10 +5725,40 @@
     }
     styleEl.textContent = buildDynamicPageCss();
     document.body.classList.toggle("print-keep-palette", state.pdfPrintColor === "palette");
-    document.body.classList.toggle("print-hide-hints", !state.pdfPrintHints);
+    document.body.classList.toggle("print-hide-hints", !state.showHints);
+  }
+
+  function syncCommonContentControls() {
+    for (const b of el.epCommonLangButtons || []) {
+      const active = b.getAttribute("data-common-lang") === state.langMode;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    for (const b of el.epCommonBlockButtons || []) {
+      const active = b.getAttribute("data-common-block") === state.blockOrder;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    for (const b of el.epCommonLangOrderButtons || []) {
+      const active = b.getAttribute("data-common-langorder") === state.langOrder;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    for (const b of el.epCommonSeparationButtons || []) {
+      const active = b.getAttribute("data-common-separation") === (state.separateLangBlocks ? "separate" : "together");
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    for (const b of el.epCommonBoolButtons || []) {
+      const key = b.getAttribute("data-common-bool");
+      const active = Boolean(key && state[key]);
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    }
   }
 
   function syncLanguageAndPdfControls() {
+    syncCommonContentControls();
     for (const btn of el.langButtons) {
       const active = btn.getAttribute("data-lang") === state.langMode;
       btn.classList.toggle("is-active", active);
@@ -5794,8 +5828,8 @@
     }
 
     if (el.btnPdfSolutions) {
-      el.btnPdfSolutions.setAttribute("aria-pressed", state.pdfShowSolutions ? "true" : "false");
-      el.btnPdfSolutions.textContent = state.pdfShowSolutions ? "Solutions: ON" : "Solutions: OFF";
+      el.btnPdfSolutions.setAttribute("aria-pressed", state.showSolutions ? "true" : "false");
+      el.btnPdfSolutions.textContent = state.showSolutions ? "Solutions: ON" : "Solutions: OFF";
     }
 
     if (el.btnPdfMeta) {
@@ -5846,7 +5880,7 @@
     }
 
     for (const btn of el.pdfPrintHintsButtons) {
-      const active = (btn.getAttribute("data-print-hints") === "show") === state.pdfPrintHints;
+      const active = (btn.getAttribute("data-print-hints") === "show") === state.showHints;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     }
@@ -5884,7 +5918,7 @@
     document.body.classList.toggle("use-pdf-style", state.pdfStyleOutside && !state.pdfMode);
     document.body.classList.toggle("pdf-2col", state.pdfMode && state.pdfColumns === 2);
     document.body.classList.toggle("pdf-3col", state.pdfMode && state.pdfColumns === 3);
-    document.body.classList.toggle("pdf-hide-solutions", state.pdfMode && !state.pdfShowSolutions);
+    document.body.classList.toggle("pdf-hide-solutions", state.pdfMode && !state.showSolutions);
     document.body.setAttribute("data-pdf-palette", state.pdfPalette);
     syncReaderColumnsLayout();
     applyDynamicPrintRules();
@@ -6107,7 +6141,7 @@
     if (synEn === false) originals.push("en");
     if (synFr === false) originals.push("fr");
 
-    const requested = mode === "fr" ? ["fr"] : mode === "en" ? ["en"] : ["en", "fr"];
+    const requested = mode === "fr" ? ["fr"] : mode === "en" ? ["en"] : state.langOrder === "fr-en" ? ["fr", "en"] : ["en", "fr"];
 
     if (allowTranslation) {
       return { langs: requested, fallbackNote: "" };
@@ -6219,7 +6253,7 @@
       resolved.fallbackNote && !opts.hideHeaders
         ? `<p class="lang-fallback-note">${escapeHtml(resolved.fallbackNote)}</p>`
         : "";
-    const cls = resolved.langs.length === 1 ? "bilingual-grid is-single" : "bilingual-grid";
+    const cls = `bilingual-grid${resolved.langs.length === 1 ? " is-single" : ""}${state.separateLangBlocks ? " is-separated" : ""}`;
     return `${noteHtml}<div class="${cls}">${parts.join("")}</div>`;
   }
 
@@ -6275,7 +6309,7 @@
       typeof raw.difficulty === "number" && Number.isFinite(raw.difficulty)
         ? getAopsScaleInfo(raw.difficulty)
         : null;
-    const theorems = Array.isArray(raw.recommended_theorems)
+    const theorems = state.showHints && Array.isArray(raw.recommended_theorems)
       ? raw.recommended_theorems.filter((t) => typeof t === "string" && t.trim())
       : [];
     const metaTooltipParts = [id, rec.fileName];
@@ -6483,7 +6517,7 @@
         state.langMode === "fr"
           ? th.name_fr || th.name_en
           : isBoth && th.name_fr && th.name_fr !== th.name_en
-            ? `${th.name_en} / ${th.name_fr}`
+            ? (state.langOrder === "fr-en" ? `${th.name_fr} / ${th.name_en}` : `${th.name_en} / ${th.name_fr}`)
             : th.name_en || th.name_fr;
       const categoryText = getTheoremCategoryLabel(th);
 
@@ -6492,21 +6526,15 @@
         const enContent = textEn || (state.langMode === "en" ? textFr : "");
         const frContent = textFr || (state.langMode === "fr" ? textEn : "");
 
-        if (showEn && enContent) {
-          const inner = `<div class="hint-text math-prose" lang="en">${renderMathText(enContent)}</div>`;
-          blocks.push(
-            isBoth
-              ? `<div class="hint-lang-row"><span class="hint-lang-badge">EN</span>${inner}</div>`
-              : inner
-          );
-        }
-        if (showFr && frContent) {
-          const inner = `<div class="hint-text math-prose" lang="fr">${renderMathText(frContent)}</div>`;
-          blocks.push(
-            isBoth
-              ? `<div class="hint-lang-row"><span class="hint-lang-badge">FR</span>${inner}</div>`
-              : inner
-          );
+        const orderedLanguages = state.langOrder === "fr-en" ? ["fr", "en"] : ["en", "fr"];
+        for (const language of orderedLanguages) {
+          if (language === "en" && showEn && enContent) {
+            const inner = `<div class="hint-text math-prose" lang="en">${renderMathText(enContent)}</div>`;
+            blocks.push(isBoth ? `<div class="hint-lang-row"><span class="hint-lang-badge">EN</span>${inner}</div>` : inner);
+          } else if (language === "fr" && showFr && frContent) {
+            const inner = `<div class="hint-text math-prose" lang="fr">${renderMathText(frContent)}</div>`;
+            blocks.push(isBoth ? `<div class="hint-lang-row"><span class="hint-lang-badge">FR</span>${inner}</div>` : inner);
+          }
         }
         return blocks;
       };
@@ -6573,6 +6601,32 @@
           </div>
         `
         : "";
+    const solutionBodyHtml = state.showSolutions ? `
+      <div id="${solId}" class="solution-body" ${isSolOpen ? "" : "hidden"}>
+        ${buildBilingualColumnsHtml(raw.solution_en, raw.solution_fr, {
+          synEn: raw.solution_is_synthetic_en,
+          synFr: raw.solution_is_synthetic_fr,
+          allowTranslation: state.showSolutionTranslations,
+        })}
+      </div>
+    ` : "";
+    const orderedHintSolutionHtml = state.blockOrder === "solution-first"
+      ? solutionBodyHtml + hintsPanelHtml
+      : hintsPanelHtml + solutionBodyHtml;
+    const solutionToggleHtml = state.showSolutions ? `
+      <button
+        type="button"
+        class="solution-toggle-btn"
+        data-toggle-solution="${escapeHtml(rec.key)}"
+        aria-expanded="${isSolOpen ? "true" : "false"}"
+        aria-controls="${solId}"
+      >
+        <span>${isSolOpen ? (isFrUi ? "Masquer la solution" : "Hide solution") : (isFrUi ? "Afficher la solution" : "Show solution")}</span>
+        <svg class="solution-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+    ` : "";
 
     const isSelected = Boolean(id && state.selectedExerciseIds && state.selectedExerciseIds.has(id));
     return `
@@ -6648,35 +6702,17 @@
         ${subqHtml}
         ${figuresHtml}
 
-        <section class="ex-section" aria-label="Hints and solution">
-          <div class="solution-toggle-row">
-            <div class="solution-actions-left">
-              <button
-                type="button"
-                class="solution-toggle-btn"
-                data-toggle-solution="${escapeHtml(rec.key)}"
-                aria-expanded="${isSolOpen ? "true" : "false"}"
-                aria-controls="${solId}"
-              >
-                <span>${isSolOpen ? (isFrUi ? "Masquer la solution" : "Hide solution") : (isFrUi ? "Afficher la solution" : "Show solution")}</span>
-                <svg class="solution-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </button>
-              ${hintsToggleHtml}
+        ${state.showSolutions || state.showHints ? `
+          <section class="ex-section" aria-label="Hints and solution">
+            <div class="solution-toggle-row">
+              <div class="solution-actions-left">
+                ${solutionToggleHtml}
+                ${hintsToggleHtml}
+              </div>
             </div>
-          </div>
-
-          ${hintsPanelHtml}
-
-          <div id="${solId}" class="solution-body" ${isSolOpen ? "" : "hidden"}>
-            ${buildBilingualColumnsHtml(raw.solution_en, raw.solution_fr, {
-              synEn: raw.solution_is_synthetic_en,
-              synFr: raw.solution_is_synthetic_fr,
-              allowTranslation: state.showSolutionTranslations,
-            })}
-          </div>
-        </section>
+            ${orderedHintSolutionHtml}
+          </section>
+        ` : ""}
       </article>
     `;
   }
@@ -6719,7 +6755,8 @@
     const solDisplayEqs = (solPrimary.match(/\$\$|\\\[/g) || []).length;
 
     const canSideBySideSolution =
-      state.pdfShowSolutions &&
+      state.showSolutions &&
+      state.blockOrder !== "solution-first" &&
       state.pdfColumns === 1 &&
       state.langMode !== "both" &&
       figCount <= 1 &&
@@ -6845,8 +6882,8 @@
     const pdfProvenanceTag = buildProvenanceTagHtml(raw);
     const pdfDiffPill = buildDifficultyPillHtml(raw);
 
-    const isHintsOpen = state.pdfPrintHints && state.openHints.has(rec.key);
-    const theorems = Array.isArray(raw.recommended_theorems)
+    const isHintsOpen = state.showHints && state.openHints.has(rec.key);
+    const theorems = state.showHints && Array.isArray(raw.recommended_theorems)
       ? raw.recommended_theorems.filter((id) => typeof id === "string" && id.trim().length > 0)
       : [];
     let pdfHintsHtml = "";
@@ -6871,19 +6908,21 @@
             state.langMode === "fr"
               ? th.name_fr || th.name_en
               : isBoth && th.name_fr && th.name_fr !== th.name_en
-                ? `${th.name_en} / ${th.name_fr}`
+                ? (state.langOrder === "fr-en" ? `${th.name_fr} / ${th.name_en}` : `${th.name_en} / ${th.name_fr}`)
                 : th.name_en || th.name_fr;
           const renderEntry = (textEn, textFr) => {
             const blocks = [];
             const enContent = textEn || (state.langMode === "en" ? textFr : "");
             const frContent = textFr || (state.langMode === "fr" ? textEn : "");
-            if (showEn && enContent) {
-              const inner = `<div class="hint-text math-prose" lang="en">${renderMathText(enContent)}</div>`;
-              blocks.push(isBoth ? `<div class="hint-lang-row"><span class="hint-lang-badge">EN</span>${inner}</div>` : inner);
-            }
-            if (showFr && frContent) {
-              const inner = `<div class="hint-text math-prose" lang="fr">${renderMathText(frContent)}</div>`;
-              blocks.push(isBoth ? `<div class="hint-lang-row"><span class="hint-lang-badge">FR</span>${inner}</div>` : inner);
+            const orderedLanguages = state.langOrder === "fr-en" ? ["fr", "en"] : ["en", "fr"];
+            for (const language of orderedLanguages) {
+              if (language === "en" && showEn && enContent) {
+                const inner = `<div class="hint-text math-prose" lang="en">${renderMathText(enContent)}</div>`;
+                blocks.push(isBoth ? `<div class="hint-lang-row"><span class="hint-lang-badge">EN</span>${inner}</div>` : inner);
+              } else if (language === "fr" && showFr && frContent) {
+                const inner = `<div class="hint-text math-prose" lang="fr">${renderMathText(frContent)}</div>`;
+                blocks.push(isBoth ? `<div class="hint-lang-row"><span class="hint-lang-badge">FR</span>${inner}</div>` : inner);
+              }
             }
             return blocks;
           };
@@ -6923,10 +6962,9 @@
       </section>
       ${subqHtml}
       ${figuresHtml}
-      ${pdfHintsHtml}
     `;
 
-    const solutionBlockHtml = `
+    const solutionBlockHtml = state.showSolutions ? `
       <section class="ex-section pdf-solution-section" aria-label="Solution">
         <div class="solution-body">
           <h4 class="pdf-sol-heading">${solHeading}</h4>
@@ -6937,11 +6975,14 @@
           })}
         </div>
       </section>
-    `;
+    ` : "";
 
+    const orderedHintSolutionHtml = state.blockOrder === "solution-first"
+      ? `${solutionBlockHtml}${pdfHintsHtml}`
+      : `${pdfHintsHtml}${solutionBlockHtml}`;
     const bodyHtml = canSideBySideSolution
-      ? `<div class="pdf-ex-split"><div class="pdf-ex-question-col">${questionBlockHtml}</div>${solutionBlockHtml}</div>`
-      : `${questionBlockHtml}${solutionBlockHtml}`;
+      ? `<div class="pdf-ex-split"><div class="pdf-ex-question-col">${questionBlockHtml}${pdfHintsHtml}</div>${solutionBlockHtml}</div>`
+      : `${questionBlockHtml}${orderedHintSolutionHtml}`;
 
     return `
       <article class="exercise-card ${canSideBySideSolution ? "is-pdf-split" : ""}" data-record-key="${escapeHtml(rec.key)}" id="ex-${safeDomId}">
@@ -7009,7 +7050,7 @@
       `${totalCount} exercise${totalCount !== 1 ? "s" : ""}`,
       langLabels[state.langMode] || "English",
       ...transParts,
-      state.pdfShowSolutions ? "With solutions" : "Without solutions",
+      state.showSolutions ? "With solutions" : "Without solutions",
       dateStr,
     ];
 
@@ -8441,7 +8482,7 @@
 
     if (el.btnPdfSolutions) {
       el.btnPdfSolutions.addEventListener("click", () => {
-        state.pdfShowSolutions = !state.pdfShowSolutions;
+        state.showSolutions = !state.showSolutions;
         savePrefs();
         syncLanguageAndPdfControls();
         renderResults();
@@ -8522,7 +8563,7 @@
 
     for (const btn of el.pdfPrintHintsButtons) {
       btn.addEventListener("click", () => {
-        state.pdfPrintHints = btn.getAttribute("data-print-hints") === "show";
+        state.showHints = btn.getAttribute("data-print-hints") === "show";
         savePrefs();
         syncLanguageAndPdfControls();
       });
@@ -8839,6 +8880,9 @@
         palette: typeof config.palette === "string" ? config.palette : "classic",
         columns: config.columns === 3 ? 3 : config.columns === 2 ? 2 : 1,
         langMode: config.langMode === "fr" || config.langMode === "both" ? config.langMode : "en",
+        blockOrder: config.blockOrder === "solution-first" ? "solution-first" : "hint-first",
+        langOrder: config.langOrder === "fr-en" ? "fr-en" : "en-fr",
+        separateLangBlocks: config.separateLangBlocks === true,
         showStatementTranslations: config.showStatementTranslations !== false,
         showSolutionTranslations: config.showSolutionTranslations !== false,
         showOriginLabels: config.showOriginLabels !== false,
@@ -10003,7 +10047,7 @@
         const anyColSyn = showSynOnCols && cols.some((c) => c.isSyn);
         const showHeaders = cols.length === 2 || (cfg.langMode === "both" && !opts.hideHeaders) || anyColSyn;
         const headH = showHeaders ? 3.2 : 0;
-        const sideBySide = cols.length === 2 && cfg.columns === 1 && availWMm >= 100;
+        const sideBySide = cols.length === 2 && !cfg.separateLangBlocks && cfg.columns === 1 && availWMm >= 100;
         const fontObj = FONTS.bodyReg;
 
         if (sideBySide) {
@@ -10848,8 +10892,9 @@
         palette: state.pdfPalette,
         columns: state.pdfColumns,
         langMode: state.langMode,
-        blockOrder: state.pdfBlockOrder,
-        langOrder: state.pdfLangOrder,
+        blockOrder: state.blockOrder,
+        langOrder: state.langOrder,
+        separateLangBlocks: state.separateLangBlocks,
         showStatementTranslations: state.showStatementTranslations,
         showSolutionTranslations: state.showSolutionTranslations,
         showOriginLabels: state.showOriginLabels,
@@ -10869,8 +10914,8 @@
         showFooter: state.pdfShowFooter,
         showPageNumbers: state.pdfShowPageNumbers,
         showToc: state.pdfShowToc,
-        showSolutions: state.pdfShowSolutions,
-        showHints: state.pdfPrintHints,
+        showSolutions: state.showSolutions,
+        showHints: state.showHints,
         showMeta: state.pdfShowMeta,
         customBgColor: state.pdfCustomBg,
         customTextColor: state.pdfCustomText,
@@ -11080,15 +11125,15 @@
 
     function buildEditorialHtmlDocument(filtered, opts = {}) {
       const { baseHref, publicPrefix } = getBaseHrefAndPrefix();
-      const lang = opts.lang || state.htmlExportLang || state.langMode;
+      const lang = opts.lang || state.langMode;
       const theme = opts.theme || state.htmlExportTheme || state.theme;
       const cols = opts.cols === 2 || state.htmlExportCols === 2 ? 2 : 1;
       const fontStyle = opts.font || state.htmlExportFont || "sans";
       const figSize = opts.figSize || state.htmlExportFigSize || "medium";
       const showToc = opts.showToc !== undefined ? opts.showToc : state.htmlExportToc;
-      const showSolutions = opts.showSolutions !== undefined ? opts.showSolutions : state.htmlExportSolutions;
-      const showHints = opts.showHints !== undefined ? opts.showHints : state.htmlExportHints;
-      const showOrigins = opts.showOrigins !== undefined ? opts.showOrigins : state.htmlExportOrigins;
+      const showSolutions = opts.showSolutions !== undefined ? opts.showSolutions : state.showSolutions;
+      const showHints = opts.showHints !== undefined ? opts.showHints : state.showHints;
+      const showOrigins = opts.showOrigins !== undefined ? opts.showOrigins : state.showOriginLabels;
       const subqStyle = opts.subqStyle || state.htmlExportSubqStyle || "plain";
       const subqLabels = opts.subqLabels || state.htmlExportSubqLabels || "default";
       const subqGap = Number.isFinite(Number(opts.subqGap ?? state.htmlExportSubqGap)) ? Number(opts.subqGap ?? state.htmlExportSubqGap) : 10;
@@ -11146,8 +11191,7 @@
         state.openSolutions = showSolutions ? new Set(previewItems.map((r) => r.key)) : new Set();
         state.openHints = showHints ? new Set(previewItems.map((r) => r.key)) : new Set();
         state.focusedRecordKey = null;
-        state.showStatementTranslations = true;
-        state.showSolutionTranslations = true;
+        // Preserve shared translation visibility preferences in the HTML export.
         hasAnyHints = previewItems.some(
           (r) => Array.isArray(r.raw.recommended_theorems) && r.raw.recommended_theorems.some((t) => typeof t === "string" && t.trim())
         );
@@ -12258,6 +12302,8 @@
       if (el.exportPreviewControlsPdf) el.exportPreviewControlsPdf.hidden = !isPdf;
       if (el.exportPreviewControlsHtml) el.exportPreviewControlsHtml.hidden = !isHtml;
       if (el.exportPreviewControlsJson) el.exportPreviewControlsJson.hidden = !isJson;
+      if (el.exportCommonControls) el.exportCommonControls.hidden = isJson;
+      syncCommonContentControls();
       if (typeof renderExportPresetBar === "function") renderExportPresetBar();
 
       if (isPdf) {
@@ -12269,11 +12315,6 @@
             : `Palette (${state.pdfPalette})`;
         if (el.exportPreviewMeta) {
           el.exportPreviewMeta.textContent = `${filtered.length} ex. · ${sizeLbl} · ${marginLbl} · ${colorLbl}`;
-        }
-        for (const b of el.epLangButtons) {
-          const active = b.getAttribute("data-ep-lang") === state.langMode;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", active ? "true" : "false");
         }
         for (const b of el.epColButtons) {
           const active = Number(b.getAttribute("data-ep-col")) === state.pdfColumns;
@@ -12287,16 +12328,6 @@
         }
         for (const b of el.epMarginButtons) {
           const active = b.getAttribute("data-ep-margin") === state.pdfMargins;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", active ? "true" : "false");
-        }
-        for (const b of el.epBlockOrderButtons || []) {
-          const active = b.getAttribute("data-ep-block") === (state.pdfBlockOrder || "hint-first");
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", active ? "true" : "false");
-        }
-        for (const b of el.epLangOrderButtons || []) {
-          const active = b.getAttribute("data-ep-langorder") === (state.pdfLangOrder || "en-fr");
           b.classList.toggle("is-active", active);
           b.setAttribute("aria-pressed", active ? "true" : "false");
         }
@@ -12386,21 +12417,16 @@
         }
         if (typeof renderMetaOrderChips === "function") renderMetaOrderChips("pdf");
         if (el.btnEpToc) el.btnEpToc.setAttribute("aria-pressed", state.pdfShowToc ? "true" : "false");
-        if (el.btnEpSolutions) el.btnEpSolutions.setAttribute("aria-pressed", state.pdfShowSolutions ? "true" : "false");
-        if (el.btnEpHints) el.btnEpHints.setAttribute("aria-pressed", state.pdfPrintHints ? "true" : "false");
+        if (el.btnEpSolutions) el.btnEpSolutions.setAttribute("aria-pressed", state.showSolutions ? "true" : "false");
+        if (el.btnEpHints) el.btnEpHints.setAttribute("aria-pressed", state.showHints ? "true" : "false");
         if (el.btnEpMeta) el.btnEpMeta.setAttribute("aria-pressed", state.pdfShowMeta ? "true" : "false");
       } else if (isHtml) {
-        const langLbl = state.htmlExportLang === "both" ? "EN | FR" : state.htmlExportLang.toUpperCase();
+        const langLbl = state.langMode === "both" ? "EN | FR" : state.langMode.toUpperCase();
         const themeLbl = state.htmlExportTheme === "dark" ? "Dark" : "Light";
         const colLbl = `${state.htmlExportCols} col`;
         const fontLbl = state.htmlExportFont === "serif" ? "Serif" : state.htmlExportFont === "mono" ? "Mono" : "Sans";
         if (el.exportPreviewMeta) {
           el.exportPreviewMeta.textContent = `${filtered.length} ex. · ${langLbl} · ${themeLbl} · ${colLbl} · ${fontLbl}`;
-        }
-        for (const b of el.epHtmlLangButtons) {
-          const active = b.getAttribute("data-ep-html-lang") === state.htmlExportLang;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", active ? "true" : "false");
         }
         for (const b of el.epHtmlThemeButtons) {
           const active = b.getAttribute("data-ep-html-theme") === state.htmlExportTheme;
@@ -12512,9 +12538,8 @@
         }
         if (typeof renderMetaOrderChips === "function") renderMetaOrderChips("html");
         if (el.btnEpHtmlToc) el.btnEpHtmlToc.setAttribute("aria-pressed", state.htmlExportToc ? "true" : "false");
-        if (el.btnEpHtmlSolutions) el.btnEpHtmlSolutions.setAttribute("aria-pressed", state.htmlExportSolutions ? "true" : "false");
-        if (el.btnEpHtmlHints) el.btnEpHtmlHints.setAttribute("aria-pressed", state.htmlExportHints ? "true" : "false");
-        if (el.btnEpHtmlOrigins) el.btnEpHtmlOrigins.setAttribute("aria-pressed", state.htmlExportOrigins ? "true" : "false");
+        if (el.btnEpHtmlSolutions) el.btnEpHtmlSolutions.setAttribute("aria-pressed", state.showSolutions ? "true" : "false");
+        if (el.btnEpHtmlHints) el.btnEpHtmlHints.setAttribute("aria-pressed", state.showHints ? "true" : "false");
         if (el.btnEpHtmlKeepFigColors) el.btnEpHtmlKeepFigColors.setAttribute("aria-pressed", state.figuresKeepColor ? "true" : "false");
       } else if (isJson) {
         const langLbl = state.jsonExportLang === "both" ? "EN | FR" : state.jsonExportLang.toUpperCase();
@@ -12543,7 +12568,7 @@
     function getPreviewInitialLimit() {
       const cols = state.htmlExportCols === 3 ? 3 : state.htmlExportCols === 2 ? 2 : 1;
       const base = 14;
-      const langFactor = state.htmlExportLang === "both" ? 0.6 : 1;
+      const langFactor = state.langMode === "both" ? 0.6 : 1;
       const sizeFactor = state.htmlExportFontSize >= 17 ? 0.8 : state.htmlExportFontSize <= 13 ? 1.2 : 1;
       return Math.max(4, Math.min(48, Math.round(base * cols * langFactor * sizeFactor)));
     }
@@ -12711,7 +12736,7 @@
         doc.documentElement.setAttribute("data-theme", nextTheme);
         doc.body.classList.toggle("figures-keep-color", Boolean(state.figuresKeepColor));
         doc.body.classList.toggle("figures-keep-brightness", Boolean(state.figuresKeepBrightness));
-        const isFr = state.htmlExportLang === "fr";
+        const isFr = state.langMode === "fr";
         const themeBtn = doc.getElementById("ew-theme-btn");
         if (themeBtn) {
           themeBtn.textContent = nextTheme === "dark" ? (isFr ? "Clair" : "Light") : (isFr ? "Sombre" : "Dark");
@@ -12804,7 +12829,7 @@
       const colFactor = state.pdfColumns === 3 ? 2.8 : state.pdfColumns === 2 ? 1.7 : 1;
       const langFactor = state.langMode === "both" ? 0.55 : 1;
       const marginFactor = state.pdfMargins === "compact" ? 1.15 : state.pdfMargins === "wide" ? 0.85 : 1;
-      const solFactor = state.pdfShowSolutions ? 0.6 : 1;
+      const solFactor = state.showSolutions ? 0.6 : 1;
       return Math.max(1, Math.min(24, Math.round(baseRows * colFactor * langFactor * marginFactor * solFactor)));
     }
 
@@ -12990,9 +13015,7 @@
       previewShowAll = false;
       state.exportPreviewMode = mode === "html" ? "html" : mode === "json" ? "json" : "pdf";
       if (state.exportPreviewMode === "html") {
-        state.htmlExportLang = state.langMode;
         state.htmlExportTheme = state.theme;
-        state.htmlExportOrigins = state.showOriginLabels;
         state.htmlExportFigSize = state.pdfFigureSize || "medium";
       }
       state.toolbarExportMenuOpen = false;
@@ -13120,16 +13143,6 @@
       el.btnEpZoomFit.addEventListener("click", () => fitExportPreviewZoom());
     }
 
-    for (const b of el.epLangButtons) {
-      b.addEventListener("click", () => {
-        state.langMode = b.getAttribute("data-ep-lang") || "en";
-        safeStorageSet(STORAGE_KEY_LANG, state.langMode);
-        scheduleDiskPrefsSave();
-        syncLanguageAndPdfControls();
-        renderResults();
-        refreshExportPreview();
-      });
-    }
     for (const b of el.epColButtons) {
       b.addEventListener("click", () => {
         const parsed = Number(b.getAttribute("data-ep-col"));
@@ -13179,20 +13192,49 @@
         refreshExportPreview();
       });
     }
-    for (const b of el.epBlockOrderButtons || []) {
+    const commitSharedContentChange = () => {
+      savePrefs();
+      safeStorageSet(STORAGE_KEY_LANG, state.langMode);
+      scheduleDiskPrefsSave();
+      syncLanguageAndPdfControls();
+      syncExportPreviewControls();
+      renderResults();
+      if (state.exportPreviewMode === "pdf" || state.exportPreviewMode === "html") {
+        refreshExportPreview({ immediate: true });
+      }
+    };
+    for (const b of el.epCommonLangButtons || []) {
       b.addEventListener("click", () => {
-        state.pdfBlockOrder = b.getAttribute("data-ep-block") === "solution-first" ? "solution-first" : "hint-first";
-        savePrefs();
-        syncExportPreviewControls();
-        refreshExportPreview();
+        const next = b.getAttribute("data-common-lang");
+        state.langMode = ["en", "fr", "both"].includes(next) ? next : "en";
+        commitSharedContentChange();
       });
     }
-    for (const b of el.epLangOrderButtons || []) {
+    for (const b of el.epCommonBlockButtons || []) {
       b.addEventListener("click", () => {
-        state.pdfLangOrder = b.getAttribute("data-ep-langorder") === "fr-en" ? "fr-en" : "en-fr";
-        savePrefs();
-        syncExportPreviewControls();
-        refreshExportPreview();
+        state.blockOrder = b.getAttribute("data-common-block") === "solution-first" ? "solution-first" : "hint-first";
+        commitSharedContentChange();
+      });
+    }
+    for (const b of el.epCommonLangOrderButtons || []) {
+      b.addEventListener("click", () => {
+        state.langOrder = b.getAttribute("data-common-langorder") === "fr-en" ? "fr-en" : "en-fr";
+        commitSharedContentChange();
+      });
+    }
+    for (const b of el.epCommonSeparationButtons || []) {
+      b.addEventListener("click", () => {
+        state.separateLangBlocks = b.getAttribute("data-common-separation") === "separate";
+        commitSharedContentChange();
+      });
+    }
+    for (const b of el.epCommonBoolButtons || []) {
+      b.addEventListener("click", () => {
+        const key = b.getAttribute("data-common-bool");
+        if (!["showStatementTranslations", "showSolutionTranslations", "showOriginLabels", "showSolutions", "showHints", "figuresKeepColor"].includes(key)) return;
+        state[key] = !state[key];
+        if (key === "figuresKeepColor") applyComfort();
+        commitSharedContentChange();
       });
     }
     if (el.epPaletteSelect) {
@@ -13215,7 +13257,7 @@
     }
     if (el.btnEpSolutions) {
       el.btnEpSolutions.addEventListener("click", () => {
-        state.pdfShowSolutions = !state.pdfShowSolutions;
+        state.showSolutions = !state.showSolutions;
         savePrefs();
         syncLanguageAndPdfControls();
         refreshExportPreview();
@@ -13223,7 +13265,7 @@
     }
     if (el.btnEpHints) {
       el.btnEpHints.addEventListener("click", () => {
-        state.pdfPrintHints = !state.pdfPrintHints;
+        state.showHints = !state.showHints;
         savePrefs();
         syncLanguageAndPdfControls();
         refreshExportPreview();
@@ -13832,9 +13874,21 @@
     };
 
     const captureExportPresetSettings = (mode) => {
+      const sharedSettings = {
+        langMode: state.langMode,
+        blockOrder: state.blockOrder,
+        langOrder: state.langOrder,
+        separateLangBlocks: state.separateLangBlocks,
+        showSolutions: state.showSolutions,
+        showHints: state.showHints,
+        showStatementTranslations: state.showStatementTranslations,
+        showSolutionTranslations: state.showSolutionTranslations,
+        showOriginLabels: state.showOriginLabels,
+        figuresKeepColor: state.figuresKeepColor,
+      };
       if (mode === "pdf") {
         return {
-          langMode: state.langMode,
+          ...sharedSettings,
           pdfColumns: state.pdfColumns,
           pdfPageSize: state.pdfPageSize,
           pdfMargins: state.pdfMargins,
@@ -13850,16 +13904,11 @@
           pdfFigureFit: state.pdfFigureFit,
           pdfFigureBorder: state.pdfFigureBorder,
           pdfFigureCaptions: state.pdfFigureCaptions,
-          figuresKeepColor: state.figuresKeepColor,
           pdfShowHeader: state.pdfShowHeader,
           pdfShowFooter: state.pdfShowFooter,
           pdfShowPageNumbers: state.pdfShowPageNumbers,
           pdfShowToc: state.pdfShowToc,
-          pdfShowSolutions: state.pdfShowSolutions,
-          pdfPrintHints: state.pdfPrintHints,
-          pdfBlockOrder: state.pdfBlockOrder,
-          pdfLangOrder: state.pdfLangOrder,
-          pdfShowMeta: state.pdfShowMeta,
+              pdfShowMeta: state.pdfShowMeta,
           pdfCustomBg: state.pdfCustomBg,
           pdfCustomText: state.pdfCustomText,
           pdfCustomAccent: state.pdfCustomAccent,
@@ -13893,7 +13942,7 @@
       }
       if (mode === "html") {
         return {
-          htmlExportLang: state.htmlExportLang,
+          ...sharedSettings,
           htmlExportTheme: state.htmlExportTheme,
           htmlExportCols: state.htmlExportCols,
           htmlExportFont: state.htmlExportFont,
@@ -13917,10 +13966,7 @@
           htmlExportRadius: state.htmlExportRadius,
           htmlExportMaxWidth: state.htmlExportMaxWidth,
           htmlExportToc: state.htmlExportToc,
-          htmlExportSolutions: state.htmlExportSolutions,
-          htmlExportHints: state.htmlExportHints,
-          htmlExportOrigins: state.htmlExportOrigins,
-          htmlExportSubqStyle: state.htmlExportSubqStyle,
+            htmlExportSubqStyle: state.htmlExportSubqStyle,
           htmlExportSubqLabels: state.htmlExportSubqLabels,
           htmlExportSubqGap: state.htmlExportSubqGap,
           htmlExportShadow: state.htmlExportShadow,
@@ -13929,7 +13975,6 @@
           htmlExportProvSubtitles: state.htmlExportProvSubtitles,
           htmlExportMetaOrder: [...state.htmlExportMetaOrder],
           htmlExportMetaVisible: { ...state.htmlExportMetaVisible },
-          figuresKeepColor: state.figuresKeepColor,
         };
       }
       return {
@@ -13946,6 +13991,42 @@
     const applyExportPresetSettings = (mode, settings) => {
       if (!settings || typeof settings !== "object") return;
       for (const [k, v] of Object.entries(settings)) {
+        if (k === "pdfBlockOrder") {
+          state.blockOrder = v === "solution-first" ? "solution-first" : "hint-first";
+          continue;
+        }
+        if (k === "pdfLangOrder") {
+          state.langOrder = v === "fr-en" ? "fr-en" : "en-fr";
+          continue;
+        }
+        if (k === "htmlExportLang") {
+          state.langMode = ["en", "fr", "both"].includes(v) ? v : state.langMode;
+          continue;
+        }
+        if (k === "htmlExportOrigins") {
+          state.showOriginLabels = v !== false;
+          continue;
+        }
+        if (k === "pdfShowSolutions" || k === "htmlExportSolutions") {
+          state.showSolutions = v !== false;
+          continue;
+        }
+        if (k === "pdfPrintHints" || k === "htmlExportHints") {
+          state.showHints = v !== false;
+          continue;
+        }
+        if (k === "blockOrder") {
+          state.blockOrder = v === "solution-first" ? "solution-first" : "hint-first";
+          continue;
+        }
+        if (k === "langOrder") {
+          state.langOrder = v === "fr-en" ? "fr-en" : "en-fr";
+          continue;
+        }
+        if (k === "separateLangBlocks") {
+          state.separateLangBlocks = v === true;
+          continue;
+        }
         if (k in state) state[k] = v;
       }
       if (mode === "pdf") {
@@ -14165,9 +14246,9 @@
                 : "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
         const thumbShowHeader = isPdfFmt ? s.pdfShowHeader !== false : true;
         const thumbHeadAlign = isPdfFmt ? (s.pdfHeaderAlign || "left") : "left";
-        const thumbShowSol = isPdfFmt ? s.pdfShowSolutions !== false : true;
-        const thumbShowHints = isPdfFmt ? s.pdfPrintHints === true : false;
-        const thumbLangBoth = isPdfFmt ? (s.langMode || "en") === "both" : (s.htmlExportLang || "both") === "both";
+        const thumbShowSol = s.showSolutions !== undefined ? s.showSolutions !== false : (s.pdfShowSolutions !== false && s.htmlExportSolutions !== false);
+        const thumbShowHints = s.showHints !== undefined ? s.showHints !== false : (s.pdfPrintHints !== false && s.htmlExportHints !== false);
+        const thumbLangBoth = (s.langMode || s.htmlExportLang || "en") === "both";
         const thumbCols = Math.max(1, Math.min(3, cols));
         const thumbAspect = thumbPageSize === "letter" ? "1.294" : "1.414";
 
@@ -14184,7 +14265,7 @@
           const solution = isPdfFmt ? s.pdfShowSolutions !== false : true;
           const hintMarkup = hint ? thumbBlock("hint", "HINT · THEOREM", "color-mix(in srgb, " + accent + " 9%, " + bg + ")", accent) : "";
           const solutionMarkup = solution ? thumbBlock("solution", "SOLUTION", cardBg, lisiereCol) : "";
-          const optionalMarkup = s.pdfBlockOrder === "solution-first"
+          const optionalMarkup = (s.blockOrder || s.pdfBlockOrder) === "solution-first"
             ? solutionMarkup + hintMarkup
             : hintMarkup + solutionMarkup;
           return '<div class="epgt-ex">' +
@@ -14197,7 +14278,7 @@
         const thumbColumn = (col) =>
           '<div class="epgt-col">' + thumbExercise(col * 2 + 1) + thumbExercise(col * 2 + 2) + '</div>';
         const thumbLangLabel = s.langMode === "both"
-          ? (s.pdfLangOrder === "fr-en" ? "FR / EN" : "EN / FR")
+          ? ((s.langOrder || s.pdfLangOrder) === "fr-en" ? "FR / EN" : "EN / FR")
           : (s.langMode || "en").toUpperCase();
         const thumbHeader = thumbShowHeader
           ? '<header class="epgt-head" style="text-align:' + thumbHeadAlign + ';' + effectHead + '">' +
@@ -14225,8 +14306,8 @@
         if (isPdfFmt) {
           tagParts.push(thumbPageSize.toUpperCase());
           tagParts.push(thumbFont + " " + thumbFontPt + "pt");
-          if (thumbLangBoth) tagParts.push(s.pdfLangOrder === "fr-en" ? "FR → EN" : "EN → FR");
-          if (s.pdfBlockOrder === "solution-first") tagParts.push("Solution first");
+          if (thumbLangBoth) tagParts.push((s.langOrder || s.pdfLangOrder) === "fr-en" ? "FR → EN" : "EN → FR");
+          if ((s.blockOrder || s.pdfBlockOrder) === "solution-first") tagParts.push("Solution first");
         }
         card.innerHTML =
           '<div class="ep-gallery-card-head"><label class="ep-gallery-cb-wrap">' +
@@ -14602,12 +14683,6 @@
     }
 
     // HTML export customization handlers
-    for (const b of el.epHtmlLangButtons) {
-      b.addEventListener("click", () => {
-        state.htmlExportLang = b.getAttribute("data-ep-html-lang") || "both";
-        refreshExportPreview();
-      });
-    }
     for (const b of el.epHtmlThemeButtons) {
       b.addEventListener("click", () => {
         state.htmlExportTheme = b.getAttribute("data-ep-html-theme") === "dark" ? "dark" : "light";
@@ -14793,19 +14868,13 @@
     }
     if (el.btnEpHtmlSolutions) {
       el.btnEpHtmlSolutions.addEventListener("click", () => {
-        state.htmlExportSolutions = !state.htmlExportSolutions;
+        state.showSolutions = !state.showSolutions;
         refreshExportPreview();
       });
     }
     if (el.btnEpHtmlHints) {
       el.btnEpHtmlHints.addEventListener("click", () => {
-        state.htmlExportHints = !state.htmlExportHints;
-        refreshExportPreview();
-      });
-    }
-    if (el.btnEpHtmlOrigins) {
-      el.btnEpHtmlOrigins.addEventListener("click", () => {
-        state.htmlExportOrigins = !state.htmlExportOrigins;
+        state.showHints = !state.showHints;
         refreshExportPreview();
       });
     }
