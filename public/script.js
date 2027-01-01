@@ -13231,8 +13231,9 @@
     for (const b of el.epCommonBoolButtons || []) {
       b.addEventListener("click", () => {
         const key = b.getAttribute("data-common-bool");
-        if (!["showStatementTranslations", "showSolutionTranslations", "showOriginLabels"].includes(key)) return;
+        if (!["showStatementTranslations", "showSolutionTranslations", "showOriginLabels", "showSolutions", "showHints", "figuresKeepColor"].includes(key)) return;
         state[key] = !state[key];
+        if (key === "figuresKeepColor") applyComfort();
         commitSharedContentChange();
       });
     }
@@ -13878,9 +13879,12 @@
         blockOrder: state.blockOrder,
         langOrder: state.langOrder,
         separateLangBlocks: state.separateLangBlocks,
+        showSolutions: state.showSolutions,
+        showHints: state.showHints,
         showStatementTranslations: state.showStatementTranslations,
         showSolutionTranslations: state.showSolutionTranslations,
         showOriginLabels: state.showOriginLabels,
+        figuresKeepColor: state.figuresKeepColor,
       };
       if (mode === "pdf") {
         return {
@@ -13900,7 +13904,6 @@
           pdfFigureFit: state.pdfFigureFit,
           pdfFigureBorder: state.pdfFigureBorder,
           pdfFigureCaptions: state.pdfFigureCaptions,
-          figuresKeepColor: state.figuresKeepColor,
           pdfShowHeader: state.pdfShowHeader,
           pdfShowFooter: state.pdfShowFooter,
           pdfShowPageNumbers: state.pdfShowPageNumbers,
@@ -13963,8 +13966,6 @@
           htmlExportRadius: state.htmlExportRadius,
           htmlExportMaxWidth: state.htmlExportMaxWidth,
           htmlExportToc: state.htmlExportToc,
-          htmlExportSolutions: state.showSolutions,
-          htmlExportHints: state.showHints,
             htmlExportSubqStyle: state.htmlExportSubqStyle,
           htmlExportSubqLabels: state.htmlExportSubqLabels,
           htmlExportSubqGap: state.htmlExportSubqGap,
@@ -13974,7 +13975,6 @@
           htmlExportProvSubtitles: state.htmlExportProvSubtitles,
           htmlExportMetaOrder: [...state.htmlExportMetaOrder],
           htmlExportMetaVisible: { ...state.htmlExportMetaVisible },
-          figuresKeepColor: state.figuresKeepColor,
         };
       }
       return {
@@ -14005,6 +14005,14 @@
         }
         if (k === "htmlExportOrigins") {
           state.showOriginLabels = v !== false;
+          continue;
+        }
+        if (k === "pdfShowSolutions" || k === "htmlExportSolutions") {
+          state.showSolutions = v !== false;
+          continue;
+        }
+        if (k === "pdfPrintHints" || k === "htmlExportHints") {
+          state.showHints = v !== false;
           continue;
         }
         if (k === "blockOrder") {
@@ -14238,8 +14246,8 @@
                 : "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
         const thumbShowHeader = isPdfFmt ? s.pdfShowHeader !== false : true;
         const thumbHeadAlign = isPdfFmt ? (s.pdfHeaderAlign || "left") : "left";
-        const thumbShowSol = isPdfFmt ? s.pdfShowSolutions !== false : true;
-        const thumbShowHints = isPdfFmt ? s.pdfPrintHints === true : false;
+        const thumbShowSol = s.showSolutions !== undefined ? s.showSolutions !== false : (s.pdfShowSolutions !== false && s.htmlExportSolutions !== false);
+        const thumbShowHints = s.showHints !== undefined ? s.showHints !== false : (s.pdfPrintHints !== false && s.htmlExportHints !== false);
         const thumbLangBoth = (s.langMode || s.htmlExportLang || "en") === "both";
         const thumbCols = Math.max(1, Math.min(3, cols));
         const thumbAspect = thumbPageSize === "letter" ? "1.294" : "1.414";
