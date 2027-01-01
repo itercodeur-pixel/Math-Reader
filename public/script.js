@@ -1,4 +1,4 @@
-/* Kestrel — Pure Vanilla JS bilingual math exercise workbench (manifest-indexed, local Node server capable, zero frameworks) */
+/* Starmath — Pure Vanilla JS bilingual math exercise workbench (manifest-indexed, local Node server capable, zero frameworks) */
 (function () {
   "use strict";
 
@@ -6,6 +6,7 @@
   const STORAGE_KEY_THEME = "axiom_theme_v1";
   const STORAGE_KEY_LANG = "axiom_lang_v2";
   const STORAGE_KEY_PREFS = "axiom_prefs_v2";
+  const STORAGE_KEY_EXPORT_PRESETS = "starmath_export_presets_v1";
   const STORAGE_KEY_PROGRESS = "axiom_progress_v1";
   const COOKIE_MAX_AGE_DAYS = 365;
   const PAGE_SIZE = 20;
@@ -149,7 +150,9 @@
     showStatementTranslations: savedPrefs.showStatementTranslations,
     showSolutionTranslations: savedPrefs.showSolutionTranslations,
     showOriginLabels: savedPrefs.showOriginLabels,
+    hideBorders: savedPrefs.hideBorders,
     pdfMode: false,
+    readerColumns: savedPrefs.readerColumns, // "auto" | 1 | 2 | 3 | 4 | 5
     pdfColumns: savedPrefs.pdfColumns,
     pdfShowSolutions: savedPrefs.pdfShowSolutions,
     pdfShowMeta: savedPrefs.pdfShowMeta,
@@ -160,6 +163,20 @@
     pdfMargins: savedPrefs.pdfMargins,
     pdfPrintColor: savedPrefs.pdfPrintColor,
     pdfPrintHints: savedPrefs.pdfPrintHints,
+    pdfBodyFont: savedPrefs.pdfBodyFont,
+    pdfMathFont: savedPrefs.pdfMathFont,
+    pdfFontSize: savedPrefs.pdfFontSize,
+    pdfLineHeight: savedPrefs.pdfLineHeight,
+    pdfExGap: savedPrefs.pdfExGap,
+    pdfFigureAlign: savedPrefs.pdfFigureAlign,
+    pdfFigureSize: savedPrefs.pdfFigureSize,
+    pdfFigureFit: savedPrefs.pdfFigureFit,
+    pdfFigureBorder: savedPrefs.pdfFigureBorder,
+    pdfFigureCaptions: savedPrefs.pdfFigureCaptions,
+    pdfShowHeader: savedPrefs.pdfShowHeader,
+    pdfShowFooter: savedPrefs.pdfShowFooter,
+    pdfShowPageNumbers: savedPrefs.pdfShowPageNumbers,
+    exportPreviewZoom: 1,
     comfortBrightness: savedPrefs.comfortBrightness,
     comfortContrast: savedPrefs.comfortContrast,
     comfortWarmth: savedPrefs.comfortWarmth,
@@ -176,6 +193,26 @@
     progressPath: "./progress.json",
     exerciseStatuses: {},
     exerciseSolvedAt: {},
+    collections: [],
+    selectedCollectionId: "",
+    collectionPickerExId: "",
+    collectionExportId: "",
+    exportCollectionId: "",
+    exportSelectedOnly: false,
+    selectedExerciseIds: new Set(),
+    lastSelectedCardId: "",
+    pdfCustomBg: "",
+    pdfCustomText: "",
+    pdfCustomAccent: "",
+    pdfCustomCardBg: "",
+    pdfMarginTopMm: 12,
+    pdfMarginRightMm: 13,
+    pdfMarginBottomMm: 15,
+    pdfMarginLeftMm: 13,
+    pdfCardPaddingMm: 2.5,
+    pdfColGapMm: 5,
+    pdfBorderWidthMm: 0.2,
+    pdfHeaderAlign: "left",
     dailyGoal: 3,
     progressUpdatedAt: null,
     progressFileHandle: null,
@@ -224,11 +261,35 @@
     filterContent: "",
     filterStatuses: new Set(),
     exportPreviewMode: "",
+    activeExportPresetId: "",
     htmlExportLang: "both",
     htmlExportTheme: "light",
+    htmlExportCols: 1,
+    htmlExportFont: "sans",
+    htmlExportFigSize: "medium",
+    htmlExportToc: true,
     htmlExportSolutions: true,
     htmlExportHints: true,
     htmlExportOrigins: true,
+    htmlExportBg: "",
+    htmlExportText: "",
+    htmlExportAccent: "",
+    htmlExportCardBg: "",
+    htmlExportMargin: 22,
+    htmlExportCardPad: 20,
+    htmlExportCardGap: 18,
+    htmlExportFontSize: 15,
+    htmlExportLineHeight: 1.55,
+    htmlExportRadius: 0,
+    htmlExportMaxWidth: 1240,
+    htmlExportBorder: "thin",
+    jsonExportLang: "both",
+    jsonExportIndent: 2,
+    jsonExportMeta: true,
+    jsonExportSolutions: true,
+    jsonExportHints: true,
+    jsonExportFigures: true,
+    jsonExportStatus: false,
     openSolutions: new Set(),
     openHints: new Set(),
     focusedRecordKey: null,
@@ -336,14 +397,34 @@
     exportPreviewFmtBadge: document.getElementById("export-preview-fmt-badge"),
     exportPreviewTitle: document.getElementById("export-preview-title"),
     exportPreviewMeta: document.getElementById("export-preview-meta"),
-    btnExportPreviewPrint: document.getElementById("btn-export-preview-print"),
+    epZoomGroup: document.getElementById("ep-zoom-group"),
+    btnEpZoomOut: document.getElementById("btn-ep-zoom-out"),
+    btnEpZoomReset: document.getElementById("btn-ep-zoom-reset"),
+    btnEpZoomIn: document.getElementById("btn-ep-zoom-in"),
+    btnEpZoomFit: document.getElementById("btn-ep-zoom-fit"),
     btnExportPreviewDownload: document.getElementById("btn-export-preview-download"),
     exportPreviewDownloadLabel: document.getElementById("export-preview-download-label"),
     exportPreviewControlsPdf: document.getElementById("export-preview-controls-pdf"),
     exportPreviewControlsHtml: document.getElementById("export-preview-controls-html"),
+    exportPreviewControlsJson: document.getElementById("export-preview-controls-json"),
+    exportScopePill: document.getElementById("export-scope-pill"),
+    exportScopePillText: document.getElementById("export-scope-pill-text"),
+    btnExportScopeClear: document.getElementById("btn-export-scope-clear"),
+    epModeButtons: Array.from(document.querySelectorAll("[data-ep-mode]")),
+    epPresetSelect: document.getElementById("ep-preset-select"),
+    btnEpPresetSave: document.getElementById("btn-ep-preset-save"),
+    btnEpPresetUpdate: document.getElementById("btn-ep-preset-update"),
+    btnEpPresetDelete: document.getElementById("btn-ep-preset-delete"),
+    epPresetForm: document.getElementById("ep-preset-form"),
+    epPresetName: document.getElementById("ep-preset-name"),
+    btnEpPresetCancel: document.getElementById("btn-ep-preset-cancel"),
     exportPreviewFrame: document.getElementById("export-preview-frame"),
-    exportPreviewPdfPages: document.getElementById("export-preview-pdf-pages"),
+    pdfPreviewViewer: document.getElementById("pdf-preview-viewer"),
+    pdfPreviewPages: document.getElementById("pdf-preview-pages"),
+    jsonPreviewViewer: document.getElementById("json-preview-viewer"),
+    jsonPreviewCode: document.getElementById("json-preview-code"),
     exportPreviewStatus: document.getElementById("export-preview-status"),
+    exportPreviewStatusText: document.getElementById("export-preview-status-text"),
     epLangButtons: Array.from(document.querySelectorAll("[data-ep-lang]")),
     epColButtons: Array.from(document.querySelectorAll("[data-ep-col]")),
     epSizeButtons: Array.from(document.querySelectorAll("[data-ep-size]")),
@@ -354,14 +435,53 @@
     btnEpSolutions: document.getElementById("btn-ep-solutions"),
     btnEpHints: document.getElementById("btn-ep-hints"),
     btnEpMeta: document.getElementById("btn-ep-meta"),
+    epTabButtons: Array.from(document.querySelectorAll("[data-ep-tab]")),
+    epPanels: Array.from(document.querySelectorAll("[data-ep-panel]")),
+    pdfOptSelects: Array.from(document.querySelectorAll("[data-pdf-opt]")),
+    pdfRangeInputs: Array.from(document.querySelectorAll("[data-pdf-range]")),
+    pdfRangeOutputs: Array.from(document.querySelectorAll("[data-pdf-out]")),
+    pdfColorInputs: Array.from(document.querySelectorAll("[data-pdf-color]")),
+    btnEpPdfResetColors: document.getElementById("btn-ep-pdf-reset-colors"),
+    pdfSegButtons: Array.from(document.querySelectorAll("[data-pdf-seg]")),
+    pdfBoolButtons: Array.from(document.querySelectorAll("[data-pdf-bool]")),
     epHtmlLangButtons: Array.from(document.querySelectorAll("[data-ep-html-lang]")),
     epHtmlThemeButtons: Array.from(document.querySelectorAll("[data-ep-html-theme]")),
+    epHtmlColButtons: Array.from(document.querySelectorAll("[data-ep-html-col]")),
+    epHtmlFontButtons: Array.from(document.querySelectorAll("[data-ep-html-font]")),
+    epHtmlFigSizeButtons: Array.from(document.querySelectorAll("[data-ep-html-figsize]")),
+    epHtmlBorderButtons: Array.from(document.querySelectorAll("[data-ep-html-border]")),
+    htmlColorInputs: Array.from(document.querySelectorAll("[data-html-color]")),
+    btnEpHtmlResetColors: document.getElementById("btn-ep-html-reset-colors"),
+    htmlRangeInputs: Array.from(document.querySelectorAll("[data-html-range]")),
+    htmlRangeOutputs: Array.from(document.querySelectorAll("[data-html-out]")),
+    epJsonLangButtons: Array.from(document.querySelectorAll("[data-ep-json-lang]")),
+    epJsonIndentButtons: Array.from(document.querySelectorAll("[data-ep-json-indent]")),
+    btnEpJsonMeta: document.getElementById("btn-ep-json-meta"),
+    btnEpJsonSolutions: document.getElementById("btn-ep-json-solutions"),
+    btnEpJsonHints: document.getElementById("btn-ep-json-hints"),
+    btnEpJsonFigures: document.getElementById("btn-ep-json-figures"),
+    btnEpJsonStatus: document.getElementById("btn-ep-json-status"),
+    btnEpHtmlToc: document.getElementById("btn-ep-html-toc"),
     btnEpHtmlSolutions: document.getElementById("btn-ep-html-solutions"),
     btnEpHtmlHints: document.getElementById("btn-ep-html-hints"),
     btnEpHtmlOrigins: document.getElementById("btn-ep-html-origins"),
+    btnEpHtmlKeepFigColors: document.getElementById("btn-ep-html-keep-fig-colors"),
+    bulkSelectionBar: document.getElementById("bulk-selection-bar"),
+    btnSelAllFiltered: document.getElementById("btn-sel-all-filtered"),
+    selAllFilteredCount: document.getElementById("sel-all-filtered-count"),
+    btnSelPage: document.getElementById("btn-sel-page"),
+    selCountBadge: document.getElementById("sel-count-badge"),
+    btnSelClear: document.getElementById("btn-sel-clear"),
+    bulkSelActions: document.getElementById("bulk-sel-actions"),
+    btnSelMarkSolved: document.getElementById("btn-sel-mark-solved"),
+    btnSelMarkTodo: document.getElementById("btn-sel-mark-todo"),
+    btnSelExportPdf: document.getElementById("btn-sel-export-pdf"),
+    btnSelExportHtml: document.getElementById("btn-sel-export-html"),
+    btnSelExportJson: document.getElementById("btn-sel-export-json"),
     optStmtTranslations: document.getElementById("opt-stmt-translations"),
     optSolTranslations: document.getElementById("opt-sol-translations"),
     optOriginLabels: document.getElementById("opt-origin-labels"),
+    optHideBorders: document.getElementById("opt-hide-borders"),
     readerPaletteRow: document.getElementById("reader-palette-row"),
     readerPaletteSelect: document.getElementById("reader-palette-select"),
     comfortInputs: Array.from(document.querySelectorAll("[data-comfort]")),
@@ -391,16 +511,14 @@
     pdfPrintColorButtons: Array.from(document.querySelectorAll("[data-print-color]")),
     pdfPrintHintsButtons: Array.from(document.querySelectorAll("[data-print-hints]")),
     btnPdfPopoverPrint: document.getElementById("btn-pdf-popover-print"),
-    btnPdfPopoverBrowserPrint: document.getElementById("btn-pdf-popover-browser-print"),
     btnPdfPopoverExport: document.getElementById("btn-pdf-popover-export"),
     btnPdfPopoverExportJson: document.getElementById("btn-pdf-popover-export-json"),
-    pdfPrintHelp: document.getElementById("pdf-print-help"),
-    btnPdfHelpExport: document.getElementById("btn-pdf-help-export"),
-    btnPdfHelpClose: document.getElementById("btn-pdf-help-close"),
     pdfSheetHeader: document.getElementById("pdf-sheet-header"),
     pdfToc: document.getElementById("pdf-toc"),
     loadProgress: document.getElementById("load-progress"),
     loadProgressText: document.getElementById("load-progress-text"),
+    readerPreviewLoader: document.getElementById("reader-preview-loader"),
+    readerPreviewLoaderText: document.getElementById("reader-preview-loader-text"),
     resultsCount: document.getElementById("results-count"),
     resultsRange: document.getElementById("results-range"),
     resultsPageSize: document.getElementById("results-page-size"),
@@ -423,6 +541,9 @@
     paginationJumpInput: document.getElementById("pagination-jump-input"),
     paginationJumpMax: document.getElementById("pagination-jump-max"),
     activityDialog: document.getElementById("activity-dialog"),
+    activityCollectionsList: document.getElementById("activity-collections-list"),
+    activityCollectionsTitle: document.getElementById("activity-collections-title"),
+    activityCollectionsSub: document.getElementById("activity-collections-sub"),
     activityMascot: document.getElementById("activity-mascot"),
     activityTitle: document.getElementById("activity-title"),
     activitySubtitle: document.getElementById("activity-subtitle"),
@@ -520,9 +641,47 @@
     btnSettingsDefaults: document.getElementById("btn-settings-defaults"),
     lightboxDialog: document.getElementById("lightbox-dialog"),
     lightboxCaption: document.getElementById("lightbox-caption"),
+    lightboxLoader: document.getElementById("lightbox-loader"),
     lightboxImg: document.getElementById("lightbox-img"),
     lightboxMeta: document.getElementById("lightbox-meta"),
+    readerColButtons: Array.from(document.querySelectorAll("[data-reader-col]")),
+    mainContent: document.getElementById("main-content"),
+    btnOpenGenPrompt: document.getElementById("btn-open-gen-prompt"),
+    btnQuickCopyPrompt: document.getElementById("btn-quick-copy-prompt"),
+    genPromptDialog: document.getElementById("gen-prompt-dialog"),
+    gpChapterSelect: document.getElementById("gp-chapter-select"),
+    gpChapterCustomWrap: document.getElementById("gp-chapter-custom-wrap"),
+    gpChapterCustom: document.getElementById("gp-chapter-custom"),
+    gpCount: document.getElementById("gp-count"),
+    gpCountAuto: document.getElementById("gp-count-auto"),
+    gpLang: document.getElementById("gp-lang"),
+    gpProvenance: document.getElementById("gp-provenance"),
+    gpDifficulty: document.getElementById("gp-difficulty"),
+    gpIncludeTheorems: document.getElementById("gp-include-theorems"),
+    gpIncludeThDetails: document.getElementById("gp-include-th-details"),
+    gpThCount: document.getElementById("gp-th-count"),
+    gpMeta: document.getElementById("gp-meta"),
+    gpTextarea: document.getElementById("gp-textarea"),
+    btnGpCopyTheorems: document.getElementById("btn-gp-copy-theorems"),
+    btnGpCopy: document.getElementById("btn-gp-copy"),
+    btnExportCollections: document.getElementById("btn-export-collections"),
+    btnNewCollection: document.getElementById("btn-new-collection"),
+    newCollectionForm: document.getElementById("new-collection-form"),
+    newCollectionInput: document.getElementById("new-collection-input"),
+    collectionsList: document.getElementById("collections-list"),
+    activeCollectionChip: document.getElementById("active-collection-chip"),
+    activeCollectionChipName: document.getElementById("active-collection-chip-name"),
+    btnClearActiveCollection: document.getElementById("btn-clear-active-collection"),
+    collectionPickerPopover: document.getElementById("collection-picker-popover"),
+    cpExId: document.getElementById("cp-ex-id"),
+    cpList: document.getElementById("cp-list"),
+    cpCreateForm: document.getElementById("cp-create-form"),
+    cpCreateInput: document.getElementById("cp-create-input"),
+    collectionExportPopover: document.getElementById("collection-export-popover"),
+    ceColName: document.getElementById("ce-col-name"),
+    ceColCount: document.getElementById("ce-col-count"),
     toast: document.getElementById("toast"),
+    toastMsg: document.getElementById("toast-msg"),
   };
 
   /* Persistence Helpers (Browser Cookies + localStorage fallback) */
@@ -638,8 +797,114 @@
     return { ...DEFAULT_SETTINGS };
   }
 
+  let diskPrefsSaveTimer = null;
+  let diskPrefsHydrated = false;
+
+  function buildDiskPrefsPayload() {
+    return {
+      theme: state.theme === "dark" ? "dark" : "light",
+      langMode: state.langMode === "fr" || state.langMode === "both" ? state.langMode : "en",
+      settings: state.settings,
+      prefs: {
+        showStatementTranslations: state.showStatementTranslations,
+        showSolutionTranslations: state.showSolutionTranslations,
+        showOriginLabels: state.showOriginLabels,
+        hideBorders: state.hideBorders,
+        readerColumns: state.readerColumns,
+        pdfColumns: state.pdfColumns,
+        pdfShowSolutions: state.pdfShowSolutions,
+        pdfShowMeta: state.pdfShowMeta,
+        pdfShowToc: state.pdfShowToc,
+        pdfPalette: state.pdfPalette,
+        pdfStyleOutside: state.pdfStyleOutside,
+        pdfPageSize: state.pdfPageSize,
+        pdfMargins: state.pdfMargins,
+        pdfPrintColor: state.pdfPrintColor,
+        pdfPrintHints: state.pdfPrintHints,
+        pdfBodyFont: state.pdfBodyFont,
+        pdfMathFont: state.pdfMathFont,
+        pdfFontSize: state.pdfFontSize,
+        pdfLineHeight: state.pdfLineHeight,
+        pdfExGap: state.pdfExGap,
+        pdfFigureAlign: state.pdfFigureAlign,
+        pdfFigureSize: state.pdfFigureSize,
+        pdfFigureFit: state.pdfFigureFit,
+        pdfFigureBorder: state.pdfFigureBorder,
+        pdfFigureCaptions: state.pdfFigureCaptions,
+        pdfShowHeader: state.pdfShowHeader,
+        pdfShowFooter: state.pdfShowFooter,
+        pdfShowPageNumbers: state.pdfShowPageNumbers,
+        pdfCustomBg: state.pdfCustomBg,
+        pdfCustomText: state.pdfCustomText,
+        pdfCustomAccent: state.pdfCustomAccent,
+        pdfCustomCardBg: state.pdfCustomCardBg,
+        pdfMarginTopMm: state.pdfMarginTopMm,
+        pdfMarginRightMm: state.pdfMarginRightMm,
+        pdfMarginBottomMm: state.pdfMarginBottomMm,
+        pdfMarginLeftMm: state.pdfMarginLeftMm,
+        pdfCardPaddingMm: state.pdfCardPaddingMm,
+        pdfColGapMm: state.pdfColGapMm,
+        pdfBorderWidthMm: state.pdfBorderWidthMm,
+        pdfHeaderAlign: state.pdfHeaderAlign,
+        htmlExportLang: state.htmlExportLang,
+        htmlExportTheme: state.htmlExportTheme,
+        htmlExportCols: state.htmlExportCols,
+        htmlExportFont: state.htmlExportFont,
+        htmlExportFigSize: state.htmlExportFigSize,
+        htmlExportBorder: state.htmlExportBorder,
+        htmlExportBg: state.htmlExportBg,
+        htmlExportText: state.htmlExportText,
+        htmlExportAccent: state.htmlExportAccent,
+        htmlExportCardBg: state.htmlExportCardBg,
+        htmlExportMargin: state.htmlExportMargin,
+        htmlExportCardPad: state.htmlExportCardPad,
+        htmlExportCardGap: state.htmlExportCardGap,
+        htmlExportFontSize: state.htmlExportFontSize,
+        htmlExportLineHeight: state.htmlExportLineHeight,
+        htmlExportRadius: state.htmlExportRadius,
+        htmlExportMaxWidth: state.htmlExportMaxWidth,
+        htmlExportToc: state.htmlExportToc,
+        htmlExportSolutions: state.htmlExportSolutions,
+        htmlExportHints: state.htmlExportHints,
+        htmlExportOrigins: state.htmlExportOrigins,
+        jsonExportLang: state.jsonExportLang,
+        jsonExportIndent: state.jsonExportIndent,
+        jsonExportMeta: state.jsonExportMeta,
+        jsonExportSolutions: state.jsonExportSolutions,
+        jsonExportHints: state.jsonExportHints,
+        jsonExportFigures: state.jsonExportFigures,
+        jsonExportStatus: state.jsonExportStatus,
+        comfortBrightness: state.comfortBrightness,
+        comfortContrast: state.comfortContrast,
+        comfortWarmth: state.comfortWarmth,
+        comfortFontScale: state.comfortFontScale,
+        figuresKeepColor: state.figuresKeepColor,
+        figuresKeepColorDefaultV2: true,
+        figuresKeepBrightness: state.figuresKeepBrightness,
+        sidebarCollapsed: state.sidebarCollapsed,
+        pageSize: state.pageSize,
+      },
+    };
+  }
+
+  function scheduleDiskPrefsSave() {
+    if (!diskPrefsHydrated || typeof window.fetch !== "function") return;
+    if (diskPrefsSaveTimer) window.clearTimeout(diskPrefsSaveTimer);
+    diskPrefsSaveTimer = window.setTimeout(() => {
+      diskPrefsSaveTimer = null;
+      window
+        .fetch("/api/preferences", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(buildDiskPrefsPayload()),
+        })
+        .catch(() => {});
+    }, 180);
+  }
+
   function saveSettings() {
     safeStorageSet(STORAGE_KEY_SETTINGS, JSON.stringify(state.settings));
+    scheduleDiskPrefsSave();
   }
 
   /* Exercise Progress / Status Tracking (progress.json + localStorage + File System Access API) */
@@ -747,12 +1012,39 @@
     }
   }
 
+  function parseCollectionsArray(rawList) {
+    const out = [];
+    if (!Array.isArray(rawList)) return out;
+    const seen = new Set();
+    for (const rawCol of rawList) {
+      if (!isPlainObject(rawCol)) continue;
+      const id = String(rawCol.id || "").trim().slice(0, 80);
+      const name = String(rawCol.name || "").trim().slice(0, 120);
+      if (!id || !name || seen.has(id)) continue;
+      seen.add(id);
+      const exSet = new Set();
+      if (Array.isArray(rawCol.exercise_ids)) {
+        for (const exId of rawCol.exercise_ids) {
+          const clean = String(exId || "").trim();
+          if (clean) exSet.add(clean);
+        }
+      }
+      const createdAt =
+        typeof rawCol.created_at === "string" && !Number.isNaN(Date.parse(rawCol.created_at))
+          ? new Date(rawCol.created_at).toISOString()
+          : new Date().toISOString();
+      out.push({ id, name, exercise_ids: Array.from(exSet), created_at: createdAt });
+    }
+    return out;
+  }
+
   function parseProgressPayload(data) {
     const statuses = {};
     const solvedAt = {};
     let updatedAt = null;
     let dailyGoal = 3;
-    if (!isPlainObject(data)) return { statuses, solvedAt, updatedAt, dailyGoal };
+    let collections = [];
+    if (!isPlainObject(data)) return { statuses, solvedAt, updatedAt, dailyGoal, collections };
 
     const isWrapped = isPlainObject(data.statuses);
     const sourceMap = isWrapped ? data.statuses : data;
@@ -762,6 +1054,9 @@
       }
       if (data.daily_goal !== undefined && data.daily_goal !== null) {
         dailyGoal = clampDailyGoal(data.daily_goal);
+      }
+      if (Array.isArray(data.collections)) {
+        collections = parseCollectionsArray(data.collections);
       }
     }
 
@@ -774,7 +1069,8 @@
           id === "updated_at" ||
           id === "statuses" ||
           id === "solved_at" ||
-          id === "daily_goal")
+          id === "daily_goal" ||
+          id === "collections")
       ) {
         continue;
       }
@@ -797,17 +1093,17 @@
       }
     }
 
-    return { statuses, solvedAt, updatedAt, dailyGoal };
+    return { statuses, solvedAt, updatedAt, dailyGoal, collections };
   }
 
   function loadLocalProgress() {
     try {
       const raw = safeStorageGet(STORAGE_KEY_PROGRESS);
-      if (!raw) return { statuses: {}, solvedAt: {}, updatedAt: null, dailyGoal: 3 };
+      if (!raw) return { statuses: {}, solvedAt: {}, updatedAt: null, dailyGoal: 3, collections: [] };
       const parsed = JSON.parse(raw);
       return parseProgressPayload(parsed);
     } catch (_err) {
-      return { statuses: {}, solvedAt: {}, updatedAt: null, dailyGoal: 3 };
+      return { statuses: {}, solvedAt: {}, updatedAt: null, dailyGoal: 3, collections: [] };
     }
   }
 
@@ -830,11 +1126,607 @@
       daily_goal: clampDailyGoal(state.dailyGoal),
       statuses: sortedStatuses,
       solved_at: sortedSolvedAt,
+      collections: parseCollectionsArray(state.collections),
     };
   }
 
   function saveLocalProgress() {
     safeStorageSet(STORAGE_KEY_PROGRESS, JSON.stringify(buildProgressPayload()));
+  }
+
+  async function persistCollectionsChange() {
+    state.progressUpdatedAt = new Date().toISOString();
+    saveLocalProgress();
+    if (state.serverWritable) {
+      await writeProgressToServer();
+    } else if (state.progressFileHandle) {
+      await writeProgressToLinkedFile();
+    }
+    syncProgressPanel();
+  }
+
+  function getCollectionsContainingExercise(exerciseId) {
+    if (!exerciseId) return [];
+    return (state.collections || []).filter((c) => c.exercise_ids.includes(exerciseId));
+  }
+
+  function getCollectionById(colId) {
+    if (!colId) return null;
+    return (state.collections || []).find((c) => c.id === colId) || null;
+  }
+
+  function getActiveCollection() {
+    return getCollectionById(state.selectedCollectionId);
+  }
+
+  function getCollectionRecords(col) {
+    if (!col || !Array.isArray(col.exercise_ids) || col.exercise_ids.length === 0) return [];
+    const byId = new Map();
+    for (const rec of getAllRecords()) {
+      const id = rec && rec.raw && typeof rec.raw.exercise_id === "string" ? rec.raw.exercise_id.trim() : "";
+      if (id && !byId.has(id)) {
+        byId.set(id, rec);
+      }
+    }
+    const out = [];
+    for (const exId of col.exercise_ids) {
+      const rec = byId.get(exId);
+      if (rec) out.push(rec);
+    }
+    return out;
+  }
+
+  function getSelectedRecords() {
+    if (!state.selectedExerciseIds || state.selectedExerciseIds.size === 0) return [];
+    const seen = new Set();
+    const out = [];
+    for (const rec of getAllRecords()) {
+      const id = rec.raw && typeof rec.raw.exercise_id === "string" ? rec.raw.exercise_id.trim() : "";
+      if (id && state.selectedExerciseIds.has(id) && !seen.has(id)) {
+        seen.add(id);
+        out.push(rec);
+      }
+    }
+    return out;
+  }
+
+  function syncBulkSelectionBar() {
+    if (!el.bulkSelectionBar) return;
+    const isFr = state.langMode === "fr";
+    const filtered = getFilteredRecords();
+    const total = filtered.length;
+    const selCount = state.selectedExerciseIds ? state.selectedExerciseIds.size : 0;
+    el.bulkSelectionBar.hidden = total === 0 && selCount === 0;
+    if (el.selAllFilteredCount) el.selAllFilteredCount.textContent = String(total);
+    if (el.btnSelAllFiltered) {
+      el.btnSelAllFiltered.disabled = total === 0;
+      const allFilteredSelected =
+        total > 0 && filtered.every((r) => state.selectedExerciseIds.has(r.raw && r.raw.exercise_id));
+      el.btnSelAllFiltered.classList.toggle("is-active", allFilteredSelected);
+      el.btnSelAllFiltered.setAttribute("aria-pressed", allFilteredSelected ? "true" : "false");
+    }
+    if (el.btnSelPage) {
+      el.btnSelPage.disabled = total === 0;
+      el.btnSelPage.textContent = isFr ? "Page" : "Page";
+    }
+    if (el.selCountBadge) {
+      el.selCountBadge.hidden = selCount === 0;
+      el.selCountBadge.textContent = isFr
+        ? `${selCount} sélectionné${selCount > 1 ? "s" : ""}`
+        : `${selCount} selected`;
+    }
+    if (el.btnSelClear) {
+      el.btnSelClear.hidden = selCount === 0;
+      el.btnSelClear.textContent = isFr ? "Tout désélectionner" : "Deselect";
+    }
+    if (el.bulkSelActions) {
+      el.bulkSelActions.hidden = selCount === 0;
+    }
+    if (el.btnSelMarkSolved) {
+      el.btnSelMarkSolved.textContent = isFr ? "Marquer résolus" : "Mark solved";
+    }
+    if (el.btnSelMarkTodo) {
+      el.btnSelMarkTodo.textContent = isFr ? "À faire" : "To do";
+    }
+  }
+
+  async function applyBulkStatus(rawNextStatus, anchorEl) {
+    const ids = Array.from(state.selectedExerciseIds || []).filter((s) => typeof s === "string" && s.trim());
+    if (ids.length === 0) return;
+    const isFr = state.langMode === "fr";
+    const nextStatus = normalizeStatusValue(rawNextStatus);
+    const nowIso = new Date().toISOString();
+    for (const id of ids) {
+      if (nextStatus === "solved") {
+        state.exerciseStatuses[id] = "solved";
+        state.exerciseSolvedAt[id] = nowIso;
+      } else if (nextStatus === "none") {
+        delete state.exerciseStatuses[id];
+        delete state.exerciseSolvedAt[id];
+      } else {
+        state.exerciseStatuses[id] = nextStatus;
+        delete state.exerciseSolvedAt[id];
+      }
+    }
+    state.progressUpdatedAt = nowIso;
+    saveLocalProgress();
+    const wroteServer = state.serverWritable ? await writeProgressToServer() : false;
+    const wroteDisk = !wroteServer && state.progressFileHandle ? await writeProgressToLinkedFile() : false;
+    syncProgressPanel();
+    renderResults();
+    if (el.activityDialog && el.activityDialog.open) renderActivityDialog();
+    if (nextStatus === "solved") {
+      triggerMiterSnap(document.querySelector('[data-miter="topbar"]'));
+      triggerMiterSnap(document.querySelector('[data-miter="sidebar"]'));
+      spawnMiterMiniEffect(anchorEl || document.getElementById("results-mini-mark"));
+    }
+    const saveSuffix = wroteServer ? " · saved" : wroteDisk ? " · JSON saved" : "";
+    showToast(
+      isFr
+        ? `${ids.length} ex. marqués « ${statusLabel(nextStatus)} »${saveSuffix}`
+        : `${ids.length} ex. marked "${statusLabel(nextStatus)}"${saveSuffix}`
+    );
+  }
+
+  function getExportScope() {
+    if (state.exportSelectedOnly) {
+      const selRecs = getSelectedRecords();
+      if (selRecs.length > 0) {
+        return {
+          records: selRecs,
+          collection: null,
+          isCollectionOverride: false,
+          isSelectedOverride: true,
+        };
+      }
+      state.exportSelectedOnly = false;
+    }
+    if (state.exportCollectionId) {
+      const col = getCollectionById(state.exportCollectionId);
+      if (col) {
+        return {
+          records: getCollectionRecords(col),
+          collection: col,
+          isCollectionOverride: true,
+          isSelectedOverride: false,
+        };
+      }
+      state.exportCollectionId = "";
+    }
+    return {
+      records: getFilteredRecords(),
+      collection: getActiveCollection(),
+      isCollectionOverride: false,
+      isSelectedOverride: false,
+    };
+  }
+
+  function sanitizeExportFileSlug(rawName) {
+    const cleaned = String(rawName || "miter-exercises")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9_-]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+    return cleaned || "miter-exercises";
+  }
+
+  function getExportFileBaseName(collection) {
+    if (collection && collection.name) {
+      return sanitizeExportFileSlug(collection.name);
+    }
+    const selectedFile = getSelectedFile();
+    const rawName = selectedFile ? selectedFile.fileName.replace(/\.json$/i, "") : "miter-exercises";
+    return sanitizeExportFileSlug(rawName);
+  }
+
+  function triggerJsonDownload(payloadObj, fileName) {
+    const payload = JSON.stringify(payloadObj, null, 2) + "\n";
+    const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportSingleCollectionJson(colId) {
+    const col = getCollectionById(colId);
+    if (!col) return;
+    const records = getCollectionRecords(col);
+    if (records.length === 0) {
+      showToast(`Collection "${col.name}" has no loaded exercises to export`);
+      return;
+    }
+    const fileName = `${sanitizeExportFileSlug(col.name)}.json`;
+    triggerJsonDownload(
+      {
+        title: col.name,
+        type: "miter-collection",
+        exported_at: new Date().toISOString(),
+        collection: {
+          id: col.id,
+          name: col.name,
+          created_at: col.created_at,
+          exercise_ids: [...col.exercise_ids],
+        },
+        exercises: records.map((rec) => rec.raw),
+      },
+      fileName
+    );
+    showToast(`Exported ${fileName} (${records.length} ex.)`);
+  }
+
+  function exportAllCollectionsJson() {
+    const list = state.collections || [];
+    if (list.length === 0) {
+      showToast("No collections to export yet");
+      return;
+    }
+    const byId = new Map();
+    for (const rec of getAllRecords()) {
+      const id = rec && rec.raw && typeof rec.raw.exercise_id === "string" ? rec.raw.exercise_id.trim() : "";
+      if (id && !byId.has(id)) {
+        byId.set(id, rec.raw);
+      }
+    }
+    const exportedExercises = {};
+    const colsPayload = list.map((col) => {
+      for (const exId of col.exercise_ids || []) {
+        const raw = byId.get(exId);
+        if (raw && !exportedExercises[exId]) exportedExercises[exId] = raw;
+      }
+      return {
+        id: col.id,
+        name: col.name,
+        created_at: col.created_at,
+        exercise_ids: [...(col.exercise_ids || [])],
+      };
+    });
+    const fileName = "miter-collections.json";
+    triggerJsonDownload(
+      {
+        version: 1,
+        type: "miter-collections-bundle",
+        exported_at: new Date().toISOString(),
+        collections: colsPayload,
+        exercises_by_id: exportedExercises,
+      },
+      fileName
+    );
+    showToast(`Exported ${list.length} collection${list.length > 1 ? "s" : ""} (${fileName})`);
+  }
+
+  function createCollection(rawName, initialExId = "") {
+    const name = String(rawName || "").trim().slice(0, 80);
+    if (!name) return null;
+    const id = `col_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    const col = {
+      id,
+      name,
+      exercise_ids: initialExId ? [initialExId] : [],
+      created_at: new Date().toISOString(),
+    };
+    state.collections = [...(state.collections || []), col];
+    persistCollectionsChange();
+    return col;
+  }
+
+  function toggleExerciseInCollection(colId, exerciseId) {
+    const col = (state.collections || []).find((c) => c.id === colId);
+    if (!col || !exerciseId) return false;
+    const idx = col.exercise_ids.indexOf(exerciseId);
+    let added = false;
+    if (idx >= 0) {
+      col.exercise_ids.splice(idx, 1);
+    } else {
+      col.exercise_ids.push(exerciseId);
+      added = true;
+    }
+    persistCollectionsChange();
+    return added;
+  }
+
+  function renderActiveCollectionChip() {
+    if (!el.activeCollectionChip || !el.activeCollectionChipName) return;
+    const col = getActiveCollection();
+    if (!col) {
+      el.activeCollectionChip.hidden = true;
+      return;
+    }
+    el.activeCollectionChip.hidden = false;
+    el.activeCollectionChipName.textContent = `${col.name} (${col.exercise_ids.length})`;
+  }
+
+  function computeSpreadTimestamps(count, createdAtIso, nowMs = Date.now()) {
+    const n = Math.max(0, Math.floor(Number(count) || 0));
+    if (n === 0) return [];
+    const safeNow = Number.isFinite(nowMs) ? nowMs : Date.now();
+    const parsedStart = Date.parse(String(createdAtIso || ""));
+    const startMs = Number.isFinite(parsedStart) && parsedStart <= safeNow ? parsedStart : safeNow;
+    if (n === 1) {
+      return [new Date(safeNow).toISOString()];
+    }
+    const span = safeNow - startMs;
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const t = startMs + Math.round((span * i) / (n - 1));
+      out.push(new Date(t).toISOString());
+    }
+    return out;
+  }
+
+  function formatShortDate(iso) {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "—";
+    const loc = state.langMode === "fr" ? "fr-FR" : "en-US";
+    return d.toLocaleDateString(loc, { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  async function solveCollectionSinceCreation(colId, anchorEl) {
+    const col = getCollectionById(colId);
+    const isFr = state.langMode === "fr";
+    if (!col) return;
+    const seen = new Set();
+    const ids = [];
+    for (const rawId of col.exercise_ids || []) {
+      const id = typeof rawId === "string" ? rawId.trim() : "";
+      if (id && !seen.has(id)) {
+        seen.add(id);
+        ids.push(id);
+      }
+    }
+    if (ids.length === 0) {
+      showToast(isFr ? `La collection « ${col.name} » est vide.` : `Collection "${col.name}" is empty.`);
+      return;
+    }
+
+    const nowMs = Date.now();
+    const timestamps = computeSpreadTimestamps(ids.length, col.created_at, nowMs);
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i];
+      state.exerciseStatuses[id] = "solved";
+      state.exerciseSolvedAt[id] = timestamps[i];
+    }
+    state.progressUpdatedAt = new Date(nowMs).toISOString();
+    saveLocalProgress();
+
+    const wroteServer = state.serverWritable ? await writeProgressToServer() : false;
+    const wroteDisk = !wroteServer && state.progressFileHandle ? await writeProgressToLinkedFile() : false;
+
+    syncProgressPanel();
+    renderCollectionsList();
+    renderResults();
+    if (el.activityDialog && el.activityDialog.open) {
+      renderActivityDialog();
+    }
+
+    triggerMiterSnap(document.querySelector('[data-miter="topbar"]'));
+    triggerMiterSnap(document.querySelector('[data-miter="sidebar"]'));
+    triggerMiterSnap(el.activityMascot);
+    spawnMiterMiniEffect(anchorEl || document.getElementById("results-mini-mark"));
+
+    const startLabel = formatShortDate(timestamps[0]);
+    const endLabel = formatShortDate(timestamps[timestamps.length - 1]);
+    const saveSuffix = wroteServer ? " · saved" : wroteDisk ? " · JSON saved" : "";
+    showToast(
+      isFr
+        ? `« ${col.name} » : ${ids.length} ex. résolus (${startLabel} → ${endLabel})${saveSuffix}`
+        : `"${col.name}": ${ids.length} solved (${startLabel} → ${endLabel})${saveSuffix}`
+    );
+  }
+
+  function renderActivityCollections() {
+    if (!el.activityCollectionsList) return;
+    const isFr = state.langMode === "fr";
+    if (el.activityCollectionsTitle) {
+      el.activityCollectionsTitle.textContent = isFr
+        ? "Progression des collections"
+        : "Collection progression";
+    }
+    if (el.activityCollectionsSub) {
+      el.activityCollectionsSub.textContent = isFr
+        ? "Marquer tous les exercices d’une collection comme résolus entre sa date de création et aujourd’hui"
+        : "Mark an entire collection solved spread from its creation date up to now";
+    }
+    const list = state.collections || [];
+    if (list.length === 0) {
+      el.activityCollectionsList.innerHTML = `<p class="activity-col-empty">${
+        isFr
+          ? "Aucune collection créée pour l’instant. Créez-en une dans la barre latérale."
+          : "No collections yet. Create one from the sidebar."
+      }</p>`;
+      return;
+    }
+    el.activityCollectionsList.innerHTML = list
+      .map((col) => {
+        const ids = Array.isArray(col.exercise_ids) ? col.exercise_ids : [];
+        let solvedCount = 0;
+        for (const id of ids) {
+          if (getExerciseStatus(id) === "solved") solvedCount++;
+        }
+        const total = ids.length;
+        const pct = total > 0 ? Math.round((solvedCount / total) * 100) : 0;
+        const createdLabel = formatShortDate(col.created_at);
+        const btnLabel = isFr ? "Tout résoudre depuis création" : "Solve since creation";
+        return `
+          <div class="activity-col-row">
+            <div class="activity-col-info">
+              <div class="activity-col-name-line">
+                <span class="activity-col-name">${escapeHtml(col.name)}</span>
+                <span class="activity-col-count tabular-nums">${solvedCount} / ${total}</span>
+              </div>
+              <div class="activity-col-meta tabular-nums">
+                ${isFr ? `Créée le ${escapeHtml(createdLabel)}` : `Created ${escapeHtml(createdLabel)}`} · ${pct}%
+              </div>
+              <div class="activity-col-track" aria-hidden="true">
+                <span class="activity-col-fill" style="width:${pct}%"></span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-compact activity-col-solve-btn" data-activity-solve-col="${escapeHtml(col.id)}" ${total === 0 ? "disabled" : ""}>
+              ${escapeHtml(btnLabel)}
+            </button>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function renderCollectionsList() {
+    if (!el.collectionsList) return;
+    const isFr = state.langMode === "fr";
+    const list = state.collections || [];
+    if (el.btnExportCollections) {
+      el.btnExportCollections.disabled = list.length === 0;
+    }
+    if (state.selectedCollectionId && !list.some((c) => c.id === state.selectedCollectionId)) {
+      state.selectedCollectionId = "";
+    }
+    if (list.length === 0) {
+      el.collectionsList.innerHTML = `<p class="collections-empty">No collections yet. Click <strong>+ New</strong> or bookmark any exercise.</p>`;
+      renderActiveCollectionChip();
+      if (el.activityDialog && el.activityDialog.open) renderActivityCollections();
+      return;
+    }
+    const solveTitle = isFr
+      ? "Résoudre toute la collection (réparti de la création à aujourd’hui)"
+      : "Solve entire collection (spread from creation date to now)";
+    el.collectionsList.innerHTML = list
+      .map((col) => {
+        const active = col.id === state.selectedCollectionId;
+        const empty = !col.exercise_ids || col.exercise_ids.length === 0;
+        return `
+          <div class="col-item ${active ? "is-active" : ""}" data-col-row="${escapeHtml(col.id)}">
+            <button type="button" class="col-item-main" data-select-collection="${escapeHtml(col.id)}" aria-pressed="${active ? "true" : "false"}">
+              <span class="col-item-name">${escapeHtml(col.name)}</span>
+              <span class="col-item-count tabular-nums">${col.exercise_ids.length}</span>
+            </button>
+            <div class="col-item-actions">
+              <button type="button" class="col-mini-btn is-solve" data-solve-collection="${escapeHtml(col.id)}" title="${escapeHtml(solveTitle)}" aria-label="${escapeHtml(solveTitle)}: ${escapeHtml(col.name)}" ${empty ? "disabled" : ""}>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="2 12 7 17 17 7" />
+                  <polyline points="11 17 14 20 22 9" />
+                </svg>
+              </button>
+              <button type="button" class="col-mini-btn" data-export-collection="${escapeHtml(col.id)}" title="Export collection (PDF, HTML, JSON)" aria-label="Export ${escapeHtml(col.name)}">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+              </button>
+              <button type="button" class="col-mini-btn" data-rename-collection="${escapeHtml(col.id)}" title="Rename collection" aria-label="Rename ${escapeHtml(col.name)}">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+              </button>
+              <button type="button" class="col-mini-btn is-danger" data-delete-collection="${escapeHtml(col.id)}" title="Delete collection" aria-label="Delete ${escapeHtml(col.name)}">&times;</button>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+    renderActiveCollectionChip();
+    if (el.activityDialog && el.activityDialog.open) renderActivityCollections();
+  }
+
+  function closeCollectionPicker() {
+    state.collectionPickerExId = "";
+    if (el.collectionPickerPopover) el.collectionPickerPopover.hidden = true;
+  }
+
+  function closeCollectionExportPopover() {
+    state.collectionExportId = "";
+    if (el.collectionExportPopover) el.collectionExportPopover.hidden = true;
+  }
+
+  function openCollectionExportPopover(colId, anchorBtn) {
+    const col = getCollectionById(colId);
+    if (!el.collectionExportPopover || !col || !anchorBtn) return;
+    if (state.collectionExportId === colId && !el.collectionExportPopover.hidden) {
+      closeCollectionExportPopover();
+      return;
+    }
+    closeCollectionPicker();
+    state.collectionExportId = colId;
+    const resolvedCount = getCollectionRecords(col).length;
+    if (el.ceColName) el.ceColName.textContent = col.name;
+    if (el.ceColCount) el.ceColCount.textContent = `${resolvedCount} ex.`;
+    el.collectionExportPopover.hidden = false;
+
+    const rect = anchorBtn.getBoundingClientRect();
+    const popW = 244;
+    const vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 768;
+    const left = Math.min(vw - popW - 10, Math.max(10, rect.right + 8 <= vw - popW ? rect.right + 8 : rect.left));
+    let top = rect.top;
+    const popH = el.collectionExportPopover.offsetHeight || 195;
+    if (top + popH > vh - 10) {
+      top = Math.max(10, vh - popH - 10);
+    }
+    el.collectionExportPopover.style.left = `${Math.round(left)}px`;
+    el.collectionExportPopover.style.top = `${Math.round(top)}px`;
+  }
+
+  function renderCollectionPickerList(exId) {
+    if (!el.cpList) return;
+    const list = state.collections || [];
+    if (list.length === 0) {
+      el.cpList.innerHTML = `<p class="cp-empty">Create your first collection below to save this exercise.</p>`;
+      return;
+    }
+    el.cpList.innerHTML = list
+      .map((col) => {
+        const checked = col.exercise_ids.includes(exId);
+        return `
+          <label class="cp-row">
+            <span class="cp-row-left">
+              <input type="checkbox" data-cp-toggle="${escapeHtml(col.id)}" ${checked ? "checked" : ""} />
+              <span class="cp-row-name">${escapeHtml(col.name)}</span>
+            </span>
+            <span class="cp-row-count tabular-nums">${col.exercise_ids.length}</span>
+          </label>
+        `;
+      })
+      .join("");
+  }
+
+  function openCollectionPicker(exId, anchorBtn) {
+    if (!el.collectionPickerPopover || !exId || !anchorBtn) return;
+    if (state.collectionPickerExId === exId && !el.collectionPickerPopover.hidden) {
+      closeCollectionPicker();
+      return;
+    }
+    closeCollectionExportPopover();
+    state.collectionPickerExId = exId;
+    if (el.cpExId) el.cpExId.textContent = exId;
+    renderCollectionPickerList(exId);
+    el.collectionPickerPopover.hidden = false;
+
+    const rect = anchorBtn.getBoundingClientRect();
+    const popW = 248;
+    const vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 768;
+    let left = Math.min(vw - popW - 10, Math.max(10, rect.right - popW));
+    let top = rect.bottom + 6;
+    const popH = el.collectionPickerPopover.offsetHeight || 190;
+    if (top + popH > vh - 10) {
+      top = Math.max(10, rect.top - popH - 6);
+    }
+    el.collectionPickerPopover.style.left = `${Math.round(left)}px`;
+    el.collectionPickerPopover.style.top = `${Math.round(top)}px`;
+  }
+
+  function syncCardCollectionButtonDom(exId) {
+    const count = getCollectionsContainingExercise(exId).length;
+    const btns = document.querySelectorAll(`[data-open-collections="${CSS.escape(exId)}"]`);
+    for (const btn of btns) {
+      btn.classList.toggle("is-in-collection", count > 0);
+      btn.title = count > 0 ? `In ${count} collection${count > 1 ? "s" : ""} — edit` : "Add to collection";
+    }
   }
 
   function getExerciseStatus(exerciseId) {
@@ -1189,6 +2081,13 @@
       renderResults();
     } else {
       patchCardStatusDom(id, nextStatus, nextStatus === "solved" ? nowIso : "");
+    }
+
+    if (nextStatus === "solved") {
+      triggerMiterSnap(document.querySelector('[data-miter="topbar"]'));
+      triggerMiterSnap(document.querySelector('[data-miter="sidebar"]'));
+      triggerMiterSnap(el.activityMascot);
+      spawnMiterMiniEffect(options.anchorEl || document.getElementById("results-mini-mark"));
     }
 
     if (!options.silent) {
@@ -1638,10 +2537,11 @@
     if (el.kpiActiveDaysLbl) el.kpiActiveDaysLbl.textContent = isFr ? "Jours actifs" : "Active days";
 
     if (el.activityMascot) {
-      el.activityMascot.classList.toggle("kestrel-lift", stats.todayCount >= stats.goal);
+      el.activityMascot.classList.toggle("miter-lift", stats.todayCount >= stats.goal);
     }
 
     renderGoalCalculator();
+    renderActivityCollections();
     renderHeatmap(byDay, stats);
     renderCalendar(byDay, stats);
     renderDayLog(byDay, stats);
@@ -1854,9 +2754,10 @@
         if (text) {
           const parsed = parseProgressPayload(JSON.parse(text));
           loadedCount = Object.keys(parsed.statuses).length;
-          if (loadedCount > 0) {
+          if (loadedCount > 0 || (parsed.collections && parsed.collections.length > 0)) {
             state.exerciseStatuses = parsed.statuses;
             state.exerciseSolvedAt = parsed.solvedAt;
+            state.collections = parsed.collections || [];
             state.dailyGoal = parsed.dailyGoal;
             state.progressUpdatedAt = parsed.updatedAt || new Date().toISOString();
             saveLocalProgress();
@@ -1902,6 +2803,7 @@
       const parsed = parseProgressPayload(parsedJson);
       state.exerciseStatuses = parsed.statuses;
       state.exerciseSolvedAt = parsed.solvedAt;
+      state.collections = parsed.collections || [];
       state.dailyGoal = parsed.dailyGoal;
       state.progressUpdatedAt = parsed.updatedAt || new Date().toISOString();
       saveLocalProgress();
@@ -1959,6 +2861,7 @@
     const initial = loadLocalProgress();
     state.exerciseStatuses = initial.statuses;
     state.exerciseSolvedAt = initial.solvedAt;
+    state.collections = initial.collections || [];
     state.dailyGoal = initial.dailyGoal;
     state.progressUpdatedAt = initial.updatedAt;
   })();
@@ -1985,6 +2888,7 @@
     }
     document.documentElement.setAttribute("data-theme", state.theme);
     safeStorageSet(STORAGE_KEY_THEME, state.theme);
+    scheduleDiskPrefsSave();
     const label = state.theme === "dark" ? "Enable light mode" : "Enable dark mode";
     const title = state.theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
     if (el.btnTheme) {
@@ -2011,6 +2915,8 @@
       showStatementTranslations: true,
       showSolutionTranslations: true,
       showOriginLabels: true,
+      hideBorders: false,
+      readerColumns: "auto",
       pdfColumns: 1,
       pdfShowSolutions: true,
       pdfShowMeta: true,
@@ -2021,11 +2927,24 @@
       pdfMargins: "standard",
       pdfPrintColor: "bw",
       pdfPrintHints: true,
+      pdfBodyFont: "serif",
+      pdfMathFont: "katex",
+      pdfFontSize: 10,
+      pdfLineHeight: "normal",
+      pdfExGap: "normal",
+      pdfFigureAlign: "center",
+      pdfFigureSize: "medium",
+      pdfFigureFit: "contain",
+      pdfFigureBorder: true,
+      pdfFigureCaptions: true,
+      pdfShowHeader: true,
+      pdfShowFooter: true,
+      pdfShowPageNumbers: true,
       comfortBrightness: 100,
       comfortContrast: 100,
       comfortWarmth: 0,
       comfortFontScale: 100,
-      figuresKeepColor: false,
+      figuresKeepColor: true,
       figuresKeepBrightness: false,
       sidebarCollapsed: false,
       pageSize: 20,
@@ -2048,10 +2967,21 @@
     const validPageSizes = new Set(["a4", "letter"]);
     const validMargins = new Set(["compact", "standard", "wide"]);
     const validPrintColors = new Set(["bw", "palette"]);
+    const validBodyFonts = new Set(["serif", "sans", "editorial", "mono"]);
+    const validMathFonts = new Set(["katex", "match", "serif", "sans", "mono"]);
+    const validLineHeights = new Set(["compact", "normal", "relaxed"]);
+    const validExGaps = new Set(["tight", "normal", "spacious"]);
+    const validFigAligns = new Set(["left", "center", "right", "float"]);
+    const validFigSizes = new Set(["small", "medium", "full"]);
+    const validFigFits = new Set(["contain", "cover"]);
     const validResultsPageSizes = new Set([10, 20, 30, 50, "all"]);
     const clamp = (val, min, max, fallback) => {
       const n = Number(val);
       return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
+    };
+    const clampHalf = (val, min, max, fallback) => {
+      const n = Number(val);
+      return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n * 2) / 2)) : fallback;
     };
     try {
       const saved = JSON.parse(safeStorageGet(STORAGE_KEY_PREFS) || "null");
@@ -2060,7 +2990,9 @@
           showStatementTranslations: saved.showStatementTranslations !== false,
           showSolutionTranslations: saved.showSolutionTranslations !== false,
           showOriginLabels: saved.showOriginLabels !== false,
-          pdfColumns: saved.pdfColumns === 2 ? 2 : 1,
+          hideBorders: saved.hideBorders === true,
+          readerColumns: [1, 2, 3, 4, 5].includes(saved.readerColumns) ? saved.readerColumns : "auto",
+          pdfColumns: saved.pdfColumns === 3 ? 3 : saved.pdfColumns === 2 ? 2 : 1,
           pdfShowSolutions: saved.pdfShowSolutions !== false,
           pdfShowMeta: saved.pdfShowMeta !== false,
           pdfShowToc: saved.pdfShowToc !== false,
@@ -2070,11 +3002,24 @@
           pdfMargins: validMargins.has(saved.pdfMargins) ? saved.pdfMargins : "standard",
           pdfPrintColor: validPrintColors.has(saved.pdfPrintColor) ? saved.pdfPrintColor : "bw",
           pdfPrintHints: saved.pdfPrintHints !== false,
+          pdfBodyFont: validBodyFonts.has(saved.pdfBodyFont) ? saved.pdfBodyFont : "serif",
+          pdfMathFont: validMathFonts.has(saved.pdfMathFont) ? saved.pdfMathFont : "katex",
+          pdfFontSize: clampHalf(saved.pdfFontSize, 8, 13.5, 10),
+          pdfLineHeight: validLineHeights.has(saved.pdfLineHeight) ? saved.pdfLineHeight : "normal",
+          pdfExGap: validExGaps.has(saved.pdfExGap) ? saved.pdfExGap : "normal",
+          pdfFigureAlign: validFigAligns.has(saved.pdfFigureAlign) ? saved.pdfFigureAlign : "center",
+          pdfFigureSize: validFigSizes.has(saved.pdfFigureSize) ? saved.pdfFigureSize : "medium",
+          pdfFigureFit: validFigFits.has(saved.pdfFigureFit) ? saved.pdfFigureFit : "contain",
+          pdfFigureBorder: saved.pdfFigureBorder !== false,
+          pdfFigureCaptions: saved.pdfFigureCaptions !== false,
+          pdfShowHeader: saved.pdfShowHeader !== false,
+          pdfShowFooter: saved.pdfShowFooter !== false,
+          pdfShowPageNumbers: saved.pdfShowPageNumbers !== false,
           comfortBrightness: clamp(saved.comfortBrightness, 70, 115, 100),
           comfortContrast: clamp(saved.comfortContrast, 80, 125, 100),
           comfortWarmth: clamp(saved.comfortWarmth, 0, 60, 0),
           comfortFontScale: clamp(saved.comfortFontScale, 85, 120, 100),
-          figuresKeepColor: saved.figuresKeepColor === true,
+          figuresKeepColor: saved.figuresKeepColorDefaultV2 ? saved.figuresKeepColor !== false : true,
           figuresKeepBrightness: saved.figuresKeepBrightness === true,
           sidebarCollapsed: saved.sidebarCollapsed === true,
           pageSize: validResultsPageSizes.has(saved.pageSize) ? saved.pageSize : 20,
@@ -2093,6 +3038,8 @@
         showStatementTranslations: state.showStatementTranslations,
         showSolutionTranslations: state.showSolutionTranslations,
         showOriginLabels: state.showOriginLabels,
+        hideBorders: state.hideBorders,
+        readerColumns: state.readerColumns,
         pdfColumns: state.pdfColumns,
         pdfShowSolutions: state.pdfShowSolutions,
         pdfShowMeta: state.pdfShowMeta,
@@ -2103,16 +3050,31 @@
         pdfMargins: state.pdfMargins,
         pdfPrintColor: state.pdfPrintColor,
         pdfPrintHints: state.pdfPrintHints,
+        pdfBodyFont: state.pdfBodyFont,
+        pdfMathFont: state.pdfMathFont,
+        pdfFontSize: state.pdfFontSize,
+        pdfLineHeight: state.pdfLineHeight,
+        pdfExGap: state.pdfExGap,
+        pdfFigureAlign: state.pdfFigureAlign,
+        pdfFigureSize: state.pdfFigureSize,
+        pdfFigureFit: state.pdfFigureFit,
+        pdfFigureBorder: state.pdfFigureBorder,
+        pdfFigureCaptions: state.pdfFigureCaptions,
+        pdfShowHeader: state.pdfShowHeader,
+        pdfShowFooter: state.pdfShowFooter,
+        pdfShowPageNumbers: state.pdfShowPageNumbers,
         comfortBrightness: state.comfortBrightness,
         comfortContrast: state.comfortContrast,
         comfortWarmth: state.comfortWarmth,
         comfortFontScale: state.comfortFontScale,
         figuresKeepColor: state.figuresKeepColor,
+        figuresKeepColorDefaultV2: true,
         figuresKeepBrightness: state.figuresKeepBrightness,
         sidebarCollapsed: state.sidebarCollapsed,
         pageSize: state.pageSize,
       })
     );
+    scheduleDiskPrefsSave();
   }
 
   function applyComfort() {
@@ -2133,6 +3095,7 @@
 
     document.body.classList.toggle("figures-keep-color", Boolean(state.figuresKeepColor));
     document.body.classList.toggle("figures-keep-brightness", Boolean(state.figuresKeepBrightness));
+    document.body.classList.toggle("hide-borders", Boolean(state.hideBorders));
 
     const values = {
       brightness: state.comfortBrightness,
@@ -2154,6 +3117,9 @@
       if (key === "figuresKeepColor") toggle.checked = Boolean(state.figuresKeepColor);
       else if (key === "figuresKeepBrightness") toggle.checked = Boolean(state.figuresKeepBrightness);
     }
+    if (typeof patchExportPreviewInPlace === "function" && state.exportPreviewMode === "html") {
+      patchExportPreviewInPlace();
+    }
   }
 
   /* Security & Text Helpers */
@@ -2168,7 +3134,11 @@
 
   function showToast(message) {
     if (!el.toast) return;
-    el.toast.textContent = message;
+    if (el.toastMsg) {
+      el.toastMsg.textContent = message;
+    } else {
+      el.toast.textContent = message;
+    }
     el.toast.hidden = false;
     window.clearTimeout(state.toastTimer);
     state.toastTimer = window.setTimeout(() => {
@@ -2819,8 +3789,8 @@
       if (token !== state.loadToken) return;
       if (prRes.ok) {
         const remote = parseProgressPayload(prRes.data);
-        const localCount = Object.keys(state.exerciseStatuses || {}).length;
-        const remoteCount = Object.keys(remote.statuses || {}).length;
+        const localCount = Object.keys(state.exerciseStatuses || {}).length + (state.collections || []).length;
+        const remoteCount = Object.keys(remote.statuses || {}).length + (remote.collections || []).length;
         const remoteTs = remote.updatedAt ? Date.parse(remote.updatedAt) : NaN;
         const localTs = state.progressUpdatedAt ? Date.parse(state.progressUpdatedAt) : NaN;
         const remoteIsNewer =
@@ -2828,6 +3798,7 @@
         if (remoteIsNewer || (localCount === 0 && !state.progressUpdatedAt && remoteCount > 0)) {
           state.exerciseStatuses = remote.statuses;
           state.exerciseSolvedAt = remote.solvedAt;
+          state.collections = remote.collections || [];
           state.dailyGoal = remote.dailyGoal;
           state.progressUpdatedAt = remote.updatedAt;
           saveLocalProgress();
@@ -2836,6 +3807,80 @@
     } catch (_prErr) {
       /* Fallback silently to localStorage progress if progress.json cannot be fetched */
     }
+
+    // Hydrate preferences.json from disk as source of truth
+    try {
+      const prefResp = await window.fetch("/api/preferences", { cache: "no-store" });
+      if (prefResp.ok) {
+        const prefJson = await prefResp.json();
+        const remote = prefJson && isPlainObject(prefJson.preferences) ? prefJson.preferences : null;
+        if (remote) {
+          if (remote.theme === "dark" || remote.theme === "light") state.theme = remote.theme;
+          if (remote.langMode === "en" || remote.langMode === "fr" || remote.langMode === "both") {
+            state.langMode = remote.langMode;
+          }
+          if (isPlainObject(remote.settings)) {
+            state.settings = { ...state.settings, ...remote.settings };
+          }
+          if (isPlainObject(remote.prefs)) {
+            for (const [k, v] of Object.entries(remote.prefs)) {
+              if (k in state && v !== undefined) state[k] = v;
+            }
+          }
+          document.documentElement.setAttribute("data-theme", state.theme);
+          safeStorageSet(STORAGE_KEY_THEME, state.theme);
+          safeStorageSet(STORAGE_KEY_LANG, state.langMode);
+          safeStorageSet(STORAGE_KEY_SETTINGS, JSON.stringify(state.settings));
+          applyComfort();
+          syncLanguageAndPdfControls();
+          diskPrefsHydrated = true;
+        } else {
+          diskPrefsHydrated = true;
+          scheduleDiskPrefsSave();
+        }
+      } else {
+        diskPrefsHydrated = true;
+      }
+    } catch (_err) {
+      diskPrefsHydrated = true;
+    }
+
+    // Hydrate export_presets.json from disk as source of truth
+    try {
+      const epResp = await window.fetch("/api/export-presets", { cache: "no-store" });
+      if (epResp.ok) {
+        const epJson = await epResp.json();
+        const rp = epJson && isPlainObject(epJson.presets) ? epJson.presets : null;
+        if (rp) {
+          const remoteTotal =
+            (Array.isArray(rp.pdf) ? rp.pdf.length : 0) +
+            (Array.isArray(rp.html) ? rp.html.length : 0) +
+            (Array.isArray(rp.json) ? rp.json.length : 0);
+          if (remoteTotal > 0) {
+            state.exportPresets = {
+              pdf: Array.isArray(rp.pdf) ? rp.pdf : [],
+              html: Array.isArray(rp.html) ? rp.html : [],
+              json: Array.isArray(rp.json) ? rp.json : [],
+            };
+            safeStorageSet(STORAGE_KEY_EXPORT_PRESETS, JSON.stringify(state.exportPresets));
+          } else if (state.exportPresets) {
+            const localTotal =
+              (state.exportPresets.pdf || []).length +
+              (state.exportPresets.html || []).length +
+              (state.exportPresets.json || []).length;
+            if (localTotal > 0) {
+              window
+                .fetch("/api/export-presets", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(state.exportPresets),
+                })
+                .catch(() => {});
+            }
+          }
+        }
+      }
+    } catch (_err) {}
 
     const totalFiles = parsedManifest.entries.length;
     for (let i = 0; i < totalFiles; i++) {
@@ -2942,7 +3987,8 @@
         state.filterSolEnOrigin ||
         state.filterSolFrOrigin ||
         state.filterContent ||
-        state.filterStatuses.size > 0
+        state.filterStatuses.size > 0 ||
+        Boolean(state.selectedCollectionId)
     );
   }
 
@@ -3459,9 +4505,17 @@
       state.conceptFilterTouched &&
       state.selectedConcepts.size < state.allConcepts.length;
 
+    const activeCollection = getActiveCollection();
+    const activeColSet = activeCollection ? new Set(activeCollection.exercise_ids) : null;
+
     const filtered = getAllRecords().filter((rec) => {
       if (state.selectedFileId && rec.fileId !== state.selectedFileId) {
         return false;
+      }
+
+      if (activeColSet) {
+        const recId = typeof rec.raw.exercise_id === "string" ? rec.raw.exercise_id.trim() : "";
+        if (!recId || !activeColSet.has(recId)) return false;
       }
 
       const raw = rec.raw;
@@ -3903,7 +4957,7 @@
       return {
         toggleShow: `Indices & théorèmes (${count})`,
         toggleHide: "Masquer les indices",
-        panelLabel: "Théorèmes, définitions, formules et indices généraux",
+        panelLabel: "Indices & théorèmes",
         defTag: "Définition",
         formulaTag: "Formule",
         hintTag: "Indice général",
@@ -3914,7 +4968,7 @@
       return {
         toggleShow: `Hints & Theorems (${count})`,
         toggleHide: "Hide hints",
-        panelLabel: "Theorems, Definitions, Formulas & General Hints · Théorèmes, définitions, formules et indices généraux",
+        panelLabel: "Hints & Theorems · Indices & théorèmes",
         defTag: "Definition / Définition",
         formulaTag: "Formula / Formule",
         hintTag: "General hint / Indice général",
@@ -3924,7 +4978,7 @@
     return {
       toggleShow: `Hints & Theorems (${count})`,
       toggleHide: "Hide hints",
-      panelLabel: "Theorems, Definitions, Formulas & General Hints",
+      panelLabel: "Hints & Theorems",
       defTag: "Definition",
       formulaTag: "Formula",
       hintTag: "General hint",
@@ -3988,19 +5042,225 @@
     updateProtocolBanner();
     syncLanguageAndPdfControls();
     populateConceptFilter();
+    renderCollectionsList();
     renderFileSelectors();
     renderResults();
   }
 
+  const PDF_BODY_FONT_CSS = {
+    serif: '"Source Serif 4", Georgia, "Times New Roman", serif',
+    sans: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    editorial: 'Georgia, "Times New Roman", serif',
+    mono: '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+  };
+
+  function resolvePdfMathFontCss() {
+    if (state.pdfMathFont === "match") return PDF_BODY_FONT_CSS[state.pdfBodyFont] || PDF_BODY_FONT_CSS.serif;
+    if (state.pdfMathFont === "serif") return 'Georgia, "Times New Roman", serif';
+    if (state.pdfMathFont === "sans") return '"Plus Jakarta Sans", -apple-system, sans-serif';
+    if (state.pdfMathFont === "mono") return '"IBM Plex Mono", ui-monospace, monospace';
+    return "";
+  }
+
   function buildDynamicPageCss() {
     const sizeCss = state.pdfPageSize === "letter" ? "letter" : "A4";
-    const marginCss =
+    const paperWmm = sizeCss === "letter" ? "215.9mm" : "210mm";
+    const paperHmm = sizeCss === "letter" ? "279.4mm" : "297mm";
+    const [mTopMm, mRightMm, mBottomMm, mLeftMm] =
       state.pdfMargins === "compact"
-        ? "8mm 9mm 10mm"
+        ? [8, 9, 11, 9]
         : state.pdfMargins === "wide"
-          ? "17mm 18mm 18mm"
-          : "12mm 13mm 14mm";
-    return `@page { size: ${sizeCss}; margin: ${marginCss}; }`;
+          ? [17, 18, 19, 18]
+          : [12, 13, 15, 13];
+    const marginCss = `${mTopMm}mm ${mRightMm}mm ${mBottomMm}mm ${mLeftMm}mm`;
+
+    const bodyFontCss = PDF_BODY_FONT_CSS[state.pdfBodyFont] || PDF_BODY_FONT_CSS.serif;
+    const mathFontCss = resolvePdfMathFontCss();
+    const fontPt = Number.isFinite(state.pdfFontSize) ? state.pdfFontSize : 10;
+    const comfortFactor = (Number.isFinite(state.comfortFontScale) ? state.comfortFontScale : 100) / 100;
+    const colBasePt = state.pdfColumns === 3 ? 7.2 : state.pdfColumns === 2 ? 8.1 : 9.3;
+    const effectiveFontPt = (colBasePt * (fontPt / 10) * comfortFactor).toFixed(2);
+    const lineH = state.pdfLineHeight === "compact" ? "1.24" : state.pdfLineHeight === "relaxed" ? "1.62" : "1.4";
+    const exGapMm = state.pdfExGap === "tight" ? 1.8 : state.pdfExGap === "spacious" ? 5.2 : 3.2;
+    const exGapCss = `${exGapMm}mm`;
+    const figSizeKey = state.pdfFigureSize === "small" || state.pdfFigureSize === "full" ? state.pdfFigureSize : "medium";
+    const figMaxW = figSizeKey === "small" ? "55%" : figSizeKey === "full" ? "100%" : "80%";
+    const figMaxH = figSizeKey === "small" ? "170px" : figSizeKey === "full" ? "540px" : "270px";
+    const floatColW = figSizeKey === "small" ? "25%" : figSizeKey === "full" ? "46%" : "34%";
+    const floatMaxH = figSizeKey === "small" ? "160px" : figSizeKey === "full" ? "380px" : "245px";
+    const figJustify =
+      state.pdfFigureAlign === "left"
+        ? "flex-start"
+        : state.pdfFigureAlign === "right"
+          ? "flex-end"
+          : "center";
+    const figSelfAlign =
+      state.pdfFigureAlign === "left"
+        ? "flex-start"
+        : state.pdfFigureAlign === "right"
+          ? "flex-end"
+          : "center";
+    const brightness = ((Number.isFinite(state.comfortBrightness) ? state.comfortBrightness : 100) / 100).toFixed(3);
+    const contrast = ((Number.isFinite(state.comfortContrast) ? state.comfortContrast : 100) / 100).toFixed(3);
+    const warmthSepia = (((Number.isFinite(state.comfortWarmth) ? state.comfortWarmth : 0) / 100) * 0.65).toFixed(3);
+
+    const mathFontRule = mathFontCss
+      ? `body.is-pdf-mode .katex, body.is-pdf-mode .katex .mathnormal, body.is-pdf-mode .katex .mathit, body.is-pdf-mode .katex .mathrm, body.is-pdf-mode .katex .mathbf, body.is-pdf-mode .katex .text, body.is-pdf-mode .katex .mord.text { font-family: ${mathFontCss} !important; }`
+      : "";
+    const floatRule =
+      state.pdfFigureAlign === "float"
+        ? `body.is-pdf-mode:not(.pdf-2col):not(.pdf-3col) .ex-statement.has-float-fig {
+             display: grid !important;
+             grid-template-columns: minmax(0, 1fr) ${floatColW} !important;
+             column-gap: 1.4rem !important;
+             align-items: start !important;
+           }
+           body.is-pdf-mode:not(.pdf-2col):not(.pdf-3col) .figure-float-right {
+             float: none !important;
+             width: 100% !important;
+             max-width: 100% !important;
+             margin: 0 !important;
+             justify-self: stretch !important;
+           }
+           body.is-pdf-mode:not(.pdf-2col):not(.pdf-3col) .figure-float-right .figure-btn,
+           body.is-pdf-mode:not(.pdf-2col):not(.pdf-3col) .figure-float-right .figure-btn img {
+             width: 100% !important;
+             height: auto !important;
+             max-height: ${floatMaxH} !important;
+             object-fit: contain !important;
+           }
+           body.is-pdf-mode.pdf-2col .figure-float-right,
+           body.is-pdf-mode.pdf-3col .figure-float-right {
+             width: ${figMaxW} !important;
+             max-width: ${figMaxW} !important;
+             justify-self: center !important;
+           }
+           body.is-pdf-mode.pdf-2col .figure-float-right .figure-btn img,
+           body.is-pdf-mode.pdf-3col .figure-float-right .figure-btn img {
+             width: 100% !important;
+             height: auto !important;
+             max-height: ${figMaxH} !important;
+             object-fit: contain !important;
+           }`
+        : `body.is-pdf-mode .ex-statement.has-float-fig { display: flex !important; flex-direction: column !important; gap: 0.55rem !important; }
+           body.is-pdf-mode .figure-float-right {
+             float: none !important;
+             justify-self: ${figSelfAlign} !important;
+             align-self: ${figSelfAlign} !important;
+             margin: 0.45rem 0 !important;
+             width: ${figMaxW} !important;
+             max-width: ${figMaxW} !important;
+           }`;
+    const figBorderRule = state.pdfFigureBorder ? "" : `body.is-pdf-mode .figure-btn { border-color: transparent !important; background: transparent !important; padding: 0 !important; box-shadow: none !important; }`;
+    const figCaptionRule = state.pdfFigureCaptions ? "" : `body.is-pdf-mode .figure-caption, body.is-pdf-mode .figure-card figcaption { display: none !important; }`;
+    const headerRule = state.pdfShowHeader ? "" : `body.is-pdf-mode #pdf-sheet-header, body.is-pdf-mode .pdf-sheet-header { display: none !important; }`;
+    const footerRule = state.pdfShowFooter ? "" : `body.is-pdf-mode .pdf-preview-footer { display: none !important; }`;
+    const filterParts = [];
+    if (brightness !== "1.000") filterParts.push(`brightness(${brightness})`);
+    if (contrast !== "1.000") filterParts.push(`contrast(${contrast})`);
+    if (Number(warmthSepia) > 0) filterParts.push(`sepia(${warmthSepia})`);
+    const comfortFilterRule =
+      filterParts.length > 0
+        ? `body.is-pdf-mode .main-content { filter: ${filterParts.join(" ")}; }
+           ${state.figuresKeepColor && Number(warmthSepia) > 0 ? `body.is-pdf-mode.figures-keep-color .figure-btn img { filter: sepia(0) !important; }` : ""}
+           ${state.figuresKeepBrightness && brightness !== "1.000" ? `body.is-pdf-mode.figures-keep-brightness .figure-btn img { filter: brightness(${(1 / Number(brightness)).toFixed(3)}) !important; }` : ""}`
+        : "";
+
+    return `
+      @page { size: ${sizeCss}; margin: ${marginCss}; }
+      body.is-pdf-mode .main-content,
+      body.is-pdf-mode.pdf-2col .main-content,
+      body.is-pdf-mode.pdf-3col .main-content {
+        --pdf-body-font: ${bodyFontCss};
+        --pdf-ex-gap: ${exGapCss};
+        --pdf-ex-gap-print: ${exGapCss};
+        font-family: ${bodyFontCss};
+        width: min(${paperWmm}, calc(100% - 2rem)) !important;
+        max-width: ${paperWmm} !important;
+        min-height: ${paperHmm};
+        padding: ${marginCss} !important;
+        box-sizing: border-box !important;
+      }
+      body.is-pdf-mode .exercise-card,
+      body.is-pdf-mode .ex-statement,
+      body.is-pdf-mode .ex-section,
+      body.is-pdf-mode .lang-col,
+      body.is-pdf-mode .lang-block,
+      body.is-pdf-mode .math-prose,
+      body.is-pdf-mode .math-prose p,
+      body.is-pdf-mode .rich-text,
+      body.is-pdf-mode .subq-cell,
+      body.is-pdf-mode .subq-item,
+      body.is-pdf-mode .pdf-solution-section,
+      body.is-pdf-mode .solution-body,
+      body.is-pdf-mode .hint-card,
+      body.is-pdf-mode .hint-theorem-item,
+      body.is-pdf-mode .hint-block-body,
+      body.is-pdf-mode .hint-text,
+      body.is-pdf-mode .hint-lang-row {
+        font-family: ${bodyFontCss} !important;
+        font-size: ${effectiveFontPt}pt !important;
+        line-height: ${lineH} !important;
+      }
+      body.is-pdf-mode .pdf-ex-num,
+      body.is-pdf-mode .pdf-sol-heading,
+      body.is-pdf-mode .lang-label,
+      body.is-pdf-mode .subq-label,
+      body.is-pdf-mode .figure-caption,
+      body.is-pdf-mode .hints-panel-label,
+      body.is-pdf-mode .hint-theorem-title,
+      body.is-pdf-mode .pdf-sheet-kicker,
+      body.is-pdf-mode .pdf-sheet-meta {
+        font-family: ${state.pdfBodyFont === "mono" ? 'var(--font-mono)' : 'var(--font-sans)'} !important;
+      }
+      body.is-pdf-mode .pdf-sheet-title,
+      body.is-pdf-mode .pdf-toc-title,
+      body.is-pdf-mode .pdf-chapter-title {
+        font-family: ${state.pdfBodyFont === "mono" ? 'var(--font-mono)' : 'var(--font-serif)'} !important;
+      }
+      body.is-pdf-mode .main-content,
+      body.is-pdf-mode .pdf-toc,
+      body.is-pdf-mode .exercise-card,
+      body.is-pdf-mode .solution-body,
+      body.is-pdf-mode .figure-btn,
+      body.is-pdf-mode .figure-btn img,
+      body.is-pdf-mode .subq-label,
+      body.is-pdf-mode .hints-panel,
+      body.is-pdf-mode .hint-theorem-item,
+      body.is-pdf-mode .ex-diff-pill,
+      body.is-pdf-mode .ex-provenance-tag,
+      body.is-pdf-mode .katex-display {
+        border-radius: 0 !important;
+      }
+      body.is-pdf-mode .katex { font-size: 1.02em !important; }
+      ${mathFontRule}
+      body.is-pdf-mode:not(.pdf-2col):not(.pdf-3col) .exercises-list { gap: ${exGapCss} !important; }
+      body.is-pdf-mode .figures-grid { justify-content: ${figJustify} !important; }
+      body.is-pdf-mode .figures-grid > .figure-card:only-child {
+        width: ${figMaxW} !important;
+        max-width: ${figMaxW} !important;
+        align-items: ${figSelfAlign} !important;
+      }
+      body.is-pdf-mode .figures-grid > .figure-card:not(:only-child) {
+        flex: 0 1 calc((${figMaxW} - 0.85rem) / 2) !important;
+        max-width: calc((${figMaxW} - 0.85rem) / 2) !important;
+        align-items: ${figSelfAlign} !important;
+      }
+      body.is-pdf-mode .figure-btn { width: 100% !important; }
+      body.is-pdf-mode .figure-btn img {
+        width: 100% !important;
+        height: auto !important;
+        max-height: ${figMaxH} !important;
+        object-fit: contain !important;
+        margin: ${state.pdfFigureAlign === "left" ? "0 auto 0 0" : state.pdfFigureAlign === "right" ? "0 0 0 auto" : "0 auto"} !important;
+      }
+      ${floatRule}
+      ${figBorderRule}
+      ${figCaptionRule}
+      ${headerRule}
+      ${footerRule}
+      @media screen { ${comfortFilterRule} }
+    `;
   }
 
   function applyDynamicPrintRules() {
@@ -4025,10 +5285,53 @@
     if (el.optStmtTranslations) el.optStmtTranslations.checked = state.showStatementTranslations;
     if (el.optSolTranslations) el.optSolTranslations.checked = state.showSolutionTranslations;
     if (el.optOriginLabels) el.optOriginLabels.checked = state.showOriginLabels;
+    if (el.optHideBorders) el.optHideBorders.checked = Boolean(state.hideBorders);
+    document.body.classList.toggle("hide-borders", Boolean(state.hideBorders));
 
     if (el.btnPdfToc) {
       el.btnPdfToc.setAttribute("aria-pressed", state.pdfShowToc ? "true" : "false");
-      el.btnPdfToc.textContent = state.pdfShowToc ? "TOC: ON" : "TOC: OFF";
+      el.btnPdfToc.textContent = state.pdfShowToc ? "Table of contents: ON" : "Table of contents: OFF";
+    }
+
+    for (const sel of el.pdfOptSelects) {
+      const key = sel.getAttribute("data-pdf-opt");
+      if (key === "bodyFont") sel.value = state.pdfBodyFont;
+      else if (key === "mathFont") sel.value = state.pdfMathFont;
+      else if (key === "lineHeight") sel.value = state.pdfLineHeight;
+      else if (key === "exGap") sel.value = state.pdfExGap;
+      else if (key === "figureAlign") sel.value = state.pdfFigureAlign;
+      else if (key === "figureSize") sel.value = state.pdfFigureSize;
+      else if (key === "figureFit") sel.value = state.pdfFigureFit;
+    }
+    for (const inp of el.pdfRangeInputs) {
+      const key = inp.getAttribute("data-pdf-range");
+      if (key === "fontSize") inp.value = String(state.pdfFontSize);
+    }
+    for (const out of el.pdfRangeOutputs) {
+      const key = out.getAttribute("data-pdf-out");
+      if (key === "fontSize") out.textContent = `${state.pdfFontSize}pt`;
+    }
+    for (const btn of el.pdfSegButtons) {
+      const key = btn.getAttribute("data-pdf-seg");
+      const val = btn.getAttribute("data-val");
+      let active = false;
+      if (key === "lineHeight") active = state.pdfLineHeight === val;
+      else if (key === "exGap") active = state.pdfExGap === val;
+      else if (key === "figureAlign") active = state.pdfFigureAlign === val;
+      else if (key === "figureSize") active = state.pdfFigureSize === val;
+      else if (key === "figureFit") active = state.pdfFigureFit === val;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    for (const btn of el.pdfBoolButtons) {
+      const key = btn.getAttribute("data-pdf-bool");
+      let on = false;
+      if (key === "figureBorder") on = state.pdfFigureBorder;
+      else if (key === "figureCaptions") on = state.pdfFigureCaptions;
+      else if (key === "showHeader") on = state.pdfShowHeader;
+      else if (key === "showFooter") on = state.pdfShowFooter;
+      else if (key === "showPageNumbers") on = state.pdfShowPageNumbers;
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
     }
 
     if (el.btnPdfSolutions) {
@@ -4121,13 +5424,65 @@
     document.body.classList.toggle("is-pdf-mode", state.pdfMode);
     document.body.classList.toggle("use-pdf-style", state.pdfStyleOutside && !state.pdfMode);
     document.body.classList.toggle("pdf-2col", state.pdfMode && state.pdfColumns === 2);
+    document.body.classList.toggle("pdf-3col", state.pdfMode && state.pdfColumns === 3);
     document.body.classList.toggle("pdf-hide-solutions", state.pdfMode && !state.pdfShowSolutions);
     document.body.setAttribute("data-pdf-palette", state.pdfPalette);
+    syncReaderColumnsLayout();
     applyDynamicPrintRules();
     if (el.pdfToolbar) {
       el.pdfToolbar.hidden = !state.pdfMode;
     }
     syncAllOpenPopovers();
+  }
+
+  function computeEffectiveReaderColumns() {
+    if ([1, 2, 3, 4, 5].includes(state.readerColumns)) return state.readerColumns;
+    const mc = el.mainContent || document.querySelector(".main-content");
+    const availW = mc && mc.clientWidth ? mc.clientWidth : (window.innerWidth || 1024);
+    if (availW >= 1880) return 4;
+    if (availW >= 1460) return 3;
+    if (availW >= 1040) return 2;
+    return 1;
+  }
+
+  let _lastAppliedReaderCols = null;
+  let _lastAppliedReaderPdf = null;
+  let _lastAppliedReaderPref = null;
+
+  function syncReaderColumnsLayout() {
+    const effective = computeEffectiveReaderColumns();
+    const isMulti = !state.pdfMode && effective >= 2;
+    const colSig = `${isMulti ? effective : 1}:${state.pdfMode ? 1 : 0}`;
+    if (_lastAppliedReaderCols !== colSig || _lastAppliedReaderPdf !== state.pdfMode) {
+      _lastAppliedReaderCols = colSig;
+      _lastAppliedReaderPdf = state.pdfMode;
+      document.body.classList.toggle("reader-multicol", isMulti);
+      document.body.classList.toggle("reader-2col", !state.pdfMode && effective === 2);
+      for (let c = 2; c <= 5; c += 1) {
+        document.body.classList.toggle(`reader-cols-${c}`, !state.pdfMode && effective === c);
+      }
+      if (isMulti) {
+        document.body.style.setProperty("--reader-cols", String(effective));
+      } else {
+        document.body.style.removeProperty("--reader-cols");
+      }
+    }
+
+    const prefSig = `${state.readerColumns}:${effective}`;
+    if (_lastAppliedReaderPref !== prefSig) {
+      _lastAppliedReaderPref = prefSig;
+      for (const btn of el.readerColButtons || []) {
+        const val = btn.getAttribute("data-reader-col");
+        const active =
+          (val === "auto" && state.readerColumns === "auto") ||
+          (Number(val) === state.readerColumns);
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+        if (val === "auto") {
+          btn.title = `Automatic (${effective} column${effective > 1 ? "s" : ""} at current width)`;
+        }
+      }
+    }
   }
 
   function clampFloatingPopover(menuEl, anchorEl) {
@@ -4320,39 +5675,26 @@
     return { langs: requested, fallbackNote: "" };
   }
 
+  function buildSynthBadgeHtml(tooltipText, inline = false) {
+    const titleAttr = tooltipText ? ` title="${escapeHtml(tooltipText)}"` : "";
+    const cls = inline ? "synth-badge synth-badge--inline" : "synth-badge";
+    return `<span class="${cls}"${titleAttr} aria-label="${escapeHtml(tooltipText || "Synthetic")}">syn</span>`;
+  }
+
+  function getSyntheticTooltip(raw) {
+    const synParts = [];
+    if (raw.statement_is_synthetic_en === true) synParts.push("statement EN");
+    if (raw.statement_is_synthetic_fr === true) synParts.push("statement FR");
+    if (raw.solution_is_synthetic_en === true) synParts.push("solution EN");
+    if (raw.solution_is_synthetic_fr === true) synParts.push("solution FR");
+    return synParts.length > 0 ? `Synthetic / translated: ${synParts.join(", ")}` : "";
+  }
+
   function buildOriginFlagsHtml(raw) {
     if (!state.showOriginLabels || !isPlainObject(raw)) return "";
-    const stmtEn = raw.statement_is_synthetic_en;
-    const stmtFr = raw.statement_is_synthetic_fr;
-    const solEn = raw.solution_is_synthetic_en;
-    const solFr = raw.solution_is_synthetic_fr;
-    if (
-      typeof stmtEn !== "boolean" &&
-      typeof stmtFr !== "boolean" &&
-      typeof solEn !== "boolean" &&
-      typeof solFr !== "boolean"
-    ) {
-      return "";
-    }
-
-    const fmt = (val) => (val === true ? "syn" : "orig");
-    const cls = (val) => (val === true ? "is-syn" : "is-orig");
-    const desc = (val) => (val === true ? "synthetic / translated" : "extracted");
-
-    const tooltip = [
-      `Statement EN: ${desc(stmtEn)}`,
-      `Statement FR: ${desc(stmtFr)}`,
-      `Solution EN: ${desc(solEn)}`,
-      `Solution FR: ${desc(solFr)}`,
-    ].join(" · ");
-
-    return `
-      <span class="ex-origin-flags tabular-nums" title="${escapeHtml(tooltip)}">
-        <span class="flag-group"><span class="flag-k">Q</span><span class="${cls(stmtEn)}">EN:${fmt(stmtEn)}</span><span class="${cls(stmtFr)}">FR:${fmt(stmtFr)}</span></span>
-        <span class="flag-sep" aria-hidden="true">·</span>
-        <span class="flag-group"><span class="flag-k">A</span><span class="${cls(solEn)}">EN:${fmt(solEn)}</span><span class="${cls(solFr)}">FR:${fmt(solFr)}</span></span>
-      </span>
-    `;
+    const tooltip = getSyntheticTooltip(raw);
+    if (!tooltip) return "";
+    return buildSynthBadgeHtml(tooltip, false);
   }
 
   function buildBilingualColumnsHtml(enText, frText, opts = {}) {
@@ -4366,6 +5708,7 @@
       ? `<span class="subq-label">${escapeHtml(opts.label)}</span>`
       : "";
     const showColHeaders = !opts.hideHeaders && resolved.langs.length > 1;
+    const showSynBadge = Boolean(state.showOriginLabels) && !opts.hideHeaders;
 
     resolved.langs.forEach((lang, idx) => {
       if (idx > 0) {
@@ -4373,9 +5716,15 @@
       }
 
       if (lang === "en") {
+        const synBadge =
+          showSynBadge && opts.synEn === true
+            ? buildSynthBadgeHtml("Synthetic / translated (EN)", true)
+            : "";
         const header = showColHeaders
-          ? `<div class="lang-col-header"><span class="lang-label">English</span></div>`
-          : "";
+          ? `<div class="lang-col-header"><span class="lang-label">English</span>${synBadge}</div>`
+          : synBadge
+            ? `<div class="lang-col-header">${synBadge}</div>`
+            : "";
         const body = labelHtml
           ? `<div class="subq-cell">${labelHtml}<div class="math-prose">${renderMathText(enText)}</div></div>`
           : `<div class="math-prose">${renderMathText(enText)}</div>`;
@@ -4386,9 +5735,15 @@
           </div>
         `);
       } else if (lang === "fr") {
+        const synBadge =
+          showSynBadge && opts.synFr === true
+            ? buildSynthBadgeHtml("Synthétique / traduit (FR)", true)
+            : "";
         const header = showColHeaders
-          ? `<div class="lang-col-header"><span class="lang-label">Français</span></div>`
-          : "";
+          ? `<div class="lang-col-header"><span class="lang-label">Français</span>${synBadge}</div>`
+          : synBadge
+            ? `<div class="lang-col-header">${synBadge}</div>`
+            : "";
         const body = labelHtml
           ? `<div class="subq-cell">${labelHtml}<div class="math-prose">${renderMathText(frText)}</div></div>`
           : `<div class="math-prose">${renderMathText(frText)}</div>`;
@@ -4760,14 +6115,19 @@
         `
         : "";
 
+    const isSelected = Boolean(id && state.selectedExerciseIds && state.selectedExerciseIds.has(id));
     return `
       <article
-        class="exercise-card ${isFocused ? "is-focused" : ""} ${statusCardClass}"
+        class="exercise-card ${isFocused ? "is-focused" : ""} ${statusCardClass} ${isSelected ? "is-selected" : ""}"
         data-record-key="${escapeHtml(rec.key)}"
+        data-ex-id="${escapeHtml(id)}"
         id="ex-${safeDomId}"
       >
         <header class="ex-header">
           <div class="ex-heading-inline" title="${escapeHtml(metaTooltip)}">
+            <label class="ex-select-wrap" title="${isFrUi ? "Sélectionner (Maj+Clic pour une plage)" : "Select (Shift+Click for range)"}">
+              <input type="checkbox" class="ex-select-cb" data-select-exercise="${escapeHtml(id)}" ${isSelected ? "checked" : ""} aria-label="Select ${escapeHtml(id)}" />
+            </label>
             <span class="ex-num tabular-nums">${numLabel}</span>
             ${provenanceTagHtml}
             ${primaryChapter ? `<span class="ex-head-sep" aria-hidden="true"></span><h3 class="ex-chapter-inline">${escapeHtml(primaryChapter)}</h3>` : ""}
@@ -4778,6 +6138,17 @@
             ${diffPillHtml}
             ${buildOriginFlagsHtml(raw)}
             <div class="ex-actions">
+              <button
+                type="button"
+                class="quiet-icon-action ${getCollectionsContainingExercise(id).length > 0 ? "is-in-collection" : ""}"
+                data-open-collections="${escapeHtml(id)}"
+                title="${getCollectionsContainingExercise(id).length > 0 ? `In ${getCollectionsContainingExercise(id).length} collection${getCollectionsContainingExercise(id).length > 1 ? "s" : ""} — edit` : "Add to collection"}"
+                aria-label="Add to collection"
+              >
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                </svg>
+              </button>
               <button
                 type="button"
                 class="quiet-icon-action"
@@ -4851,6 +6222,15 @@
     `;
   }
 
+  function compactPdfExerciseId(rawId) {
+    const s = String(rawId || "").trim();
+    if (!s) return "";
+    const satMatch = s.match(/module[_-]?(\d+)[_-]?question[_-]?(\d+)/i);
+    if (satMatch) return `M${satMatch[1]}·Q${satMatch[2]}`;
+    if (s.length <= 20) return s;
+    return `${s.slice(0, 18)}…`;
+  }
+
   function buildPdfExerciseHtml(rec, displayNum) {
     const raw = rec.raw;
     const id = typeof raw.exercise_id === "string" ? raw.exercise_id : `(index ${rec.indexInFile})`;
@@ -4920,7 +6300,7 @@
     const canFloatFigure =
       !canSideBySideSolution &&
       state.langMode !== "both" &&
-      state.pdfColumns !== 2 &&
+      state.pdfColumns === 1 &&
       Array.isArray(raw.figures) &&
       raw.figures.length === 1 &&
       isPlainObject(raw.figures[0]) &&
@@ -4980,16 +6360,20 @@
       `;
     }
 
+    const isMultiCol = state.pdfColumns >= 2;
+    const shortId = compactPdfExerciseId(id);
     const metaParts = [];
     if (state.pdfShowMeta) {
-      metaParts.push(`<code>${escapeHtml(id)}</code>`);
-      if (raw.best_matching_chapter) {
+      metaParts.push(`<code title="${escapeHtml(id)}">${escapeHtml(shortId)}</code>`);
+      if (!isMultiCol && raw.best_matching_chapter) {
         metaParts.push(escapeHtml(raw.best_matching_chapter));
       }
     }
-    const originFlags = buildOriginFlagsHtml(raw);
-    if (originFlags) {
-      metaParts.push(originFlags);
+    if (!isMultiCol && state.showOriginLabels) {
+      const synTip = getSyntheticTooltip(raw);
+      if (synTip) {
+        metaParts.push(buildSynthBadgeHtml(synTip, true));
+      }
     }
 
     const metaHtml =
@@ -5115,26 +6499,31 @@
     `;
   }
 
-  function buildPdfSheetHeaderInnerHtml(totalCount) {
+  function buildPdfSheetHeaderInnerHtml(totalCount, collectionOverride = null) {
+    const activeCol = collectionOverride || getActiveCollection();
     const selectedFile = getSelectedFile();
-    const scopeLabel = selectedFile
-      ? selectedFile.fileName
-      : state.files.length > 1
-        ? `${state.files.length} files`
-        : state.files.length === 1
-          ? state.files[0].fileName
-          : "Exercise library";
+    const scopeLabel = activeCol
+      ? "Collection"
+      : selectedFile
+        ? selectedFile.fileName
+        : state.files.length > 1
+          ? `${state.files.length} files`
+          : state.files.length === 1
+            ? state.files[0].fileName
+            : "Exercise library";
 
     const singleSelectedChapter =
-      state.chapterFilterTouched && state.selectedChapters.size === 1
+      !activeCol && state.chapterFilterTouched && state.selectedChapters.size === 1
         ? Array.from(state.selectedChapters)[0]
         : "";
 
-    const titleText = singleSelectedChapter
-      ? singleSelectedChapter
-      : selectedFile
-        ? selectedFile.title
-        : state.manifestTitle || "Bilingual Mathematics Exercises";
+    const titleText = activeCol
+      ? activeCol.name
+      : singleSelectedChapter
+        ? singleSelectedChapter
+        : selectedFile
+          ? selectedFile.title
+          : state.manifestTitle || "Bilingual Mathematics Exercises";
 
     const langLabels = {
       en: "English",
@@ -5384,6 +6773,7 @@
       slice.length > 0 && slice.every((rec) => state.openSolutions.has(rec.key));
     el.btnToggleAllSolutions.textContent = allOpen ? "Hide all solutions" : "Show all solutions";
     el.btnToggleAllSolutions.disabled = slice.length === 0;
+    syncBulkSelectionBar();
 
     if (total === 0) {
       el.exercisesList.innerHTML = "";
@@ -5541,10 +6931,22 @@
     if (!fig || !JPEG_DATA_URI_RE.test(fig.data_uri || "")) return;
 
     el.lightboxCaption.textContent = fig.label || "Figure";
+    el.lightboxMeta.textContent = `${rec.fileName} · ${rec.raw.exercise_id || ""} · ${fig.width} × ${fig.height} px`;
+    if (el.lightboxLoader) el.lightboxLoader.hidden = false;
+    el.lightboxImg.onload = () => {
+      if (el.lightboxLoader) el.lightboxLoader.hidden = true;
+    };
+    el.lightboxImg.onerror = () => {
+      if (el.lightboxLoader) el.lightboxLoader.hidden = true;
+    };
     el.lightboxImg.src = fig.data_uri;
     el.lightboxImg.alt = fig.label || "Figure";
-    el.lightboxMeta.textContent = `${rec.fileName} · ${rec.raw.exercise_id || ""} · ${fig.width} × ${fig.height} px`;
     openDialog(el.lightboxDialog);
+    if (el.lightboxImg.complete) {
+      window.setTimeout(() => {
+        if (el.lightboxLoader) el.lightboxLoader.hidden = true;
+      }, 140);
+    }
   }
 
   function buildCopyLatexPayload(rec) {
@@ -5609,6 +7011,7 @@
     state.filterSolFrOrigin = "";
     state.filterContent = "";
     state.filterStatuses.clear();
+    state.selectedCollectionId = "";
     state.currentPage = 1;
     el.searchInput.value = "";
     if (el.filterChapterSearch) el.filterChapterSearch.value = "";
@@ -5800,9 +7203,66 @@
         return;
       }
 
+      const colPickerBtn = e.target.closest("[data-open-collections]");
+      if (colPickerBtn) {
+        const exId = colPickerBtn.getAttribute("data-open-collections");
+        openCollectionPicker(exId, colPickerBtn);
+        return;
+      }
+
+      if (
+        el.collectionPickerPopover &&
+        !el.collectionPickerPopover.hidden &&
+        !e.target.closest("#collection-picker-popover") &&
+        !e.target.closest("[data-open-collections]")
+      ) {
+        closeCollectionPicker();
+      }
+
+      const selectCb = e.target.closest("[data-select-exercise]");
+      if (selectCb) {
+        const exId = selectCb.getAttribute("data-select-exercise") || "";
+        if (exId) {
+          const checked = Boolean(selectCb.checked);
+          if (e.shiftKey && state.lastSelectedCardId && state.lastSelectedCardId !== exId) {
+            const visibleIds = Array.from(el.exercisesList.querySelectorAll("[data-select-exercise]"))
+              .map((n) => n.getAttribute("data-select-exercise") || "")
+              .filter(Boolean);
+            const iA = visibleIds.indexOf(state.lastSelectedCardId);
+            const iB = visibleIds.indexOf(exId);
+            if (iA >= 0 && iB >= 0) {
+              const [lo, hi] = iA < iB ? [iA, iB] : [iB, iA];
+              for (let k = lo; k <= hi; k++) {
+                if (checked) state.selectedExerciseIds.add(visibleIds[k]);
+                else state.selectedExerciseIds.delete(visibleIds[k]);
+              }
+            }
+          } else {
+            if (checked) state.selectedExerciseIds.add(exId);
+            else state.selectedExerciseIds.delete(exId);
+          }
+          state.lastSelectedCardId = exId;
+          // Sync visible cards & bulk bar without losing scroll position
+          el.exercisesList.querySelectorAll(".exercise-card[data-ex-id]").forEach((card) => {
+            const cid = card.getAttribute("data-ex-id") || "";
+            const isOn = state.selectedExerciseIds.has(cid);
+            card.classList.toggle("is-selected", isOn);
+            const cb = card.querySelector("[data-select-exercise]");
+            if (cb && cb.checked !== isOn) cb.checked = isOn;
+          });
+          syncBulkSelectionBar();
+        }
+        return;
+      }
+
+      if (e.target.closest(".ex-select-wrap")) {
+        return;
+      }
+
       const copyIdBtn = e.target.closest("[data-copy-id]");
       if (copyIdBtn) {
         copyText(copyIdBtn.getAttribute("data-copy-id"), "Exercise ID copied");
+        spawnMiterMiniEffect(copyIdBtn);
         return;
       }
 
@@ -5810,7 +7270,10 @@
       if (copyLatexBtn) {
         const key = copyLatexBtn.getAttribute("data-copy-latex");
         const rec = getAllRecords().find((r) => r.key === key);
-        if (rec) copyText(buildCopyLatexPayload(rec), "LaTeX copied");
+        if (rec) {
+          copyText(buildCopyLatexPayload(rec), "LaTeX copied");
+          spawnMiterMiniEffect(copyLatexBtn);
+        }
         return;
       }
 
@@ -5818,7 +7281,7 @@
       if (statusBtn) {
         const exId = statusBtn.getAttribute("data-status-ex-id") || "";
         const nextSt = statusBtn.getAttribute("data-set-status") || "none";
-        setExerciseStatus(exId, nextSt);
+        setExerciseStatus(exId, nextSt, { anchorEl: statusBtn });
         return;
       }
 
@@ -6244,6 +7707,9 @@
         else if (key === "figuresKeepBrightness") state.figuresKeepBrightness = toggle.checked;
         applyComfort();
         savePrefs();
+        if (key === "figuresKeepColor" && state.exportPreviewMode === "pdf") {
+          refreshExportPreview();
+        }
       });
     }
 
@@ -6266,7 +7732,7 @@
           state.comfortContrast = 100;
           state.comfortWarmth = 0;
           state.comfortFontScale = 100;
-          state.figuresKeepColor = false;
+          state.figuresKeepColor = true;
           state.figuresKeepBrightness = false;
         }
         applyComfort();
@@ -6274,25 +7740,48 @@
       });
     }
 
+    let readerPreviewLoaderTimer = null;
+    function showReaderPreviewLoader(label, autoHideAfterMs = 260) {
+      if (!el.readerPreviewLoader) return;
+      if (readerPreviewLoaderTimer) {
+        window.clearTimeout(readerPreviewLoaderTimer);
+        readerPreviewLoaderTimer = null;
+      }
+      if (el.readerPreviewLoaderText && label) {
+        el.readerPreviewLoaderText.textContent = label;
+      }
+      el.readerPreviewLoader.hidden = false;
+      if (autoHideAfterMs > 0) {
+        readerPreviewLoaderTimer = window.setTimeout(() => {
+          readerPreviewLoaderTimer = null;
+          el.readerPreviewLoader.hidden = true;
+        }, autoHideAfterMs);
+      }
+    }
+
     function setPdfMode(enabled) {
-      state.pdfMode = Boolean(enabled);
+      const next = Boolean(enabled);
+      showReaderPreviewLoader(next ? "Préparation de l’aperçu PDF Starmath…" : "Retour au lecteur Starmath…", 280);
+      state.pdfMode = next;
       state.toolbarExportMenuOpen = false;
       state.searchTipsOpen = false;
       if (!state.pdfMode) {
         state.pdfSettingsOpen = false;
         state.pdfPrintMenuOpen = false;
-        if (el.pdfPrintHelp) el.pdfPrintHelp.hidden = true;
       }
       closeMobileSidebar();
-      syncLanguageAndPdfControls();
-      renderResults();
-      window.scrollTo({ top: 0, behavior: "auto" });
+      window.requestAnimationFrame(() => {
+        syncLanguageAndPdfControls();
+        renderResults();
+        window.scrollTo({ top: 0, behavior: "auto" });
+      });
     }
 
     for (const btn of el.langButtons) {
       btn.addEventListener("click", () => {
         state.langMode = btn.getAttribute("data-lang");
         safeStorageSet(STORAGE_KEY_LANG, state.langMode);
+        scheduleDiskPrefsSave();
         syncLanguageAndPdfControls();
         populateConceptFilter();
         renderResults();
@@ -6326,6 +7815,15 @@
       });
     }
 
+    if (el.optHideBorders) {
+      el.optHideBorders.addEventListener("change", () => {
+        state.hideBorders = el.optHideBorders.checked;
+        savePrefs();
+        applyComfort();
+        syncLanguageAndPdfControls();
+      });
+    }
+
     if (el.btnPaperStyle) {
       el.btnPaperStyle.addEventListener("click", () => {
         state.pdfStyleOutside = !state.pdfStyleOutside;
@@ -6346,7 +7844,31 @@
       });
     }
 
-    window.addEventListener("resize", syncAllOpenPopovers, { passive: true });
+    let resizeSyncRaf = 0;
+    const scheduleReaderColumnsSync = () => {
+      if (resizeSyncRaf) return;
+      resizeSyncRaf = window.requestAnimationFrame(() => {
+        resizeSyncRaf = 0;
+        syncReaderColumnsLayout();
+      });
+    };
+
+    window.addEventListener("resize", () => {
+      syncAllOpenPopovers();
+      scheduleReaderColumnsSync();
+    }, { passive: true });
+    if (typeof ResizeObserver === "function" && (el.mainContent || document.querySelector(".main-content"))) {
+      const roTarget = el.mainContent || document.querySelector(".main-content");
+      let lastRoW = -1;
+      const readerRo = new ResizeObserver((entries) => {
+        const entry = entries && entries[0];
+        const nextW = entry && entry.contentRect ? Math.round(entry.contentRect.width) : (roTarget.clientWidth || 0);
+        if (nextW === lastRoW) return;
+        lastRoW = nextW;
+        scheduleReaderColumnsSync();
+      });
+      readerRo.observe(roTarget);
+    }
 
     if (el.btnPdfExit) {
       el.btnPdfExit.addEventListener("click", () => setPdfMode(false));
@@ -6381,7 +7903,8 @@
 
     for (const btn of el.pdfColButtons) {
       btn.addEventListener("click", () => {
-        state.pdfColumns = Number.parseInt(btn.getAttribute("data-pdf-col"), 10) === 2 ? 2 : 1;
+        const parsed = Number.parseInt(btn.getAttribute("data-pdf-col"), 10);
+        state.pdfColumns = parsed === 3 ? 3 : parsed === 2 ? 2 : 1;
         savePrefs();
         syncLanguageAndPdfControls();
         renderResults();
@@ -6433,7 +7956,11 @@
 
     for (const btn of el.pdfPrintColorButtons) {
       btn.addEventListener("click", () => {
-        state.pdfPrintColor = btn.getAttribute("data-print-color") === "palette" ? "palette" : "bw";
+        const nextColor = btn.getAttribute("data-print-color") === "palette" ? "palette" : "bw";
+        state.pdfPrintColor = nextColor;
+        if (nextColor === "palette" && state.pdfPalette === "print-classic") {
+          state.pdfPalette = "classic";
+        }
         savePrefs();
         syncLanguageAndPdfControls();
       });
@@ -6501,7 +8028,7 @@
     }
 
     function exportFilteredJson(triggerBtn) {
-      const filtered = getFilteredRecords();
+      const { records: filtered, collection } = getExportScope();
       if (filtered.length === 0) {
         showToast("No exercises match the active filters");
         return;
@@ -6511,15 +8038,31 @@
       if (btn) btn.disabled = true;
 
       try {
-        const payload = JSON.stringify(
-          filtered.map((rec) => rec.raw),
-          null,
-          2
-        );
-        const selectedFile = getSelectedFile();
-        const rawName = selectedFile ? selectedFile.fileName.replace(/\.json$/i, "") : "kestrel-exercises";
-        const suffix = hasActiveFilters() ? "-filtered" : "";
-        const fileName = `${rawName.replace(/[^a-zA-Z0-9_-]+/g, "_")}${suffix}.json`;
+        const payload = collection
+          ? JSON.stringify(
+              {
+                title: collection.name,
+                type: "miter-collection",
+                exported_at: new Date().toISOString(),
+                collection: {
+                  id: collection.id,
+                  name: collection.name,
+                  created_at: collection.created_at,
+                  exercise_ids: [...collection.exercise_ids],
+                },
+                exercises: filtered.map((rec) => rec.raw),
+              },
+              null,
+              2
+            )
+          : JSON.stringify(
+              filtered.map((rec) => rec.raw),
+              null,
+              2
+            );
+        const baseName = getExportFileBaseName(collection);
+        const suffix = !collection && hasActiveFilters() ? "-filtered" : "";
+        const fileName = `${baseName}${suffix}.json`;
         const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -6537,164 +8080,6 @@
         if (btn) btn.disabled = false;
       }
     }
-
-    async function exportPrintableHtml(triggerBtn) {
-      const filtered = getFilteredRecords();
-      if (filtered.length === 0) {
-        showToast("No exercises match the active filters");
-        return;
-      }
-
-      const btn = triggerBtn instanceof HTMLElement ? triggerBtn : el.btnPdfExportHtml;
-      const labelEl = btn ? btn.querySelector("span") || btn : null;
-      const origText = labelEl ? labelEl.textContent : "";
-      if (btn && labelEl) {
-        btn.classList.add("is-busy");
-        btn.disabled = true;
-        labelEl.textContent = "Preparing HTML…";
-      }
-
-      try {
-        const baseHref = window.location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "");
-        const styleLinkHref = document.querySelector('link[href$="style.css"]')?.getAttribute("href") || "./public/style.css";
-        const publicPrefix = styleLinkHref.startsWith("./public/") || styleLinkHref.startsWith("public/") ? "public/" : "";
-        let styleCss = "";
-        let katexCss = "";
-        for (const candidate of [`./${publicPrefix}style.css`, "./public/style.css", "./style.css"]) {
-          try {
-            const res = await fetch(candidate, { cache: "no-store" });
-            if (res.ok) {
-              styleCss = await res.text();
-              break;
-            }
-          } catch (_err) {
-            /* Try next candidate */
-          }
-        }
-        for (const candidate of [
-          `./${publicPrefix}assets/katex/katex.min.css`,
-          "./public/assets/katex/katex.min.css",
-          "./assets/katex/katex.min.css",
-        ]) {
-          try {
-            const res = await fetch(candidate, { cache: "no-store" });
-            if (res.ok) {
-              const rawKatex = await res.text();
-              const katexPrefix = candidate.replace(/^\.\//, "").replace(/katex\.min\.css$/, "");
-              katexCss = await inlineKatexFonts(rawKatex, katexPrefix, baseHref);
-              break;
-            }
-          } catch (_err) {
-            /* Try next candidate */
-          }
-        }
-
-        const bodyClasses = ["is-pdf-mode"];
-        if (state.pdfColumns === 2) bodyClasses.push("pdf-2col");
-        if (!state.pdfShowSolutions) bodyClasses.push("pdf-hide-solutions");
-        if (state.pdfPrintColor === "palette") bodyClasses.push("print-keep-palette");
-        if (!state.pdfPrintHints) bodyClasses.push("print-hide-hints");
-
-        const themeAttr = state.theme === "dark" ? ' data-theme="dark"' : "";
-        const { scopeLabel, html: headerInnerHtml } = buildPdfSheetHeaderInnerHtml(filtered.length);
-        const safeTitle = escapeHtml(`${scopeLabel} · ${filtered.length} ex.`);
-        const headerHtml = `<header id="pdf-sheet-header" class="pdf-sheet-header">${headerInnerHtml}</header>`;
-
-        let tocHtml = "";
-        const listParts = [];
-        if (state.pdfShowToc) {
-          const groups = groupRecordsByBiofChapter(filtered);
-          if (groups.length > 0) {
-            tocHtml = `<nav id="pdf-toc" class="pdf-toc" aria-label="Table of contents">${buildPdfTocInnerHtml(groups, filtered.length)}</nav>`;
-          }
-          let displayNum = 1;
-          groups.forEach((g, idx) => {
-            const sectionId = `pdf-chapter-${idx + 1}`;
-            const numLabel = String(idx + 1).padStart(2, "0");
-            const countLabel = `${g.records.length} ex.`;
-            listParts.push(`
-              <div class="pdf-chapter-heading" id="${sectionId}">
-                <div class="pdf-chapter-heading-main">
-                  <span class="pdf-chapter-num tabular-nums">${numLabel}</span>
-                  <h2 class="pdf-chapter-title">${escapeHtml(g.chapter)}</h2>
-                </div>
-                <span class="pdf-chapter-count tabular-nums">${escapeHtml(countLabel)}</span>
-              </div>
-            `);
-            for (const rec of g.records) {
-              listParts.push(buildPdfExerciseHtml(rec, displayNum));
-              displayNum += 1;
-            }
-          });
-        } else {
-          for (let idx = 0; idx < filtered.length; idx += 1) {
-            listParts.push(buildPdfExerciseHtml(filtered[idx], idx + 1));
-          }
-        }
-        const listHtml = `<section id="exercises-list" class="exercises-list" aria-label="Exercise list">${listParts.join("")}</section>`;
-        const printBtnLabel = state.langMode === "fr" ? "Imprimer / Enregistrer en PDF" : "Print / Save as PDF";
-
-        const pageRuleCss = buildDynamicPageCss();
-        const cssBlock =
-          (katexCss ? `<style>${katexCss}</style>` : `<link rel="stylesheet" href="${escapeHtml(baseHref + publicPrefix)}assets/katex/katex.min.css" />`) +
-          (styleCss ? `<style>${styleCss}</style>` : `<link rel="stylesheet" href="${escapeHtml(baseHref + publicPrefix)}style.css" />`) +
-          `<style id="axiom-dynamic-print-style">${pageRuleCss}</style>`;
-
-        const standaloneDoc = `<!doctype html>
-<html lang="${state.langMode === "fr" ? "fr" : "en"}"${themeAttr}>
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${safeTitle}</title>
-  ${cssBlock}
-</head>
-<body class="${bodyClasses.join(" ")}" data-pdf-palette="${escapeHtml(state.pdfPalette)}">
-  <div class="pdf-toolbar">
-    <div class="pdf-toolbar-inner">
-      <div class="pdf-toolbar-left">
-        <span class="pdf-doc-meta">${safeTitle}</span>
-      </div>
-      <div class="pdf-toolbar-right">
-        <button type="button" class="pdf-btn pdf-btn-primary" onclick="window.print()">${escapeHtml(printBtnLabel)}</button>
-      </div>
-    </div>
-  </div>
-  <div class="app-shell">
-    <main class="main-content">
-      ${headerHtml}
-      ${tocHtml}
-      ${listHtml}
-    </main>
-  </div>
-</body>
-</html>`;
-
-        const selectedFile = getSelectedFile();
-        const rawName = selectedFile ? selectedFile.fileName.replace(/\.json$/i, "") : "kestrel-exercises";
-        const fileName = `${rawName.replace(/[^a-zA-Z0-9_-]+/g, "_")}-printable.html`;
-        const blob = new Blob([standaloneDoc], { type: "text/html;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-        state.pdfPrintMenuOpen = false;
-        state.toolbarExportMenuOpen = false;
-        syncLanguageAndPdfControls();
-        showToast(`Downloaded ${fileName} (${filtered.length} ex.)`);
-      } finally {
-        if (btn && labelEl) {
-          btn.classList.remove("is-busy");
-          btn.disabled = false;
-          labelEl.textContent = origText;
-        }
-      }
-    }
-
-    const PDF_PT_TO_MM = 25.4 / 72;
 
     const PDF_PALETTES = {
       classic: {
@@ -6735,89 +8120,89 @@
       },
       cotton: {
         paper: [249, 248, 244],
-        paperSubtle: [240, 238, 231],
-        ink: [26, 26, 24],
-        inkSecondary: [66, 65, 60],
-        inkMuted: [112, 110, 102],
-        rule: [216, 213, 204],
-        ruleStrong: [38, 37, 33],
-        accent: [158, 52, 34],
+        paperSubtle: [239, 236, 228],
+        ink: [28, 29, 32],
+        inkSecondary: [67, 69, 74],
+        inkMuted: [112, 110, 103],
+        rule: [220, 215, 204],
+        ruleStrong: [35, 34, 31],
+        accent: [139, 45, 38],
         accentSoft: [242, 231, 227],
-        solBg: [241, 239, 233],
-        solBorder: [208, 204, 194],
-        solHeading: [158, 52, 34],
+        solBg: [239, 236, 228],
+        solBorder: [214, 209, 198],
+        solHeading: [112, 110, 103],
         hintBg: [246, 241, 226],
         hintBorder: [214, 201, 168],
         hintAccent: [130, 84, 18],
         bw: false,
       },
       mineral: {
-        paper: [242, 245, 248],
-        paperSubtle: [228, 234, 241],
-        ink: [17, 29, 43],
-        inkSecondary: [46, 65, 88],
-        inkMuted: [90, 109, 130],
-        rule: [199, 210, 222],
-        ruleStrong: [20, 42, 68],
+        paper: [242, 244, 247],
+        paperSubtle: [229, 233, 239],
+        ink: [21, 29, 38],
+        inkSecondary: [52, 64, 79],
+        inkMuted: [96, 109, 126],
+        rule: [203, 210, 220],
+        ruleStrong: [25, 37, 52],
         accent: [29, 79, 138],
         accentSoft: [221, 232, 246],
-        solBg: [232, 238, 245],
-        solBorder: [191, 204, 219],
-        solHeading: [29, 79, 138],
+        solBg: [229, 233, 239],
+        solBorder: [195, 204, 216],
+        solHeading: [96, 109, 126],
         hintBg: [241, 242, 235],
         hintBorder: [205, 208, 188],
         hintAccent: [118, 82, 22],
         bw: false,
       },
       linen: {
-        paper: [244, 245, 241],
-        paperSubtle: [231, 234, 227],
-        ink: [24, 34, 29],
-        inkSecondary: [54, 71, 62],
-        inkMuted: [96, 111, 102],
-        rule: [205, 213, 205],
-        ruleStrong: [28, 49, 39],
+        paper: [242, 245, 242],
+        paperSubtle: [228, 234, 229],
+        ink: [22, 33, 29],
+        inkSecondary: [53, 70, 63],
+        inkMuted: [93, 111, 103],
+        rule: [200, 211, 203],
+        ruleStrong: [26, 44, 36],
         accent: [28, 101, 77],
         accentSoft: [221, 237, 230],
-        solBg: [233, 238, 233],
+        solBg: [228, 234, 229],
         solBorder: [193, 206, 196],
-        solHeading: [28, 101, 77],
+        solHeading: [93, 111, 103],
         hintBg: [241, 240, 228],
         hintBorder: [206, 201, 174],
         hintAccent: [116, 86, 24],
         bw: false,
       },
       vellum: {
-        paper: [242, 235, 220],
-        paperSubtle: [231, 221, 201],
-        ink: [43, 33, 24],
-        inkSecondary: [78, 62, 47],
-        inkMuted: [120, 102, 82],
-        rule: [212, 198, 173],
-        ruleStrong: [58, 42, 27],
-        accent: [148, 56, 30],
+        paper: [246, 242, 234],
+        paperSubtle: [235, 228, 214],
+        ink: [35, 28, 21],
+        inkSecondary: [77, 64, 52],
+        inkMuted: [120, 105, 90],
+        rule: [214, 203, 185],
+        ruleStrong: [50, 38, 26],
+        accent: [122, 63, 26],
         accentSoft: [235, 219, 206],
-        solBg: [233, 224, 205],
-        solBorder: [204, 188, 160],
-        solHeading: [148, 56, 30],
+        solBg: [235, 228, 214],
+        solBorder: [208, 196, 176],
+        solHeading: [120, 105, 90],
         hintBg: [239, 228, 202],
         hintBorder: [206, 186, 146],
         hintAccent: [128, 72, 18],
         bw: false,
       },
       blueprint: {
-        paper: [236, 242, 246],
-        paperSubtle: [220, 231, 239],
-        ink: [14, 34, 48],
-        inkSecondary: [42, 68, 86],
-        inkMuted: [84, 111, 129],
-        rule: [188, 208, 222],
-        ruleStrong: [12, 62, 94],
+        paper: [239, 243, 247],
+        paperSubtle: [225, 232, 239],
+        ink: [15, 26, 42],
+        inkSecondary: [45, 63, 85],
+        inkMuted: [89, 108, 130],
+        rule: [196, 207, 220],
+        ruleStrong: [16, 37, 63],
         accent: [12, 100, 155],
         accentSoft: [212, 231, 243],
-        solBg: [224, 234, 241],
-        solBorder: [182, 203, 218],
-        solHeading: [12, 100, 155],
+        solBg: [225, 232, 239],
+        solBorder: [188, 201, 216],
+        solHeading: [89, 108, 130],
         hintBg: [238, 239, 230],
         hintBorder: [198, 203, 178],
         hintAccent: [126, 82, 20],
@@ -6825,2902 +8210,1921 @@
       },
       obsidian: {
         paper: [17, 19, 23],
-        paperSubtle: [25, 29, 35],
-        ink: [232, 235, 240],
-        inkSecondary: [190, 197, 207],
-        inkMuted: [130, 139, 152],
-        rule: [46, 52, 62],
-        ruleStrong: [220, 225, 232],
-        accent: [226, 98, 82],
-        accentSoft: [48, 29, 27],
-        solBg: [22, 26, 32],
-        solBorder: [52, 59, 70],
-        solHeading: [226, 98, 82],
-        hintBg: [34, 30, 22],
-        hintBorder: [82, 68, 42],
-        hintAccent: [226, 174, 88],
+        paperSubtle: [25, 28, 34],
+        ink: [232, 234, 238],
+        inkSecondary: [188, 194, 204],
+        inkMuted: [132, 141, 155],
+        rule: [38, 43, 51],
+        ruleStrong: [216, 220, 226],
+        accent: [217, 155, 61],
+        accentSoft: [44, 34, 20],
+        solBg: [25, 28, 34],
+        solBorder: [36, 41, 49],
+        solHeading: [132, 141, 155],
+        hintBg: [25, 28, 34],
+        hintBorder: [58, 52, 38],
+        hintAccent: [230, 184, 104],
         bw: false,
+        dark: true,
       },
     };
 
-    /* Standard Adobe Type1 Symbol glyph widths in 1/1000 em units */
-    const PDF_SYMBOL_AFM = {
-      0x22: 713, // forall
-      0x24: 549, // exists
-      0x27: 500, // suchthat
-      0x44: 612, // Delta
-      0x57: 768, // Omega
-      0x61: 631, // alpha
-      0x62: 549, // beta
-      0x63: 549, // chi
-      0x64: 494, // delta
-      0x65: 439, // epsilon
-      0x66: 521, // phi
-      0x67: 411, // gamma
-      0x68: 603, // eta
-      0x69: 329, // iota
-      0x6B: 549, // kappa
-      0x6C: 549, // lambda
-      0x6D: 576, // mu
-      0x6E: 521, // nu
-      0x70: 549, // pi
-      0x71: 521, // theta
-      0x72: 549, // rho
-      0x73: 603, // sigma
-      0x74: 439, // tau
-      0x75: 576, // upsilon
-      0x77: 686, // omega
-      0x78: 493, // xi
-      0x79: 686, // psi
-      0x7A: 494, // zeta
-      0x7E: 549, // sim
-      0xA2: 247, // prime
-      0xA3: 549, // leq
-      0xA5: 713, // infty
-      0xAB: 1042, // leftrightarrow
-      0xAC: 987, // leftarrow
-      0xAE: 987, // rightarrow
-      0xB0: 400, // degree
-      0xB1: 549, // pm
-      0xB3: 549, // geq
-      0xB4: 549, // times
-      0xB8: 549, // div
-      0xB9: 549, // neq
-      0xBA: 549, // equiv
-      0xBB: 549, // approx
-      0xBC: 1000, // ellipsis
-      0xC6: 823, // emptyset
-      0xC7: 768, // cap
-      0xC8: 768, // cup
-      0xCC: 713, // subset
-      0xCE: 713, // in
-      0xCF: 713, // notin
-      0xD0: 768, // angle
-      0xD5: 823, // prod
-      0xD6: 549, // radical
-      0xD7: 250, // cdot
-      0xD8: 713, // neg
-      0xD9: 603, // wedge / land
-      0xDA: 603, // vee / lor
-      0xDB: 1042, // Leftrightarrow / iff
-      0xDC: 987, // Leftarrow
-      0xDE: 987, // Rightarrow / implies
-      0xE5: 713, // sum
-      0xF2: 360, // integral
-    };
+    const __miterPdfFontBytesCache = new Map();
 
-    const PDF_UNICODE_TO_SYM = {
-      "\u0394": 0x44,
-      "\u03A9": 0x57,
-      "\u03B1": 0x61,
-      "\u03B2": 0x62,
-      "\u03B3": 0x67,
-      "\u03B4": 0x64,
-      "\u03B5": 0x65,
-      "\u03B8": 0x71,
-      "\u03BB": 0x6C,
-      "\u03BC": 0x6D,
-      "\u03C0": 0x70,
-      "\u03C3": 0x73,
-      "\u03C9": 0x77,
-      "\u2200": 0x22,
-      "\u2203": 0x24,
-      "\u2205": 0xC6,
-      "\u2208": 0xCE,
-      "\u2209": 0xCF,
-      "\u2211": 0xE5,
-      "\u221E": 0xA5,
-      "\u2220": 0xD0,
-      "\u2227": 0xD9,
-      "\u2228": 0xDA,
-      "\u2229": 0xC7,
-      "\u222A": 0xC8,
-      "\u222B": 0xF2,
-      "\u2248": 0xBB,
-      "\u2260": 0xB9,
-      "\u2261": 0xBA,
-      "\u2264": 0xA3,
-      "\u2265": 0xB3,
-      "\u2190": 0xAC,
-      "\u2192": 0xAE,
-      "\u2194": 0xAB,
-      "\u21D2": 0xDE,
-      "\u21D4": 0xDB,
-      "\u22C5": 0xD7,
-      "\u221A": 0xD6,
-      "\u00AC": 0xD8,
-    };
-
-    const TEX_SYMBOL_MAP = {
-      alpha: { sym: 0x61, kind: "ord" },
-      beta: { sym: 0x62, kind: "ord" },
-      gamma: { sym: 0x67, kind: "ord" },
-      delta: { sym: 0x64, kind: "ord" },
-      epsilon: { sym: 0x65, kind: "ord" },
-      varepsilon: { sym: 0x65, kind: "ord" },
-      zeta: { sym: 0x7A, kind: "ord" },
-      eta: { sym: 0x68, kind: "ord" },
-      theta: { sym: 0x71, kind: "ord" },
-      vartheta: { sym: 0x71, kind: "ord" },
-      iota: { sym: 0x69, kind: "ord" },
-      kappa: { sym: 0x6B, kind: "ord" },
-      lambda: { sym: 0x6C, kind: "ord" },
-      mu: { sym: 0x6D, kind: "ord" },
-      nu: { sym: 0x6E, kind: "ord" },
-      xi: { sym: 0x78, kind: "ord" },
-      pi: { sym: 0x70, kind: "ord" },
-      rho: { sym: 0x72, kind: "ord" },
-      sigma: { sym: 0x73, kind: "ord" },
-      tau: { sym: 0x74, kind: "ord" },
-      upsilon: { sym: 0x75, kind: "ord" },
-      phi: { sym: 0x66, kind: "ord" },
-      varphi: { sym: 0x66, kind: "ord" },
-      chi: { sym: 0x63, kind: "ord" },
-      psi: { sym: 0x79, kind: "ord" },
-      omega: { sym: 0x77, kind: "ord" },
-      Delta: { sym: 0x44, kind: "ord" },
-      Omega: { sym: 0x57, kind: "ord" },
-      Sigma: { sym: 0xE5, kind: "ord" },
-      Pi: { sym: 0xD5, kind: "ord" },
-      Gamma: { text: "G", kind: "ord" },
-      infty: { sym: 0xA5, kind: "ord" },
-      emptyset: { sym: 0xC6, kind: "ord" },
-      varnothing: { sym: 0xC6, kind: "ord" },
-      forall: { sym: 0x22, kind: "ord", padR: 0.14 },
-      exists: { sym: 0x24, kind: "ord", padR: 0.14 },
-      neg: { sym: 0xD8, kind: "ord" },
-      angle: { sym: 0xD0, kind: "ord", padR: 0.08 },
-      prime: { sym: 0xA2, kind: "ord" },
-      ldots: { text: "...", kind: "ord" },
-      dots: { text: "...", kind: "ord" },
-      cdots: { text: "...", kind: "ord" },
-      ell: { text: "l", italic: true, kind: "ord" },
-      partial: { sym: 0xB6, kind: "ord" },
-      leq: { sym: 0xA3, kind: "rel" },
-      le: { sym: 0xA3, kind: "rel" },
-      geq: { sym: 0xB3, kind: "rel" },
-      ge: { sym: 0xB3, kind: "rel" },
-      neq: { sym: 0xB9, kind: "rel" },
-      ne: { sym: 0xB9, kind: "rel" },
-      approx: { sym: 0xBB, kind: "rel" },
-      simeq: { sym: 0xBB, kind: "rel" },
-      equiv: { sym: 0xBA, kind: "rel" },
-      sim: { sym: 0x7E, kind: "rel" },
-      in: { sym: 0xCE, kind: "rel" },
-      notin: { sym: 0xCF, kind: "rel" },
-      subset: { sym: 0xCC, kind: "rel" },
-      subseteq: { sym: 0xCD, kind: "rel" },
-      to: { sym: 0xAE, kind: "rel" },
-      rightarrow: { sym: 0xAE, kind: "rel" },
-      longrightarrow: { sym: 0xAE, kind: "rel" },
-      leftarrow: { sym: 0xAC, kind: "rel" },
-      leftrightarrow: { sym: 0xAB, kind: "rel" },
-      implies: { sym: 0xDE, kind: "rel" },
-      Rightarrow: { sym: 0xDE, kind: "rel" },
-      Leftarrow: { sym: 0xDC, kind: "rel" },
-      iff: { sym: 0xDB, kind: "rel" },
-      Leftrightarrow: { sym: 0xDB, kind: "rel" },
-      times: { sym: 0xB4, kind: "op" },
-      div: { sym: 0xB8, kind: "op" },
-      pm: { sym: 0xB1, kind: "op" },
-      mp: { sym: 0xB1, kind: "op" },
-      cdot: { sym: 0xD7, kind: "op" },
-      cup: { sym: 0xC8, kind: "op" },
-      cap: { sym: 0xC7, kind: "op" },
-      land: { sym: 0xD9, kind: "op" },
-      lor: { sym: 0xDA, kind: "op" },
-      setminus: { text: "\\", kind: "op" },
-      sum: { sym: 0xE5, kind: "large", scale: 1.32 },
-      prod: { sym: 0xD5, kind: "large", scale: 1.3 },
-      int: { sym: 0xF2, kind: "large", scale: 1.36 },
-      bigcup: { sym: 0xC8, kind: "large", scale: 1.25 },
-      bigcap: { sym: 0xC7, kind: "large", scale: 1.25 },
-    };
-
-    const TEX_NAMED_FUNCS = new Set([
-      "lim", "ln", "log", "exp", "sin", "cos", "tan", "cot", "sec", "csc",
-      "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh",
-      "sup", "inf", "max", "min", "arg", "det", "gcd", "lcm", "deg", "dim", "ker", "mod",
-      "Re", "Im", "Card", "card",
-    ]);
-
-    const TEX_LIMIT_OPS = new Set(["sum", "prod", "bigcup", "bigcap", "lim", "sup", "inf", "max", "min"]);
-
-    function normalizePdfWinAnsi(str) {
-      if (!str) return "";
-      let out = String(str)
-        .replace(/\u2212/g, "-")
-        .replace(/\u2013/g, "-")
-        .replace(/\u2014/g, "--")
-        .replace(/[\u2018\u2019\u2032]/g, "'")
-        .replace(/[\u201C\u201D\u2033]/g, '"')
-        .replace(/\u2026/g, "...")
-        .replace(/[\u2009\u200A\u200B\uFEFF]/g, "")
-        .replace(/[\u2002\u2003\u202F]/g, "\u00A0");
-      return out;
-    }
-
-    function splitUnicodeRuns(str) {
-      const clean = normalizePdfWinAnsi(str);
-      const runs = [];
-      let textBuf = "";
-      const flush = () => {
-        if (textBuf) {
-          runs.push({ kind: "text", value: textBuf });
-          textBuf = "";
-        }
-      };
-      for (let i = 0; i < clean.length; i += 1) {
-        const ch = clean[i];
-        const cp = ch.charCodeAt(0);
-        const symCode = PDF_UNICODE_TO_SYM[ch];
-        if (symCode !== undefined) {
-          flush();
-          runs.push({ kind: "sym", code: symCode });
-        } else if (
-          (cp >= 0x20 && cp <= 0xff) ||
-          cp === 0x0152 ||
-          cp === 0x0153 ||
-          cp === 0x0160 ||
-          cp === 0x0161 ||
-          cp === 0x0178 ||
-          cp === 0x017d ||
-          cp === 0x017e ||
-          cp === 0x0192 ||
-          cp === 0x02c6 ||
-          cp === 0x02dc ||
-          cp === 0x20ac ||
-          cp === 0x2122
-        ) {
-          textBuf += ch;
-        } else if (ch === "\t" || ch === "\n" || ch === "\r") {
-          textBuf += " ";
-        }
+    async function generateCustomPdf(data, config = {}) {
+      const startMs = typeof performance !== "undefined" ? performance.now() : Date.now();
+      const PDFLib = (data && data.PDFLib) || (typeof window !== "undefined" ? window.PDFLib : null) || (typeof globalThis !== "undefined" ? globalThis.PDFLib : null);
+      const fontkitLib = (data && data.fontkit) || (typeof window !== "undefined" ? window.fontkit : null) || (typeof globalThis !== "undefined" ? globalThis.fontkit : null);
+      if (!PDFLib || typeof PDFLib.PDFDocument !== "function") {
+        return { ok: false, error: "PDFLib is not loaded" };
       }
-      flush();
-      return runs;
-    }
-
-    function measureSymbolMm(symCode, sizePt) {
-      const afm = PDF_SYMBOL_AFM[symCode] || 560;
-      return (afm / 1000) * sizePt * PDF_PT_TO_MM;
-    }
-
-    function measureTextRunMm(doc, str, font, style, sizePt) {
-      if (!str) return 0;
-      const runs = splitUnicodeRuns(str);
-      let w = 0;
-      for (const r of runs) {
-        if (r.kind === "sym") {
-          w += measureSymbolMm(r.code, sizePt);
-        } else {
-          doc.setFont(font, style);
-          doc.setFontSize(sizePt);
-          w += doc.getTextWidth(r.value.replace(/\u00A0/g, " "));
-        }
-      }
-      return w;
-    }
-
-    function drawTextRunMm(doc, str, x, y, font, style, sizePt, colorRgb) {
-      if (!str) return;
-      const runs = splitUnicodeRuns(str);
-      let cx = x;
-      doc.setTextColor(colorRgb[0], colorRgb[1], colorRgb[2]);
-      for (const r of runs) {
-        if (r.kind === "sym") {
-          doc.setFont("symbol", "normal");
-          doc.setFontSize(sizePt);
-          doc.text(String.fromCharCode(r.code), cx, y, { baseline: "alphabetic", charSpace: 0 });
-          cx += measureSymbolMm(r.code, sizePt);
-        } else {
-          const safe = r.value.replace(/\u00A0/g, " ");
-          doc.setFont(font, style);
-          doc.setFontSize(sizePt);
-          doc.text(safe, cx, y, { baseline: "alphabetic", charSpace: 0 });
-          cx += doc.getTextWidth(safe);
-        }
-      }
-    }
-
-    /* ---------------- Recursive LaTeX AST Parser & Vector Box Renderer ---------------- */
-
-    function parseTexAst(rawTex) {
-      const src = String(rawTex || "").trim();
-      let pos = 0;
-
-      const skipWs = () => {
-        while (pos < src.length && /\s/.test(src[pos])) pos += 1;
-      };
-
-      const readRawBraceGroup = () => {
-        skipWs();
-        if (pos >= src.length) return "";
-        if (src[pos] !== "{") {
-          if (src[pos] === "\\") {
-            const start = pos;
-            pos += 1;
-            if (pos < src.length && /[a-zA-Z]/.test(src[pos])) {
-              while (pos < src.length && /[a-zA-Z]/.test(src[pos])) pos += 1;
-            } else if (pos < src.length) {
-              pos += 1;
-            }
-            return src.slice(start, pos);
-          }
-          const ch = src[pos];
-          pos += 1;
-          return ch;
-        }
-        pos += 1;
-        let depth = 1;
-        const start = pos;
-        while (pos < src.length && depth > 0) {
-          if (src[pos] === "\\" && pos + 1 < src.length) {
-            pos += 2;
-            continue;
-          }
-          if (src[pos] === "{") depth += 1;
-          else if (src[pos] === "}") {
-            depth -= 1;
-            if (depth === 0) {
-              const inner = src.slice(start, pos);
-              pos += 1;
-              return inner;
-            }
-          }
-          pos += 1;
-        }
-        return src.slice(start);
-      };
-
-      const readBracketOpt = () => {
-        skipWs();
-        if (src[pos] !== "[") return null;
-        pos += 1;
-        let depth = 1;
-        const start = pos;
-        while (pos < src.length && depth > 0) {
-          if (src[pos] === "[") depth += 1;
-          else if (src[pos] === "]") {
-            depth -= 1;
-            if (depth === 0) {
-              const inner = src.slice(start, pos);
-              pos += 1;
-              return inner;
-            }
-          }
-          pos += 1;
-        }
-        return src.slice(start);
-      };
-
-      const readDelimToken = () => {
-        skipWs();
-        if (pos >= src.length) return ".";
-        if (src[pos] === "\\") {
-          pos += 1;
-          if (pos < src.length && /[a-zA-Z]/.test(src[pos])) {
-            const start = pos;
-            while (pos < src.length && /[a-zA-Z]/.test(src[pos])) pos += 1;
-            return "\\" + src.slice(start, pos);
-          }
-          const ch = src[pos] || ".";
-          pos += 1;
-          return ch;
-        }
-        const ch = src[pos];
-        pos += 1;
-        return ch;
-      };
-
-      const parseSequence = (stopCheck) => {
-        const items = [];
-        while (pos < src.length) {
-          skipWs();
-          if (pos >= src.length) break;
-          if (stopCheck && stopCheck()) break;
-
-          let atom = readAtom(stopCheck);
-          if (!atom) break;
-
-          // Attach any trailing _ and ^ in either order
-          while (pos < src.length) {
-            skipWs();
-            const ch = src[pos];
-            if (ch !== "_" && ch !== "^") break;
-            pos += 1;
-            const scriptNode = readAtom(stopCheck) || { type: "row", children: [] };
-            if (atom.type !== "script") {
-              atom = { type: "script", base: atom, sub: null, sup: null };
-            }
-            if (ch === "_") atom.sub = scriptNode;
-            else atom.sup = scriptNode;
-          }
-          items.push(atom);
-        }
-        return items.length === 1 ? items[0] : { type: "row", children: items };
-      };
-
-      const readAtom = (stopCheck) => {
-        skipWs();
-        if (pos >= src.length) return null;
-        if (stopCheck && stopCheck()) return null;
-
-        const ch = src[pos];
-        if (ch === "}") return null;
-
-        if (ch === "{") {
-          pos += 1;
-          const inner = parseSequence(() => src[pos] === "}");
-          if (src[pos] === "}") pos += 1;
-          return inner;
-        }
-
-        if (ch === "\\") {
-          pos += 1;
-          if (pos >= src.length) return null;
-          const next = src[pos];
-
-          // Escaped punctuation / spacing
-          if (!/[a-zA-Z]/.test(next)) {
-            pos += 1;
-            if (next === "," || next === "!" || next === ":" || next === ";") {
-              const widthMap = { ",": 0.16, "!": -0.08, ":": 0.22, ";": 0.27 };
-              return { type: "space", em: widthMap[next] || 0.18 };
-            }
-            if (next === " ") return { type: "space", em: 0.28 };
-            if (next === "\\" ) return { type: "linebreak" };
-            if (next === "{" || next === "}") return { type: "ord", text: next, font: "times", style: "normal" };
-            if (next === "|" ) return { type: "custom", glyph: "parallel" };
-            return { type: "ord", text: next, font: "times", style: "normal" };
-          }
-
-          const start = pos;
-          while (pos < src.length && /[a-zA-Z]/.test(src[pos])) pos += 1;
-          const cmd = src.slice(start, pos);
-
-          if (cmd === "quad") return { type: "space", em: 0.9 };
-          if (cmd === "qquad") return { type: "space", em: 1.7 };
-          if (cmd === "limits" || cmd === "nolimits" || cmd === "displaystyle" || cmd === "textstyle") {
-            return readAtom(stopCheck);
-          }
-
-          if (cmd === "big" || cmd === "Big" || cmd === "bigg" || cmd === "Bigg") {
-            const d = readDelimToken();
-            return { type: "ord", text: d === "." ? "" : d.replace(/^\\/, ""), font: "times", style: "normal" };
-          }
-
-          if (cmd === "left") {
-            const lDelim = readDelimToken();
-            const body = parseSequence(() => src.slice(pos).startsWith("\\right"));
-            let rDelim = ".";
-            if (src.slice(pos).startsWith("\\right")) {
-              pos += 6;
-              rDelim = readDelimToken();
-            }
-            return { type: "delim", left: lDelim, right: rDelim, body };
-          }
-
-          if (cmd === "right") {
-            pos -= 6; // backtrack so outer \left loop stops cleanly
-            return null;
-          }
-
-          if (cmd === "begin") {
-            const env = readRawBraceGroup().trim();
-            const endMarker = `\\end{${env}}`;
-            const endIdx = findMatchingEndEnv(src, pos, env);
-            const rawInner = endIdx >= 0 ? src.slice(pos, endIdx) : src.slice(pos);
-            pos = endIdx >= 0 ? endIdx + endMarker.length : src.length;
-            const rows = splitEnvRowsAndCols(rawInner).map((row) => row.map((cell) => parseTexAst(cell)));
-            return { type: "env", env, rows };
-          }
-
-          if (cmd === "frac" || cmd === "dfrac" || cmd === "tfrac" || cmd === "cfrac") {
-            const num = parseTexAst(readRawBraceGroup());
-            const den = parseTexAst(readRawBraceGroup());
-            return { type: "frac", num, den, display: cmd === "dfrac" };
-          }
-
-          if (cmd === "binom" || cmd === "dbinom" || cmd === "tbinom") {
-            const num = parseTexAst(readRawBraceGroup());
-            const den = parseTexAst(readRawBraceGroup());
-            return { type: "binom", num, den };
-          }
-
-          if (cmd === "sqrt") {
-            const optRaw = readBracketOpt();
-            const body = parseTexAst(readRawBraceGroup());
-            return { type: "sqrt", index: optRaw ? parseTexAst(optRaw) : null, body };
-          }
-
-          if (cmd === "overline" || cmd === "bar" || cmd === "hat" || cmd === "widehat" || cmd === "tilde" || cmd === "vec") {
-            const body = parseTexAst(readRawBraceGroup());
-            return { type: "accent", accent: cmd, body };
-          }
-
-          if (cmd === "text" || cmd === "mbox" || cmd === "textrm") {
-            const txt = readRawBraceGroup();
-            return { type: "text", text: txt, font: "helvetica", style: "normal" };
-          }
-
-          if (cmd === "mathrm" || cmd === "operatorname") {
-            const txt = readRawBraceGroup();
-            return { type: "text", text: txt, font: "times", style: "normal" };
-          }
-
-          if (cmd === "mathbf" || cmd === "mathbb") {
-            const txt = readRawBraceGroup();
-            return { type: "text", text: txt, font: "times", style: "bold", blackboard: cmd === "mathbb" };
-          }
-
-          if (cmd === "mathcal") {
-            const txt = readRawBraceGroup();
-            return { type: "text", text: txt, font: "times", style: "bolditalic" };
-          }
-
-          if (cmd === "mathit") {
-            const txt = readRawBraceGroup();
-            return { type: "text", text: txt, font: "times", style: "italic" };
-          }
-
-          if (TEX_NAMED_FUNCS.has(cmd)) {
-            return { type: "func", name: cmd, isLimitOp: TEX_LIMIT_OPS.has(cmd) };
-          }
-
-          if (
-            cmd === "circ" ||
-            cmd === "mapsto" ||
-            cmd === "parallel" ||
-            cmd === "triangle" ||
-            cmd === "lfloor" ||
-            cmd === "rfloor" ||
-            cmd === "lceil" ||
-            cmd === "rceil"
-          ) {
-            return { type: "custom", glyph: cmd };
-          }
-
-          if (TEX_SYMBOL_MAP[cmd]) {
-            return { type: "sym", cmd, ...TEX_SYMBOL_MAP[cmd] };
-          }
-
-          return { type: "ord", text: cmd, font: "times", style: "normal" };
-        }
-
-        // Single non-backslash character
-        pos += 1;
-        if (ch === "+" || ch === "-" || ch === "*" ) {
-          return { type: "op", text: ch };
-        }
-        if (ch === "=" || ch === "<" || ch === ">") {
-          return { type: "rel", text: ch };
-        }
-        if (ch === "," || ch === ";" || ch === ":") {
-          return { type: "punct", text: ch };
-        }
-        if (/[a-zA-Z]/.test(ch)) {
-          return { type: "ord", text: ch, font: "times", style: "italic" };
-        }
-        if (/[0-9.]/.test(ch)) {
-          let num = ch;
-          while (pos < src.length && /[0-9]/.test(src[pos])) {
-            num += src[pos];
-            pos += 1;
-          }
-          return { type: "ord", text: num, font: "times", style: "normal" };
-        }
-        return { type: "ord", text: ch, font: "times", style: "normal" };
-      };
-
-      return parseSequence(null);
-    }
-
-    function findMatchingEndEnv(src, startPos, envName) {
-      const beginTok = `\\begin{${envName}}`;
-      const endTok = `\\end{${envName}}`;
-      let depth = 1;
-      let i = startPos;
-      while (i < src.length) {
-        if (src.startsWith(beginTok, i)) {
-          depth += 1;
-          i += beginTok.length;
-        } else if (src.startsWith(endTok, i)) {
-          depth -= 1;
-          if (depth === 0) return i;
-          i += endTok.length;
-        } else {
-          i += 1;
-        }
-      }
-      return -1;
-    }
-
-    function splitEnvRowsAndCols(inner) {
-      const rows = [];
-      let curRow = [];
-      let curCell = "";
-      let braceDepth = 0;
-      let i = 0;
-      while (i < inner.length) {
-        if (inner[i] === "\\" && inner[i + 1] === "\\") {
-          if (braceDepth === 0) {
-            curRow.push(curCell.trim());
-            rows.push(curRow);
-            curRow = [];
-            curCell = "";
-            i += 2;
-            continue;
-          }
-        }
-        if (inner[i] === "\\") {
-          curCell += inner.slice(i, i + 2);
-          i += 2;
-          continue;
-        }
-        if (inner[i] === "{") braceDepth += 1;
-        else if (inner[i] === "}") braceDepth = Math.max(0, braceDepth - 1);
-        if (inner[i] === "&" && braceDepth === 0) {
-          curRow.push(curCell.trim());
-          curCell = "";
-          i += 1;
-          continue;
-        }
-        curCell += inner[i];
-        i += 1;
-      }
-      if (curCell.trim() || curRow.length > 0) {
-        curRow.push(curCell.trim());
-        rows.push(curRow);
-      }
-      return rows;
-    }
-
-    function drawScaledDelimVector(doc, kind, x, yTop, yBot, sizePt, colorRgb) {
-      const h = Math.max(0.5, yBot - yTop);
-      const em = sizePt * PDF_PT_TO_MM;
-      const lw = Math.max(0.14, Math.min(0.42, em * 0.055));
-      doc.setDrawColor(colorRgb[0], colorRgb[1], colorRgb[2]);
-      doc.setLineWidth(lw);
-
-      if (kind === "(" || kind === ")") {
-        const dir = kind === "(" ? 1 : -1;
-        const w = Math.max(0.55, Math.min(1.8, h * 0.22));
-        const xEdge = kind === "(" ? x + w : x;
-        const xMid = kind === "(" ? x + lw * 0.8 : x + w - lw * 0.8;
-        const steps = 8;
-        const pts = [];
-        for (let s = 0; s <= steps; s += 1) {
-          const t = s / steps;
-          const yy = yTop + t * h;
-          const arc = Math.sin(t * Math.PI);
-          const xx = xEdge - dir * arc * (xEdge - xMid);
-          pts.push([xx, yy]);
-        }
-        for (let s = 0; s < pts.length - 1; s += 1) {
-          doc.line(pts[s][0], pts[s][1], pts[s + 1][0], pts[s + 1][1]);
-        }
-        return w;
+      if (!fontkitLib) {
+        return { ok: false, error: "fontkit is not loaded" };
       }
 
-      if (kind === "[" || kind === "]" || kind === "\\lfloor" || kind === "\\rfloor" || kind === "\\lceil" || kind === "\\rceil") {
-        const w = Math.max(0.45, em * 0.26);
-        const isLeft = kind === "[" || kind === "\\lfloor" || kind === "\\lceil";
-        const xBar = isLeft ? x + lw * 0.6 : x + w - lw * 0.6;
-        const xTip = isLeft ? x + w : x;
-        doc.line(xBar, yTop, xBar, yBot);
-        if (kind === "[" || kind === "]" || kind === "\\lceil" || kind === "\\rceil") {
-          doc.line(xBar, yTop, xTip, yTop);
-        }
-        if (kind === "[" || kind === "]" || kind === "\\lfloor" || kind === "\\rfloor") {
-          doc.line(xBar, yBot, xTip, yBot);
-        }
-        return w;
-      }
-
-      if (kind === "|" || kind === "\\|") {
-        const x1 = x + lw * 1.1;
-        doc.line(x1, yTop, x1, yBot);
-        if (kind === "\\|") {
-          doc.line(x1 + lw * 2.2, yTop, x1 + lw * 2.2, yBot);
-          return lw * 4.4;
-        }
-        return lw * 2.4;
-      }
-
-      if (kind === "{" || kind === "\\{" || kind === "}" || kind === "\\}") {
-        const isLeft = kind === "{" || kind === "\\{";
-        const w = Math.max(0.75, Math.min(2.1, em * 0.42));
-        const yMid = (yTop + yBot) * 0.5;
-        const xOuter = isLeft ? x + w : x;
-        const xStem = isLeft ? x + w * 0.5 : x + w * 0.5;
-        const xPoint = isLeft ? x : x + w;
-        const r = Math.min(w * 0.48, h * 0.14);
-        doc.line(xOuter, yTop, xStem + (isLeft ? r * 0.5 : -r * 0.5), yTop + r * 0.5);
-        doc.line(xStem + (isLeft ? r * 0.5 : -r * 0.5), yTop + r * 0.5, xStem, yTop + r * 1.4);
-        doc.line(xStem, yTop + r * 1.4, xStem, yMid - r * 0.9);
-        doc.line(xStem, yMid - r * 0.9, xPoint, yMid);
-        doc.line(xPoint, yMid, xStem, yMid + r * 0.9);
-        doc.line(xStem, yMid + r * 0.9, xStem, yBot - r * 1.4);
-        doc.line(xStem, yBot - r * 1.4, xStem + (isLeft ? r * 0.5 : -r * 0.5), yBot - r * 0.5);
-        doc.line(xStem + (isLeft ? r * 0.5 : -r * 0.5), yBot - r * 0.5, xOuter, yBot);
-        return w;
-      }
-
-      return 0;
-    }
-
-    function getDelimWidthMm(kind, h, sizePt) {
-      if (!kind || kind === ".") return 0;
-      const em = sizePt * PDF_PT_TO_MM;
-      const lw = Math.max(0.14, Math.min(0.42, em * 0.055));
-      if (kind === "(" || kind === ")") return Math.max(0.55, Math.min(1.8, h * 0.22));
-      if (kind === "[" || kind === "]" || kind === "\\lfloor" || kind === "\\rfloor" || kind === "\\lceil" || kind === "\\rceil") {
-        return Math.max(0.45, em * 0.26);
-      }
-      if (kind === "|") return lw * 2.4;
-      if (kind === "\\|") return lw * 4.4;
-      if (kind === "{" || kind === "\\{" || kind === "}" || kind === "\\}") return Math.max(0.75, Math.min(2.1, em * 0.42));
-      return 0;
-    }
-
-    function buildMathBox(node, sizePt, isDisplay, doc) {
-      const em = sizePt * PDF_PT_TO_MM;
-      const axis = 0.27 * em;
-      const baseAsc = 0.74 * em;
-      const baseDesc = 0.24 * em;
-      const thin = 0.14 * em;
-
-      if (!node) {
-        return { w: 0, ascent: baseAsc, descent: baseDesc, draw() {} };
-      }
-
-      if (node.type === "space") {
-        const w = Math.max(0, (node.em || 0.2) * em);
-        return { w, ascent: baseAsc, descent: baseDesc, draw() {} };
-      }
-
-      if (node.type === "linebreak") {
-        return { w: thin, ascent: baseAsc, descent: baseDesc, draw() {} };
-      }
-
-      if (node.type === "ord" || node.type === "text") {
-        const txt = node.text || "";
-        const font = node.font || "times";
-        const style = node.style || "normal";
-        const w = measureTextRunMm(doc, txt, font, style, sizePt);
-        return {
-          w,
-          ascent: baseAsc,
-          descent: baseDesc,
-          draw(x, y, col) {
-            drawTextRunMm(doc, txt, x, y, font, style, sizePt, col);
-          },
-        };
-      }
-
-      if (node.type === "func") {
-        const txt = node.name || "";
-        const padR = 0.14 * em;
-        const w = measureTextRunMm(doc, txt, "times", "normal", sizePt) + padR;
-        return {
-          w,
-          ascent: baseAsc,
-          descent: baseDesc,
-          draw(x, y, col) {
-            drawTextRunMm(doc, txt, x, y, "times", "normal", sizePt, col);
-          },
-        };
-      }
-
-      if (node.type === "op" || node.type === "rel" || node.type === "punct") {
-        const padL = node.type === "rel" ? 0.2 * em : node.type === "op" ? 0.14 * em : 0;
-        const padR = node.type === "rel" ? 0.2 * em : node.type === "op" ? 0.14 * em : 0.14 * em;
-        const txt = node.text || "";
-        const tw = measureTextRunMm(doc, txt, "times", "normal", sizePt);
-        return {
-          w: padL + tw + padR,
-          ascent: baseAsc,
-          descent: baseDesc,
-          draw(x, y, col) {
-            drawTextRunMm(doc, txt, x + padL, y, "times", "normal", sizePt, col);
-          },
-        };
-      }
-
-      if (node.type === "sym") {
-        const padL =
-          node.padL !== undefined
-            ? node.padL * em
-            : node.kind === "rel"
-              ? 0.2 * em
-              : node.kind === "op"
-                ? 0.14 * em
-                : 0;
-        const padR =
-          node.padR !== undefined
-            ? node.padR * em
-            : node.kind === "rel"
-              ? 0.2 * em
-              : node.kind === "op" || node.kind === "large"
-                ? 0.16 * em
-                : 0;
-        const symSize = node.scale ? sizePt * (isDisplay ? node.scale : Math.min(1.16, node.scale * 0.88)) : sizePt;
-        const symEm = symSize * PDF_PT_TO_MM;
-        const w = node.sym ? measureSymbolMm(node.sym, symSize) : measureTextRunMm(doc, node.text || "", "times", node.italic ? "italic" : "normal", symSize);
-        const asc = node.scale ? 0.88 * symEm : baseAsc;
-        const desc = node.scale ? 0.36 * symEm : baseDesc;
-        const shiftY = node.scale ? 0.12 * symEm : 0;
-        return {
-          w: padL + w + padR,
-          ascent: asc,
-          descent: desc,
-          draw(x, y, col) {
-            if (node.sym) {
-              doc.setFont("symbol", "normal");
-              doc.setFontSize(symSize);
-              doc.setTextColor(col[0], col[1], col[2]);
-              doc.text(String.fromCharCode(node.sym), x + padL, y + shiftY, { baseline: "alphabetic", charSpace: 0 });
-            } else {
-              drawTextRunMm(doc, node.text || "", x + padL, y, "times", node.italic ? "italic" : "normal", symSize, col);
-            }
-          },
-        };
-      }
-
-      if (node.type === "custom") {
-        const g = node.glyph;
-        if (g === "circ") {
-          const r = 0.13 * em;
-          const w = 0.44 * em;
-          return {
-            w,
-            ascent: baseAsc,
-            descent: baseDesc,
-            draw(x, y, col) {
-              doc.setDrawColor(col[0], col[1], col[2]);
-              doc.setLineWidth(Math.max(0.14, 0.055 * em));
-              doc.circle(x + w * 0.5, y - axis, r, "S");
-            },
-          };
-        }
-        if (g === "parallel") {
-          const w = 0.48 * em;
-          return {
-            w,
-            ascent: baseAsc,
-            descent: baseDesc,
-            draw(x, y, col) {
-              doc.setDrawColor(col[0], col[1], col[2]);
-              doc.setLineWidth(Math.max(0.14, 0.055 * em));
-              doc.line(x + 0.16 * em, y + 0.12 * em, x + 0.16 * em, y - 0.72 * em);
-              doc.line(x + 0.32 * em, y + 0.12 * em, x + 0.32 * em, y - 0.72 * em);
-            },
-          };
-        }
-        if (g === "triangle") {
-          const w = 0.72 * em;
-          return {
-            w,
-            ascent: baseAsc,
-            descent: baseDesc,
-            draw(x, y, col) {
-              const x1 = x + 0.1 * em;
-              const x2 = x + 0.62 * em;
-              const xm = (x1 + x2) * 0.5;
-              const yb = y - 0.04 * em;
-              const yt = y - 0.66 * em;
-              doc.setDrawColor(col[0], col[1], col[2]);
-              doc.setLineWidth(Math.max(0.14, 0.055 * em));
-              doc.line(x1, yb, x2, yb);
-              doc.line(x2, yb, xm, yt);
-              doc.line(xm, yt, x1, yb);
-            },
-          };
-        }
-        if (g === "mapsto") {
-          const w = 1.15 * em;
-          return {
-            w,
-            ascent: baseAsc,
-            descent: baseDesc,
-            draw(x, y, col) {
-              const cy = y - axis;
-              const x0 = x + 0.16 * em;
-              const x1 = x + w - 0.16 * em;
-              doc.setDrawColor(col[0], col[1], col[2]);
-              doc.setLineWidth(Math.max(0.14, 0.055 * em));
-              doc.line(x0, cy - 0.14 * em, x0, cy + 0.14 * em);
-              doc.line(x0, cy, x1, cy);
-              doc.line(x1 - 0.18 * em, cy - 0.14 * em, x1, cy);
-              doc.line(x1 - 0.18 * em, cy + 0.14 * em, x1, cy);
-            },
-          };
-        }
-        // Floor / ceiling fallback
-        const w = 0.36 * em;
-        return {
-          w,
-          ascent: baseAsc,
-          descent: baseDesc,
-          draw(x, y, col) {
-            drawScaledDelimVector(doc, "\\" + g, x, y - baseAsc * 0.9, y + baseDesc * 0.7, sizePt, col);
-          },
-        };
-      }
-
-      if (node.type === "row") {
-        const children = (node.children || []).map((c) => buildMathBox(c, sizePt, isDisplay, doc));
-        let w = 0;
-        let ascent = baseAsc;
-        let descent = baseDesc;
-        for (const cb of children) {
-          w += cb.w;
-          if (cb.ascent > ascent) ascent = cb.ascent;
-          if (cb.descent > descent) descent = cb.descent;
-        }
-        return {
-          w,
-          ascent,
-          descent,
-          draw(x, y, col) {
-            let cx = x;
-            for (const cb of children) {
-              cb.draw(cx, y, col);
-              cx += cb.w;
-            }
-          },
-        };
-      }
-
-      if (node.type === "frac") {
-        const subPt = Math.max(5.5, sizePt * (isDisplay || node.display ? 0.84 : 0.74));
-        const numBox = buildMathBox(node.num, subPt, false, doc);
-        const denBox = buildMathBox(node.den, subPt, false, doc);
-        const padX = 0.12 * em;
-        const barW = Math.max(numBox.w, denBox.w) + padX * 2;
-        const lw = Math.max(0.14, 0.055 * em);
-        const gap = Math.max(0.32, 0.15 * em);
-        const asc = axis + gap + numBox.descent + numBox.ascent;
-        const desc = Math.max(baseDesc, gap + denBox.ascent + denBox.descent - axis);
-        return {
-          w: barW + 0.16 * em,
-          ascent: asc,
-          descent: desc,
-          draw(x, y, col) {
-            const x0 = x + 0.08 * em;
-            const yBar = y - axis;
-            doc.setDrawColor(col[0], col[1], col[2]);
-            doc.setLineWidth(lw);
-            doc.line(x0, yBar, x0 + barW, yBar);
-            numBox.draw(x0 + (barW - numBox.w) * 0.5, yBar - gap - numBox.descent, col);
-            denBox.draw(x0 + (barW - denBox.w) * 0.5, yBar + gap + denBox.ascent, col);
-          },
-        };
-      }
-
-      if (node.type === "binom") {
-        const subPt = Math.max(5.5, sizePt * 0.78);
-        const topBox = buildMathBox(node.num, subPt, false, doc);
-        const botBox = buildMathBox(node.den, subPt, false, doc);
-        const innerW = Math.max(topBox.w, botBox.w);
-        const gap = 0.16 * em;
-        const asc = axis + gap + topBox.descent + topBox.ascent;
-        const desc = Math.max(baseDesc, gap + botBox.ascent + botBox.descent - axis);
-        const delimW = getDelimWidthMm("(", asc + desc, sizePt);
-        const totalW = delimW * 2 + innerW + 0.24 * em;
-        return {
-          w: totalW,
-          ascent: asc,
-          descent: desc,
-          draw(x, y, col) {
-            drawScaledDelimVector(doc, "(", x, y - asc, y + desc, sizePt, col);
-            topBox.draw(x + delimW + 0.12 * em + (innerW - topBox.w) * 0.5, y - axis - gap - topBox.descent, col);
-            botBox.draw(x + delimW + 0.12 * em + (innerW - botBox.w) * 0.5, y - axis + gap + botBox.ascent, col);
-            drawScaledDelimVector(doc, ")", x + delimW + 0.24 * em + innerW, y - asc, y + desc, sizePt, col);
-          },
-        };
-      }
-
-      if (node.type === "sqrt") {
-        const bodyBox = buildMathBox(node.body, sizePt, isDisplay, doc);
-        const lw = Math.max(0.14, 0.055 * em);
-        const padTop = 0.16 * em;
-        const asc = bodyBox.ascent + padTop;
-        const desc = bodyBox.descent;
-        const hookW = Math.max(1.3, 0.52 * em);
-        let idxBox = null;
-        let idxExtraW = 0;
-        if (node.index) {
-          idxBox = buildMathBox(node.index, Math.max(4.8, sizePt * 0.58), false, doc);
-          idxExtraW = Math.max(0, idxBox.w - hookW * 0.36);
-        }
-        const totalW = idxExtraW + hookW + bodyBox.w + 0.18 * em;
-        return {
-          w: totalW,
-          ascent: Math.max(asc, idxBox ? idxBox.ascent + asc * 0.35 : 0),
-          descent: desc,
-          draw(x, y, col) {
-            const hx = x + idxExtraW;
-            const yTop = y - asc + lw;
-            const yBot = y + desc * 0.65;
-            const yMid = y - (asc - lw) * 0.38;
-            doc.setDrawColor(col[0], col[1], col[2]);
-            doc.setLineWidth(lw);
-            doc.line(hx, yMid, hx + hookW * 0.24, yMid - 0.06 * em);
-            doc.line(hx + hookW * 0.24, yMid - 0.06 * em, hx + hookW * 0.54, yBot);
-            doc.line(hx + hookW * 0.54, yBot, hx + hookW, yTop);
-            doc.line(hx + hookW, yTop, hx + hookW + bodyBox.w + 0.12 * em, yTop);
-            if (idxBox) {
-              idxBox.draw(hx + hookW * 0.28 - idxBox.w, yMid - 0.16 * em, col);
-            }
-            bodyBox.draw(hx + hookW + 0.06 * em, y, col);
-          },
-        };
-      }
-
-      if (node.type === "accent") {
-        const bodyBox = buildMathBox(node.body, sizePt, isDisplay, doc);
-        const lw = Math.max(0.14, 0.055 * em);
-        const extraAsc = 0.24 * em;
-        return {
-          w: bodyBox.w,
-          ascent: bodyBox.ascent + extraAsc,
-          descent: bodyBox.descent,
-          draw(x, y, col) {
-            bodyBox.draw(x, y, col);
-            const yLine = y - bodyBox.ascent - 0.12 * em;
-            doc.setDrawColor(col[0], col[1], col[2]);
-            doc.setLineWidth(lw);
-            if (node.accent === "hat" || node.accent === "widehat") {
-              const xm = x + bodyBox.w * 0.5;
-              const yPeak = yLine - 0.16 * em;
-              doc.line(x + 0.06 * em, yLine, xm, yPeak);
-              doc.line(xm, yPeak, x + bodyBox.w - 0.06 * em, yLine);
-            } else if (node.accent === "tilde") {
-              const q = bodyBox.w * 0.25;
-              doc.line(x + 0.04 * em, yLine, x + q, yLine - 0.1 * em);
-              doc.line(x + q, yLine - 0.1 * em, x + q * 3, yLine + 0.06 * em);
-              doc.line(x + q * 3, yLine + 0.06 * em, x + bodyBox.w - 0.04 * em, yLine - 0.04 * em);
-            } else if (node.accent === "vec") {
-              doc.line(x + 0.04 * em, yLine, x + bodyBox.w - 0.04 * em, yLine);
-              doc.line(x + bodyBox.w - 0.2 * em, yLine - 0.1 * em, x + bodyBox.w - 0.04 * em, yLine);
-            } else {
-              doc.line(x + 0.03 * em, yLine, x + bodyBox.w - 0.03 * em, yLine);
-            }
-          },
-        };
-      }
-
-      if (node.type === "delim") {
-        const bodyBox = buildMathBox(node.body, sizePt, isDisplay, doc);
-        const h = bodyBox.ascent + bodyBox.descent;
-        const lwW = getDelimWidthMm(node.left, h, sizePt);
-        const rwW = getDelimWidthMm(node.right, h, sizePt);
-        const pad = 0.08 * em;
-        return {
-          w: lwW + rwW + bodyBox.w + (lwW > 0 ? pad : 0) + (rwW > 0 ? pad : 0),
-          ascent: bodyBox.ascent,
-          descent: bodyBox.descent,
-          draw(x, y, col) {
-            let cx = x;
-            if (lwW > 0) {
-              drawScaledDelimVector(doc, node.left, cx, y - bodyBox.ascent, y + bodyBox.descent, sizePt, col);
-              cx += lwW + pad;
-            }
-            bodyBox.draw(cx, y, col);
-            cx += bodyBox.w;
-            if (rwW > 0) {
-              drawScaledDelimVector(doc, node.right, cx + pad, y - bodyBox.ascent, y + bodyBox.descent, sizePt, col);
-            }
-          },
-        };
-      }
-
-      if (node.type === "env") {
-        const rowsBoxes = (node.rows || []).map((row) => row.map((cell) => buildMathBox(cell, sizePt, false, doc)));
-        const maxCols = rowsBoxes.reduce((m, r) => Math.max(m, r.length), 0);
-        const colWidths = new Array(maxCols).fill(0);
-        const rowMetrics = rowsBoxes.map((row) => {
-          let asc = baseAsc;
-          let desc = baseDesc;
-          row.forEach((cb, cIdx) => {
-            if (cb.w > colWidths[cIdx]) colWidths[cIdx] = cb.w;
-            if (cb.ascent > asc) asc = cb.ascent;
-            if (cb.descent > desc) desc = cb.descent;
-          });
-          return { asc, desc };
-        });
-        const colGap = 0.55 * em;
-        const rowGap = 0.24 * em;
-        const innerW = colWidths.reduce((s, w) => s + w, 0) + Math.max(0, maxCols - 1) * colGap;
-        const totalH = rowMetrics.reduce((s, m) => s + m.asc + m.desc, 0) + Math.max(0, rowMetrics.length - 1) * rowGap;
-        const asc = totalH * 0.5 + axis;
-        const desc = totalH * 0.5 - axis;
-
-        const isCases = node.env === "cases";
-        const isPmat = node.env === "pmatrix";
-        const isBmat = node.env === "bmatrix";
-        const lDelim = isCases ? "{" : isPmat ? "(" : isBmat ? "[" : ".";
-        const rDelim = isPmat ? ")" : isBmat ? "]" : ".";
-        const lW = getDelimWidthMm(lDelim, totalH, sizePt);
-        const rW = getDelimWidthMm(rDelim, totalH, sizePt);
-        const pad = lW > 0 ? 0.14 * em : 0;
-
-        return {
-          w: lW + pad + innerW + (rW > 0 ? pad + rW : 0),
-          ascent: asc,
-          descent: desc,
-          draw(x, y, col) {
-            const yTop = y - asc;
-            const yBot = y + desc;
-            if (lW > 0) {
-              drawScaledDelimVector(doc, lDelim, x, yTop, yBot, sizePt, col);
-            }
-            const startX = x + lW + pad;
-            let ry = yTop;
-            rowsBoxes.forEach((row, rIdx) => {
-              const rm = rowMetrics[rIdx];
-              const rowBaseY = ry + rm.asc;
-              let cx = startX;
-              row.forEach((cb, cIdx) => {
-                cb.draw(cx, rowBaseY, col);
-                cx += colWidths[cIdx] + colGap;
-              });
-              ry += rm.asc + rm.desc + rowGap;
-            });
-            if (rW > 0) {
-              drawScaledDelimVector(doc, rDelim, startX + innerW + pad, yTop, yBot, sizePt, col);
-            }
-          },
-        };
-      }
-
-      if (node.type === "script") {
-        const baseBox = buildMathBox(node.base, sizePt, isDisplay, doc);
-        const subPt = Math.max(5, sizePt * 0.68);
-        const subBox = node.sub ? buildMathBox(node.sub, subPt, false, doc) : null;
-        const supBox = node.sup ? buildMathBox(node.sup, subPt, false, doc) : null;
-
-        const baseIsLimitOp =
-          isDisplay &&
-          ((node.base.type === "func" && node.base.isLimitOp) ||
-            (node.base.type === "sym" && TEX_LIMIT_OPS.has(node.base.cmd)));
-
-        if (baseIsLimitOp) {
-          const maxW = Math.max(baseBox.w, subBox ? subBox.w : 0, supBox ? supBox.w : 0);
-          const vGap = 0.14 * em;
-          const asc = baseBox.ascent + (supBox ? vGap + supBox.descent + supBox.ascent : 0);
-          const desc = baseBox.descent + (subBox ? vGap + subBox.ascent + subBox.descent : 0);
-          return {
-            w: maxW + 0.12 * em,
-            ascent: asc,
-            descent: desc,
-            draw(x, y, col) {
-              baseBox.draw(x + (maxW - baseBox.w) * 0.5, y, col);
-              if (supBox) supBox.draw(x + (maxW - supBox.w) * 0.5, y - baseBox.ascent - vGap - supBox.descent, col);
-              if (subBox) subBox.draw(x + (maxW - subBox.w) * 0.5, y + baseBox.descent + vGap + subBox.ascent, col);
-            },
-          };
-        }
-
-        const subShift = 0.25 * em;
-        const supShift = Math.max(0.36 * em, baseBox.ascent * 0.58);
-        const scriptW = Math.max(subBox ? subBox.w : 0, supBox ? supBox.w : 0);
-        const asc = Math.max(baseBox.ascent, supBox ? supShift + supBox.ascent : 0);
-        const desc = Math.max(baseBox.descent, subBox ? subShift + subBox.descent : 0);
-
-        return {
-          w: baseBox.w + scriptW,
-          ascent: asc,
-          descent: desc,
-          draw(x, y, col) {
-            baseBox.draw(x, y, col);
-            const sx = x + baseBox.w;
-            if (subBox) subBox.draw(sx, y + subShift, col);
-            if (supBox) supBox.draw(sx, y - supShift, col);
-          },
-        };
-      }
-
-      return { w: 0, ascent: baseAsc, descent: baseDesc, draw() {} };
-    }
-
-    function layoutDisplayMathLines(rawTex, maxWidthMm, basePt, doc) {
-      const ast = parseTexAst(rawTex);
-      const box = buildMathBox(ast, basePt, true, doc);
-      if (box.w <= maxWidthMm || maxWidthMm <= 0) {
-        return {
-          lines: [{ width: box.w, ascent: box.ascent, descent: box.descent, items: [{ box, xOffset: 0 }] }],
-          scale: 1,
-        };
-      }
-      // If slightly too wide for column, scale font cleanly down to fit without overflow (min 64%)
-      const ratio = Math.max(0.64, maxWidthMm / box.w);
-      const scaledBox = buildMathBox(ast, basePt * ratio, true, doc);
-      return {
-        lines: [{ width: scaledBox.w, ascent: scaledBox.ascent, descent: scaledBox.descent, items: [{ box: scaledBox, xOffset: 0 }] }],
-        scale: ratio,
-      };
-    }
-
-    /* ---------------- Rich Prose + Inline Math Paragraph Wrapper ---------------- */
-
-    function buildInlineAtomsFromText(text, tokensHandled, sizePt, font, style, doc) {
-      return tokenizeMath(String(text || "").replace(/\r\n/g, "\n"));
-    }
-
-    function layoutRichParagraphs(rawText, maxWidthMm, basePt, doc, opts = {}) {
-      const text = String(rawText ?? "").replace(/\r\n/g, "\n");
-      if (!text.trim()) return [];
-
-      const proseFont = opts.font || "helvetica";
-      const proseStyle = opts.style || "normal";
-      const spaceW = measureTextRunMm(doc, " ", proseFont, proseStyle, basePt);
-      const em = basePt * PDF_PT_TO_MM;
-      const defaultAsc = 0.78 * em;
-      const defaultDesc = 0.24 * em;
-
-      const tokens = tokenizeMath(text);
-      const blocks = [];
-      let currentInlineItems = [];
-
-      const flushInlineParagraph = () => {
-        if (currentInlineItems.length === 0) return;
-        const lines = [];
-        let curLine = { items: [], w: 0, ascent: defaultAsc, descent: defaultDesc };
-
-        const pushLine = () => {
-          while (curLine.items.length > 0 && curLine.items[curLine.items.length - 1].isSpace) {
-            const popped = curLine.items.pop();
-            curLine.w -= popped.w;
-          }
-          if (curLine.items.length > 0) {
-            lines.push(curLine);
-          }
-          curLine = { items: [], w: 0, ascent: defaultAsc, descent: defaultDesc };
-        };
-
-        for (const item of currentInlineItems) {
-          if (item.kind === "br") {
-            pushLine();
-            continue;
-          }
-          if (item.isSpace && curLine.items.length === 0) continue;
-
-          if (curLine.items.length > 0 && !item.isSpace && curLine.w + item.w > maxWidthMm + 0.05) {
-            pushLine();
-          }
-
-          curLine.items.push(item);
-          curLine.w += item.w;
-          if (item.ascent > curLine.ascent) curLine.ascent = item.ascent;
-          if (item.descent > curLine.descent) curLine.descent = item.descent;
-        }
-        pushLine();
-
-        if (lines.length > 0) {
-          blocks.push({ type: "para", lines });
-        }
-        currentInlineItems = [];
-      };
-
-      const pushWordSegment = (wordStr) => {
-        const w = measureTextRunMm(doc, wordStr, proseFont, proseStyle, basePt);
-        currentInlineItems.push({
-          kind: "text",
-          text: wordStr,
-          font: proseFont,
-          style: proseStyle,
-          sizePt: basePt,
-          w,
-          ascent: defaultAsc,
-          descent: defaultDesc,
-          isSpace: false,
-        });
-      };
-
-      const pushSpaceSegment = () => {
-        currentInlineItems.push({
-          kind: "space",
-          w: spaceW,
-          ascent: defaultAsc,
-          descent: defaultDesc,
-          isSpace: true,
-        });
-      };
-
-      for (let idx = 0; idx < tokens.length; idx += 1) {
-        const tok = tokens[idx];
-        if (tok.type === "display") {
-          flushInlineParagraph();
-          const disp = layoutDisplayMathLines(tok.value, maxWidthMm, basePt * 1.03, doc);
-          blocks.push({ type: "display", lines: disp.lines });
-        } else if (tok.type === "inline") {
-          const ast = parseTexAst(tok.value);
-          let box = buildMathBox(ast, basePt, false, doc);
-          let gluePunct = "";
-          const nextTok = tokens[idx + 1];
-          if (nextTok && nextTok.type === "text") {
-            const pm = nextTok.value.match(/^([.,;:!?)\]]+)/);
-            if (pm) {
-              gluePunct = pm[1];
-              nextTok.value = nextTok.value.slice(pm[1].length);
-            }
-          }
-          // If an inline equation is wider than a full column (e.g. long chain), break top-level row pieces
-          if (box.w > maxWidthMm && ast && ast.type === "row" && Array.isArray(ast.children) && ast.children.length > 2) {
-            let chunkNodes = [];
-            const flushChunk = (trailing) => {
-              if (chunkNodes.length === 0) return;
-              const subAst = chunkNodes.length === 1 ? chunkNodes[0] : { type: "row", children: chunkNodes };
-              let subBox = buildMathBox(subAst, basePt, false, doc);
-              if (subBox.w > maxWidthMm) {
-                const ratio = Math.max(0.7, maxWidthMm / subBox.w);
-                subBox = buildMathBox(subAst, basePt * ratio, false, doc);
-              }
-              const pw = trailing ? measureTextRunMm(doc, trailing, proseFont, proseStyle, basePt) : 0;
-              currentInlineItems.push({
-                kind: "math",
-                box: subBox,
-                glue: trailing,
-                glueFont: proseFont,
-                glueStyle: proseStyle,
-                sizePt: basePt,
-                w: subBox.w + pw,
-                ascent: Math.max(defaultAsc, subBox.ascent),
-                descent: Math.max(defaultDesc, subBox.descent),
-                isSpace: false,
-              });
-              chunkNodes = [];
-            };
-            let estW = 0;
-            for (let ci = 0; ci < ast.children.length; ci += 1) {
-              const chNode = ast.children[ci];
-              const chBox = buildMathBox(chNode, basePt, false, doc);
-              if (chunkNodes.length > 0 && estW + chBox.w > maxWidthMm * 0.85 && (chNode.type === "rel" || chNode.type === "op" || chNode.type === "sym" || chNode.type === "punct")) {
-                flushChunk("");
-                estW = 0;
-              }
-              chunkNodes.push(chNode);
-              estW += chBox.w;
-            }
-            flushChunk(gluePunct);
-          } else {
-            if (box.w > maxWidthMm) {
-              const ratio = Math.max(0.68, maxWidthMm / box.w);
-              box = buildMathBox(ast, basePt * ratio, false, doc);
-            }
-            const pw = gluePunct ? measureTextRunMm(doc, gluePunct, proseFont, proseStyle, basePt) : 0;
-            currentInlineItems.push({
-              kind: "math",
-              box,
-              glue: gluePunct,
-              glueFont: proseFont,
-              glueStyle: proseStyle,
-              sizePt: basePt,
-              w: box.w + pw,
-              ascent: Math.max(defaultAsc, box.ascent),
-              descent: Math.max(defaultDesc, box.descent),
-              isSpace: false,
-            });
-          }
-        } else {
-          const paraChunks = tok.value.split(/\n{2,}/);
-          paraChunks.forEach((chunk, chunkIdx) => {
-            if (chunkIdx > 0) flushInlineParagraph();
-            if (!chunk) return;
-            const withNb = chunk
-              .replace(/ ([;:?!])/g, "\u00A0$1")
-              .replace(/\b([A-D]\)) $/g, "$1\u00A0");
-            const subLines = withNb.split("\n");
-            subLines.forEach((subLine, sIdx) => {
-              if (sIdx > 0) {
-                currentInlineItems.push({ kind: "br" });
-              }
-              const parts = subLine.split(/( +)/);
-              for (const p of parts) {
-                if (!p) continue;
-                if (/^ +$/.test(p)) {
-                  pushSpaceSegment();
-                } else {
-                  pushWordSegment(p);
-                }
-              }
-            });
-          });
-        }
-      }
-      flushInlineParagraph();
-      return blocks;
-    }
-
-    function measureRichBlocksHeight(blocks, basePt, paraGapMm, lineLeadingRatio = 1.32) {
-      if (!blocks || blocks.length === 0) return 0;
-      const minLineH = basePt * PDF_PT_TO_MM * lineLeadingRatio;
-      let total = 0;
-      blocks.forEach((blk, bIdx) => {
-        if (bIdx > 0) total += paraGapMm;
-        if (blk.type === "display") {
-          blk.lines.forEach((ln, lIdx) => {
-            if (lIdx > 0) total += 1.0;
-            total += Math.max(minLineH, ln.ascent + ln.descent + 1.0);
-          });
-        } else {
-          blk.lines.forEach((ln) => {
-            total += Math.max(minLineH, ln.ascent + ln.descent + 0.55);
-          });
-        }
-      });
-      return total;
-    }
-
-    function drawRichBlocks(doc, blocks, x, yStart, maxW, basePt, paraGapMm, colorRgb, lineLeadingRatio = 1.32) {
-      if (!blocks || blocks.length === 0) return yStart;
-      const minLineH = basePt * PDF_PT_TO_MM * lineLeadingRatio;
-      let y = yStart;
-      blocks.forEach((blk, bIdx) => {
-        if (bIdx > 0) y += paraGapMm;
-        if (blk.type === "display") {
-          blk.lines.forEach((ln, lIdx) => {
-            if (lIdx > 0) y += 1.0;
-            const lineH = Math.max(minLineH, ln.ascent + ln.descent + 1.0);
-            const baselineY = y + Math.max(ln.ascent + 0.3, (lineH + ln.ascent - ln.descent) * 0.5);
-            const startX = x + Math.max(0, (maxW - ln.width) * 0.5);
-            for (const it of ln.items) {
-              it.box.draw(startX + (it.xOffset || 0), baselineY, colorRgb);
-            }
-            y += lineH;
-          });
-        } else {
-          blk.lines.forEach((ln) => {
-            const contentH = ln.ascent + ln.descent;
-            const lineH = Math.max(minLineH, contentH + 0.55);
-            const baselineY = y + ln.ascent + (lineH - contentH) * 0.38;
-            let cx = x;
-            for (const it of ln.items) {
-              if (it.isSpace) {
-                cx += it.w;
-              } else if (it.kind === "text") {
-                drawTextRunMm(doc, it.text, cx, baselineY, it.font, it.style, it.sizePt, colorRgb);
-                cx += it.w;
-              } else if (it.kind === "math") {
-                it.box.draw(cx, baselineY, colorRgb);
-                if (it.glue) {
-                  drawTextRunMm(doc, it.glue, cx + it.box.w, baselineY, it.glueFont, it.glueStyle, it.sizePt, colorRgb);
-                }
-                cx += it.w;
-              }
-            }
-            y += lineH;
-          });
-        }
-      });
-      return y;
-    }
-
-    function getProvenanceBadgeColors(rawProv, pal) {
-      const key = String(rawProv || "").trim().toLowerCase();
-      let label = rawProv || (state.langMode === "fr" ? "Autre" : "Other");
-      let kind = "other";
-      if (key.includes("moroccan")) {
-        label = state.langMode === "fr" ? "Maroc" : "Moroccan";
-        kind = "moroccan";
-      } else if (key.includes("sat")) {
-        label = "SAT";
-        kind = "sat";
-      } else if (key.includes("opendoors")) {
-        label = "OpenDoors";
-        kind = "opendoors";
-      } else if (key.includes("imo")) {
-        label = "IMO Shortlist";
-        kind = "imo";
-      } else {
-        label = state.langMode === "fr" ? "Autre" : "Other";
-      }
-
-      if (pal.bw) {
-        if (kind === "moroccan") return { label, bg: [15, 23, 42], fg: [255, 255, 255], border: [15, 23, 42] };
-        if (kind === "other") return { label, bg: [226, 232, 240], fg: [0, 0, 0], border: [15, 23, 42] };
-        return { label, bg: [255, 255, 255], fg: [0, 0, 0], border: [0, 0, 0] };
-      }
-      if (kind === "moroccan") return { label, bg: [220, 252, 231], fg: [20, 83, 45], border: [134, 239, 172] };
-      if (kind === "sat") return { label, bg: [219, 234, 254], fg: [30, 58, 138], border: [147, 197, 253] };
-      if (kind === "opendoors") return { label, bg: [243, 232, 255], fg: [88, 28, 135], border: [216, 180, 254] };
-      if (kind === "imo") return { label, bg: [254, 243, 199], fg: [120, 53, 15], border: [252, 211, 77] };
-      return { label, bg: [226, 232, 240], fg: [30, 41, 59], border: [148, 163, 184] };
-    }
-
-    function getDifficultyBadgeColors(difficulty, pal) {
-      if (typeof difficulty !== "number" || !Number.isFinite(difficulty)) return null;
-      const label = `AoPS ${formatAopsRating(difficulty)}`;
-      if (pal.bw) {
-        if (difficulty >= 2.5) return { label, bg: [255, 255, 255], fg: [0, 0, 0], border: [0, 0, 0] };
-        return { label, bg: [241, 245, 249], fg: [0, 0, 0], border: [71, 85, 105] };
-      }
-      if (difficulty >= 3.5) return { label, bg: [254, 226, 226], fg: [153, 27, 27], border: [252, 165, 165] };
-      if (difficulty >= 2.5) return { label, bg: [255, 237, 213], fg: [154, 52, 18], border: [253, 186, 116] };
-      if (difficulty >= 1.75) return { label, bg: [254, 243, 199], fg: [146, 64, 14], border: [252, 211, 77] };
-      if (difficulty >= 1.0) return { label, bg: [219, 234, 254], fg: [30, 64, 175], border: [147, 197, 253] };
-      return { label, bg: [220, 252, 231], fg: [22, 101, 52], border: [134, 239, 172] };
-    }
-
-    function drawVectorBadge(doc, x, yBase, label, badgeSpec, fontSizePt) {
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(fontSizePt);
-      const padX = 1.6;
-      const w = doc.getTextWidth(label) + padX * 2;
-      const h = fontSizePt * PDF_PT_TO_MM * 1.48;
-      const yTop = yBase - h * 0.77;
-      doc.setFillColor(badgeSpec.bg[0], badgeSpec.bg[1], badgeSpec.bg[2]);
-      doc.setDrawColor(badgeSpec.border[0], badgeSpec.border[1], badgeSpec.border[2]);
-      doc.setLineWidth(0.24);
-      doc.roundedRect(x, yTop, w, h, 0.9, 0.9, "FD");
-      doc.setTextColor(badgeSpec.fg[0], badgeSpec.fg[1], badgeSpec.fg[2]);
-      doc.text(label, x + padX, yBase, { baseline: "alphabetic", charSpace: 0 });
-      return w;
-    }
-
-    function drawBilingualColumnPlan(doc, colPlan, x, yStart, colW, basePt, pal, labelSizePt) {
-      if (!colPlan) return yStart;
-      if (colPlan.mode === "single") {
-        let y = yStart;
-        if (colPlan.note) {
-          doc.setFont("helvetica", "italic");
-          doc.setFontSize(labelSizePt);
-          doc.setTextColor(pal.inkMuted[0], pal.inkMuted[1], pal.inkMuted[2]);
-          doc.text(colPlan.note, x, y + 2.4, { baseline: "alphabetic", charSpace: 0 });
-          y += 3.8;
-        }
-        return drawRichBlocks(doc, colPlan.cols[0].blocks, x, y, colW, basePt, colPlan.paraGap, pal.ink);
-      }
-      // Side-by-side EN | FR
-      let y = yStart;
-      if (colPlan.showHeaders) {
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(labelSizePt);
-        doc.setTextColor(pal.inkMuted[0], pal.inkMuted[1], pal.inkMuted[2]);
-        doc.text("ENGLISH", x, y + 2.5, { baseline: "alphabetic", charSpace: 0 });
-        doc.text("FRANÇAIS", x + colPlan.subW + colPlan.divGap, y + 2.5, { baseline: "alphabetic", charSpace: 0 });
-        y += 3.8;
-      }
-      const leftYEnd = drawRichBlocks(doc, colPlan.cols[0].blocks, x, y, colPlan.subW, basePt, colPlan.paraGap, pal.ink);
-      const rightYEnd = drawRichBlocks(doc, colPlan.cols[1].blocks, x + colPlan.subW + colPlan.divGap, y, colPlan.subW, basePt, colPlan.paraGap, pal.ink);
-      const divX = x + colPlan.subW + colPlan.divGap * 0.5;
-      const yBot = Math.max(leftYEnd, rightYEnd);
-      doc.setDrawColor(pal.rule[0], pal.rule[1], pal.rule[2]);
-      doc.setLineWidth(0.2);
-      doc.line(divX, y, divX, yBot);
-      return yBot;
-    }
-
-    function planBilingualBlock(enText, frText, opts, availW, basePt, doc, labelSizePt) {
-      const resolved = resolveLanguagesForSection({
-        synEn: opts.synEn,
-        synFr: opts.synFr,
-        allowTranslation: opts.allowTranslation,
-      });
-      const paraGap = basePt * PDF_PT_TO_MM * 0.42;
-      if (resolved.langs.length === 1) {
-        const lang = resolved.langs[0];
-        const rawTxt = lang === "fr" ? frText : enText;
-        const blocks = layoutRichParagraphs(rawTxt, availW, basePt, doc);
-        const h = measureRichBlocksHeight(blocks, basePt, paraGap) + (resolved.fallbackNote && !opts.hideHeaders ? 3.8 : 0);
-        return {
-          mode: "single",
-          note: resolved.fallbackNote && !opts.hideHeaders ? resolved.fallbackNote : "",
-          cols: [{ lang, blocks }],
-          paraGap,
-          h,
-        };
-      }
-      const divGap = Math.max(3.6, availW * 0.032);
-      const subW = (availW - divGap) * 0.5;
-      const leftBlocks = layoutRichParagraphs(enText, subW, basePt, doc);
-      const rightBlocks = layoutRichParagraphs(frText, subW, basePt, doc);
-      const leftH = measureRichBlocksHeight(leftBlocks, basePt, paraGap);
-      const rightH = measureRichBlocksHeight(rightBlocks, basePt, paraGap);
-      const showHeaders = !opts.hideHeaders;
-      return {
-        mode: "both",
-        showHeaders,
-        divGap,
-        subW,
-        cols: [
-          { lang: "en", blocks: leftBlocks },
-          { lang: "fr", blocks: rightBlocks },
-        ],
-        paraGap,
-        h: Math.max(leftH, rightH) + (showHeaders ? 3.8 : 0),
-      };
-    }
-
-    function buildVectorExerciseModel(rec, displayNum, colW, basePt, doc, pal) {
-      const raw = rec.raw;
-      const id = typeof raw.exercise_id === "string" ? raw.exercise_id : `(index ${rec.indexInFile})`;
-      const isCompactCol = colW < 105;
-      const labelSizePt = Math.max(6.2, basePt * 0.72);
-      const headSizePt = Math.max(8.5, basePt * 1.12);
-      const badgePt = Math.max(6.2, basePt * 0.7);
-      const metaPt = Math.max(6.2, basePt * 0.72);
-
-      const exHeading = state.langMode === "fr" ? `Exercice ${displayNum}` : `Exercise ${displayNum}`;
-      const solHeading = state.langMode === "fr" ? "Corrigé" : "Solution";
-      const provBadge = getProvenanceBadgeColors(raw.source_provenance, pal);
-      const diffBadge = getDifficultyBadgeColors(raw.difficulty, pal);
-
-      // Metadata line on header
-      const metaParts = [];
-      if (state.pdfShowMeta) {
-        metaParts.push(id);
-        if (raw.best_matching_chapter) metaParts.push(raw.best_matching_chapter);
-      }
-      if (state.showOriginLabels && typeof raw.statement_is_synthetic_en === "boolean") {
-        const f = (v) => (v === true ? "syn" : "orig");
-        metaParts.push(`Q EN:${f(raw.statement_is_synthetic_en)} FR:${f(raw.statement_is_synthetic_fr)} | A EN:${f(raw.solution_is_synthetic_en)} FR:${f(raw.solution_is_synthetic_fr)}`);
-      }
-      const metaText = metaParts.join(" · ");
-
-      // Measure header height (can wrap metadata onto a second line in narrow 2-col layout)
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(headSizePt);
-      const titleW = doc.getTextWidth(exHeading);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(badgePt);
-      const provW = doc.getTextWidth(provBadge.label) + 3.2;
-      const diffW = diffBadge ? doc.getTextWidth(diffBadge.label) + 3.2 : 0;
-      const leftRowW = titleW + 2.2 + provW + (diffW > 0 ? 1.6 + diffW : 0);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(metaPt);
-      const metaW = metaText ? doc.getTextWidth(metaText) : 0;
-      const metaOnSecondLine = Boolean(metaText && leftRowW + 4 + metaW > colW);
-      const headerH = metaOnSecondLine ? 8.8 : 5.4;
-
-      const subqArr = Array.isArray(raw.sub_questions) ? raw.sub_questions : [];
-      const activeLang = state.langMode === "fr" ? "fr" : "en";
-      const stmtPrimary =
-        (activeLang === "fr" ? raw.statement_fr : raw.statement_en) || raw.statement_en || raw.statement_fr || "";
-      const solPrimary =
-        (activeLang === "fr" ? raw.solution_fr : raw.solution_en) || raw.solution_en || raw.solution_fr || "";
-      const subqTextLen = subqArr.reduce((acc, sq) => {
-        if (!isPlainObject(sq)) return acc;
-        const t = (activeLang === "fr" ? sq.statement_fr : sq.statement_en) || sq.statement_en || sq.statement_fr || "";
-        return acc + t.length;
-      }, 0);
-      const validFigs = Array.isArray(raw.figures)
-        ? raw.figures.filter((f) => isPlainObject(f) && typeof f.data_uri === "string" && JPEG_DATA_URI_RE.test(f.data_uri))
-        : [];
-      const stmtDisplayEqs = (stmtPrimary.match(/\$\$|\\\[/g) || []).length;
-      const solDisplayEqs = (solPrimary.match(/\$\$|\\\[/g) || []).length;
-
-      const canSideBySideSolution =
-        state.pdfShowSolutions &&
-        state.pdfColumns === 1 &&
-        state.langMode !== "both" &&
-        validFigs.length <= 1 &&
-        subqArr.length <= 2 &&
-        stmtPrimary.length + subqTextLen <= 520 &&
-        solPrimary.length <= 620 &&
-        stmtDisplayEqs <= 2 &&
-        solDisplayEqs <= 3;
-
-      const buildQuestionColumnBlocks = (qWidth) => {
-        const qBlocks = [];
-        const canFloatFig =
-          !canSideBySideSolution &&
-          state.langMode !== "both" &&
-          state.pdfColumns !== 2 &&
-          validFigs.length === 1;
-
-        if (canFloatFig) {
-          const fig = validFigs[0];
-          const aspect = Number.isInteger(fig.width) && Number.isInteger(fig.height) && fig.height > 0 ? fig.width / fig.height : 1.35;
-          const figW = Math.min(qWidth * 0.34, 52);
-          const figH = Math.min(48, figW / Math.max(0.4, aspect));
-          const drawFigW = figH * Math.max(0.4, aspect);
-          const textW = qWidth - drawFigW - 4;
-          const stmtPlan = planBilingualBlock(
-            raw.statement_en,
-            raw.statement_fr,
-            { synEn: raw.statement_is_synthetic_en, synFr: raw.statement_is_synthetic_fr, allowTranslation: state.showStatementTranslations },
-            textW,
-            basePt,
-            doc,
-            labelSizePt
-          );
-          const figLabel = typeof fig.label === "string" ? fig.label : "Figure 1";
-          const totalFigBoxH = figH + 5.2;
-          qBlocks.push({
-            type: "stmtFloatFig",
-            stmtPlan,
-            textW,
-            fig,
-            drawFigW,
-            figH,
-            figLabel,
-            h: Math.max(stmtPlan.h, totalFigBoxH),
-          });
-        } else {
-          const stmtPlan = planBilingualBlock(
-            raw.statement_en,
-            raw.statement_fr,
-            { synEn: raw.statement_is_synthetic_en, synFr: raw.statement_is_synthetic_fr, allowTranslation: state.showStatementTranslations },
-            qWidth,
-            basePt,
-            doc,
-            labelSizePt
-          );
-          qBlocks.push({ type: "stmt", stmtPlan, h: stmtPlan.h });
-        }
-
-        // Sub-questions
-        if (subqArr.length > 0) {
-          const labelW = 6.8;
-          const sqPlanItems = [];
-          let sqTotalH = 0;
-          subqArr.forEach((sq, idx) => {
-            if (!isPlainObject(sq)) return;
-            const plan = planBilingualBlock(
-              sq.statement_en,
-              sq.statement_fr,
-              {
-                hideHeaders: true,
-                synEn: raw.statement_is_synthetic_en,
-                synFr: raw.statement_is_synthetic_fr,
-                allowTranslation: state.showStatementTranslations,
-              },
-              qWidth - labelW,
-              basePt,
-              doc,
-              labelSizePt
-            );
-            sqPlanItems.push({ label: sq.label || "•", plan });
-            sqTotalH += Math.max(4.5, plan.h) + (idx > 0 ? 1.8 : 0);
-          });
-          if (sqPlanItems.length > 0) {
-            qBlocks.push({ type: "subq", labelW, items: sqPlanItems, h: sqTotalH });
-          }
-        }
-
-        // Non-floated figures
-        if (!canFloatFig && validFigs.length > 0) {
-          const perRow = validFigs.length === 1 ? 1 : Math.min(2, validFigs.length);
-          const figGap = 3.5;
-          const cellW = (qWidth - (perRow - 1) * figGap) / perRow;
-          const maxFigH = validFigs.length === 1 ? (isCompactCol ? 42 : 52) : 38;
-          const rows = [];
-          let figsTotalH = 0;
-          for (let i = 0; i < validFigs.length; i += perRow) {
-            const slice = validFigs.slice(i, i + perRow).map((fig, idxOffset) => {
-              const aspect = Number.isInteger(fig.width) && Number.isInteger(fig.height) && fig.height > 0 ? fig.width / fig.height : 1.35;
-              let drawW = Math.min(cellW - 3, isCompactCol ? cellW - 2 : 76);
-              let drawH = drawW / Math.max(0.4, aspect);
-              if (drawH > maxFigH) {
-                drawH = maxFigH;
-                drawW = drawH * Math.max(0.4, aspect);
-              }
-              return {
-                fig,
-                label: typeof fig.label === "string" ? fig.label : `Figure ${i + idxOffset + 1}`,
-                drawW,
-                drawH,
-              };
-            });
-            const rowH = slice.reduce((m, f) => Math.max(m, f.drawH), 0) + 5.2;
-            rows.push({ slice, rowH });
-            figsTotalH += rowH + (rows.length > 1 ? 2.5 : 0);
-          }
-          qBlocks.push({ type: "figures", rows, perRow, cellW, figGap, h: figsTotalH });
-        }
-
-        // Open theorem hints (one block per theorem card so multi-theorem panels break cleanly across pages)
-        const isHintsOpen = state.pdfPrintHints && state.openHints.has(rec.key);
-        const theorems = Array.isArray(raw.recommended_theorems)
-          ? raw.recommended_theorems.filter((t) => typeof t === "string" && t.trim())
-          : [];
-        if (theorems.length > 0 && isHintsOpen) {
-          const thUi = getTheoremUiStrings(theorems.length);
-          const hintPt = Math.max(6.8, basePt * 0.9);
-          const innerW = qWidth - 5.2;
-          theorems.forEach((thId, thIdx) => {
-            const th = state.theoremsById.get(thId);
-            if (!th) {
-              qBlocks.push({
-                type: "hintCard",
-                headerLabel: thIdx === 0 ? thUi.panelLabel : "",
-                title: thId,
-                entries: [],
-                hintPt,
-                h: thIdx === 0 ? 10.5 : 7.0,
-              });
-              return;
-            }
-            const isBoth = state.langMode === "both";
-            const title =
-              state.langMode === "fr"
-                ? th.name_fr || th.name_en
-                : isBoth && th.name_fr && th.name_fr !== th.name_en
-                  ? `${th.name_en} / ${th.name_fr}`
-                  : th.name_en || th.name_fr;
-            const entries = [];
-            const addEntry = (tag, enT, frT) => {
-              const showEn = state.langMode !== "fr";
-              const showFr = state.langMode === "fr" || state.langMode === "both";
-              const enContent = enT || (state.langMode === "en" ? frT : "");
-              const frContent = frT || (state.langMode === "fr" ? enT : "");
-              const chunks = [];
-              if (showEn && enContent) {
-                chunks.push({ prefix: isBoth ? "EN: " : "", blocks: layoutRichParagraphs(enContent, innerW - (isBoth ? 6 : 0), hintPt, doc) });
-              }
-              if (showFr && frContent) {
-                chunks.push({ prefix: isBoth ? "FR: " : "", blocks: layoutRichParagraphs(frContent, innerW - (isBoth ? 6 : 0), hintPt, doc) });
-              }
-              if (chunks.length > 0) {
-                let chH = 3.2;
-                chunks.forEach((c) => {
-                  chH += measureRichBlocksHeight(c.blocks, hintPt, 1.0) + 0.8;
-                });
-                entries.push({ tag, chunks, h: chH });
-              }
-            };
-            addEntry(thUi.defTag, th.definition_en, th.definition_fr);
-            addEntry(thUi.formulaTag, th.formula_en || th.formula, th.formula_fr || th.formula);
-            addEntry(thUi.hintTag, th.general_hint_en, th.general_hint_fr);
-            const topHeaderH = thIdx === 0 ? 4.2 : 0;
-            const cardH = 3.6 + topHeaderH + 4.4 + entries.reduce((s, e) => s + e.h, 0);
-            qBlocks.push({
-              type: "hintCard",
-              headerLabel: thIdx === 0 ? thUi.panelLabel : "",
-              title,
-              entries,
-              hintPt,
-              h: cardH,
-            });
-          });
-        }
-
-        return qBlocks;
-      };
-
-      const bodyBlocks = [];
-      if (canSideBySideSolution) {
-        const qW = colW * 0.51;
-        const gapW = 5.0;
-        const sW = colW - qW - gapW;
-        const qBlocks = buildQuestionColumnBlocks(qW);
-        const solPt = Math.max(7.2, basePt * 0.94);
-        const solInnerW = sW - 5.2;
-        const solPlan = planBilingualBlock(
-          raw.solution_en,
-          raw.solution_fr,
-          { synEn: raw.solution_is_synthetic_en, synFr: raw.solution_is_synthetic_fr, allowTranslation: state.showSolutionTranslations },
-          solInnerW,
-          solPt,
-          doc,
-          labelSizePt
-        );
-        const qH = qBlocks.reduce((s, b, i) => s + b.h + (i > 0 ? 2.4 : 0), 0);
-        const solBoxH = solPlan.h + 8.6;
-        bodyBlocks.push({
-          type: "split",
-          qW,
-          gapW,
-          sW,
-          qBlocks,
-          solHeading,
-          solPlan,
-          solPt,
-          h: Math.max(qH, solBoxH),
-        });
-      } else {
-        const qBlocks = buildQuestionColumnBlocks(colW);
-        bodyBlocks.push(...qBlocks);
-        if (state.pdfShowSolutions) {
-          const solPt = Math.max(7.2, basePt * 0.95);
-          const solInnerW = colW - 5.6;
-          const solPlan = planBilingualBlock(
-            raw.solution_en,
-            raw.solution_fr,
-            { synEn: raw.solution_is_synthetic_en, synFr: raw.solution_is_synthetic_fr, allowTranslation: state.showSolutionTranslations },
-            solInnerW,
-            solPt,
-            doc,
-            labelSizePt
-          );
-          bodyBlocks.push({
-            type: "solution",
-            solHeading,
-            solPlan,
-            solPt,
-            h: solPlan.h + 8.8,
-          });
-        }
-      }
-
-      const bodyH = bodyBlocks.reduce((s, b, i) => s + b.h + (i > 0 ? 2.4 : 0), 0);
-      const totalH = headerH + 2.2 + bodyH + 3.2;
-
-      const drawHeader = (x, y) => {
-        const baselineY = y + 3.6;
-        let cx = x;
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(headSizePt);
-        doc.setTextColor(pal.ink[0], pal.ink[1], pal.ink[2]);
-        doc.text(exHeading, cx, baselineY, { baseline: "alphabetic", charSpace: 0 });
-        cx += doc.getTextWidth(exHeading) + 2.2;
-
-        cx += drawVectorBadge(doc, cx, baselineY, provBadge.label, provBadge, badgePt) + 1.6;
-        if (diffBadge) {
-          cx += drawVectorBadge(doc, cx, baselineY, diffBadge.label, diffBadge, badgePt) + 1.6;
-        }
-        if (metaText) {
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(metaPt);
-          doc.setTextColor(pal.inkMuted[0], pal.inkMuted[1], pal.inkMuted[2]);
-          if (metaOnSecondLine) {
-            doc.text(metaText, x, y + 7.2, { baseline: "alphabetic", charSpace: 0 });
-          } else {
-            doc.text(metaText, x + colW, baselineY, { align: "right", baseline: "alphabetic", charSpace: 0 });
-          }
-        }
-        doc.setDrawColor(pal.rule[0], pal.rule[1], pal.rule[2]);
-        doc.setLineWidth(0.22);
-        doc.line(x, y + headerH, x + colW, y + headerH);
-        return y + headerH + 2.0;
-      };
-
-      const drawSingleBlock = (blk, x, y, blockW) => {
-        if (blk.type === "stmt") {
-          drawBilingualColumnPlan(doc, blk.stmtPlan, x, y, blockW, basePt, pal, labelSizePt);
-          return y + blk.h;
-        }
-        if (blk.type === "stmtFloatFig") {
-          drawBilingualColumnPlan(doc, blk.stmtPlan, x, y, blk.textW, basePt, pal, labelSizePt);
-          const fx = x + blockW - blk.drawFigW - 1.2;
-          doc.setFillColor(255, 255, 255);
-          doc.setDrawColor(pal.rule[0], pal.rule[1], pal.rule[2]);
-          doc.setLineWidth(0.2);
-          doc.roundedRect(fx - 1.0, y, blk.drawFigW + 2.0, blk.figH + 1.6, 0.8, 0.8, "FD");
-          doc.addImage(blk.fig.data_uri, "JPEG", fx, y + 0.8, blk.drawFigW, blk.figH, undefined, "FAST");
-          doc.setFont("helvetica", "italic");
-          doc.setFontSize(Math.max(6.2, basePt * 0.74));
-          doc.setTextColor(pal.inkMuted[0], pal.inkMuted[1], pal.inkMuted[2]);
-          doc.text(blk.figLabel, fx + blk.drawFigW * 0.5, y + blk.figH + 4.4, { align: "center", baseline: "alphabetic", charSpace: 0 });
-          return y + blk.h;
-        }
-        if (blk.type === "subq") {
-          let sy = y;
-          blk.items.forEach((sq, idx) => {
-            if (idx > 0) sy += 1.8;
-            const sqLbl = String(sq.label || "•");
-            doc.setFillColor(pal.accentSoft[0], pal.accentSoft[1], pal.accentSoft[2]);
-            doc.roundedRect(x, sy + 0.2, 5.2, 3.8, 0.7, 0.7, "F");
-            doc.setFont("helvetica", "bold");
-            doc.setFontSize(Math.max(6.8, basePt * 0.82));
-            doc.setTextColor(pal.accent[0], pal.accent[1], pal.accent[2]);
-            doc.text(sqLbl, x + 2.6, sy + 2.9, { align: "center", baseline: "alphabetic", charSpace: 0 });
-            drawBilingualColumnPlan(doc, sq.plan, x + blk.labelW, sy, blockW - blk.labelW, basePt, pal, labelSizePt);
-            sy += Math.max(4.5, sq.plan.h);
-          });
-          return y + blk.h;
-        }
-        if (blk.type === "figures") {
-          let fy = y;
-          blk.rows.forEach((row, rIdx) => {
-            if (rIdx > 0) fy += 2.5;
-            row.slice.forEach((fItem, cIdx) => {
-              const cellX = x + cIdx * (blk.cellW + blk.figGap);
-              const drawX = blk.perRow === 1 ? x + (blockW - fItem.drawW) * 0.5 : cellX + (blk.cellW - fItem.drawW) * 0.5;
-              doc.setFillColor(255, 255, 255);
-              doc.setDrawColor(pal.rule[0], pal.rule[1], pal.rule[2]);
-              doc.setLineWidth(0.2);
-              doc.roundedRect(drawX - 1.2, fy, fItem.drawW + 2.4, fItem.drawH + 1.8, 0.8, 0.8, "FD");
-              doc.addImage(fItem.fig.data_uri, "JPEG", drawX, fy + 0.9, fItem.drawW, fItem.drawH, undefined, "FAST");
-              doc.setFont("helvetica", "italic");
-              doc.setFontSize(Math.max(6.2, basePt * 0.74));
-              doc.setTextColor(pal.inkMuted[0], pal.inkMuted[1], pal.inkMuted[2]);
-              doc.text(fItem.label, drawX + fItem.drawW * 0.5, fy + fItem.drawH + 4.4, { align: "center", baseline: "alphabetic", charSpace: 0 });
-            });
-            fy += row.rowH;
-          });
-          return y + blk.h;
-        }
-        if (blk.type === "hintCard") {
-          doc.setFillColor(pal.hintBg[0], pal.hintBg[1], pal.hintBg[2]);
-          doc.setDrawColor(pal.hintBorder[0], pal.hintBorder[1], pal.hintBorder[2]);
-          doc.setLineWidth(0.22);
-          doc.roundedRect(x, y, blockW, blk.h, 1.0, 1.0, "FD");
-          doc.setFillColor(pal.hintAccent[0], pal.hintAccent[1], pal.hintAccent[2]);
-          doc.rect(x, y + 0.8, 0.85, blk.h - 1.6, "F");
-          let hy = y + 3.4;
-          if (blk.headerLabel) {
-            doc.setFont("helvetica", "bold");
-            doc.setFontSize(labelSizePt);
-            doc.setTextColor(pal.hintAccent[0], pal.hintAccent[1], pal.hintAccent[2]);
-            doc.text(blk.headerLabel.toUpperCase(), x + 2.8, hy + 0.8, { baseline: "alphabetic", charSpace: 0 });
-            hy += 4.2;
-          }
-          doc.setFont("helvetica", "bold");
-          doc.setFontSize(blk.hintPt);
-          doc.setTextColor(pal.ink[0], pal.ink[1], pal.ink[2]);
-          doc.text(blk.title, x + 2.8, hy + 2.2, { baseline: "alphabetic", charSpace: 0 });
-          hy += 4.2;
-          blk.entries.forEach((e) => {
-            doc.setFont("helvetica", "bold");
-            doc.setFontSize(labelSizePt);
-            doc.setTextColor(pal.inkMuted[0], pal.inkMuted[1], pal.inkMuted[2]);
-            doc.text(e.tag, x + 2.8, hy + 2.2, { baseline: "alphabetic", charSpace: 0 });
-            hy += 3.2;
-            e.chunks.forEach((ch) => {
-              let cx = x + 2.8;
-              if (ch.prefix) {
-                doc.setFont("helvetica", "bold");
-                doc.setFontSize(labelSizePt);
-                doc.setTextColor(pal.hintAccent[0], pal.hintAccent[1], pal.hintAccent[2]);
-                doc.text(ch.prefix, cx, hy + 2.4, { baseline: "alphabetic", charSpace: 0 });
-                cx += 6.0;
-              }
-              hy = drawRichBlocks(doc, ch.blocks, cx, hy, blockW - 5.6 - (ch.prefix ? 6.0 : 0), blk.hintPt, 1.0, pal.inkSecondary) + 0.8;
-            });
-          });
-          return y + blk.h;
-        }
-        if (blk.type === "solution") {
-          doc.setFillColor(pal.solBg[0], pal.solBg[1], pal.solBg[2]);
-          doc.setDrawColor(pal.solBorder[0], pal.solBorder[1], pal.solBorder[2]);
-          doc.setLineWidth(0.22);
-          doc.roundedRect(x, y, blockW, blk.h, 1.0, 1.0, "FD");
-          doc.setFillColor(pal.solHeading[0], pal.solHeading[1], pal.solHeading[2]);
-          doc.rect(x, y + 0.8, 0.9, blk.h - 1.6, "F");
-          doc.setFont("helvetica", "bold");
-          doc.setFontSize(labelSizePt + 0.4);
-          doc.setTextColor(pal.solHeading[0], pal.solHeading[1], pal.solHeading[2]);
-          doc.text(blk.solHeading.toUpperCase(), x + 3.0, y + 4.3, { baseline: "alphabetic", charSpace: 0 });
-          drawBilingualColumnPlan(doc, blk.solPlan, x + 3.0, y + 6.2, blockW - 5.6, blk.solPt, pal, labelSizePt);
-          return y + blk.h;
-        }
-        if (blk.type === "split") {
-          let qy = y;
-          blk.qBlocks.forEach((qb, qi) => {
-            if (qi > 0) qy += 2.4;
-            drawSingleBlock(qb, x, qy, blk.qW);
-            qy += qb.h;
-          });
-          const sx = x + blk.qW + blk.gapW;
-          doc.setDrawColor(pal.rule[0], pal.rule[1], pal.rule[2]);
-          doc.setLineWidth(0.22);
-          doc.line(x + blk.qW + blk.gapW * 0.5, y, x + blk.qW + blk.gapW * 0.5, y + blk.h);
-
-          const solBoxH = blk.solPlan.h + 8.6;
-          doc.setFillColor(pal.solBg[0], pal.solBg[1], pal.solBg[2]);
-          doc.setDrawColor(pal.solBorder[0], pal.solBorder[1], pal.solBorder[2]);
-          doc.setLineWidth(0.22);
-          doc.roundedRect(sx, y, blk.sW, solBoxH, 1.0, 1.0, "FD");
-          doc.setFillColor(pal.solHeading[0], pal.solHeading[1], pal.solHeading[2]);
-          doc.rect(sx, y + 0.8, 0.85, solBoxH - 1.6, "F");
-          doc.setFont("helvetica", "bold");
-          doc.setFontSize(labelSizePt + 0.4);
-          doc.setTextColor(pal.solHeading[0], pal.solHeading[1], pal.solHeading[2]);
-          doc.text(blk.solHeading.toUpperCase(), sx + 2.8, y + 4.3, { baseline: "alphabetic", charSpace: 0 });
-          drawBilingualColumnPlan(doc, blk.solPlan, sx + 2.8, y + 6.2, blk.sW - 5.2, blk.solPt, pal, labelSizePt);
-          return y + blk.h;
-        }
-        return y + (blk.h || 0);
-      };
-
-      return {
-        totalH,
-        headerH,
-        bodyBlocks,
-        drawFull(x, y) {
-          let cy = drawHeader(x, y);
-          bodyBlocks.forEach((blk, idx) => {
-            if (idx > 0) cy += 2.4;
-            drawSingleBlock(blk, x, cy, colW);
-            cy += blk.h;
-          });
-          return y + totalH;
-        },
-        drawHeader,
-        drawSingleBlock,
-      };
-    }
-
-    const PDF_SYM_TO_UNICODE = (() => {
-      const map = {
-        0x63: "\u03C7", // chi
-        0x66: "\u03C6", // phi
-        0x68: "\u03B7", // eta
-        0x69: "\u03B9", // iota
-        0x6B: "\u03BA", // kappa
-        0x6E: "\u03BD", // nu
-        0x72: "\u03C1", // rho
-        0x74: "\u03C4", // tau
-        0x75: "\u03C5", // upsilon
-        0x78: "\u03BE", // xi
-        0x79: "\u03C8", // psi
-        0x7A: "\u03B6", // zeta
-        0xA2: "\u2032", // prime
-        0xB1: "\u00B1", // pm
-        0xB4: "\u00D7", // times
-        0xB6: "\u2202", // partial
-        0xB8: "\u00F7", // div
-        0xCC: "\u2282", // subset
-        0xCD: "\u2286", // subseteq
-        0xD5: "\u220F", // prod
-        0xDC: "\u21D0", // Leftarrow
-      };
-      for (const [uni, code] of Object.entries(PDF_UNICODE_TO_SYM)) {
-        map[code] = uni;
-      }
-      return map;
-    })();
-
-    function decodePdfSymbolText(str) {
-      let out = "";
-      for (let i = 0; i < str.length; i += 1) {
-        const code = str.charCodeAt(i);
-        out += PDF_SYM_TO_UNICODE[code] || str[i];
-      }
-      return out;
-    }
-
-    function createPdfPreviewRecorder(realDoc, pageW, pageH) {
-      const pages = [[]];
-      let currentPage = 1;
-      const g = {
-        fill: "rgb(0,0,0)",
-        draw: "rgb(0,0,0)",
-        textColor: "rgb(0,0,0)",
-        lineWidth: 0.2,
-        fontFamily: "helvetica",
-        fontStyle: "normal",
-        fontSizePt: 10,
-      };
-      const toCssColor = (a, b, c) => {
-        if (b === undefined && c === undefined) {
-          if (typeof a === "string") return a;
-          const v = Math.max(0, Math.min(255, Math.round(Number(a) || 0)));
-          return `rgb(${v},${v},${v})`;
-        }
-        const r = Math.max(0, Math.min(255, Math.round(Number(a) || 0)));
-        const gr = Math.max(0, Math.min(255, Math.round(Number(b) || 0)));
-        const bl = Math.max(0, Math.min(255, Math.round(Number(c) || 0)));
-        return `rgb(${r},${gr},${bl})`;
-      };
-      const pushOp = (op) => {
-        if (!pages[currentPage - 1]) pages[currentPage - 1] = [];
-        pages[currentPage - 1].push(op);
-      };
-
-      const proxy = {
-        get internal() {
-          return realDoc.internal;
-        },
-        getNumberOfPages() {
-          return pages.length;
-        },
-        addPage() {
-          pages.push([]);
-          currentPage = pages.length;
-          return proxy;
-        },
-        setPage(n) {
-          const idx = Math.max(1, Math.min(pages.length, Number(n) || 1));
-          currentPage = idx;
-          return proxy;
-        },
-        setFillColor(a, b, c) {
-          g.fill = toCssColor(a, b, c);
-          realDoc.setFillColor(a, b, c);
-          return proxy;
-        },
-        setDrawColor(a, b, c) {
-          g.draw = toCssColor(a, b, c);
-          realDoc.setDrawColor(a, b, c);
-          return proxy;
-        },
-        setTextColor(a, b, c) {
-          g.textColor = toCssColor(a, b, c);
-          realDoc.setTextColor(a, b, c);
-          return proxy;
-        },
-        setLineWidth(w) {
-          g.lineWidth = Number(w) || 0.2;
-          realDoc.setLineWidth(w);
-          return proxy;
-        },
-        setFont(family, style) {
-          if (family !== undefined && family !== null) g.fontFamily = String(family).toLowerCase();
-          if (style !== undefined && style !== null) g.fontStyle = String(style).toLowerCase();
-          realDoc.setFont(family, style);
-          return proxy;
-        },
-        setFontSize(pt) {
-          g.fontSizePt = Number(pt) || 10;
-          realDoc.setFontSize(pt);
-          return proxy;
-        },
-        getTextWidth(txt) {
-          return realDoc.getTextWidth(txt);
-        },
-        splitTextToSize(txt, maxW, opts) {
-          return realDoc.splitTextToSize(txt, maxW, opts);
-        },
-        line(x1, y1, x2, y2) {
-          pushOp({ op: "line", x1, y1, x2, y2, stroke: g.draw, lw: g.lineWidth });
-          return proxy;
-        },
-        rect(x, y, w, h, style = "S") {
-          pushOp({ op: "rect", x, y, w, h, style, fill: g.fill, stroke: g.draw, lw: g.lineWidth });
-          return proxy;
-        },
-        roundedRect(x, y, w, h, rx, ry, style = "S") {
-          pushOp({ op: "roundedRect", x, y, w, h, rx: rx || 0, ry: ry || rx || 0, style, fill: g.fill, stroke: g.draw, lw: g.lineWidth });
-          return proxy;
-        },
-        circle(x, y, r, style = "S") {
-          pushOp({ op: "circle", x, y, r, style, fill: g.fill, stroke: g.draw, lw: g.lineWidth });
-          return proxy;
-        },
-        text(txt, x, y, opts = {}) {
-          pushOp({
-            op: "text",
-            txt,
-            x,
-            y,
-            align: opts && opts.align ? opts.align : "left",
-            baseline: opts && opts.baseline ? opts.baseline : "alphabetic",
-            color: g.textColor,
-            fontFamily: g.fontFamily,
-            fontStyle: g.fontStyle,
-            fontSizePt: g.fontSizePt,
-          });
-          return proxy;
-        },
-        addImage(src, _fmt, x, y, w, h) {
-          if (typeof src === "string" && src) {
-            pushOp({ op: "image", src, x, y, w, h });
-          }
-          return proxy;
-        },
-        link() {
-          return proxy;
-        },
-      };
-
-      const loadImg = (src) =>
-        new Promise((resolve) => {
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = () => resolve(null);
-          img.src = src;
-        });
-
-      const strokeAndFill = (ctx, style) => {
-        const s = String(style || "S").toUpperCase();
-        if (s === "F" || s === "FD" || s === "DF") ctx.fill();
-        if (s === "S" || s === "D" || s === "FD" || s === "DF") ctx.stroke();
-      };
-
-      const traceRoundedRect = (ctx, x, y, w, h, rx, ry) => {
-        const crx = Math.min(Math.max(0, rx), w * 0.5);
-        const cry = Math.min(Math.max(0, ry), h * 0.5);
-        ctx.beginPath();
-        ctx.moveTo(x + crx, y);
-        ctx.lineTo(x + w - crx, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + cry);
-        ctx.lineTo(x + w, y + h - cry);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - crx, y + h);
-        ctx.lineTo(x + crx, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - cry);
-        ctx.lineTo(x, y + cry);
-        ctx.quadraticCurveTo(x, y, x + crx, y);
-        ctx.closePath();
-      };
-
-      const buildCanvasFont = (fontFamily, fontStyle, fontSizeMm) => {
-        const isBold = fontStyle.includes("bold");
-        const isItalic = fontStyle.includes("italic") || fontStyle.includes("oblique");
-        const familyCss =
-          fontFamily === "times"
-            ? '"Times New Roman", "Source Serif 4", Georgia, serif'
-            : fontFamily === "symbol"
-              ? '"STIX Two Math", "Cambria Math", "DejaVu Sans", "Liberation Sans", sans-serif'
-              : 'Helvetica, Arial, "Liberation Sans", sans-serif';
-        return `${isItalic ? "italic " : ""}${isBold ? "bold " : ""}${fontSizeMm}px ${familyCss}`;
-      };
-
-      async function renderToContainer(containerEl, isStale) {
-        if (!containerEl) return;
-        const imgCache = new Map();
-        const uniqueSrcs = new Set();
-        for (const ops of pages) {
-          for (const op of ops) {
-            if (op.op === "image" && op.src) uniqueSrcs.add(op.src);
-          }
-        }
-        if (uniqueSrcs.size > 0) {
-          await Promise.all(
-            Array.from(uniqueSrcs).map(async (src) => {
-              const img = await loadImg(src);
-              imgCache.set(src, img);
-            })
-          );
-        }
-        if (typeof isStale === "function" && isStale()) return;
-
-        const targetW = Math.min(820, Math.max(320, (containerEl.clientWidth || 780) - 40));
-        const dpr = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1.5));
-        const pxPerMm = (targetW / pageW) * dpr;
-
-        const frag = document.createDocumentFragment();
-        pages.forEach((ops, pageIdx) => {
-          const sheet = document.createElement("div");
-          sheet.className = "export-preview-pdf-sheet";
-          sheet.setAttribute("data-page", String(pageIdx + 1));
-          const canvas = document.createElement("canvas");
-          canvas.className = "export-preview-pdf-canvas";
-          canvas.width = Math.round(pageW * pxPerMm);
-          canvas.height = Math.round(pageH * pxPerMm);
-          canvas.setAttribute("aria-label", `PDF preview page ${pageIdx + 1}`);
-          const ctx = canvas.getContext("2d");
-          if (ctx) {
-            ctx.setTransform(pxPerMm, 0, 0, pxPerMm, 0, 0);
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, pageW, pageH);
-            for (const cmd of ops) {
-              if (cmd.op === "line") {
-                ctx.strokeStyle = cmd.stroke;
-                ctx.lineWidth = cmd.lw;
-                ctx.lineCap = "butt";
-                ctx.beginPath();
-                ctx.moveTo(cmd.x1, cmd.y1);
-                ctx.lineTo(cmd.x2, cmd.y2);
-                ctx.stroke();
-              } else if (cmd.op === "rect") {
-                ctx.fillStyle = cmd.fill;
-                ctx.strokeStyle = cmd.stroke;
-                ctx.lineWidth = cmd.lw;
-                ctx.beginPath();
-                ctx.rect(cmd.x, cmd.y, cmd.w, cmd.h);
-                strokeAndFill(ctx, cmd.style);
-              } else if (cmd.op === "roundedRect") {
-                ctx.fillStyle = cmd.fill;
-                ctx.strokeStyle = cmd.stroke;
-                ctx.lineWidth = cmd.lw;
-                traceRoundedRect(ctx, cmd.x, cmd.y, cmd.w, cmd.h, cmd.rx, cmd.ry);
-                strokeAndFill(ctx, cmd.style);
-              } else if (cmd.op === "circle") {
-                ctx.fillStyle = cmd.fill;
-                ctx.strokeStyle = cmd.stroke;
-                ctx.lineWidth = cmd.lw;
-                ctx.beginPath();
-                ctx.arc(cmd.x, cmd.y, cmd.r, 0, Math.PI * 2);
-                strokeAndFill(ctx, cmd.style);
-              } else if (cmd.op === "text") {
-                const sizeMm = cmd.fontSizePt * 0.3527778;
-                ctx.fillStyle = cmd.color;
-                ctx.font = buildCanvasFont(cmd.fontFamily, cmd.fontStyle, sizeMm);
-                ctx.textAlign = cmd.align === "right" ? "right" : cmd.align === "center" ? "center" : "left";
-                ctx.textBaseline = cmd.baseline === "top" ? "top" : cmd.baseline === "middle" ? "middle" : "alphabetic";
-                const rawLines = Array.isArray(cmd.txt) ? cmd.txt : String(cmd.txt ?? "").split(/\r?\n/);
-                const lineStep = sizeMm * 1.15;
-                for (let li = 0; li < rawLines.length; li += 1) {
-                  const lineStr = cmd.fontFamily === "symbol" ? decodePdfSymbolText(rawLines[li]) : rawLines[li];
-                  ctx.fillText(lineStr, cmd.x, cmd.y + li * lineStep);
-                }
-              } else if (cmd.op === "image") {
-                const img = imgCache.get(cmd.src);
-                if (img) {
-                  ctx.drawImage(img, cmd.x, cmd.y, cmd.w, cmd.h);
-                }
-              }
-            }
-          }
-          sheet.appendChild(canvas);
-          frag.appendChild(sheet);
-        });
-        containerEl.innerHTML = "";
-        containerEl.appendChild(frag);
-        containerEl.scrollTop = 0;
-      }
-
-      return { proxy, renderToContainer, pageW, pageH };
-    }
-
-    async function generatePdfWithJs(triggerBtn, options = {}) {
-      const isPreview = Boolean(options && options.isPreview);
-      const maxPages = isPreview ? Math.max(1, Number(options.maxPages) || 3) : Infinity;
-      let previewLimitReached = false;
-
-      const filtered = getFilteredRecords();
-      if (filtered.length === 0) {
-        if (!isPreview) showToast("No exercises to generate into PDF");
+      const MM_TO_PT = 2.83464567;
+      const PT_TO_MM = 1 / MM_TO_PT;
+      const { PDFDocument, PDFName, PDFArray, PDFString, StandardFonts, rgb, LineCapStyle } = PDFLib;
+
+      const records = Array.isArray(data && data.records) ? data.records : [];
+      if (records.length === 0) {
         return { ok: false, error: "empty" };
       }
 
-      const jsPdfNs = window.jspdf;
-      if (!jsPdfNs || typeof jsPdfNs.jsPDF !== "function") {
-        if (!isPreview) showToast("PDF generator library is still loading — please retry");
-        return { ok: false, error: "no-jspdf" };
-      }
+      const rawTheorems = data && data.theoremsById;
+      const theoremsMap =
+        rawTheorems instanceof Map
+          ? rawTheorems
+          : new Map(isPlainObject(rawTheorems) ? Object.entries(rawTheorems) : []);
 
-      if (!isPreview) {
-        state.pdfSettingsOpen = false;
-        state.pdfPrintMenuOpen = false;
-        state.toolbarExportMenuOpen = false;
-        syncLanguageAndPdfControls();
-      }
-
-      const btn = !isPreview && triggerBtn instanceof HTMLElement ? triggerBtn : (!isPreview ? el.btnPdfPrint : null);
-      const labelEl = btn ? btn.querySelector(".pdf-print-label") || btn.querySelector("span") || btn : null;
-      const origText = labelEl ? labelEl.textContent : "";
-      const setStatus = (txt) => {
-        if (labelEl) labelEl.textContent = txt;
+      const cfg = {
+        pageSize: config.pageSize === "letter" ? "letter" : "a4",
+        margins: config.margins === "compact" || config.margins === "wide" ? config.margins : "standard",
+        printColor: config.printColor === "palette" ? "palette" : "bw",
+        palette: typeof config.palette === "string" ? config.palette : "classic",
+        columns: config.columns === 3 ? 3 : config.columns === 2 ? 2 : 1,
+        langMode: config.langMode === "fr" || config.langMode === "both" ? config.langMode : "en",
+        showStatementTranslations: config.showStatementTranslations !== false,
+        showSolutionTranslations: config.showSolutionTranslations !== false,
+        showOriginLabels: config.showOriginLabels !== false,
+        bodyFont: ["serif", "sans", "editorial", "mono"].includes(config.bodyFont) ? config.bodyFont : "serif",
+        mathFont: ["katex", "match", "serif", "sans", "mono"].includes(config.mathFont) ? config.mathFont : "katex",
+        fontSize: Math.min(13.5, Math.max(8, Number(config.fontSize) || 10)),
+        fontScale: Math.min(125, Math.max(75, Number(config.fontScale) || 100)),
+        lineHeight: config.lineHeight === "compact" || config.lineHeight === "relaxed" ? config.lineHeight : "normal",
+        exGap: config.exGap === "tight" || config.exGap === "spacious" ? config.exGap : "normal",
+        figureAlign: ["left", "center", "right", "float"].includes(config.figureAlign) ? config.figureAlign : "center",
+        figureSize: config.figureSize === "small" || config.figureSize === "full" ? config.figureSize : "medium",
+        figureFit: config.figureFit === "cover" ? "cover" : "contain",
+        figureBorder: config.figureBorder !== false,
+        figureCaptions: config.figureCaptions !== false,
+        figuresKeepColor: config.figuresKeepColor !== false,
+        showHeader: config.showHeader !== false,
+        showFooter: config.showFooter !== false,
+        showPageNumbers: config.showPageNumbers !== false,
+        showToc: config.showToc !== false,
+        showSolutions: config.showSolutions !== false,
+        showHints: config.showHints !== false,
+        showMeta: config.showMeta !== false,
+        customBgColor: typeof config.customBgColor === "string" ? config.customBgColor.trim() : "",
+        customTextColor: typeof config.customTextColor === "string" ? config.customTextColor.trim() : "",
+        customAccentColor: typeof config.customAccentColor === "string" ? config.customAccentColor.trim() : "",
+        customCardBg: typeof config.customCardBg === "string" ? config.customCardBg.trim() : "",
+        marginTopMm: Number.isFinite(Number(config.marginTopMm)) ? Math.min(30, Math.max(5, Number(config.marginTopMm))) : null,
+        marginRightMm: Number.isFinite(Number(config.marginRightMm)) ? Math.min(30, Math.max(5, Number(config.marginRightMm))) : null,
+        marginBottomMm: Number.isFinite(Number(config.marginBottomMm)) ? Math.min(30, Math.max(5, Number(config.marginBottomMm))) : null,
+        marginLeftMm: Number.isFinite(Number(config.marginLeftMm)) ? Math.min(30, Math.max(5, Number(config.marginLeftMm))) : null,
+        cardPaddingMm: Number.isFinite(Number(config.cardPaddingMm)) ? Math.min(8, Math.max(0.5, Number(config.cardPaddingMm))) : 2.5,
+        colGapMm: Number.isFinite(Number(config.colGapMm)) ? Math.min(14, Math.max(2, Number(config.colGapMm))) : null,
+        borderWidthMm: Number.isFinite(Number(config.borderWidthMm)) ? Math.min(0.9, Math.max(0, Number(config.borderWidthMm))) : 0.2,
+        headerAlign: config.headerAlign === "center" || config.headerAlign === "right" ? config.headerAlign : "left",
       };
-      if (btn) {
-        btn.classList.add("is-busy");
-        btn.disabled = true;
+
+      const isLetter = cfg.pageSize === "letter";
+      const pageWPt = isLetter ? 612 : 595.28;
+      const pageHPt = isLetter ? 792 : 841.89;
+      const pageWMm = pageWPt * PT_TO_MM;
+      const pageHMm = pageHPt * PT_TO_MM;
+      const [presetTop, presetRight, presetBottom, presetLeft] =
+        cfg.margins === "compact"
+          ? [8, 9, 11, 9]
+          : cfg.margins === "wide"
+            ? [17, 18, 19, 18]
+            : [12, 13, 15, 13];
+      const mTop = cfg.marginTopMm !== null ? cfg.marginTopMm : presetTop;
+      const mRight = cfg.marginRightMm !== null ? cfg.marginRightMm : presetRight;
+      const mBottom = cfg.marginBottomMm !== null ? cfg.marginBottomMm : presetBottom;
+      const mLeft = cfg.marginLeftMm !== null ? cfg.marginLeftMm : presetLeft;
+      const contentW = pageWMm - mLeft - mRight;
+      const contentBottom = pageHMm - mBottom;
+      const contentH = contentBottom - mTop;
+
+      const parseHexRgb = (hex) => {
+        const m = String(hex || "").trim().match(/^#([0-9a-f]{6})$/i);
+        if (!m) return null;
+        const n = parseInt(m[1], 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      };
+      const effectivePalette =
+        cfg.printColor === "bw" || cfg.palette === "print-classic" ? "print-classic" : cfg.palette;
+      const basePal = PDF_PALETTES[effectivePalette] || PDF_PALETTES.classic;
+      const pal = { ...basePal };
+      const customBgRgb = parseHexRgb(cfg.customBgColor);
+      const customTextRgb = parseHexRgb(cfg.customTextColor);
+      const customAccentRgb = parseHexRgb(cfg.customAccentColor);
+      const customCardBgRgb = parseHexRgb(cfg.customCardBg);
+      if (customBgRgb) pal.paper = customBgRgb;
+      if (customTextRgb) {
+        pal.ink = customTextRgb;
+        pal.inkSecondary = customTextRgb;
       }
-      if (!isPreview && el.btnPdfPrint && el.btnPdfPrint !== btn) {
-        el.btnPdfPrint.disabled = true;
+      if (customAccentRgb) {
+        pal.accent = customAccentRgb;
+        pal.solHeading = customAccentRgb;
+        const basePaper = pal.paper || [255, 255, 255];
+        pal.accentSoft = [
+          Math.round(basePaper[0] * 0.9 + customAccentRgb[0] * 0.1),
+          Math.round(basePaper[1] * 0.9 + customAccentRgb[1] * 0.1),
+          Math.round(basePaper[2] * 0.9 + customAccentRgb[2] * 0.1),
+        ];
       }
-      if (!isPreview) {
-        setStatus("Building vector PDF…");
+      if (customCardBgRgb) {
+        pal.solBg = customCardBgRgb;
+        pal.hintBg = customCardBgRgb;
+        pal.tocBg = customCardBgRgb;
+        pal.paperSubtle = customCardBgRgb;
       }
+      const isBw = Boolean(pal.bw) && !customBgRgb && !customTextRgb && !customAccentRgb && !customCardBgRgb;
 
-      try {
-        const isLetter = state.pdfPageSize === "letter";
-        const pageW = isLetter ? 215.9 : 210;
-        const pageH = isLetter ? 279.4 : 297;
-        const [mTop, mRight, mBottom, mLeft] =
-          state.pdfMargins === "compact"
-            ? [8, 9, 11, 9]
-            : state.pdfMargins === "wide"
-              ? [17, 18, 19, 18]
-              : [12, 13, 15, 13];
-        const contentW = pageW - mLeft - mRight;
-        const contentBottom = pageH - mBottom;
-        const contentH = contentBottom - mTop;
+      const toRgb = (arr) => rgb((arr[0] || 0) / 255, (arr[1] || 0) / 255, (arr[2] || 0) / 255);
+      const yBasePt = (yMm) => pageHPt - yMm * MM_TO_PT;
+      const yRectPt = (yTopMm, hMm) => pageHPt - (yTopMm + hMm) * MM_TO_PT;
 
-        const effectivePalette =
-          state.pdfPrintColor === "bw" || state.pdfPalette === "print-classic"
-            ? "print-classic"
-            : state.pdfPalette;
-        const pal = PDF_PALETTES[effectivePalette] || PDF_PALETTES.classic;
+      const pdfDoc = await PDFDocument.create();
+      pdfDoc.registerFontkit(fontkitLib);
+      pdfDoc.setTitle((data && data.title) || "Starmath — Mathematics Exercises");
+      pdfDoc.setCreator("Starmath");
 
-        const { jsPDF } = jsPdfNs;
-        const realDoc = new jsPDF({
-          orientation: "portrait",
-          unit: "mm",
-          format: isLetter ? "letter" : "a4",
-          compress: true,
-        });
-        const previewRecorder = isPreview ? createPdfPreviewRecorder(realDoc, pageW, pageH) : null;
-        const doc = previewRecorder ? previewRecorder.proxy : realDoc;
+      // 1. Load & embed TTF fonts via @pdf-lib/fontkit with per-codepoint fallback
+      const providedFonts = (data && data.fontBytes) || null;
+      const basePrefixes = [];
+      if (data && typeof data.fontBaseUrl === "string" && data.fontBaseUrl) {
+        basePrefixes.push(data.fontBaseUrl.replace(/\/$/, ""));
+      }
+      if (typeof window !== "undefined" && window.location) {
+        const hrefBase = window.location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "");
+        basePrefixes.push(`${hrefBase}public/assets/fonts`, `${hrefBase}assets/fonts`);
+      }
+      basePrefixes.push("./public/assets/fonts", "./assets/fonts");
 
-        const paintPageBackground = () => {
-          if (pal.paper[0] !== 255 || pal.paper[1] !== 255 || pal.paper[2] !== 255) {
-            doc.setFillColor(pal.paper[0], pal.paper[1], pal.paper[2]);
-            doc.rect(0, 0, pageW, pageH, "F");
+      const loadFontBytes = async (fileName) => {
+        if (providedFonts && providedFonts[fileName]) return providedFonts[fileName];
+        if (__miterPdfFontBytesCache.has(fileName)) return __miterPdfFontBytesCache.get(fileName);
+        for (const pfx of basePrefixes) {
+          try {
+            const res = await fetch(`${pfx}/${fileName}`);
+            if (res && res.ok) {
+              const u8 = new Uint8Array(await res.arrayBuffer());
+              __miterPdfFontBytesCache.set(fileName, u8);
+              return u8;
+            }
+          } catch (_e) {}
+        }
+        return null;
+      };
+
+      const embeddedFontMap = new Map();
+      const getEmbeddedFont = async (fileName, stdFallback) => {
+        if (embeddedFontMap.has(fileName)) return embeddedFontMap.get(fileName);
+        const bytes = await loadFontBytes(fileName);
+        let fontObj = null;
+        if (bytes) {
+          try {
+            fontObj = await pdfDoc.embedFont(bytes, { subset: true });
+          } catch (_err) {
+            fontObj = await pdfDoc.embedFont(bytes);
           }
+        } else {
+          fontObj = await pdfDoc.embedFont(stdFallback || StandardFonts.Helvetica);
+        }
+        embeddedFontMap.set(fileName, fontObj);
+        return fontObj;
+      };
+
+      const bodyFiles =
+        cfg.bodyFont === "sans"
+          ? { reg: "LiberationSans-Regular.ttf", bold: "LiberationSans-Bold.ttf", italic: "LiberationSerif-Italic.ttf", uiReg: "LiberationSans-Regular.ttf", uiBold: "LiberationSans-Bold.ttf" }
+          : cfg.bodyFont === "mono"
+            ? { reg: "JetBrainsMono-Regular.ttf", bold: "JetBrainsMono-SemiBold.ttf", italic: "DejaVuSansMono.ttf", uiReg: "JetBrainsMono-Regular.ttf", uiBold: "JetBrainsMono-SemiBold.ttf" }
+            : cfg.bodyFont === "editorial"
+              ? { reg: "LiberationSerif-Regular.ttf", bold: "LiberationSerif-Bold.ttf", italic: "LiberationSerif-Italic.ttf", uiReg: "LiberationSans-Regular.ttf", uiBold: "LiberationSans-Bold.ttf" }
+              : { reg: "DejaVuSerif.ttf", bold: "DejaVuSerif-Bold.ttf", italic: "LiberationSerif-Italic.ttf", uiReg: "LiberationSans-Regular.ttf", uiBold: "LiberationSans-Bold.ttf" };
+
+      const mathKey = cfg.mathFont === "match" ? cfg.bodyFont : cfg.mathFont;
+      const mathFiles =
+        mathKey === "sans"
+          ? { reg: "LiberationSans-Regular.ttf", bold: "LiberationSans-Bold.ttf" }
+          : mathKey === "mono"
+            ? { reg: "DejaVuSansMono.ttf", bold: "DejaVuSansMono-Bold.ttf" }
+            : mathKey === "editorial"
+              ? { reg: "LiberationSerif-Regular.ttf", bold: "LiberationSerif-Bold.ttf" }
+              : { reg: "DejaVuSerif.ttf", bold: "DejaVuSerif-Bold.ttf" };
+
+      const [
+        bodyReg,
+        bodyBold,
+        bodyItalic,
+        uiReg,
+        uiBold,
+        monoReg,
+        monoBold,
+        mathReg,
+        mathBold,
+        symReg,
+        symBold,
+      ] = await Promise.all([
+        getEmbeddedFont(bodyFiles.reg, StandardFonts.TimesRoman),
+        getEmbeddedFont(bodyFiles.bold, StandardFonts.TimesRomanBold),
+        getEmbeddedFont(bodyFiles.italic, StandardFonts.TimesRomanItalic),
+        getEmbeddedFont(bodyFiles.uiReg, StandardFonts.Helvetica),
+        getEmbeddedFont(bodyFiles.uiBold, StandardFonts.HelveticaBold),
+        getEmbeddedFont("JetBrainsMono-Regular.ttf", StandardFonts.Courier),
+        getEmbeddedFont("JetBrainsMono-SemiBold.ttf", StandardFonts.CourierBold),
+        getEmbeddedFont(mathFiles.reg, StandardFonts.TimesRoman),
+        getEmbeddedFont(mathFiles.bold, StandardFonts.TimesRomanBold),
+        getEmbeddedFont("DejaVuSans.ttf", StandardFonts.Helvetica),
+        getEmbeddedFont("DejaVuSans-Bold.ttf", StandardFonts.HelveticaBold),
+      ]);
+
+      const FONTS = { bodyReg, bodyBold, bodyItalic, uiReg, uiBold, monoReg, monoBold, mathReg, mathBold, symReg, symBold };
+      const isBoldFont = (f) => f === bodyBold || f === uiBold || f === monoBold || f === mathBold || f === symBold;
+
+      const hasGlyph = (fontObj, ch) => {
+        if (!ch) return false;
+        const cp = ch.codePointAt(0);
+        if (cp === undefined || cp === 0xfe0e || cp === 0xfe0f || cp === 0x200b) return false;
+        const fk = fontObj && fontObj.embedder && fontObj.embedder.font;
+        if (fk && typeof fk.hasGlyphForCodePoint === "function") {
+          return fk.hasGlyphForCodePoint(cp);
+        }
+        return cp >= 32 && cp <= 255;
+      };
+
+      const splitSafeRuns = (text, primaryFont) => {
+        const clean = String(text ?? "").replace(/\r/g, "").replace(/\u00A0/g, " ");
+        const fbFont = isBoldFont(primaryFont) ? symBold : symReg;
+        const runs = [];
+        let curFont = null;
+        let buf = "";
+        for (const rawCh of clean) {
+          const ch = rawCh === "\u202F" || rawCh === "\u2009" ? " " : rawCh;
+          let targetFont = null;
+          if (hasGlyph(primaryFont, ch)) targetFont = primaryFont;
+          else if (hasGlyph(fbFont, ch)) targetFont = fbFont;
+          else if (hasGlyph(symReg, ch)) targetFont = symReg;
+          else if (ch === "\u2212" && hasGlyph(primaryFont, "-")) {
+            targetFont = primaryFont;
+          } else {
+            continue;
+          }
+          const outCh = targetFont === primaryFont && ch === "\u2212" && !hasGlyph(primaryFont, "\u2212") ? "-" : ch;
+          if (curFont && targetFont !== curFont) {
+            runs.push({ font: curFont, text: buf });
+            buf = outCh;
+          } else {
+            buf += outCh;
+          }
+          curFont = targetFont;
+        }
+        if (buf && curFont) runs.push({ font: curFont, text: buf });
+        return runs;
+      };
+
+      const measureMm = (text, fontObj, sizePt) => {
+        let wPt = 0;
+        for (const r of splitSafeRuns(text, fontObj)) {
+          try {
+            wPt += r.font.widthOfTextAtSize(r.text, sizePt);
+          } catch (_e) {}
+        }
+        return wPt * PT_TO_MM;
+      };
+
+      const fitTextMm = (text, maxWMm, fontObj, sizePt) => {
+        const s = String(text || "").replace(/\s+/g, " ").trim();
+        if (!s || maxWMm <= 0) return "";
+        if (measureMm(s, fontObj, sizePt) <= maxWMm) return s;
+        const ell = "…";
+        const ellW = measureMm(ell, fontObj, sizePt);
+        if (ellW >= maxWMm) return "";
+        let lo = 0;
+        let hi = s.length;
+        while (lo < hi) {
+          const mid = Math.ceil((lo + hi) / 2);
+          if (measureMm(s.slice(0, mid).trimEnd(), fontObj, sizePt) + ellW <= maxWMm) lo = mid;
+          else hi = mid - 1;
+        }
+        return lo > 0 ? `${s.slice(0, lo).trimEnd()}${ell}` : "";
+      };
+
+      const wrapPlainLinesMm = (text, maxWMm, fontObj, sizePt, maxLines = 2) => {
+        const s = String(text || "").replace(/\s+/g, " ").trim();
+        if (!s || maxWMm <= 0) return [];
+        const words = s.split(" ");
+        const lines = [];
+        let cur = "";
+        for (let i = 0; i < words.length; i += 1) {
+          const w = words[i];
+          const test = cur ? `${cur} ${w}` : w;
+          if (cur && measureMm(test, fontObj, sizePt) > maxWMm) {
+            lines.push(cur);
+            cur = w;
+            if (lines.length === maxLines - 1) {
+              const rest = [cur, ...words.slice(i + 1)].join(" ");
+              lines.push(fitTextMm(rest, maxWMm, fontObj, sizePt));
+              return lines.filter(Boolean);
+            }
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(fitTextMm(cur, maxWMm, fontObj, sizePt));
+        return lines.filter(Boolean);
+      };
+
+      const drawTextMm = (page, text, xMm, yBaseMm, fontObj, sizePt, colorArr, opts = {}) => {
+        const runs = splitSafeRuns(text, fontObj);
+        if (runs.length === 0) return;
+        let totalW = 0;
+        if (opts.align === "right" || opts.align === "center") {
+          for (const r of runs) {
+            totalW += r.font.widthOfTextAtSize(r.text, sizePt) * PT_TO_MM;
+          }
+        }
+        let cursorX =
+          opts.align === "right"
+            ? xMm - totalW
+            : opts.align === "center"
+              ? xMm - totalW / 2
+              : xMm;
+        const yPt = yBasePt(yBaseMm);
+        const col = toRgb(colorArr);
+        for (const r of runs) {
+          page.drawText(r.text, {
+            x: cursorX * MM_TO_PT,
+            y: yPt,
+            size: sizePt,
+            font: r.font,
+            color: col,
+          });
+          cursorX += r.font.widthOfTextAtSize(r.text, sizePt) * PT_TO_MM;
+        }
+      };
+
+      const fillRectMm = (page, xMm, yTopMm, wMm, hMm, fillArr, borderArr = null, borderWMm = 0.2) => {
+        if (wMm <= 0 || hMm <= 0) return;
+        const opt = {
+          x: xMm * MM_TO_PT,
+          y: yRectPt(yTopMm, hMm),
+          width: wMm * MM_TO_PT,
+          height: hMm * MM_TO_PT,
         };
-        paintPageBackground();
+        if (fillArr) opt.color = toRgb(fillArr);
+        if (borderArr) {
+          opt.borderColor = toRgb(borderArr);
+          opt.borderWidth = borderWMm * MM_TO_PT;
+        }
+        page.drawRectangle(opt);
+      };
 
-        const fontScale = (Number.isFinite(state.comfortFontScale) ? state.comfortFontScale : 100) / 100;
-        const basePt = (state.pdfColumns === 2 ? 8.3 : 9.4) * fontScale;
+      const drawLineMm = (page, x1Mm, y1Mm, x2Mm, y2Mm, colorArr, widthMm = 0.25) => {
+        page.drawLine({
+          start: { x: x1Mm * MM_TO_PT, y: yBasePt(y1Mm) },
+          end: { x: x2Mm * MM_TO_PT, y: yBasePt(y2Mm) },
+          thickness: widthMm * MM_TO_PT,
+          color: toRgb(colorArr),
+          lineCap: LineCapStyle.Butt,
+        });
+      };
 
-        // 1. Sheet header on Page 1
-        const selectedFile = getSelectedFile();
-        const scopeLabel = selectedFile
+      const drawDashedMm = (page, x1Mm, yMm, x2Mm, colorArr, widthMm = 0.18, dashMm = 1.2, gapMm = 1.0) => {
+        for (let x = x1Mm; x < x2Mm; x += dashMm + gapMm) {
+          drawLineMm(page, x, yMm, Math.min(x + dashMm, x2Mm), yMm, colorArr, widthMm);
+        }
+      };
+
+      // 2. Page list + helper to allocate & paint pages cleanly
+      const pages = [];
+      const addPage = () => {
+        const pg = pdfDoc.addPage([pageWPt, pageHPt]);
+        if (pal.paper[0] !== 255 || pal.paper[1] !== 255 || pal.paper[2] !== 255) {
+          pg.drawRectangle({ x: 0, y: 0, width: pageWPt, height: pageHPt, color: toRgb(pal.paper) });
+        }
+        pages.push(pg);
+        return pg;
+      };
+      addPage();
+
+      // 3. Offscreen <canvas> 300 DPI image pipeline via createImageBitmap(blob, { imageOrientation: "from-image" })
+      const figureEmbedCache = new Map();
+      const srcToBlob = async (src) => {
+        if (!src || typeof src !== "string") return null;
+        if (src.startsWith("data:")) {
+          const comma = src.indexOf(",");
+          if (comma === -1) return null;
+          const meta = src.slice(5, comma);
+          const payload = src.slice(comma + 1);
+          const mime = meta.split(";")[0] || "image/png";
+          if (/;base64/i.test(meta)) {
+            const bin = atob(payload);
+            const u8 = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i += 1) u8[i] = bin.charCodeAt(i);
+            return new Blob([u8], { type: mime });
+          }
+          return new Blob([decodeURIComponent(payload)], { type: mime });
+        }
+        try {
+          const res = await fetch(src);
+          return res && res.ok ? await res.blob() : null;
+        } catch (_e) {
+          return null;
+        }
+      };
+
+      const canvasToBytes = async (canvas, mime, quality) => {
+        if (typeof canvas.convertToBlob === "function") {
+          const b = await canvas.convertToBlob({ type: mime, quality });
+          return new Uint8Array(await b.arrayBuffer());
+        }
+        if (typeof canvas.toBlob === "function") {
+          const b = await new Promise((resolve) => canvas.toBlob(resolve, mime, quality));
+          if (b) return new Uint8Array(await b.arrayBuffer());
+        }
+        const dUrl = canvas.toDataURL(mime, quality);
+        const raw = atob(dUrl.split(",")[1] || "");
+        const u8 = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i += 1) u8[i] = raw.charCodeAt(i);
+        return u8;
+      };
+
+      const createCanvas = (w, h) => {
+        if (typeof document !== "undefined" && typeof document.createElement === "function") {
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          return c;
+        }
+        if (typeof OffscreenCanvas !== "undefined") {
+          return new OffscreenCanvas(w, h);
+        }
+        return null;
+      };
+
+      const prepareFigure = async (fig, maxWMm, maxHMm) => {
+        const src = fig && typeof fig.data_uri === "string" ? fig.data_uri : "";
+        if (!src) return null;
+        const doGray = !cfg.figuresKeepColor && isBw;
+        const cacheKey = `${src}|${maxWMm.toFixed(1)}|${maxHMm.toFixed(1)}|${cfg.figureFit}|${doGray ? 1 : 0}`;
+        if (figureEmbedCache.has(cacheKey)) return figureEmbedCache.get(cacheKey);
+
+        const blob = await srcToBlob(src);
+        if (!blob || typeof createImageBitmap !== "function") return null;
+        let bitmap = null;
+        try {
+          bitmap = await createImageBitmap(blob, { imageOrientation: "from-image" });
+          const natW = bitmap.width || 1;
+          const natH = bitmap.height || 1;
+          const natRatio = natW / natH;
+
+          let drawWMm = maxWMm;
+          let drawHMm = maxHMm;
+          if (cfg.figureFit === "cover") {
+            drawWMm = maxWMm;
+            drawHMm = Math.min(maxHMm, Math.max(18, maxWMm * 0.62));
+          } else {
+            drawWMm = maxWMm;
+            drawHMm = drawWMm / natRatio;
+            if (drawHMm > maxHMm) {
+              drawHMm = maxHMm;
+              drawWMm = drawHMm * natRatio;
+            }
+          }
+
+          const DPI = 300;
+          const MAX_PX = 2400;
+          let cw = Math.max(16, Math.round((drawWMm / 25.4) * DPI));
+          let ch = Math.max(16, Math.round((drawHMm / 25.4) * DPI));
+          if (cw > MAX_PX || ch > MAX_PX) {
+            const down = Math.min(MAX_PX / cw, MAX_PX / ch);
+            cw = Math.max(16, Math.round(cw * down));
+            ch = Math.max(16, Math.round(ch * down));
+          }
+
+          const canvas = createCanvas(cw, ch);
+          if (!canvas) return null;
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          if (!ctx) return null;
+
+          const scale = cfg.figureFit === "cover" ? Math.max(cw / natW, ch / natH) : Math.min(cw / natW, ch / natH);
+          const sw = natW * scale;
+          const sh = natH * scale;
+          const dx = (cw - sw) / 2;
+          const dy = (ch - sh) / 2;
+          ctx.clearRect(0, 0, cw, ch);
+          ctx.drawImage(bitmap, dx, dy, sw, sh);
+
+          let hasAlpha = false;
+          try {
+            const imgData = ctx.getImageData(0, 0, cw, ch);
+            const px = imgData.data;
+            for (let i = 0; i < px.length; i += 4) {
+              if (px[i + 3] < 252) hasAlpha = true;
+              if (doGray) {
+                const lum = Math.round(px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114);
+                px[i] = lum;
+                px[i + 1] = lum;
+                px[i + 2] = lum;
+              }
+            }
+            if (doGray) ctx.putImageData(imgData, 0, 0);
+          } catch (_e) {}
+
+          const embedded = hasAlpha
+            ? await pdfDoc.embedPng(await canvasToBytes(canvas, "image/png", 1))
+            : await pdfDoc.embedJpg(await canvasToBytes(canvas, "image/jpeg", 0.92));
+
+          const res = { image: embedded, drawWMm, drawHMm };
+          figureEmbedCache.set(cacheKey, res);
+          return res;
+        } catch (_err) {
+          return null;
+        } finally {
+          if (bitmap && typeof bitmap.close === "function") bitmap.close();
+        }
+      };
+
+      // 4. LaTeX Math AST & Vector Box Engine
+      const SYM_MAP = {
+        alpha: "\u03B1", beta: "\u03B2", gamma: "\u03B3", delta: "\u03B4", epsilon: "\u03B5", varepsilon: "\u03B5",
+        zeta: "\u03B6", eta: "\u03B7", theta: "\u03B8", vartheta: "\u03D1", iota: "\u03B9", kappa: "\u03BA",
+        lambda: "\u03BB", mu: "\u03BC", nu: "\u03BD", xi: "\u03BE", pi: "\u03C0", varpi: "\u03D6",
+        rho: "\u03C1", sigma: "\u03C3", varsigma: "\u03C2", tau: "\u03C4", upsilon: "\u03C5", phi: "\u03C6",
+        varphi: "\u03C6", chi: "\u03C7", psi: "\u03C8", omega: "\u03C9",
+        Gamma: "\u0393", Delta: "\u0394", Theta: "\u0398", Lambda: "\u039B", Xi: "\u039E", Pi: "\u03A0",
+        Sigma: "\u03A3", Upsilon: "\u03A5", Phi: "\u03A6", Psi: "\u03A8", Omega: "\u03A9",
+        times: "\u00D7", cdot: "\u00B7", div: "\u00F7", pm: "\u00B1", mp: "\u2213", ast: "*", star: "\u22C6",
+        circ: "\u2218", bullet: "\u2022", le: "\u2264", leq: "\u2264", leqslant: "\u2264", ge: "\u2265",
+        geq: "\u2265", geqslant: "\u2265", ne: "\u2260", neq: "\u2260", equiv: "\u2261", approx: "\u2248",
+        sim: "\u223C", simeq: "\u2243", cong: "\u2245", prop: "\u221D", propto: "\u221D", in: "\u2208",
+        notin: "\u2209", ni: "\u220B", subset: "\u2282", subseteq: "\u2286", supset: "\u2283", supseteq: "\u2287",
+        cup: "\u222A", cap: "\u2229", bigcup: "\u22C3", bigcap: "\u22C2", emptyset: "\u2205", varnothing: "\u2205",
+        infty: "\u221E", forall: "\u2200", exists: "\u2203", nexists: "\u2204", neg: "\u00AC", lnot: "\u00AC",
+        land: "\u2227", lor: "\u2228", wedge: "\u2227", vee: "\u2228", sum: "\u2211", prod: "\u220F",
+        int: "\u222B", iint: "\u222C", oint: "\u222E", partial: "\u2202", nabla: "\u2207",
+        to: "\u2192", rightarrow: "\u2192", leftarrow: "\u2190", leftrightarrow: "\u2194",
+        Rightarrow: "\u21D2", Leftarrow: "\u21D0", Leftrightarrow: "\u21D4", iff: "\u21D4", implies: "\u21D2",
+        mapsto: "\u21A6", ldots: "\u2026", dots: "\u2026", cdots: "\u22EF", vdots: "\u22EE", ddots: "\u22F1",
+        angle: "\u2220", measuredangle: "\u2221", triangle: "\u25B3", perp: "\u22A5", parallel: "\u2225",
+        deg: "\u00B0", degree: "\u00B0", prime: "\u2032", langle: "\u27E8", rangle: "\u27E9",
+        lfloor: "\u230A", rfloor: "\u230B", lceil: "\u2308", rceil: "\u2309", mid: "|", setminus: "\\",
+        quad: "  ", qquad: "    ", ",": " ", ";": " ", ":": " ", "!": "", " ": " ", "%": "%", "$": "$", "&": "&", "#": "#", "{": "{", "}": "}",
+        NN: "\u2115", ZZ: "\u2124", QQ: "\u211A", RR: "\u211D", CC: "\u2102",
+      };
+      const BLACKBOARD_MAP = { N: "\u2115", Z: "\u2124", Q: "\u211A", R: "\u211D", C: "\u2102", P: "\u2119" };
+      const NAMED_FUNCS = new Set(["sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh", "ln", "log", "exp", "lim", "limsup", "liminf", "sup", "inf", "max", "min", "arg", "det", "deg", "dim", "ker", "gcd", "lcm", "mod", "bmod", "pmod", "card", "pgcd", "ppcm"]);
+
+      const parseTex = (rawSrc) => {
+        const s = String(rawSrc || "").trim();
+        let pos = 0;
+        const skipWs = () => { while (pos < s.length && /\s/.test(s[pos])) pos += 1; };
+        const readGroupOrAtom = () => {
+          skipWs();
+          if (pos >= s.length) return [];
+          if (s[pos] === "{") {
+            pos += 1;
+            const inner = parseSeq("}");
+            if (s[pos] === "}") pos += 1;
+            return inner;
+          }
+          const atom = parseAtom();
+          return atom ? [atom] : [];
+        };
+        const readBracedText = () => {
+          skipWs();
+          if (s[pos] !== "{") {
+            const c = s[pos] || "";
+            pos += 1;
+            return c;
+          }
+          pos += 1;
+          let depth = 1;
+          let out = "";
+          while (pos < s.length && depth > 0) {
+            if (s[pos] === "{") depth += 1;
+            else if (s[pos] === "}") { depth -= 1; if (depth === 0) { pos += 1; break; } }
+            out += s[pos];
+            pos += 1;
+          }
+          return out;
+        };
+        const parseAtom = () => {
+          skipWs();
+          if (pos >= s.length) return null;
+          if (s[pos] === "{") {
+            pos += 1;
+            const inner = parseSeq("}");
+            if (s[pos] === "}") pos += 1;
+            return { k: "group", items: inner };
+          }
+          if (s[pos] === "\\") {
+            pos += 1;
+            if (pos >= s.length) return null;
+            let cmd = "";
+            if (/[a-zA-Z]/.test(s[pos])) {
+              while (pos < s.length && /[a-zA-Z]/.test(s[pos])) { cmd += s[pos]; pos += 1; }
+            } else {
+              cmd = s[pos];
+              pos += 1;
+            }
+            if (cmd === "frac" || cmd === "dfrac" || cmd === "tfrac") {
+              return { k: "frac", num: readGroupOrAtom(), den: readGroupOrAtom(), bar: true };
+            }
+            if (cmd === "binom") {
+              return { k: "delim", l: "(", r: ")", body: [{ k: "frac", num: readGroupOrAtom(), den: readGroupOrAtom(), bar: false }] };
+            }
+            if (cmd === "sqrt") {
+              skipWs();
+              let idx = null;
+              if (s[pos] === "[") {
+                pos += 1;
+                let buf = "";
+                while (pos < s.length && s[pos] !== "]") { buf += s[pos]; pos += 1; }
+                if (s[pos] === "]") pos += 1;
+                idx = parseTex(buf);
+              }
+              return { k: "sqrt", idx, body: readGroupOrAtom() };
+            }
+            if (cmd === "vec" || cmd === "bar" || cmd === "overline" || cmd === "hat" || cmd === "widehat" || cmd === "tilde" || cmd === "underline") {
+              return { k: "accent", style: cmd, body: readGroupOrAtom() };
+            }
+            if (cmd === "text" || cmd === "mathrm" || cmd === "operatorname" || cmd === "textbf" || cmd === "mathbf") {
+              const txt = readBracedText();
+              return { k: "txt", v: txt, bold: cmd === "textbf" || cmd === "mathbf", roman: true };
+            }
+            if (cmd === "mathbb") {
+              const txt = readBracedText();
+              return { k: "txt", v: txt.split("").map((c) => BLACKBOARD_MAP[c] || c).join(""), roman: false };
+            }
+            if (cmd === "left") {
+              skipWs();
+              let l = s[pos] || "(";
+              if (l === "\\") { pos += 1; let dc = ""; while (pos < s.length && /[a-zA-Z]/.test(s[pos])) { dc += s[pos]; pos += 1; } l = SYM_MAP[dc] || (dc === "{" ? "{" : ""); }
+              else { pos += 1; }
+              if (l === ".") l = "";
+              const inner = parseSeq("\\right");
+              let r = "";
+              if (s.slice(pos, pos + 6) === "\\right") {
+                pos += 6;
+                skipWs();
+                const ch = s[pos] || ")";
+                if (ch === "\\") { pos += 1; let rc = ""; while (pos < s.length && /[a-zA-Z]/.test(s[pos])) { rc += s[pos]; pos += 1; } r = SYM_MAP[rc] || (rc === "}" ? "}" : ""); }
+                else { r = ch === "." ? "" : ch; pos += 1; }
+              }
+              return { k: "delim", l, r, body: inner };
+            }
+            if (cmd === "begin") {
+              const env = readBracedText().trim();
+              const endTag = `\\end{${env}}`;
+              const endIdx = s.indexOf(endTag, pos);
+              const rawBody = endIdx !== -1 ? s.slice(pos, endIdx) : s.slice(pos);
+              pos = endIdx !== -1 ? endIdx + endTag.length : s.length;
+              const rows = rawBody.split(/\\\\/).map((row) => row.split("&").map((cell) => parseTex(cell)));
+              return { k: "env", env, rows };
+            }
+            if (NAMED_FUNCS.has(cmd)) return { k: "txt", v: cmd, roman: true };
+            if (Object.prototype.hasOwnProperty.call(SYM_MAP, cmd)) {
+              const sym = SYM_MAP[cmd];
+              return { k: "sym", v: sym };
+            }
+            return { k: "txt", v: cmd, roman: true };
+          }
+          const ch = s[pos];
+          pos += 1;
+          return { k: "sym", v: ch };
+        };
+        const parseSeq = (stopTok) => {
+          const items = [];
+          while (pos < s.length) {
+            skipWs();
+            if (stopTok === "}" && s[pos] === "}") break;
+            if (stopTok === "\\right" && s.slice(pos, pos + 6) === "\\right") break;
+            let base = parseAtom();
+            if (!base) break;
+            let sub = null;
+            let sup = null;
+            for (let t = 0; t < 2; t += 1) {
+              skipWs();
+              if (s[pos] === "_" && !sub) { pos += 1; sub = readGroupOrAtom(); }
+              else if (s[pos] === "^" && !sup) { pos += 1; sup = readGroupOrAtom(); }
+              else break;
+            }
+            if (sub || sup) base = { k: "script", base, sub, sup };
+            items.push(base);
+          }
+          return items;
+        };
+        return parseSeq("");
+      };
+
+      const buildMathBox = (nodes, pt) => {
+        const ascent = pt * PT_TO_MM * 0.78;
+        const descent = pt * PT_TO_MM * 0.24;
+        const makeRow = (arr, rowPt) => {
+          const boxes = arr.map((n) => nodeBox(n, rowPt));
+          const w = boxes.reduce((a, b) => a + b.w, 0);
+          const a = boxes.reduce((acc, b) => Math.max(acc, b.a), rowPt * PT_TO_MM * 0.65);
+          const d = boxes.reduce((acc, b) => Math.max(acc, b.d), rowPt * PT_TO_MM * 0.18);
+          return {
+            w, a, d,
+            draw: (page, x, yBase, col) => {
+              let cx = x;
+              for (const b of boxes) {
+                b.draw(page, cx, yBase, col);
+                cx += b.w;
+              }
+            },
+          };
+        };
+        const nodeBox = (node, curPt) => {
+          if (!node) return { w: 0, a: 0, d: 0, draw: () => {} };
+          if (node.k === "group") return makeRow(node.items, curPt);
+          if (node.k === "txt") {
+            const fnt = node.bold ? FONTS.mathBold : (node.roman ? FONTS.bodyReg : FONTS.mathReg);
+            const txt = node.v || "";
+            const w = measureMm(txt, fnt, curPt);
+            return {
+              w, a: curPt * PT_TO_MM * 0.76, d: curPt * PT_TO_MM * 0.22,
+              draw: (page, x, yBase, col) => drawTextMm(page, txt, x, yBase, fnt, curPt, col),
+            };
+          }
+          if (node.k === "sym") {
+            const ch = node.v || "";
+            const spaced = ["=", "<", ">", "\u2264", "\u2265", "\u2260", "\u2248", "\u2261", "\u2208", "\u2209", "\u2192", "\u21D2", "\u21D4", "+", "-"].includes(ch)
+              ? ` ${ch} `
+              : ch;
+            const fnt = FONTS.mathReg;
+            const w = measureMm(spaced, fnt, curPt);
+            return {
+              w, a: curPt * PT_TO_MM * 0.76, d: curPt * PT_TO_MM * 0.22,
+              draw: (page, x, yBase, col) => drawTextMm(page, spaced, x, yBase, fnt, curPt, col),
+            };
+          }
+          if (node.k === "frac") {
+            const subPt = Math.max(5.5, curPt * 0.76);
+            const nBox = makeRow(node.num, subPt);
+            const dBox = makeRow(node.den, subPt);
+            const padX = 0.7;
+            const w = Math.max(nBox.w, dBox.w) + padX * 2;
+            const axisOffset = curPt * PT_TO_MM * 0.28;
+            const gap = 0.55;
+            const a = axisOffset + gap + nBox.a + nBox.d;
+            const d = Math.max(descent, -axisOffset + gap + dBox.a + dBox.d);
+            return {
+              w, a, d,
+              draw: (page, x, yBase, col) => {
+                const axisY = yBase - axisOffset;
+                if (node.bar !== false) drawLineMm(page, x + 0.2, axisY, x + w - 0.2, axisY, col, 0.22);
+                nBox.draw(page, x + (w - nBox.w) / 2, axisY - gap - nBox.d, col);
+                dBox.draw(page, x + (w - dBox.w) / 2, axisY + gap + dBox.a, col);
+              },
+            };
+          }
+          if (node.k === "sqrt") {
+            const bBox = makeRow(node.body, curPt);
+            const iBox = node.idx ? makeRow(node.idx, Math.max(5, curPt * 0.62)) : null;
+            const hookW = Math.max(1.8, (iBox ? iBox.w + 0.5 : 1.8));
+            const w = hookW + bBox.w + 0.6;
+            const topGap = 0.5;
+            const a = bBox.a + topGap + 0.3;
+            const d = bBox.d;
+            return {
+              w, a, d,
+              draw: (page, x, yBase, col) => {
+                const topY = yBase - bBox.a - topGap;
+                const botY = yBase + bBox.d * 0.6;
+                drawLineMm(page, x + hookW * 0.15, yBase - 0.2, x + hookW * 0.5, botY, col, 0.22);
+                drawLineMm(page, x + hookW * 0.5, botY, x + hookW * 0.92, topY, col, 0.24);
+                drawLineMm(page, x + hookW * 0.92, topY, x + w - 0.2, topY, col, 0.22);
+                if (iBox) iBox.draw(page, x, topY + iBox.a * 0.7, col);
+                bBox.draw(page, x + hookW + 0.2, yBase, col);
+              },
+            };
+          }
+          if (node.k === "accent") {
+            const bBox = makeRow(node.body, curPt);
+            return {
+              w: Math.max(bBox.w, 1.5), a: bBox.a + 0.9, d: bBox.d,
+              draw: (page, x, yBase, col) => {
+                bBox.draw(page, x, yBase, col);
+                const topY = yBase - bBox.a - 0.35;
+                if (node.style === "underline") {
+                  drawLineMm(page, x, yBase + 0.45, x + bBox.w, yBase + 0.45, col, 0.22);
+                } else if (node.style === "vec") {
+                  drawLineMm(page, x, topY, x + bBox.w, topY, col, 0.2);
+                  drawLineMm(page, x + bBox.w - 0.6, topY - 0.3, x + bBox.w, topY, col, 0.2);
+                  drawLineMm(page, x + bBox.w - 0.6, topY + 0.3, x + bBox.w, topY, col, 0.2);
+                } else {
+                  drawLineMm(page, x, topY, x + bBox.w, topY, col, 0.2);
+                }
+              },
+            };
+          }
+          if (node.k === "delim") {
+            const bBox = makeRow(node.body, curPt);
+            const dw = curPt * PT_TO_MM * 0.42;
+            const lw = node.l ? dw : 0;
+            const rw = node.r ? dw : 0;
+            return {
+              w: lw + bBox.w + rw + 0.4, a: Math.max(ascent, bBox.a + 0.2), d: Math.max(descent, bBox.d + 0.2),
+              draw: (page, x, yBase, col) => {
+                const scPt = Math.max(curPt, ((bBox.a + bBox.d) * MM_TO_PT) * 0.92);
+                if (node.l) drawTextMm(page, node.l, x, yBase + (bBox.d - descent) * 0.25, FONTS.mathReg, scPt, col);
+                bBox.draw(page, x + lw + 0.2, yBase, col);
+                if (node.r) drawTextMm(page, node.r, x + lw + 0.2 + bBox.w, yBase + (bBox.d - descent) * 0.25, FONTS.mathReg, scPt, col);
+              },
+            };
+          }
+          if (node.k === "script") {
+            const bBox = nodeBox(node.base, curPt);
+            const sPt = Math.max(5.2, curPt * 0.66);
+            const subBox = node.sub ? makeRow(node.sub, sPt) : null;
+            const supBox = node.sup ? makeRow(node.sup, sPt) : null;
+            const sw = Math.max(subBox ? subBox.w : 0, supBox ? supBox.w : 0);
+            const a = Math.max(bBox.a, supBox ? bBox.a * 0.55 + supBox.a + 0.3 : 0);
+            const d = Math.max(bBox.d, subBox ? curPt * PT_TO_MM * 0.22 + subBox.d : 0);
+            return {
+              w: bBox.w + sw + (sw > 0 ? 0.2 : 0), a, d,
+              draw: (page, x, yBase, col) => {
+                bBox.draw(page, x, yBase, col);
+                if (supBox) supBox.draw(page, x + bBox.w + 0.1, yBase - bBox.a * 0.55, col);
+                if (subBox) subBox.draw(page, x + bBox.w + 0.1, yBase + curPt * PT_TO_MM * 0.26, col);
+              },
+            };
+          }
+          if (node.k === "env") {
+            const rowPt = Math.max(6, curPt * 0.9);
+            const rowBoxes = node.rows.map((r) => r.map((cell) => makeRow(cell, rowPt)));
+            const colCount = Math.max(1, ...rowBoxes.map((r) => r.length));
+            const colWidths = Array.from({ length: colCount }, (_, c) => Math.max(2, ...rowBoxes.map((r) => (r[c] ? r[c].w : 0))));
+            const rowGap = 1.1;
+            const colGap = 2.4;
+            const innerW = colWidths.reduce((a, b) => a + b, 0) + colGap * Math.max(0, colCount - 1);
+            const rowHeights = rowBoxes.map((r) => Math.max(rowPt * PT_TO_MM * 1.1, ...r.map((b) => b.a + b.d)));
+            const totalH = rowHeights.reduce((a, b) => a + b, 0) + rowGap * Math.max(0, rowBoxes.length - 1);
+            const hasLeftBrace = node.env === "cases" || node.env === "pmatrix" || node.env === "bmatrix" || node.env === "vmatrix";
+            const braceW = hasLeftBrace ? 2.2 : 0;
+            const rightBraceW = node.env === "pmatrix" || node.env === "bmatrix" || node.env === "vmatrix" ? 2.2 : 0;
+            const a = totalH * 0.5 + curPt * PT_TO_MM * 0.25;
+            const d = totalH - a;
+            return {
+              w: braceW + innerW + rightBraceW + 0.6, a, d,
+              draw: (page, x, yBase, col) => {
+                const topY = yBase - a;
+                const botY = topY + totalH;
+                const midY = (topY + botY) / 2;
+                if (hasLeftBrace) {
+                  if (node.env === "cases") {
+                    const bx = x + 1.0;
+                    drawLineMm(page, bx, topY + 0.8, bx, midY - 0.8, col, 0.24);
+                    drawLineMm(page, bx, midY + 0.8, bx, botY - 0.8, col, 0.24);
+                    drawLineMm(page, bx, midY - 0.8, bx - 0.7, midY, col, 0.24);
+                    drawLineMm(page, bx - 0.7, midY, bx, midY + 0.8, col, 0.24);
+                    drawLineMm(page, bx, topY + 0.8, bx + 0.65, topY + 0.35, col, 0.24);
+                    drawLineMm(page, bx, botY - 0.8, bx + 0.65, botY - 0.35, col, 0.24);
+                  } else if (node.env === "bmatrix") {
+                    const bx = x + 0.7;
+                    drawLineMm(page, bx, topY + 0.2, bx, botY - 0.2, col, 0.26);
+                    drawLineMm(page, bx, topY + 0.2, bx + 1.0, topY + 0.2, col, 0.26);
+                    drawLineMm(page, bx, botY - 0.2, bx + 1.0, botY - 0.2, col, 0.26);
+                  } else if (node.env === "vmatrix") {
+                    drawLineMm(page, x + 0.9, topY + 0.2, x + 0.9, botY - 0.2, col, 0.26);
+                  } else {
+                    const bx = x + 1.1;
+                    drawLineMm(page, bx, topY + 0.4, bx - 0.6, midY, col, 0.24);
+                    drawLineMm(page, bx - 0.6, midY, bx, botY - 0.4, col, 0.24);
+                  }
+                }
+                if (rightBraceW > 0) {
+                  const rx = x + braceW + innerW + 0.6;
+                  if (node.env === "bmatrix") {
+                    drawLineMm(page, rx + 0.9, topY + 0.2, rx + 0.9, botY - 0.2, col, 0.26);
+                    drawLineMm(page, rx - 0.1, topY + 0.2, rx + 0.9, topY + 0.2, col, 0.26);
+                    drawLineMm(page, rx - 0.1, botY - 0.2, rx + 0.9, botY - 0.2, col, 0.26);
+                  } else if (node.env === "vmatrix") {
+                    drawLineMm(page, rx + 0.5, topY + 0.2, rx + 0.5, botY - 0.2, col, 0.26);
+                  } else {
+                    drawLineMm(page, rx, topY + 0.4, rx + 0.6, midY, col, 0.24);
+                    drawLineMm(page, rx + 0.6, midY, rx, botY - 0.4, col, 0.24);
+                  }
+                }
+                let ry = topY;
+                rowBoxes.forEach((r, rIdx) => {
+                  const rh = rowHeights[rIdx];
+                  const cellBaseY = ry + rh * 0.72;
+                  let cx = x + braceW + 0.3;
+                  for (let c = 0; c < colCount; c += 1) {
+                    if (r[c]) r[c].draw(page, cx, cellBaseY, col);
+                    cx += colWidths[c] + colGap;
+                  }
+                  ry += rh + rowGap;
+                });
+              },
+            };
+          }
+          return { w: 0, a: 0, d: 0, draw: () => {} };
+        };
+        return makeRow(nodes, pt);
+      };
+
+      // 5. Rich Paragraph & Bilingual Block Planner (100% config-driven, zero state reads)
+      const lhFactor = cfg.lineHeight === "compact" ? 1.26 : cfg.lineHeight === "relaxed" ? 1.62 : 1.44;
+      const fontSizeFactor = cfg.fontSize / 10;
+      const scaleFactor = (cfg.fontScale / 100) * fontSizeFactor;
+      const basePt = (cfg.columns === 3 ? 7.2 : cfg.columns === 2 ? 8.1 : 9.3) * scaleFactor;
+      const exGapMm = cfg.exGap === "tight" ? 1.8 : cfg.exGap === "spacious" ? 5.6 : 3.3;
+
+      const wrapRichText = (rawText, availWMm, fontObj, pt) => {
+        const src = String(rawText || "").replace(/\r\n/g, "\n").trim();
+        if (!src) return { blocks: [], h: 0 };
+        const tokens = tokenizeMath(src);
+        const outBlocks = [];
+        let inlineItems = [];
+        const baseLineMm = pt * PT_TO_MM * lhFactor;
+
+        const flushInline = () => {
+          if (inlineItems.length === 0) return;
+          const lines = [];
+          let line = [];
+          let lineW = 0;
+          let maxA = pt * PT_TO_MM * 0.76;
+          let maxD = pt * PT_TO_MM * 0.24;
+
+          const pushLine = () => {
+            if (line.length === 0) return;
+            while (line.length > 0 && line[0].kind === "space") line.shift();
+            while (line.length > 0 && line[line.length - 1].kind === "space") line.pop();
+            if (line.length === 0) return;
+            const lh = Math.max(baseLineMm, maxA + maxD + 0.55);
+            lines.push({ runs: line, a: maxA, d: maxD, lh });
+            line = [];
+            lineW = 0;
+            maxA = pt * PT_TO_MM * 0.76;
+            maxD = pt * PT_TO_MM * 0.24;
+          };
+
+          for (const it of inlineItems) {
+            if (it.kind === "br") {
+              pushLine();
+              continue;
+            }
+            if (it.kind === "space") {
+              if (line.length > 0 && lineW + it.w <= availWMm) {
+                line.push(it);
+                lineW += it.w;
+              }
+              continue;
+            }
+            if (line.length > 0 && lineW + it.w > availWMm) {
+              pushLine();
+            }
+            if (it.kind === "word" && it.w > availWMm) {
+              let chunk = "";
+              for (const ch of it.text) {
+                const nextW = measureMm(chunk + ch, fontObj, pt);
+                if (chunk && lineW + nextW > availWMm) {
+                  line.push({ kind: "word", text: chunk, w: measureMm(chunk, fontObj, pt) });
+                  pushLine();
+                  chunk = ch;
+                } else {
+                  chunk += ch;
+                }
+              }
+              if (chunk) {
+                const cw = measureMm(chunk, fontObj, pt);
+                line.push({ kind: "word", text: chunk, w: cw });
+                lineW += cw;
+              }
+            } else {
+              line.push(it);
+              lineW += it.w;
+              if (it.kind === "math") {
+                maxA = Math.max(maxA, it.box.a);
+                maxD = Math.max(maxD, it.box.d);
+              }
+            }
+          }
+          pushLine();
+          if (lines.length > 0) {
+            const h = lines.reduce((acc, ln) => acc + ln.lh, 0);
+            outBlocks.push({ kind: "para", lines, h });
+          }
+          inlineItems = [];
+        };
+
+        const spaceW = measureMm(" ", fontObj, pt);
+        for (const tok of tokens) {
+          if (tok.type === "display") {
+            flushInline();
+            let mathPt = pt;
+            let box = buildMathBox(parseTex(tok.value), mathPt);
+            if (box.w > availWMm && box.w > 0) {
+              mathPt = Math.max(5.8, mathPt * (availWMm / box.w) * 0.96);
+              box = buildMathBox(parseTex(tok.value), mathPt);
+            }
+            const h = box.a + box.d + 2.4;
+            outBlocks.push({ kind: "display", box, h });
+          } else if (tok.type === "inline") {
+            let mathPt = pt;
+            let box = buildMathBox(parseTex(tok.value), mathPt);
+            if (box.w > availWMm && box.w > 0) {
+              mathPt = Math.max(5.8, mathPt * (availWMm / box.w) * 0.96);
+              box = buildMathBox(parseTex(tok.value), mathPt);
+            }
+            inlineItems.push({ kind: "math", box, w: box.w });
+          } else {
+            const parts = String(tok.value || "").split(/(\n{2,}|\n|[ \t]+)/);
+            for (const p of parts) {
+              if (!p) continue;
+              if (/^\n{2,}$/.test(p)) {
+                flushInline();
+              } else if (p === "\n") {
+                inlineItems.push({ kind: "br", w: 0 });
+              } else if (/^[ \t]+$/.test(p)) {
+                inlineItems.push({ kind: "space", w: spaceW });
+              } else {
+                inlineItems.push({ kind: "word", text: p, w: measureMm(p, fontObj, pt) });
+              }
+            }
+          }
+        }
+        flushInline();
+
+        const paraGap = pt * PT_TO_MM * 0.48;
+        const totalH = outBlocks.reduce((acc, b, idx) => acc + b.h + (idx > 0 ? paraGap : 0), 0);
+        return {
+          blocks: outBlocks,
+          paraGap,
+          h: totalH,
+          draw: (page, xMm, yTopMm, textRgb) => {
+            let cy = yTopMm;
+            outBlocks.forEach((b, idx) => {
+              if (idx > 0) cy += paraGap;
+              if (b.kind === "display") {
+                const dx = xMm + Math.max(0, (availWMm - b.box.w) / 2);
+                b.box.draw(page, dx, cy + 1.0 + b.box.a, textRgb);
+                cy += b.h;
+              } else {
+                for (const ln of b.lines) {
+                  const baseLineY = cy + Math.max(ln.a + 0.2, ln.lh * 0.72);
+                  let lx = xMm;
+                  for (const r of ln.runs) {
+                    if (r.kind === "space") {
+                      lx += r.w;
+                    } else if (r.kind === "word") {
+                      drawTextMm(page, r.text, lx, baseLineY, fontObj, pt, textRgb);
+                      lx += r.w;
+                    } else if (r.kind === "math") {
+                      r.box.draw(page, lx, baseLineY, textRgb);
+                      lx += r.w;
+                    }
+                  }
+                  cy += ln.lh;
+                }
+              }
+            });
+            return cy;
+          },
+        };
+      };
+
+      const resolveLangCols = (enText, frText, synEn, synFr, allowTrans) => {
+        const en = typeof enText === "string" ? enText.trim() : "";
+        const fr = typeof frText === "string" ? frText.trim() : "";
+        if (cfg.langMode === "fr") {
+          const val = fr || en;
+          const isSyn = fr ? synFr === true : synEn === true;
+          return val ? [{ lang: "fr", label: "", text: val, isSyn }] : [];
+        }
+        if (cfg.langMode === "en") {
+          const val = en || fr;
+          const isSyn = en ? synEn === true : synFr === true;
+          return val ? [{ lang: "en", label: "", text: val, isSyn }] : [];
+        }
+        if (!allowTrans) {
+          if (en && fr && synEn !== synFr) {
+            return synEn === false
+              ? [{ lang: "en", label: "ENGLISH", text: en, isSyn: false }]
+              : [{ lang: "fr", label: "FRANÇAIS", text: fr, isSyn: false }];
+          }
+          return en
+            ? [{ lang: "en", label: "ENGLISH", text: en, isSyn: synEn === true }]
+            : fr
+              ? [{ lang: "fr", label: "FRANÇAIS", text: fr, isSyn: synFr === true }]
+              : [];
+        }
+        const cols = [];
+        if (en) cols.push({ lang: "en", label: "ENGLISH", text: en, isSyn: synEn === true });
+        if (fr) cols.push({ lang: "fr", label: "FRANÇAIS", text: fr, isSyn: synFr === true });
+        return cols;
+      };
+
+      const drawPdfSynthTag = (page, xMm, yBaseMm) => {
+        const tag = "SYN";
+        const tagPt = 5.4;
+        const tw = measureMm(tag, FONTS.monoBold, tagPt) + 1.8;
+        const th = 2.6;
+        fillRectMm(page, xMm, yBaseMm - 2.05, tw, th, pal.hintBg, pal.hintBorder, 0.16);
+        drawTextMm(page, tag, xMm + tw / 2, yBaseMm - 0.15, FONTS.monoBold, tagPt, pal.hintAccent, { align: "center" });
+        return tw;
+      };
+
+      const planBilingualBlock = (enText, frText, availWMm, pt, textRgb, opts = {}) => {
+        const cols = resolveLangCols(enText, frText, opts.synEn, opts.synFr, opts.allowTrans !== false);
+        if (cols.length === 0) return { h: 0, draw: (_p, _x, y) => y };
+        const showSynOnCols = Boolean(cfg.showOriginLabels) && !opts.hideHeaders;
+        const anyColSyn = showSynOnCols && cols.some((c) => c.isSyn);
+        const showHeaders = cols.length === 2 || (cfg.langMode === "both" && !opts.hideHeaders) || anyColSyn;
+        const headH = showHeaders ? 3.2 : 0;
+        const sideBySide = cols.length === 2 && cfg.columns === 1 && availWMm >= 100;
+        const fontObj = FONTS.bodyReg;
+
+        if (sideBySide) {
+          const colGap = 5.5;
+          const halfW = (availWMm - colGap) / 2;
+          const leftPlan = wrapRichText(cols[0].text, halfW, fontObj, pt);
+          const rightPlan = wrapRichText(cols[1].text, halfW, fontObj, pt);
+          const h = headH + Math.max(leftPlan.h, rightPlan.h);
+          return {
+            h,
+            draw: (page, xMm, yMm) => {
+              if (showHeaders) {
+                const lblPt = Math.max(6.2, pt * 0.72);
+                drawTextMm(page, cols[0].label, xMm, yMm + 2.2, FONTS.uiBold, lblPt, pal.inkMuted);
+                if (showSynOnCols && cols[0].isSyn) {
+                  drawPdfSynthTag(page, xMm + measureMm(cols[0].label, FONTS.uiBold, lblPt) + 1.4, yMm + 2.2);
+                }
+                const rx = xMm + halfW + colGap;
+                drawTextMm(page, cols[1].label, rx, yMm + 2.2, FONTS.uiBold, lblPt, pal.inkMuted);
+                if (showSynOnCols && cols[1].isSyn) {
+                  drawPdfSynthTag(page, rx + measureMm(cols[1].label, FONTS.uiBold, lblPt) + 1.4, yMm + 2.2);
+                }
+              }
+              drawLineMm(page, xMm + halfW + colGap / 2, yMm + 0.6, xMm + halfW + colGap / 2, yMm + h - 0.6, pal.rule, 0.2);
+              leftPlan.draw(page, xMm, yMm + headH, textRgb);
+              rightPlan.draw(page, xMm + halfW + colGap, yMm + headH, textRgb);
+              return yMm + h;
+            },
+          };
+        }
+
+        const stackGap = 2.6;
+        const plans = cols.map((c) => ({ label: c.label, isSyn: c.isSyn, plan: wrapRichText(c.text, availWMm, fontObj, pt) }));
+        const h = plans.reduce((acc, p, idx) => acc + headH + p.plan.h + (idx > 0 ? stackGap : 0), 0);
+        return {
+          h,
+          draw: (page, xMm, yMm) => {
+            let cy = yMm;
+            plans.forEach((p, idx) => {
+              if (idx > 0) cy += stackGap;
+              if (showHeaders && (p.label || (showSynOnCols && p.isSyn))) {
+                const lblPt = Math.max(6.2, pt * 0.72);
+                let tx = xMm;
+                if (p.label) {
+                  drawTextMm(page, p.label, xMm, cy + 2.2, FONTS.uiBold, lblPt, pal.inkMuted);
+                  tx += measureMm(p.label, FONTS.uiBold, lblPt) + 1.4;
+                }
+                if (showSynOnCols && p.isSyn) {
+                  drawPdfSynthTag(page, tx, cy + 2.2);
+                }
+                cy += headH;
+              }
+              cy = p.plan.draw(page, xMm, cy, textRgb);
+            });
+            return cy;
+          },
+        };
+      };
+
+      const figMaxWFrac = cfg.figureSize === "small" ? 0.55 : cfg.figureSize === "full" ? 1.0 : 0.80;
+      const figMaxHMm = cfg.figureSize === "small" ? 40 : cfg.figureSize === "full" ? 88 : 62;
+      const floatWFrac = cfg.figureSize === "small" ? 0.26 : cfg.figureSize === "full" ? 0.44 : 0.34;
+      const floatMaxHMm = cfg.figureSize === "small" ? 36 : cfg.figureSize === "full" ? 68 : 50;
+
+      const buildExerciseModel = async (rec, displayNum, availWMm) => {
+        const raw = rec.raw || {};
+        const isMulti = cfg.columns >= 2;
+        const isFr = cfg.langMode === "fr";
+        const headerH = isMulti ? 6.2 : 7.4;
+
+        const drawExHeader = (page, xMm, yMm) => {
+          const exLabel = isFr ? `Exercice ${displayNum}` : `Exercise ${displayNum}`;
+          const headPt = isMulti ? Math.max(8.2, basePt * 1.06) : Math.max(9.6, basePt * 1.15);
+          drawTextMm(page, exLabel, xMm, yMm + 4.0, FONTS.uiBold, headPt, pal.ink);
+          let bx = xMm + measureMm(exLabel, FONTS.uiBold, headPt) + 2.6;
+
+          if (cfg.showMeta) {
+            const prov = typeof raw.source_provenance === "string" ? raw.source_provenance.trim() : "";
+            if (prov) {
+              const bw = measureMm(prov, FONTS.uiBold, 6.4) + 3.2;
+              fillRectMm(page, bx, yMm + 0.6, bw, 3.9, pal.accentSoft, pal.accent, 0.2);
+              drawTextMm(page, prov, bx + bw / 2, yMm + 3.3, FONTS.uiBold, 6.4, pal.accent, { align: "center" });
+              bx += bw + 1.8;
+            }
+            const rating = formatAopsRating(raw.difficulty);
+            if (rating) {
+              const rw = measureMm(rating, FONTS.monoBold, 6.4) + 3.0;
+              fillRectMm(page, bx, yMm + 0.6, rw, 3.9, pal.paperSubtle, pal.rule, 0.2);
+              drawTextMm(page, rating, bx + rw / 2, yMm + 3.3, FONTS.monoBold, 6.4, pal.inkSecondary, { align: "center" });
+              bx += rw + 1.8;
+            }
+            const rightParts = [];
+            if (raw.exercise_id) rightParts.push(compactPdfExerciseId(raw.exercise_id));
+            if (!isMulti && raw.best_matching_chapter) rightParts.push(raw.best_matching_chapter);
+            if (!isMulti && cfg.showOriginLabels && (raw.statement_is_synthetic_en === true || raw.statement_is_synthetic_fr === true || raw.solution_is_synthetic_en === true || raw.solution_is_synthetic_fr === true)) {
+              bx += drawPdfSynthTag(page, bx, yMm + 3.45) + 1.8;
+            }
+            const maxRightW = xMm + availWMm - bx - 1.5;
+            if (rightParts.length > 0 && maxRightW > 12) {
+              let chosen = "";
+              for (let k = rightParts.length; k >= 1; k -= 1) {
+                const candidate = rightParts.slice(0, k).join(" · ");
+                if (measureMm(candidate, FONTS.monoReg, 6.5) <= maxRightW) {
+                  chosen = candidate;
+                  break;
+                }
+              }
+              if (!chosen) chosen = fitTextMm(rightParts[0], maxRightW, FONTS.monoReg, 6.5);
+              if (chosen) {
+                drawTextMm(page, chosen, xMm + availWMm, yMm + 3.8, FONTS.monoReg, 6.5, pal.inkMuted, { align: "right" });
+              }
+            }
+          }
+          drawLineMm(page, xMm, yMm + headerH - 1.2, xMm + availWMm, yMm + headerH - 1.2, pal.rule, 0.22);
+          return yMm + headerH;
+        };
+
+        const bodyBlocks = [];
+        const rawFigs = Array.isArray(raw.figures) ? raw.figures.filter((f) => isPlainObject(f) && typeof f.data_uri === "string") : [];
+        const canFloat = cfg.figureAlign === "float" && !isMulti && cfg.langMode !== "both" && rawFigs.length === 1;
+
+        if (canFloat) {
+          const pad = cfg.figureBorder ? 0.6 : 0;
+          const flW = availWMm * floatWFrac - pad * 2;
+          const figAsset = await prepareFigure(rawFigs[0], flW, floatMaxHMm);
+          const stmtW = figAsset ? availWMm - (figAsset.drawWMm + pad * 2) - 4.5 : availWMm;
+          const stmtPlan = planBilingualBlock(raw.statement_en, raw.statement_fr, stmtW, basePt, pal.ink, {
+            synEn: raw.statement_is_synthetic_en,
+            synFr: raw.statement_is_synthetic_fr,
+            allowTrans: cfg.showStatementTranslations,
+          });
+          const capLines = cfg.figureCaptions && figAsset
+            ? wrapPlainLinesMm(rawFigs[0].label || "Figure 1", Math.max(figAsset.drawWMm + pad * 2, 24), FONTS.bodyItalic, 7.0, 2)
+            : [];
+          const capH = capLines.length > 0 ? capLines.length * 3.1 + 1.0 : 0;
+          const figTotalH = figAsset ? figAsset.drawHMm + pad * 2 + capH : 0;
+          const blockH = Math.max(stmtPlan.h, figTotalH);
+          bodyBlocks.push({
+            h: blockH,
+            draw: (page, xMm, yMm) => {
+              stmtPlan.draw(page, xMm, yMm);
+              if (figAsset) {
+                const outerW = figAsset.drawWMm + pad * 2;
+                const fx = xMm + availWMm - outerW;
+                if (cfg.figureBorder) fillRectMm(page, fx, yMm, outerW, figAsset.drawHMm + pad * 2, null, pal.rule, 0.22);
+                page.drawImage(figAsset.image, {
+                  x: (fx + pad) * MM_TO_PT,
+                  y: yRectPt(yMm + pad, figAsset.drawHMm),
+                  width: figAsset.drawWMm * MM_TO_PT,
+                  height: figAsset.drawHMm * MM_TO_PT,
+                });
+                let cyCap = yMm + figAsset.drawHMm + pad * 2 + 2.8;
+                for (const ln of capLines) {
+                  drawTextMm(page, ln, fx + outerW / 2, cyCap, FONTS.bodyItalic, 7.0, pal.inkMuted, { align: "center" });
+                  cyCap += 3.1;
+                }
+              }
+              return yMm + blockH;
+            },
+          });
+        } else {
+          const stmtPlan = planBilingualBlock(raw.statement_en, raw.statement_fr, availWMm, basePt, pal.ink, {
+            synEn: raw.statement_is_synthetic_en,
+            synFr: raw.statement_is_synthetic_fr,
+            allowTrans: cfg.showStatementTranslations,
+          });
+          if (stmtPlan.h > 0) bodyBlocks.push(stmtPlan);
+        }
+
+        const subqs = Array.isArray(raw.sub_questions) ? raw.sub_questions : [];
+        for (const sq of subqs) {
+          if (!isPlainObject(sq)) continue;
+          const lbl = sq.label || "•";
+          const lw = Math.max(5.5, measureMm(lbl, FONTS.uiBold, basePt) + 2.2);
+          const sqPlan = planBilingualBlock(sq.statement_en, sq.statement_fr, availWMm - lw, basePt, pal.ink, {
+            hideHeaders: true,
+            synEn: raw.statement_is_synthetic_en,
+            synFr: raw.statement_is_synthetic_fr,
+            allowTrans: cfg.showStatementTranslations,
+          });
+          if (sqPlan.h > 0) {
+            bodyBlocks.push({
+              h: sqPlan.h,
+              draw: (page, xMm, yMm) => {
+                drawTextMm(page, lbl, xMm, yMm + basePt * PT_TO_MM * 0.95, FONTS.uiBold, basePt, pal.accent);
+                return sqPlan.draw(page, xMm + lw, yMm);
+              },
+            });
+          }
+        }
+
+        if (!canFloat && rawFigs.length > 0) {
+          const pad = cfg.figureBorder ? 0.7 : 0;
+          const gapX = 4.0;
+          const maxBoxW = Math.max(12, availWMm * figMaxWFrac - pad * 2);
+          const preparedFigs = [];
+          for (let i = 0; i < rawFigs.length; i += 1) {
+            const perW = rawFigs.length > 1
+              ? Math.max(12, Math.min(maxBoxW, (availWMm - gapX - pad * 4) / 2))
+              : maxBoxW;
+            const asset = await prepareFigure(rawFigs[i], perW, figMaxHMm);
+            if (asset) {
+              const capLines = cfg.figureCaptions
+                ? wrapPlainLinesMm(rawFigs[i].label || `Figure ${i + 1}`, Math.max(asset.drawWMm + pad * 2, perW), FONTS.bodyItalic, 7.0, 2)
+                : [];
+              preparedFigs.push({ asset, capLines });
+            }
+          }
+          if (preparedFigs.length > 0) {
+            const rows = [];
+            if (
+              preparedFigs.length > 1 &&
+              preparedFigs[0].asset.drawWMm + preparedFigs[1].asset.drawWMm + pad * 4 + gapX <= availWMm
+            ) {
+              for (let i = 0; i < preparedFigs.length; i += 2) {
+                rows.push(preparedFigs.slice(i, i + 2));
+              }
+            } else {
+              for (const pf of preparedFigs) rows.push([pf]);
+            }
+            for (const row of rows) {
+              const rowImgH = Math.max(...row.map((r) => r.asset.drawHMm));
+              const maxCapLines = Math.max(0, ...row.map((r) => r.capLines.length));
+              const capH = maxCapLines > 0 ? maxCapLines * 3.1 + 1.1 : 0;
+              const rowTotalW = row.reduce((a, r) => a + r.asset.drawWMm + pad * 2, 0) + gapX * (row.length - 1);
+              const rowH = rowImgH + pad * 2 + capH + 0.8;
+              bodyBlocks.push({
+                h: rowH,
+                draw: (page, xMm, yMm) => {
+                  let startX =
+                    cfg.figureAlign === "left"
+                      ? xMm
+                      : cfg.figureAlign === "right"
+                        ? xMm + availWMm - rowTotalW
+                        : xMm + (availWMm - rowTotalW) / 2;
+                  for (const item of row) {
+                    const outerW = item.asset.drawWMm + pad * 2;
+                    if (cfg.figureBorder) {
+                      fillRectMm(page, startX, yMm, outerW, item.asset.drawHMm + pad * 2, null, pal.rule, 0.22);
+                    }
+                    page.drawImage(item.asset.image, {
+                      x: (startX + pad) * MM_TO_PT,
+                      y: yRectPt(yMm + pad, item.asset.drawHMm),
+                      width: item.asset.drawWMm * MM_TO_PT,
+                      height: item.asset.drawHMm * MM_TO_PT,
+                    });
+                    if (item.capLines.length > 0) {
+                      let cyCap = yMm + pad * 2 + item.asset.drawHMm + 2.8;
+                      for (const ln of item.capLines) {
+                        drawTextMm(page, ln, startX + outerW / 2, cyCap, FONTS.bodyItalic, 7.0, pal.inkMuted, { align: "center" });
+                        cyCap += 3.1;
+                      }
+                    }
+                    startX += outerW + gapX;
+                  }
+                  return yMm + rowH;
+                },
+              });
+            }
+          }
+        }
+
+        const thIds = cfg.showHints && Array.isArray(raw.recommended_theorems)
+          ? raw.recommended_theorems.filter((id) => typeof id === "string" && id.trim().length > 0)
+          : [];
+        if (thIds.length > 0) {
+          const hintPadX = 2.6;
+          const hintPadY = 2.2;
+          const hintInnerW = availWMm - hintPadX * 2;
+          const hintPt = Math.max(6.8, basePt * 0.9);
+          const hintPlans = [];
+          for (const thId of thIds) {
+            const th = theoremsMap.get(thId);
+            if (!th) {
+              hintPlans.push({ title: thId, parts: [] });
+              continue;
+            }
+            const thTitle = isFr
+              ? th.name_fr || th.name_en || thId
+              : cfg.langMode === "both" && th.name_fr && th.name_fr !== th.name_en
+                ? `${th.name_en} / ${th.name_fr}`
+                : th.name_en || th.name_fr || thId;
+            const parts = [];
+            const defP = planBilingualBlock(th.definition_en, th.definition_fr, hintInnerW, hintPt, pal.inkSecondary, { hideHeaders: true });
+            if (defP.h > 0) parts.push({ tag: isFr ? "Définition" : "Definition", plan: defP });
+            const frmP = planBilingualBlock(th.formula_en || th.formula, th.formula_fr || th.formula, hintInnerW, hintPt, pal.ink, { hideHeaders: true });
+            if (frmP.h > 0) parts.push({ tag: isFr ? "Formule" : "Formula", plan: frmP });
+            const strP = planBilingualBlock(th.general_hint_en, th.general_hint_fr, hintInnerW, hintPt, pal.inkSecondary, { hideHeaders: true });
+            if (strP.h > 0) parts.push({ tag: isFr ? "Stratégie" : "Hint", plan: strP });
+            hintPlans.push({ title: thTitle, parts });
+          }
+          const hintHeadLabel = isFr ? "INDICES & THÉORÈMES" : "HINTS & THEOREMS";
+          let hTotal = hintPadY * 2 + 3.6;
+          hintPlans.forEach((hp, idx) => {
+            if (idx > 0) hTotal += 2.0;
+            hTotal += 3.5;
+            for (const p of hp.parts) hTotal += 3.0 + p.plan.h + 1.0;
+          });
+          bodyBlocks.push({
+            h: hTotal,
+            draw: (page, xMm, yMm) => {
+              fillRectMm(page, xMm, yMm, availWMm, hTotal, pal.hintBg, pal.hintBorder, 0.24);
+              drawLineMm(page, xMm, yMm, xMm, yMm + hTotal, pal.hintAccent, 0.7);
+              let cy = yMm + hintPadY;
+              drawTextMm(page, hintHeadLabel, xMm + hintPadX, cy + 2.4, FONTS.uiBold, 6.8, pal.hintAccent);
+              cy += 3.6;
+              hintPlans.forEach((hp, idx) => {
+                if (idx > 0) cy += 2.0;
+                drawTextMm(page, fitTextMm(hp.title, hintInnerW, FONTS.uiBold, hintPt), xMm + hintPadX, cy + 2.5, FONTS.uiBold, hintPt, pal.ink);
+                cy += 3.5;
+                for (const p of hp.parts) {
+                  drawTextMm(page, p.tag.toUpperCase(), xMm + hintPadX, cy + 2.1, FONTS.uiBold, 6.0, pal.hintAccent);
+                  cy += 3.0;
+                  cy = p.plan.draw(page, xMm + hintPadX, cy);
+                  cy += 1.0;
+                }
+              });
+              return yMm + hTotal;
+            },
+          });
+        }
+
+        if (cfg.showSolutions) {
+          const solPadX = 2.8;
+          const solPadY = 2.4;
+          const solPt = Math.max(6.8, basePt * 0.94);
+          const solPlan = planBilingualBlock(raw.solution_en, raw.solution_fr, availWMm - solPadX * 2, solPt, pal.inkSecondary, {
+            synEn: raw.solution_is_synthetic_en,
+            synFr: raw.solution_is_synthetic_fr,
+            allowTrans: cfg.showSolutionTranslations,
+          });
+          if (solPlan.h > 0) {
+            const solLabel = isFr ? "CORRIGÉ" : "SOLUTION";
+            const solH = solPadY * 2 + 3.6 + solPlan.h;
+            bodyBlocks.push({
+              h: solH,
+              draw: (page, xMm, yMm) => {
+                fillRectMm(page, xMm, yMm, availWMm, solH, pal.solBg, pal.solBorder, 0.22);
+                drawLineMm(page, xMm, yMm, xMm, yMm + solH, pal.solHeading, 0.65);
+                drawTextMm(page, solLabel, xMm + solPadX, yMm + solPadY + 2.4, FONTS.uiBold, 6.8, pal.solHeading);
+                solPlan.draw(page, xMm + solPadX, yMm + solPadY + 3.6);
+                return yMm + solH;
+              },
+            });
+          }
+        }
+
+        const blockGap = 2.6;
+        const bodyH = bodyBlocks.reduce((acc, b, idx) => acc + b.h + (idx > 0 ? blockGap : 0), 0);
+        const totalH = headerH + bodyH + 1.8;
+        return {
+          headerH,
+          bodyBlocks,
+          totalH,
+          drawHeader: drawExHeader,
+          drawSingleBlock: (blk, page, xMm, yMm) => blk.draw(page, xMm, yMm),
+          drawFull: (page, xMm, yMm) => {
+            let cy = drawExHeader(page, xMm, yMm);
+            bodyBlocks.forEach((b, idx) => {
+              if (idx > 0) cy += blockGap;
+              cy = b.draw(page, xMm, cy);
+            });
+            return cy + 1.8;
+          },
+        };
+      };
+
+      // 6. Sheet Header on Page 1
+      let curPageIdx = 0;
+      let cursorY = mTop;
+      const curPage = () => pages[curPageIdx];
+      const nextPage = () => {
+        addPage();
+        curPageIdx = pages.length - 1;
+        cursorY = mTop;
+        return curPage();
+      };
+
+      if (cfg.showHeader) {
+        const kicker = (data && data.scopeLabel) || "Exercise library";
+        const titleStr = (data && data.title) || "Bilingual Mathematics Exercises";
+        const langLbl = { en: "English", both: "Bilingual EN / FR", fr: "Français" }[cfg.langMode] || "English";
+        const dateStr = new Intl.DateTimeFormat("en-US", { month: "long", day: "2-digit", year: "numeric" }).format(new Date());
+        const metaStr = [
+          `${records.length} exercise${records.length !== 1 ? "s" : ""}`,
+          langLbl,
+          cfg.showSolutions ? "With solutions" : "Without solutions",
+          dateStr,
+        ].join("  ·  ");
+
+        const hAlignX =
+          cfg.headerAlign === "center"
+            ? mLeft + contentW / 2
+            : cfg.headerAlign === "right"
+              ? mLeft + contentW
+              : mLeft;
+        const hAlignOpt = { align: cfg.headerAlign };
+        drawTextMm(curPage(), kicker.toUpperCase(), hAlignX, cursorY + 2.8, FONTS.uiBold, 7.4, pal.accent, hAlignOpt);
+        cursorY += 4.6;
+        const titlePt = 14.5 * Math.min(1.18, fontSizeFactor);
+        const titleWords = String(titleStr).split(/\s+/);
+        let tLine = "";
+        for (const w of titleWords) {
+          const test = tLine ? `${tLine} ${w}` : w;
+          if (tLine && measureMm(test, FONTS.uiBold, titlePt) > contentW) {
+            drawTextMm(curPage(), tLine, hAlignX, cursorY + 4.4, FONTS.uiBold, titlePt, pal.ink, hAlignOpt);
+            cursorY += 5.8;
+            tLine = w;
+          } else {
+            tLine = test;
+          }
+        }
+        if (tLine) {
+          drawTextMm(curPage(), tLine, hAlignX, cursorY + 4.4, FONTS.uiBold, titlePt, pal.ink, hAlignOpt);
+          cursorY += 5.8;
+        }
+        drawTextMm(curPage(), metaStr, hAlignX, cursorY + 2.4, FONTS.uiReg, 8, pal.inkMuted, hAlignOpt);
+        cursorY += 4.2;
+        if (cfg.borderWidthMm > 0) {
+          drawLineMm(curPage(), mLeft, cursorY, mLeft + contentW, cursorY, pal.ruleStrong, Math.max(0.18, cfg.borderWidthMm * 1.8));
+        }
+        cursorY += 4.5;
+      }
+
+      // 7. Reserve Table of Contents space on its target page
+      const groups = cfg.showToc ? groupRecordsByBiofChapter(records) : [];
+      let tocPageIdx = curPageIdx;
+      let tocBoxStartY = cursorY;
+      const tocRowH = 4.8;
+      const tocBoxH = cfg.showToc && groups.length > 0 ? 9.6 + groups.length * tocRowH + 2.6 : 0;
+      if (tocBoxH > 0) {
+        if (cursorY + tocBoxH > contentBottom) {
+          nextPage();
+          tocPageIdx = curPageIdx;
+          tocBoxStartY = mTop;
+        }
+        cursorY += tocBoxH + 4.8;
+      }
+
+      // 8. Paginate chapters & exercises (1-col or 2/3-col masonry)
+      const tocRecorded = [];
+      const colGap = cfg.colGapMm !== null ? cfg.colGapMm : cfg.columns === 3 ? 4.2 : cfg.columns === 2 ? 5.0 : 0;
+      const colPadX = cfg.columns >= 2 ? cfg.cardPaddingMm : 0;
+      const colPadY = cfg.columns >= 2 ? Math.max(1, cfg.cardPaddingMm * 0.9) : 0;
+      const ruleW = cfg.borderWidthMm;
+      const colW = cfg.columns > 1 ? (contentW - colGap * (cfg.columns - 1)) / cfg.columns : contentW;
+      const colX = Array.from({ length: cfg.columns }, (_, i) => mLeft + i * (colW + colGap));
+
+      const drawChapterBanner = (idx, name, count, page, x, y, w) => {
+        const h = 7.2;
+        const countStr = `${count} ex.`;
+        const countW = measureMm(countStr, FONTS.monoReg, 7.6);
+        drawTextMm(page, String(idx + 1).padStart(2, "0"), x, y + 4.6, FONTS.monoBold, 8.2, pal.accent);
+        drawTextMm(page, fitTextMm(name, w - 7.2 - countW - 4.0, FONTS.uiBold, 10.4), x + 7.2, y + 4.6, FONTS.uiBold, 10.4, pal.ink);
+        drawTextMm(page, countStr, x + w, y + 4.6, FONTS.monoReg, 7.6, pal.inkMuted, { align: "right" });
+        if (ruleW > 0) drawLineMm(page, x, y + h, x + w, y + h, pal.ruleStrong, Math.max(0.15, ruleW * 1.4));
+        return y + h + 3.4;
+      };
+
+      const placeSingleCol = async (rec, displayNum) => {
+        const model = await buildExerciseModel(rec, displayNum, colW);
+        if (model.totalH <= contentH) {
+          if (cursorY > mTop && cursorY + model.totalH > contentBottom) nextPage();
+          cursorY = model.drawFull(curPage(), mLeft, cursorY);
+          if (ruleW > 0) drawLineMm(curPage(), mLeft, cursorY - 0.8, mLeft + colW, cursorY - 0.8, pal.rule, ruleW);
+          cursorY += exGapMm;
+        } else {
+          const minH = model.headerH + 2.4 + (model.bodyBlocks[0] ? Math.min(26, model.bodyBlocks[0].h) : 12);
+          if (cursorY > mTop && cursorY + minH > contentBottom) nextPage();
+          cursorY = model.drawHeader(curPage(), mLeft, cursorY);
+          for (let b = 0; b < model.bodyBlocks.length; b += 1) {
+            const blk = model.bodyBlocks[b];
+            const gap = b > 0 ? 2.6 : 0;
+            if (cursorY > mTop && cursorY + gap + blk.h > contentBottom) nextPage();
+            else cursorY += gap;
+            cursorY = model.drawSingleBlock(blk, curPage(), mLeft, cursorY);
+          }
+          if (ruleW > 0) drawLineMm(curPage(), mLeft, cursorY + 1.4, mLeft + colW, cursorY + 1.4, pal.rule, ruleW);
+          cursorY += 2.2 + exGapMm;
+        }
+      };
+
+      const placeMasonry = async (items, startNum) => {
+        let displayNum = startNum;
+        const innerW = colW - colPadX * 2;
+        let colY = Array.from({ length: cfg.columns }, () => cursorY);
+        for (let i = 0; i < items.length; i += 1) {
+          const model = await buildExerciseModel(items[i], displayNum, innerW);
+          const cardH = model.totalH + colPadY * 2;
+          let minIdx = 0;
+          for (let c = 1; c < cfg.columns; c += 1) {
+            if (colY[c] < colY[minIdx] - 0.5) minIdx = c;
+          }
+          if (colY[minIdx] > mTop && colY[minIdx] + cardH > contentBottom) {
+            nextPage();
+            colY = Array.from({ length: cfg.columns }, () => mTop);
+            minIdx = 0;
+          }
+          const cx = colX[minIdx];
+          const cy = colY[minIdx];
+          if (ruleW > 0 || customCardBgRgb) {
+            fillRectMm(curPage(), cx, cy, colW, cardH, customCardBgRgb ? pal.solBg : null, ruleW > 0 ? pal.rule : null, ruleW);
+          }
+          model.drawFull(curPage(), cx + colPadX, cy + colPadY);
+          colY[minIdx] = cy + cardH + exGapMm;
+          displayNum += 1;
+        }
+        cursorY = Math.max(...colY);
+        return displayNum;
+      };
+
+      if (cfg.showToc && groups.length > 0) {
+        let displayNum = 1;
+        for (let idx = 0; idx < groups.length; idx += 1) {
+          const g = groups[idx];
+          if (cursorY + 26 > contentBottom) nextPage();
+          tocRecorded.push({
+            numLabel: String(idx + 1).padStart(2, "0"),
+            chapter: g.chapter,
+            startEx: displayNum,
+            endEx: displayNum + g.records.length - 1,
+            count: g.records.length,
+            pageIdx: curPageIdx,
+            yMm: cursorY,
+          });
+          cursorY = drawChapterBanner(idx, g.chapter, g.records.length, curPage(), mLeft, cursorY, contentW);
+          if (cfg.columns === 1) {
+            for (const rec of g.records) {
+              await placeSingleCol(rec, displayNum);
+              displayNum += 1;
+            }
+          } else {
+            displayNum = await placeMasonry(g.records, displayNum);
+          }
+          cursorY += 2.2;
+        }
+      } else if (cfg.columns === 1) {
+        for (let i = 0; i < records.length; i += 1) {
+          await placeSingleCol(records[i], i + 1);
+        }
+      } else {
+        await placeMasonry(records, 1);
+      }
+
+      // 9. Backfill Table of Contents on its reserved page with clickable Link annotations
+      if (tocBoxH > 0 && tocRecorded.length > 0 && pages[tocPageIdx]) {
+        const tocPage = pages[tocPageIdx];
+        fillRectMm(tocPage, mLeft, tocBoxStartY, contentW, tocBoxH, pal.paperSubtle, pal.rule, 0.24);
+        const isFr = cfg.langMode === "fr";
+        const tocHeading = isFr ? "TABLE DES MATIÈRES" : "TABLE OF CONTENTS";
+        const tocSub = isFr
+          ? `${tocRecorded.length} chapitre${tocRecorded.length > 1 ? "s" : ""} · ${records.length} ex.`
+          : `${tocRecorded.length} chapter${tocRecorded.length > 1 ? "s" : ""} · ${records.length} ex.`;
+        drawTextMm(tocPage, tocHeading, mLeft + 3.2, tocBoxStartY + 5.0, FONTS.uiBold, 8.2, pal.ink);
+        drawTextMm(tocPage, tocSub, mLeft + contentW - 3.2, tocBoxStartY + 5.0, FONTS.uiReg, 7.4, pal.inkMuted, { align: "right" });
+        drawLineMm(tocPage, mLeft + 3.0, tocBoxStartY + 6.9, mLeft + contentW - 3.0, tocBoxStartY + 6.9, pal.rule, 0.18);
+
+        const linkRefs = [];
+        tocRecorded.forEach((tr, idx) => {
+          const rowBaseY = tocBoxStartY + 11.0 + idx * tocRowH;
+          const rangeStr = tr.startEx === tr.endEx ? `Ex. ${tr.startEx}` : `Ex. ${tr.startEx}-${tr.endEx}`;
+          const rightLbl = `${rangeStr} (${tr.count})  ·  p. ${tr.pageIdx + 1}`;
+          const rightW = measureMm(rightLbl, FONTS.uiReg, 7.4);
+          const maxChW = Math.max(20, contentW - 9.4 - rightW - 6.0);
+          const chLabel = fitTextMm(tr.chapter, maxChW, FONTS.uiReg, 8.0);
+          drawTextMm(tocPage, tr.numLabel, mLeft + 3.2, rowBaseY, FONTS.monoBold, 7.6, pal.accent);
+          drawTextMm(tocPage, chLabel, mLeft + 9.4, rowBaseY, FONTS.uiReg, 8.0, pal.ink);
+          drawTextMm(tocPage, rightLbl, mLeft + contentW - 3.2, rowBaseY, FONTS.uiReg, 7.4, pal.inkMuted, { align: "right" });
+
+          const titleW = measureMm(chLabel, FONTS.uiReg, 8.0);
+          const dotStart = mLeft + 11.4 + titleW;
+          const dotEnd = mLeft + contentW - 5.2 - rightW;
+          if (dotEnd > dotStart + 4) drawDashedMm(tocPage, dotStart, rowBaseY - 0.4, dotEnd, pal.rule, 0.18, 0.4, 1.0);
+
+          const targetPage = pages[tr.pageIdx];
+          if (targetPage && typeof pdfDoc.context.register === "function") {
+            const x1 = (mLeft + 2.5) * MM_TO_PT;
+            const x2 = (mLeft + contentW - 2.5) * MM_TO_PT;
+            const y1 = yRectPt(rowBaseY + 1.0, tocRowH);
+            const y2 = y1 + tocRowH * MM_TO_PT;
+            const destArr = pdfDoc.context.obj([targetPage.ref, PDFName.of("XYZ"), null, yBasePt(Math.max(0, tr.yMm - 4)), null]);
+            const annot = pdfDoc.context.obj({
+              Type: PDFName.of("Annot"),
+              Subtype: PDFName.of("Link"),
+              Rect: [x1, y1, x2, y2],
+              Border: [0, 0, 0],
+              Dest: destArr,
+              T: PDFString.of(tr.chapter),
+            });
+            linkRefs.push(pdfDoc.context.register(annot));
+          }
+        });
+        if (linkRefs.length > 0) {
+          const existing = tocPage.node.lookupMaybe(PDFName.of("Annots"), PDFArray);
+          const annotsArr = existing || pdfDoc.context.obj([]);
+          for (const ref of linkRefs) annotsArr.push(ref);
+          if (!existing) tocPage.node.set(PDFName.of("Annots"), annotsArr);
+        }
+      }
+
+      // 10. Crisp footers & page numbers on every page
+      const totalPages = pages.length;
+      if (cfg.showFooter || cfg.showPageNumbers) {
+        const footerY = pageHMm - Math.max(4.5, mBottom * 0.42);
+        const ruleY = footerY - 3.6;
+        for (let p = 0; p < totalPages; p += 1) {
+          drawLineMm(pages[p], mLeft, ruleY, pageWMm - mRight, ruleY, pal.rule, 0.16);
+          if (cfg.showFooter) {
+            drawTextMm(pages[p], "Starmath", mLeft, footerY, FONTS.uiReg, 8, pal.inkMuted);
+          }
+          if (cfg.showPageNumbers) {
+            drawTextMm(pages[p], `${p + 1} / ${totalPages}`, pageWMm - mRight, footerY, FONTS.uiReg, 8, pal.inkMuted, { align: "right" });
+          }
+        }
+      }
+
+      const bytes = await pdfDoc.save({ useObjectStreams: true });
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const elapsedMs = Math.max(1, Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - startMs));
+      return { ok: true, bytes, blob, pageCount: totalPages, sizeBytes: bytes.byteLength, elapsedMs, totalExercises: records.length };
+    }
+
+    function buildCurrentPdfData() {
+      const { records: filtered, collection: exportCollection } = getExportScope();
+      const selectedFile = getSelectedFile();
+      const scopeLabel = exportCollection
+        ? "Collection"
+        : selectedFile
           ? selectedFile.fileName
           : state.files.length > 1
             ? `${state.files.length} files`
             : state.files.length === 1
               ? state.files[0].fileName
               : "Exercise library";
-        const singleSelectedChapter =
-          state.chapterFilterTouched && state.selectedChapters.size === 1
-            ? Array.from(state.selectedChapters)[0]
-            : "";
-        const docTitle = singleSelectedChapter
+      const singleSelectedChapter =
+        !exportCollection && state.chapterFilterTouched && state.selectedChapters.size === 1
+          ? Array.from(state.selectedChapters)[0]
+          : "";
+      const title = exportCollection
+        ? exportCollection.name
+        : singleSelectedChapter
           ? singleSelectedChapter
           : selectedFile
             ? selectedFile.title
             : state.manifestTitle || "Bilingual Mathematics Exercises";
-        const langLabels = { en: "English", both: "Bilingual EN / FR", fr: "Français" };
-        const dateStr = new Intl.DateTimeFormat("en-US", { month: "long", day: "2-digit", year: "numeric" }).format(new Date());
-        const metaLine = [
-          `${filtered.length} exercise${filtered.length !== 1 ? "s" : ""}`,
-          langLabels[state.langMode] || "English",
-          state.pdfShowSolutions ? "With solutions" : "Without solutions",
-          dateStr,
-        ].join("  ·  ");
+      return {
+        records: filtered,
+        collection: exportCollection,
+        scopeLabel,
+        title,
+        theoremsById: state.theoremsById,
+      };
+    }
 
-        let cursorY = mTop;
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(7.5);
-        doc.setTextColor(pal.accent[0], pal.accent[1], pal.accent[2]);
-        doc.text(scopeLabel.toUpperCase(), mLeft, cursorY + 2.8, { baseline: "alphabetic", charSpace: 0 });
-        cursorY += 4.8;
+    function buildCurrentPdfConfig() {
+      return {
+        pageSize: state.pdfPageSize,
+        margins: state.pdfMargins,
+        printColor: state.pdfPrintColor,
+        palette: state.pdfPalette,
+        columns: state.pdfColumns,
+        langMode: state.langMode,
+        showStatementTranslations: state.showStatementTranslations,
+        showSolutionTranslations: state.showSolutionTranslations,
+        showOriginLabels: state.showOriginLabels,
+        bodyFont: state.pdfBodyFont,
+        mathFont: state.pdfMathFont,
+        fontSize: state.pdfFontSize,
+        fontScale: state.comfortFontScale,
+        lineHeight: state.pdfLineHeight,
+        exGap: state.pdfExGap,
+        figureAlign: state.pdfFigureAlign,
+        figureSize: state.pdfFigureSize,
+        figureFit: state.pdfFigureFit,
+        figureBorder: state.pdfFigureBorder,
+        figureCaptions: state.pdfFigureCaptions,
+        figuresKeepColor: state.figuresKeepColor,
+        showHeader: state.pdfShowHeader,
+        showFooter: state.pdfShowFooter,
+        showPageNumbers: state.pdfShowPageNumbers,
+        showToc: state.pdfShowToc,
+        showSolutions: state.pdfShowSolutions,
+        showHints: state.pdfPrintHints,
+        showMeta: state.pdfShowMeta,
+        customBgColor: state.pdfCustomBg,
+        customTextColor: state.pdfCustomText,
+        customAccentColor: state.pdfCustomAccent,
+        customCardBg: state.pdfCustomCardBg,
+        marginTopMm: state.pdfMarginTopMm,
+        marginRightMm: state.pdfMarginRightMm,
+        marginBottomMm: state.pdfMarginBottomMm,
+        marginLeftMm: state.pdfMarginLeftMm,
+        cardPaddingMm: state.pdfCardPaddingMm,
+        colGapMm: state.pdfColGapMm,
+        borderWidthMm: state.pdfBorderWidthMm,
+        headerAlign: state.pdfHeaderAlign,
+      };
+    }
 
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(14.5);
-        doc.setTextColor(pal.ink[0], pal.ink[1], pal.ink[2]);
-        const titleLines = doc.splitTextToSize(normalizePdfWinAnsi(docTitle), contentW);
-        titleLines.forEach((tl) => {
-          doc.text(tl, mLeft, cursorY + 4.4, { baseline: "alphabetic", charSpace: 0 });
-          cursorY += 5.8;
-        });
+    let cachedPreviewPdf = { signature: "", result: null };
 
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(8);
-        doc.setTextColor(pal.inkMuted[0], pal.inkMuted[1], pal.inkMuted[2]);
-        doc.text(metaLine, mLeft, cursorY + 2.2, { baseline: "alphabetic", charSpace: 0 });
-        cursorY += 4.2;
+    async function downloadPdfDirect(triggerBtn) {
+      const pdfData = buildCurrentPdfData();
+      if (pdfData.records.length === 0) {
+        showToast("No exercises to generate into PDF");
+        return { ok: false, error: "empty" };
+      }
+      state.pdfSettingsOpen = false;
+      state.pdfPrintMenuOpen = false;
+      state.toolbarExportMenuOpen = false;
+      syncLanguageAndPdfControls();
 
-        doc.setDrawColor(pal.ruleStrong[0], pal.ruleStrong[1], pal.ruleStrong[2]);
-        doc.setLineWidth(0.45);
-        doc.line(mLeft, cursorY, mLeft + contentW, cursorY);
-        cursorY += 4.5;
+      const btn = triggerBtn instanceof HTMLElement ? triggerBtn : el.btnPdfPrint;
+      const labelEl = btn ? btn.querySelector(".pdf-print-label") || btn.querySelector("span") || btn : null;
+      const origText = labelEl ? labelEl.textContent : "";
+      if (btn) {
+        btn.classList.add("is-busy");
+        btn.disabled = true;
+      }
+      if (labelEl) labelEl.textContent = "Generating PDF…";
 
-        // 2. Reserve exact space for Table of Contents (drawn at the end once real page numbers are known!)
-        const isTocEnabled = state.pdfShowToc;
-        const groups = isTocEnabled ? groupRecordsByBiofChapter(filtered) : [];
-        let tocBoxStartY = cursorY;
-        const tocRowH = 4.5;
-        const tocBoxH = isTocEnabled && groups.length > 0 ? 9.0 + groups.length * tocRowH + 2.2 : 0;
-        if (tocBoxH > 0) {
-          if (cursorY + tocBoxH > contentBottom) {
-            if (isPreview && doc.getNumberOfPages() >= maxPages) {
-              previewLimitReached = true;
-            } else {
-              doc.addPage();
-              paintPageBackground();
-              tocBoxStartY = mTop;
-              cursorY = mTop;
-            }
-          }
-          cursorY += tocBoxH + 4.5;
+      try {
+        const pdfConfig = buildCurrentPdfConfig();
+        const sig = `${pdfData.records.map((r) => r.key).join(",")}::${JSON.stringify(pdfConfig)}`;
+        const result =
+          cachedPreviewPdf.signature === sig && cachedPreviewPdf.result && cachedPreviewPdf.result.ok
+            ? cachedPreviewPdf.result
+            : await generateCustomPdf(pdfData, pdfConfig);
+        if (!result || !result.ok) {
+          showToast(`PDF generation failed: ${(result && result.error) || "unknown error"}`);
+          return result || { ok: false };
         }
-
-        const tocRecorded = [];
-        const addNewPdfPage = () => {
-          if (isPreview && doc.getNumberOfPages() >= maxPages) {
-            previewLimitReached = true;
-            return contentBottom + 1;
-          }
-          doc.addPage();
-          paintPageBackground();
-          return mTop;
-        };
-
-        const drawChapterBanner = (idx, chapterName, count, x, y, w) => {
-          const h = 7.4;
-          const numLabel = String(idx + 1).padStart(2, "0");
-          const countLabel = `${count} ex.`;
-          doc.setFillColor(pal.paperSubtle[0], pal.paperSubtle[1], pal.paperSubtle[2]);
-          doc.setDrawColor(pal.ruleStrong[0], pal.ruleStrong[1], pal.ruleStrong[2]);
-          doc.setLineWidth(0.28);
-          doc.roundedRect(x, y, w, h, 1.0, 1.0, "FD");
-          doc.setFillColor(pal.accent[0], pal.accent[1], pal.accent[2]);
-          doc.rect(x, y + 0.6, 1.1, h - 1.2, "F");
-
-          doc.setFont("helvetica", "bold");
-          doc.setFontSize(8);
-          doc.setTextColor(pal.accent[0], pal.accent[1], pal.accent[2]);
-          doc.text(numLabel, x + 3.0, y + 4.9, { baseline: "alphabetic", charSpace: 0 });
-
-          doc.setFont("helvetica", "bold");
-          doc.setFontSize(9.5);
-          doc.setTextColor(pal.ink[0], pal.ink[1], pal.ink[2]);
-          doc.text(normalizePdfWinAnsi(chapterName), x + 9.2, y + 5.0, { baseline: "alphabetic", charSpace: 0 });
-
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(7.8);
-          doc.setTextColor(pal.inkMuted[0], pal.inkMuted[1], pal.inkMuted[2]);
-          doc.text(countLabel, x + w - 2.6, y + 4.9, { align: "right", baseline: "alphabetic", charSpace: 0 });
-          return y + h + 3.2;
-        };
-
-        const isTwoCol = state.pdfColumns === 2;
-        const colGap = isTwoCol ? 6.0 : 0;
-        const colW = isTwoCol ? (contentW - colGap) * 0.5 : contentW;
-        const colX = isTwoCol ? [mLeft, mLeft + colW + colGap] : [mLeft];
-        let activeCol = 0;
-
-        const advanceColumnOrPage = () => {
-          if (isTwoCol && activeCol === 0) {
-            activeCol = 1;
-            cursorY = colTopY;
+        const effectivePalette =
+          pdfConfig.printColor === "bw" || pdfConfig.palette === "print-classic" ? "print-classic" : pdfConfig.palette;
+        const rawName = getExportFileBaseName(pdfData.collection);
+        const fileName = `${rawName}${effectivePalette === "print-classic" ? "-print-classic" : ""}.pdf`;
+        revokePreviewPdfUrl();
+        previewPdfBlobUrl = URL.createObjectURL(result.blob);
+        const a = document.createElement("a");
+        a.href = previewPdfBlobUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        const urlToRevoke = previewPdfBlobUrl;
+        window.setTimeout(() => {
+          if (previewPdfBlobUrl === urlToRevoke) {
+            revokePreviewPdfUrl();
           } else {
-            activeCol = 0;
-            cursorY = addNewPdfPage();
-            colTopY = cursorY;
+            try { URL.revokeObjectURL(urlToRevoke); } catch (_e) {}
           }
-        };
-
-        let colTopY = cursorY;
-
-        const placeExercise = (rec, displayNum) => {
-          if (previewLimitReached) return;
-          const model = buildVectorExerciseModel(rec, displayNum, colW, basePt, doc, pal);
-          if (model.totalH <= contentH) {
-            if (cursorY > colTopY && cursorY + model.totalH > contentBottom) {
-              advanceColumnOrPage();
-              if (previewLimitReached) return;
-            }
-            if (cursorY + model.totalH > contentBottom) {
-              advanceColumnOrPage();
-              if (previewLimitReached) return;
-            }
-            cursorY = model.drawFull(colX[activeCol], cursorY);
-          } else {
-            // Very long exercise (> 1 column height): split cleanly across columns/pages by sub-blocks
-            const minStartH = model.headerH + 2.2 + (model.bodyBlocks[0] ? Math.min(28, model.bodyBlocks[0].h) : 12);
-            if (cursorY > colTopY && cursorY + minStartH > contentBottom) {
-              advanceColumnOrPage();
-              if (previewLimitReached) return;
-            }
-            cursorY = model.drawHeader(colX[activeCol], cursorY);
-            for (let bIdx = 0; bIdx < model.bodyBlocks.length; bIdx += 1) {
-              const blk = model.bodyBlocks[bIdx];
-              const gap = bIdx > 0 ? 2.4 : 0;
-              if (cursorY > colTopY && cursorY + gap + blk.h > contentBottom) {
-                advanceColumnOrPage();
-                if (previewLimitReached) return;
-              } else {
-                cursorY += gap;
-              }
-              cursorY = model.drawSingleBlock(blk, colX[activeCol], cursorY, colW);
-            }
-            cursorY += 3.0;
-          }
-        };
-
-        if (isTocEnabled) {
-          let displayNum = 1;
-          for (let idx = 0; idx < groups.length; idx += 1) {
-            if (previewLimitReached) break;
-            const g = groups[idx];
-            if (isTwoCol && activeCol === 1) {
-              activeCol = 0;
-              cursorY = addNewPdfPage();
-              if (previewLimitReached) break;
-            }
-            if (cursorY + 26 > contentBottom) {
-              activeCol = 0;
-              cursorY = addNewPdfPage();
-              if (previewLimitReached) break;
-            }
-            const startPage = doc.getNumberOfPages();
-            const startEx = displayNum;
-            const endEx = displayNum + g.records.length - 1;
-            tocRecorded.push({
-              numLabel: String(idx + 1).padStart(2, "0"),
-              chapter: g.chapter,
-              startEx,
-              endEx,
-              count: g.records.length,
-              pageNum: startPage,
-              yPos: cursorY,
-            });
-            cursorY = drawChapterBanner(idx, g.chapter, g.records.length, mLeft, cursorY, contentW);
-            colTopY = cursorY;
-            activeCol = 0;
-
-            for (const rec of g.records) {
-              if (previewLimitReached) break;
-              placeExercise(rec, displayNum);
-              displayNum += 1;
-            }
-            if (previewLimitReached) break;
-            if (isTwoCol && idx < groups.length - 1) {
-              activeCol = 0;
-              cursorY = Math.max(cursorY, colTopY) + 3.0;
-            } else {
-              cursorY += 2.0;
-            }
-          }
-        } else {
-          for (let i = 0; i < filtered.length; i += 1) {
-            if (previewLimitReached) break;
-            placeExercise(filtered[i], i + 1);
-          }
-        }
-
-        // 3. Backfill crisp Table of Contents on Page 1 with real page numbers & clickable links
-        if (tocBoxH > 0 && tocRecorded.length > 0) {
-          doc.setPage(1);
-          doc.setFillColor(pal.paperSubtle[0], pal.paperSubtle[1], pal.paperSubtle[2]);
-          doc.setDrawColor(pal.rule[0], pal.rule[1], pal.rule[2]);
-          doc.setLineWidth(0.24);
-          doc.roundedRect(mLeft, tocBoxStartY, contentW, tocBoxH, 1.2, 1.2, "FD");
-
-          const isFr = state.langMode === "fr";
-          const tocHeading = isFr ? "Table des matières" : "Table of Contents";
-          const tocSub = isFr
-            ? `${tocRecorded.length} chapitre${tocRecorded.length > 1 ? "s" : ""} BIOF · ${filtered.length} ex.`
-            : `${tocRecorded.length} BIOF chapter${tocRecorded.length > 1 ? "s" : ""} · ${filtered.length} ex.`;
-
-          doc.setFont("helvetica", "bold");
-          doc.setFontSize(8.2);
-          doc.setTextColor(pal.ink[0], pal.ink[1], pal.ink[2]);
-          doc.text(tocHeading.toUpperCase(), mLeft + 3.2, tocBoxStartY + 5.0, { baseline: "alphabetic", charSpace: 0 });
-
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(7.4);
-          doc.setTextColor(pal.inkMuted[0], pal.inkMuted[1], pal.inkMuted[2]);
-          doc.text(tocSub, mLeft + contentW - 3.2, tocBoxStartY + 5.0, { align: "right", baseline: "alphabetic", charSpace: 0 });
-
-          doc.setDrawColor(pal.rule[0], pal.rule[1], pal.rule[2]);
-          doc.setLineWidth(0.18);
-          doc.line(mLeft + 3.0, tocBoxStartY + 6.8, mLeft + contentW - 3.0, tocBoxStartY + 6.8);
-
-          tocRecorded.forEach((tr, idx) => {
-            const rowBaseY = tocBoxStartY + 10.6 + idx * tocRowH;
-            const rangeStr = tr.startEx === tr.endEx ? `Ex. ${tr.startEx}` : `Ex. ${tr.startEx}-${tr.endEx}`;
-            const rightLabel = `${rangeStr} (${tr.count})  ·  p. ${tr.pageNum}`;
-
-            doc.setFont("helvetica", "bold");
-            doc.setFontSize(7.6);
-            doc.setTextColor(pal.accent[0], pal.accent[1], pal.accent[2]);
-            doc.text(tr.numLabel, mLeft + 3.2, rowBaseY, { baseline: "alphabetic", charSpace: 0 });
-
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(8.0);
-            doc.setTextColor(pal.ink[0], pal.ink[1], pal.ink[2]);
-            const chTitle = normalizePdfWinAnsi(tr.chapter);
-            doc.text(chTitle, mLeft + 9.0, rowBaseY, { baseline: "alphabetic", charSpace: 0 });
-            const titleW = doc.getTextWidth(chTitle);
-
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(7.4);
-            doc.setTextColor(pal.inkMuted[0], pal.inkMuted[1], pal.inkMuted[2]);
-            doc.text(rightLabel, mLeft + contentW - 3.2, rowBaseY, { align: "right", baseline: "alphabetic", charSpace: 0 });
-            const rightW = doc.getTextWidth(rightLabel);
-
-            const dotStart = mLeft + 11.0 + titleW;
-            const dotEnd = mLeft + contentW - 5.2 - rightW;
-            if (dotEnd > dotStart + 4) {
-              doc.setDrawColor(pal.rule[0], pal.rule[1], pal.rule[2]);
-              doc.setLineWidth(0.18);
-              for (let dx = dotStart; dx < dotEnd; dx += 1.4) {
-                doc.line(dx, rowBaseY - 0.3, dx + 0.3, rowBaseY - 0.3);
-              }
-            }
-
-            if (typeof doc.link === "function") {
-              doc.link(mLeft + 2.5, rowBaseY - 3.2, contentW - 5.0, tocRowH, { pageNumber: tr.pageNum, top: tr.yPos });
-            }
-          });
-        }
-
-        // 4. Crisp footers on all pages
-        const totalPdfPages = doc.getNumberOfPages();
-        const footerY = pageH - Math.max(4.5, mBottom * 0.42);
-        for (let pNum = 1; pNum <= totalPdfPages; pNum += 1) {
-          doc.setPage(pNum);
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(8);
-          doc.setTextColor(pal.inkMuted[0], pal.inkMuted[1], pal.inkMuted[2]);
-          doc.text("Kestrel", mLeft, footerY, { baseline: "alphabetic", charSpace: 0 });
-          const footerLabel = previewLimitReached
-            ? `${pNum} / ${totalPdfPages}+ (preview)`
-            : `${pNum} / ${totalPdfPages}`;
-          doc.text(footerLabel, pageW - mRight, footerY, {
-            align: "right",
-            baseline: "alphabetic",
-            charSpace: 0,
-          });
-        }
-
-        if (isPreview) {
-          return {
-            ok: true,
-            recorder: previewRecorder,
-            pageCount: totalPdfPages,
-            truncated: previewLimitReached,
-            totalExercises: filtered.length,
-          };
-        }
-
-        const rawName = selectedFile ? selectedFile.fileName.replace(/\.json$/i, "") : "kestrel-exercises";
-        const suffix = effectivePalette === "print-classic" ? "-print-classic" : "";
-        const fileName = `${rawName.replace(/[^a-zA-Z0-9_-]+/g, "_")}${suffix}.pdf`;
-        doc.save(fileName);
-        showToast(`Downloaded ${fileName} (${totalPdfPages} page${totalPdfPages > 1 ? "s" : ""})`);
-        return { ok: true, fileName, pageCount: totalPdfPages };
-      } catch (err) {
-        const msg = err && err.message ? err.message : "unknown error";
-        if (!isPreview) showToast(`PDF generation failed: ${msg}`);
-        return { ok: false, error: msg };
+        }, 1500);
+        const sizeLabel =
+          result.sizeBytes >= 1024 * 1024
+            ? `${(result.sizeBytes / (1024 * 1024)).toFixed(2)} MB`
+            : `${Math.max(1, Math.round(result.sizeBytes / 1024))} KB`;
+        showToast(`Downloaded ${fileName} (${result.pageCount} page${result.pageCount > 1 ? "s" : ""} · ${sizeLabel} · ${result.elapsedMs} ms)`);
+        return { ...result, fileName };
       } finally {
         if (btn) {
           btn.classList.remove("is-busy");
           btn.disabled = false;
         }
-        if (!isPreview && el.btnPdfPrint && el.btnPdfPrint !== btn) {
-          el.btnPdfPrint.disabled = false;
-        }
-        if (!isPreview) {
-          setStatus(origText || "Generate PDF");
-        }
+        if (labelEl) labelEl.textContent = origText || "Download PDF";
       }
     }
-
-    function triggerPrintWithFallback() {
-      state.pdfSettingsOpen = false;
-      state.pdfPrintMenuOpen = false;
-      syncLanguageAndPdfControls();
-
-      let inIframe = false;
-      try {
-        inIframe = window.self !== window.top;
-      } catch (_err) {
-        inIframe = true;
-      }
-
-      let printEventFired = false;
-      const onBeforePrint = () => {
-        printEventFired = true;
-        if (el.pdfPrintHelp) el.pdfPrintHelp.hidden = true;
-      };
-      const onAfterPrint = () => {
-        printEventFired = true;
-      };
-      window.addEventListener("beforeprint", onBeforePrint, { once: true });
-      window.addEventListener("afterprint", onAfterPrint, { once: true });
-
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-          const startTime = Date.now();
-          try {
-            window.print();
-          } catch (_err) {
-            printEventFired = false;
-          }
-          const elapsed = Date.now() - startTime;
-
-          window.setTimeout(() => {
-            window.removeEventListener("beforeprint", onBeforePrint);
-            window.removeEventListener("afterprint", onAfterPrint);
-            if (!printEventFired && elapsed < 120 && inIframe) {
-              if (el.pdfPrintHelp) el.pdfPrintHelp.hidden = false;
-              showToast("Browser print blocked in preview frame — use Generate PDF");
-            }
-          }, 380);
-        });
-      });
-    }
-
-    window.addEventListener("beforeprint", () => {
-      applyDynamicPrintRules();
-    });
 
     if (el.btnPdfPrint) {
-      el.btnPdfPrint.addEventListener("click", () => generatePdfWithJs(el.btnPdfPrint));
+      el.btnPdfPrint.addEventListener("click", () => downloadPdfDirect(el.btnPdfPrint));
     }
 
     if (el.btnPdfPrintMenuBtn) {
@@ -9733,7 +10137,7 @@
     }
 
     if (el.btnPdfPopoverPrint) {
-      el.btnPdfPopoverPrint.addEventListener("click", () => generatePdfWithJs(el.btnPdfPopoverPrint));
+      el.btnPdfPopoverPrint.addEventListener("click", () => downloadPdfDirect(el.btnPdfPopoverPrint));
     }
 
     function getBaseHrefAndPrefix() {
@@ -9749,11 +10153,16 @@
       katexPrefix: "",
       previewKatexCss: null,
       inlinedKatexCss: null,
+      miniLogoDataUrl: null,
     };
 
     function rewriteKatexFontUrls(rawKatex, katexPrefix, baseHref) {
       if (!rawKatex) return "";
       return rawKatex.replace(/url\((['"]?)fonts\//g, `url($1${baseHref}${katexPrefix}fonts/`);
+    }
+
+    async function inlineMinifiedLogo(_publicPrefix) {
+      return "";
     }
 
     async function ensureExportAssets(opts = {}) {
@@ -9789,6 +10198,10 @@
         }
       }
 
+      if (inlineFonts && exportAssetCache.miniLogoDataUrl === null) {
+        exportAssetCache.miniLogoDataUrl = await inlineMinifiedLogo(publicPrefix);
+      }
+
       const rawKatex = exportAssetCache.rawKatex || "";
       let katexCss = "";
       if (rawKatex) {
@@ -9808,6 +10221,7 @@
       return {
         styleCss: exportAssetCache.styleCss || "",
         katexCss,
+        miniLogoDataUrl: exportAssetCache.miniLogoDataUrl || "",
       };
     }
 
@@ -9815,151 +10229,29 @@
       return String(css || "").replace(/<\/style/gi, "<\\/style");
     }
 
-    function buildPdfPreviewDocument(filtered, opts = {}) {
-      const { baseHref, publicPrefix } = getBaseHrefAndPrefix();
-      const isPreview = Boolean(opts.isPreview);
-      const previewItems =
-        isPreview && !opts.showAll && filtered.length > PREVIEW_INITIAL_LIMIT
-          ? filtered.slice(0, PREVIEW_INITIAL_LIMIT)
-          : filtered;
-      const truncated = previewItems.length < filtered.length;
-      const isFr = state.langMode === "fr";
-
-      const bodyClasses = ["is-pdf-mode"];
-      if (state.pdfColumns === 2) bodyClasses.push("pdf-2col");
-      if (!state.pdfShowSolutions) bodyClasses.push("pdf-hide-solutions");
-      if (state.pdfPrintColor === "palette") bodyClasses.push("print-keep-palette");
-      if (!state.pdfPrintHints) bodyClasses.push("print-hide-hints");
-
-      const effectivePalette =
-        state.pdfPrintColor === "bw" && state.pdfPalette !== "print-classic"
-          ? "print-classic"
-          : state.pdfPalette;
-      const themeAttr = state.theme === "dark" && effectivePalette !== "print-classic" ? ' data-theme="dark"' : "";
-      const { scopeLabel, html: headerInnerHtml } = buildPdfSheetHeaderInnerHtml(filtered.length);
-      const safeTitle = escapeHtml(`${scopeLabel} · ${filtered.length} ex.`);
-      const headerHtml = `<header id="pdf-sheet-header" class="pdf-sheet-header">${headerInnerHtml}</header>`;
-
-      const savedShowStmtTrans = state.showStatementTranslations;
-      const savedShowSolTrans = state.showSolutionTranslations;
-      let tocHtml = "";
-      const listParts = [];
-      try {
-        if (state.langMode === "both") {
-          state.showStatementTranslations = true;
-          state.showSolutionTranslations = true;
-        }
-        if (state.pdfShowToc) {
-          const groups = groupRecordsByBiofChapter(previewItems);
-          if (groups.length > 0) {
-            tocHtml = `<nav id="pdf-toc" class="pdf-toc" aria-label="Table of contents">${buildPdfTocInnerHtml(groups, previewItems.length)}</nav>`;
-          }
-          let displayNum = 1;
-          groups.forEach((g, idx) => {
-            const sectionId = `pdf-chapter-${idx + 1}`;
-            const numLabel = String(idx + 1).padStart(2, "0");
-            const countLabel = `${g.records.length} ex.`;
-            listParts.push(`
-              <div class="pdf-chapter-heading" id="${sectionId}">
-                <div class="pdf-chapter-heading-main">
-                  <span class="pdf-chapter-num tabular-nums">${numLabel}</span>
-                  <h2 class="pdf-chapter-title">${escapeHtml(g.chapter)}</h2>
-                </div>
-                <span class="pdf-chapter-count tabular-nums">${escapeHtml(countLabel)}</span>
-              </div>
-            `);
-            for (const rec of g.records) {
-              listParts.push(buildPdfExerciseHtml(rec, displayNum));
-              displayNum += 1;
-            }
-          });
-        } else {
-          for (let idx = 0; idx < previewItems.length; idx += 1) {
-            listParts.push(buildPdfExerciseHtml(previewItems[idx], idx + 1));
-          }
-        }
-      } finally {
-        state.showStatementTranslations = savedShowStmtTrans;
-        state.showSolutionTranslations = savedShowSolTrans;
-      }
-
-      const rawList = listParts.join("");
-      const optimizedList = isPreview ? rawList : rawList.replace(/loading="lazy"/g, 'loading="eager"');
-      const noticeHtml = truncated
-        ? `<div class="kestrel-preview-cap" role="status">
-             <span>${isFr ? `Aperçu rapide : ${previewItems.length} sur ${filtered.length} exercices — l'export inclut tout.` : `Fast preview: ${previewItems.length} of ${filtered.length} exercises — download includes all.`}</span>
-             <button type="button" onclick="parent.postMessage({type:'kestrel-preview-show-all'},'*')">${isFr ? `Afficher les ${filtered.length}` : `Show all ${filtered.length}`}</button>
-           </div>`
-        : "";
-      const listHtml = `<section id="exercises-list" class="exercises-list" aria-label="Exercise list">${optimizedList}</section>${noticeHtml}`;
-      const pageRuleCss = buildDynamicPageCss();
-      const baseTag = isPreview ? `<base href="${escapeHtml(baseHref)}" />` : "";
-      const katexLink = !isPreview && opts.katexCss
-        ? `<style>${safeInlineStyle(opts.katexCss)}</style>`
-        : `<link rel="stylesheet" href="${escapeHtml(baseHref + publicPrefix)}assets/katex/katex.min.css" />`;
-      const styleLink = !isPreview && opts.styleCss
-        ? `<style>${safeInlineStyle(opts.styleCss)}</style>`
-        : `<link rel="stylesheet" href="${escapeHtml(baseHref + publicPrefix)}style.css" />`;
-      const cssBlock =
-        katexLink +
-        styleLink +
-        `<style id="axiom-dynamic-print-style">${safeInlineStyle(pageRuleCss)}</style>
-         <style>
-           body.is-pdf-mode { background: var(--pdf-desk); padding: 1.15rem 0 2rem; }
-           body.is-pdf-mode .main-content { margin: 0 auto !important; }
-           body.is-pdf-mode .pdf-toolbar { display: none !important; }
-           body.is-pdf-mode .exercise-card { content-visibility: auto; contain-intrinsic-size: auto 320px; }
-           .kestrel-preview-cap {
-             max-width: 900px; margin: 1.25rem auto 0; padding: 0.75rem 1rem;
-             display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-             border: 1px dashed var(--border-strong); border-radius: 4px;
-             background: var(--surface); color: var(--text-secondary); font: 500 0.8rem/1.3 var(--font-sans, sans-serif);
-           }
-           .kestrel-preview-cap button {
-             padding: 0.32rem 0.7rem; border: 1px solid var(--border-strong); border-radius: 3px;
-             background: var(--bg); color: var(--text); font: 600 0.76rem/1 var(--font-sans, sans-serif); cursor: pointer;
-           }
-           .kestrel-preview-cap button:hover { background: var(--surface-subtle); }
-           @media print { body.is-pdf-mode { padding: 0; background: #fff; } .kestrel-preview-cap { display: none !important; } }
-         </style>`;
-
-      return `<!doctype html>
-<html lang="${state.langMode === "fr" ? "fr" : "en"}"${themeAttr}>
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  ${baseTag}
-  <title>${safeTitle}</title>
-  ${cssBlock}
-</head>
-<body class="${bodyClasses.join(" ")}" data-pdf-palette="${escapeHtml(effectivePalette)}">
-  <div class="app-shell">
-    <main class="main-content">
-      ${headerHtml}
-      ${tocHtml}
-      ${listHtml}
-    </main>
-  </div>
-</body>
-</html>`;
-    }
-
     function buildEditorialHtmlDocument(filtered, opts = {}) {
       const { baseHref, publicPrefix } = getBaseHrefAndPrefix();
       const lang = opts.lang || state.htmlExportLang || state.langMode;
       const theme = opts.theme || state.htmlExportTheme || state.theme;
+      const cols = opts.cols === 2 || state.htmlExportCols === 2 ? 2 : 1;
+      const fontStyle = opts.font || state.htmlExportFont || "sans";
+      const figSize = opts.figSize || state.htmlExportFigSize || "medium";
+      const showToc = opts.showToc !== undefined ? opts.showToc : state.htmlExportToc;
       const showSolutions = opts.showSolutions !== undefined ? opts.showSolutions : state.htmlExportSolutions;
       const showHints = opts.showHints !== undefined ? opts.showHints : state.htmlExportHints;
       const showOrigins = opts.showOrigins !== undefined ? opts.showOrigins : state.htmlExportOrigins;
       const isFr = lang === "fr";
       const isBoth = lang === "both";
 
+      const exportCollection = opts.collection || (state.exportCollectionId ? getCollectionById(state.exportCollectionId) : getActiveCollection());
       const selectedFile = getSelectedFile();
-      const scopeLabel = selectedFile
-        ? selectedFile.title || selectedFile.fileName.replace(/\.json$/i, "")
-        : isFr
-          ? "Kestrel — Exercices de mathématiques"
-          : "Kestrel — Bilingual Math Exercises";
+      const scopeLabel = exportCollection
+        ? exportCollection.name
+        : selectedFile
+          ? selectedFile.title || selectedFile.fileName.replace(/\.json$/i, "")
+          : isFr
+            ? "Starmath — Exercices de mathématiques"
+            : "Starmath — Bilingual Math Exercises";
       const safeTitle = escapeHtml(`${scopeLabel} · ${filtered.length} ex.`);
       const langBadgeText = isBoth ? "EN | FR" : lang.toUpperCase();
       const todayStr = new Date().toLocaleDateString(isFr ? "fr-FR" : "en-US", {
@@ -9975,7 +10267,6 @@
           : filtered;
       const truncated = previewItems.length < filtered.length;
 
-      // Render exercise cards using the editorial markup, isolated from live reader state
       const savedLang = state.langMode;
       const savedOrigins = state.showOriginLabels;
       const savedOpenSol = state.openSolutions;
@@ -9983,8 +10274,12 @@
       const savedFocused = state.focusedRecordKey;
       const savedStmtTrans = state.showStatementTranslations;
       const savedSolTrans = state.showSolutionTranslations;
-      let cardsHtml = "";
+      let bodySectionsHtml = "";
+      let tocRailHtml = "";
       let hasAnyHints = false;
+      const groups = showToc ? groupRecordsByBiofChapter(previewItems) : [];
+      const hasChapters = showToc && groups.length > 0;
+
       try {
         state.langMode = lang;
         state.showOriginLabels = showOrigins;
@@ -9996,8 +10291,80 @@
         hasAnyHints = previewItems.some(
           (r) => Array.isArray(r.raw.recommended_theorems) && r.raw.recommended_theorems.some((t) => typeof t === "string" && t.trim())
         );
-        const joinedCards = previewItems.map((rec) => buildExerciseCardHtml(rec)).join("\n");
-        cardsHtml = isPreview ? joinedCards : joinedCards.replace(/loading="lazy"/g, 'loading="eager"');
+
+        const enhanceCardHtml = (rec, idxNum) => {
+          const cardMarkup = buildExerciseCardHtml(rec);
+          const raw = rec.raw || {};
+          const searchBlob = [
+            raw.exercise_id || "",
+            raw.best_matching_chapter || "",
+            raw.source_provenance || "",
+            Array.isArray(raw.concepts) ? raw.concepts.join(" ") : "",
+            raw.statement_en || "",
+            raw.statement_fr || "",
+          ]
+            .join(" ")
+            .replace(/\s+/g, " ")
+            .slice(0, 480)
+            .toLowerCase();
+          const checkBtn = `<button type="button" class="ew-done-btn" data-ew-done-key="${escapeHtml(rec.key)}" aria-pressed="false" title="${isFr ? "Marquer comme fait" : "Mark as studied"}"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.2 8.4 6.5 11.6 12.8 4.8"/></svg><span>${isFr ? "Fait" : "Done"}</span></button>`;
+          return cardMarkup
+            .replace(
+              /^<article\s+class="/,
+              `<article data-ew-idx="${idxNum}" data-ew-search="${escapeHtml(searchBlob)}" class="ew-card `
+            )
+            .replace(
+              '<div class="ex-header-right">',
+              `<div class="ex-header-right">${checkBtn}`
+            );
+        };
+
+        if (hasChapters) {
+          let runningIdx = 1;
+          const tocLinks = [];
+          const groupBlocks = [];
+          groups.forEach((g, gIdx) => {
+            const secId = `ew-ch-${gIdx + 1}`;
+            const numLabel = String(gIdx + 1).padStart(2, "0");
+            const chapterCards = g.records
+              .map((rec) => enhanceCardHtml(rec, runningIdx++))
+              .join("\n");
+            tocLinks.push(
+              `<a class="ew-toc-link" href="#${secId}" data-ew-toc-target="${secId}"><span class="ew-toc-num tabular-nums">${numLabel}</span><span class="ew-toc-name">${escapeHtml(g.chapter)}</span><span class="ew-toc-cnt tabular-nums">${g.records.length}</span></a>`
+            );
+            groupBlocks.push(`
+              <section class="ew-chapter-group" id="${secId}" data-ew-chapter-group="${secId}">
+                <div class="ew-chapter-banner">
+                  <div class="ew-chapter-banner-main">
+                    <span class="ew-chapter-num tabular-nums">${numLabel}</span>
+                    <h2 class="ew-chapter-title">${escapeHtml(g.chapter)}</h2>
+                  </div>
+                  <span class="ew-chapter-count tabular-nums">${g.records.length} ex.</span>
+                </div>
+                <div class="ew-cards-grid">${chapterCards}</div>
+              </section>
+            `);
+          });
+          bodySectionsHtml = groupBlocks.join("\n");
+          tocRailHtml = `
+            <aside id="ew-toc-rail" class="ew-toc-rail" aria-label="${isFr ? "Sommaire des chapitres" : "Chapters index"}">
+              <div class="ew-toc-head">
+                <span class="ew-toc-label">${isFr ? "Chapitres" : "Chapters"}</span>
+                <span class="ew-toc-total tabular-nums">${groups.length}</span>
+              </div>
+              <nav class="ew-toc-nav">${tocLinks.join("")}</nav>
+            </aside>
+          `;
+        } else {
+          const rawCards = previewItems
+            .map((rec, idx) => enhanceCardHtml(rec, idx + 1))
+            .join("\n");
+          bodySectionsHtml = `<div class="ew-cards-grid">${rawCards}</div>`;
+        }
+
+        if (!isPreview) {
+          bodySectionsHtml = bodySectionsHtml.replace(/loading="lazy"/g, 'loading="eager"');
+        }
       } finally {
         state.langMode = savedLang;
         state.showOriginLabels = savedOrigins;
@@ -10008,6 +10375,30 @@
         state.showSolutionTranslations = savedSolTrans;
       }
 
+      const figW = figSize === "small" ? "55%" : figSize === "full" ? "100%" : "80%";
+      const figMaxH = figSize === "small" ? "170px" : figSize === "full" ? "520px" : "270px";
+      const floatW = figSize === "small" ? "24%" : figSize === "full" ? "44%" : "34%";
+      const floatMaxH = figSize === "small" ? "160px" : figSize === "full" ? "380px" : "245px";
+      const bodyFontCss =
+        fontStyle === "serif"
+          ? '"Source Serif 4", Georgia, "Times New Roman", serif'
+          : fontStyle === "mono"
+            ? '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace'
+            : '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      const htmlBorderRule =
+        state.htmlExportBorder === "none"
+          ? "0"
+          : state.htmlExportBorder === "strong"
+            ? "2px solid var(--border-strong)"
+            : "1px solid var(--border)";
+      const htmlColorOverrides = [
+        state.htmlExportBg ? `--bg: ${state.htmlExportBg};` : "",
+        state.htmlExportText ? `--text: ${state.htmlExportText};` : "",
+        state.htmlExportAccent ? `--accent: ${state.htmlExportAccent};` : "",
+        state.htmlExportCardBg ? `--surface: ${state.htmlExportCardBg};` : "",
+      ].filter(Boolean).join(" ");
+      const scopeStorageKey = `miter_ew_done_${escapeHtml(scopeLabel.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 48))}`;
+
       const previewCapHtml = truncated
         ? `<div class="kestrel-preview-cap" role="status">
              <span>${isFr ? `Aperçu rapide : ${previewItems.length} sur ${filtered.length} exercices — l'export HTML inclut tout.` : `Fast preview: ${previewItems.length} of ${filtered.length} exercises — HTML export includes all.`}</span>
@@ -10015,6 +10406,7 @@
            </div>`
         : "";
       const emptyStateHtml = `<div class="export-web-empty">${isFr ? "Aucun exercice ne correspond aux filtres sélectionnés." : "No exercises match the active filters."}</div>`;
+      const searchEmptyHtml = `<div id="ew-search-empty" class="export-web-empty" hidden>${isFr ? "Aucun exercice ne correspond à votre recherche." : "No exercises match your search query."}</div>`;
       const baseTag = isPreview ? `<base href="${escapeHtml(baseHref)}" />` : "";
       const katexBlock = !isPreview && opts.katexCss
         ? `<style>${safeInlineStyle(opts.katexCss)}</style>`
@@ -10027,13 +10419,13 @@
         ? `<style>
              .exercise-card { content-visibility: auto; contain-intrinsic-size: auto 320px; }
              .kestrel-preview-cap {
-               margin: 1.25rem 0 0; padding: 0.75rem 1rem;
+               margin: 1.35rem 0 0; padding: 0.75rem 1rem;
                display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-               border: 1px dashed var(--border-strong); border-radius: 4px;
+               border: 1px dashed var(--border-strong); border-radius: 0;
                background: var(--surface); color: var(--text-secondary); font-size: 0.8rem;
              }
              .kestrel-preview-cap button {
-               padding: 0.32rem 0.7rem; border: 1px solid var(--border-strong); border-radius: 3px;
+               padding: 0.34rem 0.75rem; border: 1px solid var(--border-strong); border-radius: 0;
                background: var(--bg); color: var(--text); font-size: 0.76rem; font-weight: 600; cursor: pointer;
              }
              .kestrel-preview-cap button:hover { background: var(--surface-subtle); }
@@ -10042,29 +10434,145 @@
 
       const editorialExtraCss = `
         <style>
-          body { background: var(--bg); color: var(--text); }
+          :root {
+            ${htmlColorOverrides}
+            --ew-font-body: ${bodyFontCss};
+            --ew-fig-w: ${figW};
+            --ew-fig-maxh: ${figMaxH};
+            --ew-float-w: ${floatW};
+            --ew-float-maxh: ${floatMaxH};
+            --ew-margin: ${state.htmlExportMargin}px;
+            --ew-card-pad: ${state.htmlExportCardPad}px;
+            --ew-card-gap: ${state.htmlExportCardGap}px;
+            --ew-font-size: ${state.htmlExportFontSize}px;
+            --ew-line-h: ${state.htmlExportLineHeight};
+            --ew-card-radius: ${state.htmlExportRadius}px;
+            --ew-max-w: ${state.htmlExportMaxWidth}px;
+            --ew-card-border: ${htmlBorderRule};
+          }
+          html { scroll-behavior: smooth; font-size: var(--ew-font-size); }
+          body { background: var(--bg); color: var(--text); font-family: var(--ew-font-body); line-height: var(--ew-line-h); }
           .export-web-header {
             position: sticky; top: 0; z-index: 100;
-            background: color-mix(in srgb, var(--surface) 88%, transparent);
+            background: color-mix(in srgb, var(--surface) 90%, transparent);
             backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
             border-bottom: 1px solid var(--border);
           }
           .export-web-header-inner {
-            max-width: 1040px; margin: 0 auto; padding: 0.7rem 1.35rem;
-            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+            max-width: ${hasChapters ? "1320px" : "1080px"}; margin: 0 auto; padding: 0.62rem 1.35rem;
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem 1rem;
           }
-          .export-web-brand { display: flex; align-items: center; gap: 0.58rem; min-width: 0; }
-          .export-web-dot { width: 9px; height: 9px; border-radius: 3px; background: var(--accent); flex-shrink: 0; }
-          .export-web-title { font-size: 0.94rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-          .export-web-meta { font-family: var(--font-mono); font-size: 0.71rem; color: var(--text-muted); white-space: nowrap; }
-          .export-web-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
-          .export-web-main { max-width: 1040px; margin: 0 auto; padding: 1.65rem 1.35rem 3.2rem; }
-          .export-web-intro { margin-bottom: 1.35rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
-          .export-web-intro h1 { margin: 0 0 0.28rem; font-size: clamp(1.4rem, 2.5vw, 1.85rem); font-weight: 700; letter-spacing: -0.028em; line-height: 1.2; color: var(--text); }
-          .export-web-intro p { margin: 0; font-size: 0.86rem; color: var(--text-muted); font-family: var(--font-mono); }
+          .export-web-brand { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+          .export-web-logo {
+            flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+            width: 30px; height: 30px; padding: 2px; border: 1px solid transparent; background: transparent;
+          }
+          [data-theme="dark"] .export-web-logo { background: transparent; border-color: transparent; }
+          .export-web-logo img,
+          .export-web-logo svg {
+            display: block; width: 100%; height: 100%; color: var(--text); background: transparent;
+          }
+          [data-theme="dark"] .export-web-logo img,
+          [data-theme="dark"] .export-web-logo svg {
+            color: var(--text); filter: none;
+          }
+          .export-web-title { font-size: 0.92rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px; }
+          .export-web-meta { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; }
+          .export-web-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; flex: 1 1 auto; justify-content: flex-end; }
+          .ew-search-box {
+            position: relative; display: inline-flex; align-items: center;
+            min-width: 190px; max-width: 270px; flex: 1 1 200px;
+          }
+          .ew-search-icon {
+            position: absolute; left: 0.58rem; color: var(--text-muted); pointer-events: none;
+          }
+          .ew-search-input {
+            width: 100%; height: 30px; padding: 0 1.75rem 0 1.8rem;
+            border: 1px solid var(--border); border-radius: var(--r-sm);
+            background: var(--bg); color: var(--text);
+            font-family: var(--font-sans); font-size: 0.76rem;
+            transition: border-color 140ms var(--ease);
+          }
+          .ew-search-input:focus { outline: none; border-color: var(--accent); }
+          .ew-search-clear {
+            position: absolute; right: 0.32rem; width: 20px; height: 20px; border: 0;
+            background: transparent; color: var(--text-muted); font-size: 0.9rem; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; border-radius: 3px;
+          }
+          .ew-search-clear[hidden] { display: none; }
+          .ew-search-clear:hover { color: var(--text); background: var(--surface-subtle); }
+          .ew-progress-readout {
+            font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
+            color: var(--accent); padding: 0 0.25rem; white-space: nowrap;
+          }
+          .export-web-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.36rem; }
+          .export-web-shell {
+            max-width: ${hasChapters ? "1320px" : "1080px"}; margin: 0 auto;
+            padding: 1.45rem 1.35rem 3.5rem;
+            display: ${hasChapters ? "grid" : "block"};
+            grid-template-columns: ${hasChapters ? "236px minmax(0, 1fr)" : "1fr"};
+            gap: 1.75rem; align-items: start;
+          }
+          .ew-toc-rail {
+            position: sticky; top: 4.3rem;
+            max-height: calc(100vh - 5.4rem); overflow-y: auto;
+            padding: 0.75rem 0.7rem; border: 1px solid var(--border); border-radius: var(--r-md);
+            background: var(--surface);
+          }
+          .ew-toc-rail.is-collapsed-mobile { display: none; }
+          .ew-toc-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 0.35rem 0.5rem; margin-bottom: 0.45rem;
+            border-bottom: 1px solid var(--border-subtle);
+          }
+          .ew-toc-label {
+            font-family: var(--font-mono); font-size: 0.65rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted);
+          }
+          .ew-toc-total { font-family: var(--font-mono); font-size: 0.68rem; color: var(--accent); font-weight: 600; }
+          .ew-toc-nav { display: flex; flex-direction: column; gap: 0.14rem; }
+          .ew-toc-link {
+            display: grid; grid-template-columns: 1.55rem minmax(0, 1fr) auto; align-items: baseline; gap: 0.4rem;
+            padding: 0.36rem 0.45rem; border-radius: 4px; text-decoration: none;
+            color: var(--text-secondary); font-size: 0.75rem; line-height: 1.3;
+            transition: background-color 120ms var(--ease), color 120ms var(--ease);
+          }
+          .ew-toc-link:hover { background: var(--surface-subtle); color: var(--text); }
+          .ew-toc-link.is-active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+          .ew-toc-num { font-family: var(--font-mono); font-size: 0.66rem; color: var(--accent); font-weight: 600; }
+          .ew-toc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+          .ew-toc-cnt { font-family: var(--font-mono); font-size: 0.66rem; color: var(--text-muted); }
+          .export-web-main { min-width: 0; }
+          .export-web-intro { margin-bottom: 1.35rem; padding-bottom: 0.95rem; border-bottom: 1px solid var(--border); }
+          .export-web-intro h1 {
+            margin: 0 0 0.3rem; font-family: var(--font-serif);
+            font-size: clamp(1.45rem, 2.5vw, 1.95rem); font-weight: 600;
+            letter-spacing: -0.025em; line-height: 1.18; color: var(--text);
+          }
+          .export-web-intro p { margin: 0; font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono); }
+          .ew-chapter-group { margin-bottom: 1.8rem; scroll-margin-top: 4.5rem; }
+          .ew-chapter-group[hidden] { display: none; }
+          .ew-chapter-banner {
+            display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem;
+            padding: 0.35rem 0 0.45rem; margin-bottom: 0.9rem;
+            border-bottom: 1.25px solid var(--border-strong);
+          }
+          .ew-chapter-banner-main { display: flex; align-items: baseline; gap: 0.55rem; min-width: 0; }
+          .ew-chapter-num { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600; color: var(--accent); }
+          .ew-chapter-title { margin: 0; font-family: var(--font-serif); font-size: 1.15rem; font-weight: 600; color: var(--text); }
+          .ew-chapter-count { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
+          .ew-cards-grid {
+            display: grid;
+            grid-template-columns: ${cols === 2 ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)"};
+            gap: ${cols === 2 ? "1.1rem" : "1.15rem"};
+            align-items: start;
+          }
           .export-web-empty { padding: 2.5rem 1.25rem; text-align: center; color: var(--text-muted); border: 1px dashed var(--border-strong); border-radius: var(--r-lg); background: var(--surface); }
-          /* Ensure clean, uniform exported cards without reader progress/focus artifacts */
-          .exercise-card { content-visibility: visible !important; contain-intrinsic-size: auto !important; }
+          .exercise-card {
+            content-visibility: visible !important; contain-intrinsic-size: auto !important;
+            font-family: var(--ew-font-body);
+          }
+          .exercise-card[hidden] { display: none !important; }
           .exercise-card.is-status-solved,
           .exercise-card.is-status-todo,
           .exercise-card.is-focused {
@@ -10072,43 +10580,123 @@
             box-shadow: var(--shadow-xs) !important;
           }
           .exercise-card.is-status-solved::before,
-          .exercise-card.is-status-todo::before {
-            display: none !important;
+          .exercise-card.is-status-todo::before { display: none !important; }
+          .exercise-card.is-ew-done { border-color: color-mix(in srgb, var(--ok-text, #16a34a) 42%, var(--border)) !important; }
+          .ew-done-btn {
+            display: inline-flex; align-items: center; gap: 0.25rem;
+            height: 22px; padding: 0 0.48rem; border: 1px solid var(--border); border-radius: var(--r-sm);
+            background: var(--bg); color: var(--text-muted);
+            font-family: var(--font-mono); font-size: 0.66rem; font-weight: 600; cursor: pointer;
+            transition: background-color 120ms var(--ease), border-color 120ms var(--ease), color 120ms var(--ease);
+          }
+          .ew-done-btn:hover { border-color: var(--border-strong); color: var(--text); }
+          .ew-done-btn.is-done {
+            background: color-mix(in srgb, var(--ok-text, #16a34a) 14%, transparent);
+            border-color: color-mix(in srgb, var(--ok-text, #16a34a) 45%, transparent);
+            color: var(--ok-text, #16a34a);
           }
           .ex-header { align-items: center; }
           .ex-header-right:empty { display: none; }
           .ex-status-group, .ex-solved-at, .ex-actions { display: none !important; }
           .ex-head-sep::before { content: "·"; }
-          /* Self-contained figure lightbox */
+          /* Apply responsive figure sizing & typography inside HTML preview/export */
+          body[data-ew-cols="2"] .bilingual-grid { grid-template-columns: minmax(0, 1fr); row-gap: 0.55rem; }
+          body[data-ew-cols="2"] .bilingual-divider { width: 100%; height: 1px; }
+          body[data-ew-cols="2"] .ex-statement.has-float-fig { grid-template-columns: minmax(0, 1fr); row-gap: 0.65rem; }
+          body:not([data-ew-cols="2"]) .ex-statement.has-float-fig {
+            grid-template-columns: minmax(0, 1fr) var(--ew-float-w);
+          }
+          .figure-float-right { width: 100%; max-width: 100%; }
+          .figure-float-right .figure-btn,
+          .figure-float-right .figure-btn img {
+            width: 100%; max-height: var(--ew-float-maxh); object-fit: contain;
+          }
+          .figures-grid { justify-content: center; }
+          .figures-grid > .figure-card:only-child { width: var(--ew-fig-w); max-width: var(--ew-fig-w); }
+          .figures-grid > .figure-card:not(:only-child) {
+            flex: 0 1 calc((var(--ew-fig-w) - 0.85rem) / 2);
+            max-width: calc((var(--ew-fig-w) - 0.85rem) / 2);
+          }
+          .figure-btn { width: 100%; }
+          .figure-btn img { width: 100%; height: auto; max-height: var(--ew-fig-maxh); object-fit: contain; }
+          .ew-top-btn {
+            position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 90;
+            width: 36px; height: 36px; border: 1px solid var(--border-strong); border-radius: var(--r-md);
+            background: var(--surface); color: var(--text); box-shadow: var(--shadow-md);
+            display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+            transition: transform 140ms var(--ease), background-color 140ms var(--ease);
+          }
+          .ew-top-btn[hidden] { display: none; }
+          .ew-top-btn:hover { background: var(--surface-subtle); transform: translateY(-2px); }
+          /* Self-contained interactive figure lightbox */
           .ew-lightbox {
             position: fixed; inset: 0; z-index: 9999;
-            display: flex; align-items: center; justify-content: center;
-            padding: 1.5rem;
-            background: rgba(15, 23, 42, 0.78);
+            display: flex; align-items: center; justify-content: center; padding: 1.25rem;
+            background: rgba(12, 15, 22, 0.82);
             backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
           }
           .ew-lightbox[hidden] { display: none !important; }
           .ew-lightbox-card {
-            max-width: min(960px, 94vw); max-height: 92vh;
+            width: min(980px, 95vw); max-height: 92vh;
             display: flex; flex-direction: column; overflow: hidden;
             background: var(--surface); border: 1px solid var(--border-strong);
             border-radius: var(--r-lg); box-shadow: var(--shadow-lg);
           }
           .ew-lightbox-head {
-            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-            padding: 0.65rem 1rem; border-bottom: 1px solid var(--border);
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;
+            padding: 0.62rem 0.95rem; border-bottom: 1px solid var(--border);
           }
-          .ew-lightbox-caption { font-size: 0.84rem; font-weight: 600; color: var(--text); }
+          .ew-lightbox-meta { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+          .ew-lightbox-caption { font-size: 0.84rem; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+          .ew-lightbox-idx { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); }
+          .ew-lightbox-ctrls { display: flex; align-items: center; gap: 0.32rem; }
           .ew-lightbox-body {
             padding: 1rem; overflow: auto; display: flex; align-items: center; justify-content: center;
-            background: var(--bg);
+            background: var(--bg); min-height: 260px; max-height: 78vh;
           }
           .ew-lightbox-body img {
-            max-width: 100%; max-height: 76vh; width: auto; height: auto;
-            border-radius: var(--r-sm); background: #fff;
+            max-width: 100%; max-height: 74vh; width: auto; height: auto;
+            border-radius: 0; background: #fff; transform-origin: center center;
+            transition: transform 120ms ease-out;
+          }
+          body:not(.figures-keep-color) .figure-btn img {
+            filter: grayscale(1) contrast(1.06);
+          }
+          .synth-badge {
+            display: inline-flex; align-items: center; height: 17px; padding: 0 0.32rem;
+            font-family: var(--font-mono); font-size: 0.57rem; font-weight: 600;
+            letter-spacing: 0.05em; text-transform: uppercase; line-height: 1;
+            color: var(--warn-text, #b45309);
+            background: color-mix(in srgb, var(--warn-text, #b45309) 9%, transparent);
+            border: 1px solid color-mix(in srgb, var(--warn-text, #b45309) 28%, transparent);
+            border-radius: 0 !important; vertical-align: middle; opacity: 0.88;
+          }
+          .synth-badge--inline { height: 15px; padding: 0 0.28rem; font-size: 0.54rem; }
+          .export-web-shell { max-width: var(--ew-max-w, 1240px) !important; padding: var(--ew-margin, 22px) !important; }
+          .ew-cards-grid { grid-template-columns: ${state.htmlExportCols === 3 ? "repeat(3, minmax(0, 1fr))" : state.htmlExportCols === 2 ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)"} !important; gap: var(--ew-card-gap, 18px) !important; }
+          .ew-card, .exercise-card {
+            padding: var(--ew-card-pad, 20px) !important;
+            border: var(--ew-card-border, 1px solid var(--border)) !important;
+            border-radius: var(--ew-card-radius, 0px) !important;
+            background: var(--surface) !important;
+            line-height: var(--ew-line-h, 1.55) !important;
+          }
+          .exercise-card .ex-statement, .exercise-card .solution-body { font-size: var(--ew-font-size, 15px); line-height: var(--ew-line-h, 1.55); }
+          .exercise-card .ex-select-wrap { display: none !important; }
+          body, body * {
+            border-radius: 0;
+          }
+          .ew-card, .exercise-card { border-radius: var(--ew-card-radius, 0px) !important; }
+          @media (max-width: 1020px) {
+            .export-web-shell { grid-template-columns: 1fr; gap: 1rem; }
+            .ew-toc-rail { position: static; max-height: none; }
+            .ew-toc-nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+            .ew-cards-grid { grid-template-columns: 1fr; }
           }
           @media print {
-            .export-web-header, .ew-lightbox { display: none !important; }
+            html { zoom: 1 !important; }
+            .export-web-header, .ew-lightbox, .ew-toc-rail, .ew-done-btn, .ew-top-btn, .ew-search-box { display: none !important; }
+            .export-web-shell { display: block; max-width: none; padding: 0; }
             .export-web-main { max-width: none; padding: 0; }
             .exercise-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: auto; }
             body[data-ew-hide-solutions="true"] .solution-body { display: none !important; }
@@ -10124,12 +10712,13 @@
         themeDark: isFr ? "Sombre" : "Dark",
         solShow: isFr ? "Afficher la solution" : "Show solution",
         solHide: isFr ? "Masquer la solution" : "Hide solution",
-        solAllShow: isFr ? "Afficher les solutions" : "Show solutions",
-        solAllHide: isFr ? "Masquer les solutions" : "Hide solutions",
+        solAllShow: isFr ? "Tout résoudre" : "All solutions",
+        solAllHide: isFr ? "Masquer sol." : "Hide solutions",
         hintsShowPrefix: isFr ? "Indices & théorèmes" : "Hints & Theorems",
         hintsHide: isFr ? "Masquer les indices" : "Hide hints",
-        hintsAllShow: isFr ? "Afficher les indices" : "Show hints",
-        hintsAllHide: isFr ? "Masquer les indices" : "Hide hints",
+        hintsAllShow: isFr ? "Indices" : "All hints",
+        hintsAllHide: isFr ? "Masquer ind." : "Hide hints",
+        doneLabel: isFr ? "Fait" : "Done",
         close: isFr ? "Fermer" : "Close",
       };
 
@@ -10137,15 +10726,57 @@
         <script>
           (function() {
             const L = ${JSON.stringify(uiLabels)};
+            const DONE_KEY = ${JSON.stringify(scopeStorageKey)};
+            const TOTAL_EX = ${previewItems.length};
             const root = document.documentElement;
             const body = document.body;
             const themeBtn = document.getElementById('ew-theme-btn');
             const solBtn = document.getElementById('ew-sol-all-btn');
             const hintsBtn = document.getElementById('ew-hints-all-btn');
+            const tocToggleBtn = document.getElementById('ew-toc-toggle-btn');
+            const tocRail = document.getElementById('ew-toc-rail');
+            const searchInput = document.getElementById('ew-search-input');
+            const searchClear = document.getElementById('ew-search-clear');
+            const searchEmpty = document.getElementById('ew-search-empty');
+            const progressReadout = document.getElementById('ew-progress-readout');
+            const topBtn = document.getElementById('ew-top-btn');
             const lightbox = document.getElementById('ew-lightbox');
             const lightboxImg = document.getElementById('ew-lightbox-img');
             const lightboxCap = document.getElementById('ew-lightbox-caption');
+            const lightboxIdx = document.getElementById('ew-lightbox-idx');
+            const lightboxZoomVal = document.getElementById('ew-lb-zoom-val');
             const lightboxClose = document.getElementById('ew-lightbox-close');
+            const lbPrevBtn = document.getElementById('ew-lb-prev');
+            const lbNextBtn = document.getElementById('ew-lb-next');
+            const lbZoomIn = document.getElementById('ew-lb-zoom-in');
+            const lbZoomOut = document.getElementById('ew-lb-zoom-out');
+            const lbZoomReset = document.getElementById('ew-lb-zoom-reset');
+
+            let doneSet = new Set();
+            try {
+              const saved = JSON.parse(localStorage.getItem(DONE_KEY) || '[]');
+              if (Array.isArray(saved)) doneSet = new Set(saved);
+            } catch (_e) {}
+
+            function persistDone() {
+              try { localStorage.setItem(DONE_KEY, JSON.stringify(Array.from(doneSet))); } catch (_e) {}
+            }
+            function syncDoneUi() {
+              let doneCount = 0;
+              document.querySelectorAll('[data-ew-done-key]').forEach(function(btn) {
+                const k = btn.getAttribute('data-ew-done-key');
+                const isDone = doneSet.has(k);
+                if (isDone) doneCount += 1;
+                btn.classList.toggle('is-done', isDone);
+                btn.setAttribute('aria-pressed', isDone ? 'true' : 'false');
+                const card = btn.closest('.exercise-card');
+                if (card) card.classList.toggle('is-ew-done', isDone);
+              });
+              if (progressReadout) {
+                progressReadout.textContent = doneCount + '/' + TOTAL_EX + ' ' + L.doneLabel.toLowerCase();
+              }
+            }
+            syncDoneUi();
 
             function syncThemeBtn() {
               if (!themeBtn) return;
@@ -10186,10 +10817,71 @@
                 hintsBtn.setAttribute('data-all-open', allOpen ? '1' : '0');
               }
             }
+
+            // Lightbox with zoom + prev/next navigation
+            const figImgs = Array.from(document.querySelectorAll('.figure-btn img'));
+            let lbIndex = 0;
+            let lbZoom = 1;
+            function applyLbZoom() {
+              if (!lightboxImg) return;
+              lightboxImg.style.transform = lbZoom === 1 ? '' : 'scale(' + lbZoom.toFixed(2) + ')';
+              if (lightboxZoomVal) lightboxZoomVal.textContent = Math.round(lbZoom * 100) + '%';
+            }
+            function openLbAt(idx) {
+              if (!lightbox || !lightboxImg || figImgs.length === 0) return;
+              lbIndex = ((idx % figImgs.length) + figImgs.length) % figImgs.length;
+              lbZoom = 1;
+              const img = figImgs[lbIndex];
+              lightboxImg.src = img.src;
+              lightboxImg.alt = img.alt || '';
+              if (lightboxCap) lightboxCap.textContent = img.alt || 'Figure';
+              if (lightboxIdx) lightboxIdx.textContent = figImgs.length > 1 ? (lbIndex + 1) + ' / ' + figImgs.length : '';
+              if (lbPrevBtn) lbPrevBtn.disabled = figImgs.length <= 1;
+              if (lbNextBtn) lbNextBtn.disabled = figImgs.length <= 1;
+              applyLbZoom();
+              lightbox.hidden = false;
+            }
             function closeLightbox() {
               if (!lightbox) return;
               lightbox.hidden = true;
+              lbZoom = 1;
+              applyLbZoom();
               if (lightboxImg) lightboxImg.removeAttribute('src');
+            }
+            if (lbPrevBtn) lbPrevBtn.addEventListener('click', function() { openLbAt(lbIndex - 1); });
+            if (lbNextBtn) lbNextBtn.addEventListener('click', function() { openLbAt(lbIndex + 1); });
+            if (lbZoomIn) lbZoomIn.addEventListener('click', function() { lbZoom = Math.min(3, lbZoom + 0.25); applyLbZoom(); });
+            if (lbZoomOut) lbZoomOut.addEventListener('click', function() { lbZoom = Math.max(0.5, lbZoom - 0.25); applyLbZoom(); });
+            if (lbZoomReset) lbZoomReset.addEventListener('click', function() { lbZoom = 1; applyLbZoom(); });
+
+            // Search filtering
+            function applySearchFilter() {
+              if (!searchInput) return;
+              const q = searchInput.value.trim().toLowerCase();
+              if (searchClear) searchClear.hidden = q.length === 0;
+              const cards = Array.from(document.querySelectorAll('.exercise-card'));
+              let visibleCount = 0;
+              cards.forEach(function(card) {
+                const hay = (card.getAttribute('data-ew-search') || '') + ' ' + (card.textContent || '').toLowerCase();
+                const hit = !q || hay.indexOf(q) !== -1;
+                card.hidden = !hit;
+                if (hit) visibleCount += 1;
+              });
+              document.querySelectorAll('[data-ew-chapter-group]').forEach(function(sec) {
+                const anyVis = Array.from(sec.querySelectorAll('.exercise-card')).some(function(c) { return !c.hidden; });
+                sec.hidden = !anyVis;
+              });
+              if (searchEmpty) searchEmpty.hidden = visibleCount > 0 || cards.length === 0;
+            }
+            if (searchInput) {
+              searchInput.addEventListener('input', applySearchFilter);
+            }
+            if (searchClear) {
+              searchClear.addEventListener('click', function() {
+                searchInput.value = '';
+                applySearchFilter();
+                searchInput.focus();
+              });
             }
 
             if (themeBtn) {
@@ -10205,6 +10897,38 @@
               });
               syncThemeBtn();
             }
+            if (tocToggleBtn && tocRail) {
+              tocToggleBtn.addEventListener('click', function() {
+                const hidden = tocRail.classList.toggle('is-collapsed-mobile');
+                tocToggleBtn.setAttribute('aria-pressed', hidden ? 'false' : 'true');
+              });
+            }
+
+            // Active chapter observer
+            const tocLinks = Array.from(document.querySelectorAll('.ew-toc-link'));
+            if (tocLinks.length > 0 && typeof IntersectionObserver === 'function') {
+              const io = new IntersectionObserver(function(entries) {
+                entries.forEach(function(en) {
+                  if (en.isIntersecting) {
+                    const id = en.target.getAttribute('id');
+                    tocLinks.forEach(function(lnk) {
+                      lnk.classList.toggle('is-active', lnk.getAttribute('data-ew-toc-target') === id);
+                    });
+                  }
+                });
+              }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
+              document.querySelectorAll('[data-ew-chapter-group]').forEach(function(g) { io.observe(g); });
+            }
+
+            // Back to top button
+            if (topBtn) {
+              window.addEventListener('scroll', function() {
+                topBtn.hidden = window.scrollY < 320;
+              }, { passive: true });
+              topBtn.addEventListener('click', function() {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              });
+            }
 
             document.querySelectorAll('[data-toggle-solution]').forEach(function(btn) {
               const panel = document.getElementById(btn.getAttribute('aria-controls'));
@@ -10218,6 +10942,15 @@
             refreshAllHintsState();
 
             document.addEventListener('click', function(e) {
+              const dBtn = e.target.closest('[data-ew-done-key]');
+              if (dBtn) {
+                const k = dBtn.getAttribute('data-ew-done-key');
+                if (doneSet.has(k)) doneSet.delete(k);
+                else doneSet.add(k);
+                persistDone();
+                syncDoneUi();
+                return;
+              }
               const sBtn = e.target.closest('[data-toggle-solution]');
               if (sBtn) {
                 const panel = document.getElementById(sBtn.getAttribute('aria-controls'));
@@ -10241,14 +10974,10 @@
                 return;
               }
               const figBtn = e.target.closest('.figure-btn');
-              if (figBtn && lightbox && lightboxImg) {
+              if (figBtn) {
                 const img = figBtn.querySelector('img');
-                if (img && img.src) {
-                  lightboxImg.src = img.src;
-                  lightboxImg.alt = img.alt || '';
-                  if (lightboxCap) lightboxCap.textContent = img.alt || 'Figure';
-                  lightbox.hidden = false;
-                }
+                const idx = img ? figImgs.indexOf(img) : -1;
+                if (idx >= 0) openLbAt(idx);
               }
             });
 
@@ -10275,7 +11004,18 @@
               });
             }
             document.addEventListener('keydown', function(e) {
-              if (e.key === 'Escape' && lightbox && !lightbox.hidden) closeLightbox();
+              if (lightbox && !lightbox.hidden) {
+                if (e.key === 'Escape') { closeLightbox(); return; }
+                if (e.key === 'ArrowLeft') { openLbAt(lbIndex - 1); return; }
+                if (e.key === 'ArrowRight') { openLbAt(lbIndex + 1); return; }
+              }
+              if (e.key === '/' && searchInput && document.activeElement !== searchInput && !e.ctrlKey && !e.metaKey) {
+                e.preventDefault();
+                searchInput.focus();
+              } else if (e.key === 'Escape' && searchInput && document.activeElement === searchInput && searchInput.value) {
+                searchInput.value = '';
+                applySearchFilter();
+              }
             });
           })();
         <\/script>
@@ -10296,39 +11036,65 @@
   ${editorialExtraCss}
   ${previewPerfCss}
 </head>
-<body data-ew-hide-solutions="${showSolutions ? "false" : "true"}" data-ew-hide-hints="${showHints ? "false" : "true"}">
+<body class="${state.figuresKeepColor ? "figures-keep-color" : ""}${state.figuresKeepBrightness ? " figures-keep-brightness" : ""}" data-ew-hide-solutions="${showSolutions ? "false" : "true"}" data-ew-hide-hints="${showHints ? "false" : "true"}" data-ew-cols="${cols}">
   <header class="export-web-header">
     <div class="export-web-header-inner">
       <div class="export-web-brand">
-        <span class="export-web-dot" aria-hidden="true"></span>
+        <span class="export-web-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><path d="M16 4L19.4 12.6L28 16L19.4 19.4L16 28L12.6 19.4L4 16L12.6 12.6Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" fill="none"/><circle cx="16" cy="16" r="2.2" fill="var(--accent, #c43626)"/></svg>
+        </span>
         <span class="export-web-title">${escapeHtml(scopeLabel)}</span>
         <span class="export-web-meta tabular-nums">· ${filtered.length} ex. · ${escapeHtml(langBadgeText)}</span>
       </div>
-      <div class="export-web-actions">
-        ${hasAnyHints ? `<button type="button" id="ew-hints-all-btn" class="btn btn-secondary btn-compact"></button>` : ""}
-        <button type="button" id="ew-sol-all-btn" class="btn btn-secondary btn-compact"></button>
-        <button type="button" id="ew-theme-btn" class="btn btn-secondary btn-compact">${theme === "dark" ? uiLabels.themeLight : uiLabels.themeDark}</button>
+      <div class="export-web-tools">
+        <div class="ew-search-box">
+          <svg class="ew-search-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="ew-search-input" class="ew-search-input" type="search" placeholder="${isFr ? "Filtrer (chapitre, ID, texte)… (/)" : "Filter (chapter, ID, text)… (/)"}" aria-label="${isFr ? "Filtrer les exercices" : "Filter exercises"}" />
+          <button type="button" id="ew-search-clear" class="ew-search-clear" hidden aria-label="${isFr ? "Effacer" : "Clear"}">&times;</button>
+        </div>
+        <span id="ew-progress-readout" class="ew-progress-readout tabular-nums">0/${previewItems.length}</span>
+        <div class="export-web-actions">
+          ${hasChapters ? `<button type="button" id="ew-toc-toggle-btn" class="btn btn-secondary btn-compact" aria-pressed="true">${isFr ? "Sommaire" : "Chapters"}</button>` : ""}
+          ${hasAnyHints ? `<button type="button" id="ew-hints-all-btn" class="btn btn-secondary btn-compact"></button>` : ""}
+          <button type="button" id="ew-sol-all-btn" class="btn btn-secondary btn-compact"></button>
+          <button type="button" id="ew-theme-btn" class="btn btn-secondary btn-compact">${theme === "dark" ? uiLabels.themeLight : uiLabels.themeDark}</button>
+        </div>
       </div>
     </div>
   </header>
-  <main class="export-web-main">
-    <div class="export-web-intro">
-      <h1>${escapeHtml(scopeLabel)}</h1>
-      <p>${filtered.length} ${isFr ? "exercices" : "exercises"} · ${escapeHtml(langBadgeText)} · ${escapeHtml(todayStr)}</p>
-    </div>
-    <section class="exercises-list" aria-label="Exercise list">
-      ${cardsHtml || emptyStateHtml}
-    </section>
-    ${previewCapHtml}
-    <footer class="footer">
-      <p>${isFr ? "Kestrel — Atelier bilingue d'exercices de mathématiques." : "Kestrel — Bilingual Mathematics Exercise Workbench."}</p>
-    </footer>
-  </main>
+  <div class="export-web-shell">
+    ${tocRailHtml}
+    <main class="export-web-main">
+      <div class="export-web-intro">
+        <h1>${escapeHtml(scopeLabel)}</h1>
+        <p>${filtered.length} ${isFr ? "exercices" : "exercises"} · ${escapeHtml(langBadgeText)} · ${cols} col · ${escapeHtml(todayStr)}</p>
+      </div>
+      <section class="exercises-list" aria-label="Exercise list">
+        ${bodySectionsHtml || emptyStateHtml}
+        ${searchEmptyHtml}
+      </section>
+      ${previewCapHtml}
+      <footer class="footer">
+        <p>${isFr ? "Starmath — Atelier bilingue d'exercices de mathématiques." : "Starmath — Bilingual Mathematics Exercise Workbench."}</p>
+      </footer>
+    </main>
+  </div>
+  <button type="button" id="ew-top-btn" class="ew-top-btn" hidden title="${isFr ? "Haut de page" : "Back to top"}" aria-label="${isFr ? "Haut de page" : "Back to top"}">↑</button>
   <div id="ew-lightbox" class="ew-lightbox" role="dialog" aria-modal="true" aria-label="Figure" hidden>
     <div class="ew-lightbox-card">
       <div class="ew-lightbox-head">
-        <span id="ew-lightbox-caption" class="ew-lightbox-caption">Figure</span>
-        <button type="button" id="ew-lightbox-close" class="btn btn-secondary btn-compact">${uiLabels.close}</button>
+        <div class="ew-lightbox-meta">
+          <span id="ew-lightbox-caption" class="ew-lightbox-caption">Figure</span>
+          <span id="ew-lightbox-idx" class="ew-lightbox-idx tabular-nums"></span>
+        </div>
+        <div class="ew-lightbox-ctrls">
+          <button type="button" id="ew-lb-prev" class="btn btn-secondary btn-compact" aria-label="Previous figure">&larr;</button>
+          <button type="button" id="ew-lb-next" class="btn btn-secondary btn-compact" aria-label="Next figure">&rarr;</button>
+          <button type="button" id="ew-lb-zoom-out" class="btn btn-secondary btn-compact" aria-label="Zoom out">&minus;</button>
+          <button type="button" id="ew-lb-zoom-reset" class="btn btn-secondary btn-compact tabular-nums"><span id="ew-lb-zoom-val">100%</span></button>
+          <button type="button" id="ew-lb-zoom-in" class="btn btn-secondary btn-compact" aria-label="Zoom in">+</button>
+          <button type="button" id="ew-lightbox-close" class="btn btn-secondary btn-compact">${uiLabels.close}</button>
+        </div>
       </div>
       <div class="ew-lightbox-body">
         <img id="ew-lightbox-img" alt="" />
@@ -10341,7 +11107,7 @@
     }
 
     async function downloadEditorialHtml(triggerBtn) {
-      const filtered = getFilteredRecords();
+      const { records: filtered, collection } = getExportScope();
       if (filtered.length === 0) {
         showToast("No exercises match the active filters");
         return;
@@ -10351,17 +11117,21 @@
       const origText = labelEl ? labelEl.textContent : "";
       if (btn) btn.disabled = true;
       if (labelEl) labelEl.textContent = "Preparing HTML…";
+      const showModalLoader = Boolean(el.exportPreviewDialog && el.exportPreviewDialog.open);
+      if (showModalLoader) {
+        setExportPreviewStatus("Génération du fichier HTML Starmath…", true);
+      }
 
       try {
-        const { styleCss, katexCss } = await ensureExportAssets({ inlineFonts: true });
+        const { styleCss, katexCss, miniLogoDataUrl } = await ensureExportAssets({ inlineFonts: true });
         const standaloneDoc = buildEditorialHtmlDocument(filtered, {
           isPreview: false,
+          collection,
           styleCss,
           katexCss,
+          miniLogoDataUrl,
         });
-        const selectedFile = getSelectedFile();
-        const rawName = selectedFile ? selectedFile.fileName.replace(/\.json$/i, "") : "kestrel-exercises";
-        const fileName = `${rawName.replace(/[^a-zA-Z0-9_-]+/g, "_")}.html`;
+        const fileName = `${getExportFileBaseName(collection)}.html`;
         const blob = new Blob([standaloneDoc], { type: "text/html;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -10373,37 +11143,158 @@
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
         showToast(`Downloaded ${fileName} (${filtered.length} ex.)`);
       } finally {
+        if (showModalLoader) setExportPreviewStatus("", false);
         if (btn) btn.disabled = false;
         if (labelEl) labelEl.textContent = origText;
       }
     }
 
+    function buildCustomizedJsonString(records, collection) {
+      const lang = state.jsonExportLang || "both";
+      const mapped = records.map((rec) => {
+        const src = rec && rec.raw ? rec.raw : {};
+        const obj = { ...src };
+        if (lang === "en") {
+          delete obj.statement_fr;
+          delete obj.solution_fr;
+          delete obj.statement_is_synthetic_fr;
+          delete obj.solution_is_synthetic_fr;
+          if (Array.isArray(obj.sub_questions)) {
+            obj.sub_questions = obj.sub_questions.map((sq) => {
+              const c = { ...sq };
+              delete c.statement_fr;
+              return c;
+            });
+          }
+        } else if (lang === "fr") {
+          delete obj.statement_en;
+          delete obj.solution_en;
+          delete obj.statement_is_synthetic_en;
+          delete obj.solution_is_synthetic_en;
+          if (Array.isArray(obj.sub_questions)) {
+            obj.sub_questions = obj.sub_questions.map((sq) => {
+              const c = { ...sq };
+              delete c.statement_en;
+              return c;
+            });
+          }
+        }
+        if (!state.jsonExportSolutions) {
+          delete obj.solution_en;
+          delete obj.solution_fr;
+          delete obj.solution_is_synthetic_en;
+          delete obj.solution_is_synthetic_fr;
+        }
+        if (!state.jsonExportHints) {
+          delete obj.recommended_theorems;
+        }
+        if (!state.jsonExportFigures) {
+          delete obj.figures;
+        }
+        if (state.jsonExportStatus && obj.exercise_id) {
+          obj.progress = {
+            status: getExerciseStatus(obj.exercise_id),
+            solved_at: state.exerciseSolvedAt[obj.exercise_id] || null,
+          };
+        }
+        return obj;
+      });
+      const payload = state.jsonExportMeta
+        ? {
+            generator: "Starmath",
+            title: collection ? collection.name : getExportFileBaseName(collection),
+            exported_at: new Date().toISOString(),
+            count: mapped.length,
+            lang,
+            ...(collection
+              ? {
+                  collection: {
+                    id: collection.id,
+                    name: collection.name,
+                    created_at: collection.created_at,
+                  },
+                }
+              : {}),
+            exercises: mapped,
+          }
+        : mapped;
+      const indent = Number(state.jsonExportIndent) || 0;
+      return JSON.stringify(payload, null, indent > 0 ? indent : undefined) + "\n";
+    }
+
+    function downloadCustomizedJson(triggerBtn) {
+      const { records: filtered, collection, isSelectedOverride } = getExportScope();
+      if (filtered.length === 0) {
+        showToast("No exercises to export");
+        return;
+      }
+      const payload = buildCustomizedJsonString(filtered, collection);
+      const base = isSelectedOverride
+        ? `${getExportFileBaseName(null)}-selection`
+        : getExportFileBaseName(collection);
+      const fileName = `${base}.json`;
+      const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Exported ${fileName} (${filtered.length} ex.)`);
+    }
+
     function syncExportPreviewControls() {
       const mode = state.exportPreviewMode;
       const isPdf = mode === "pdf";
-      const filtered = getFilteredRecords();
+      const isHtml = mode === "html";
+      const isJson = mode === "json";
+      const { records: filtered, collection, isSelectedOverride } = getExportScope();
 
       if (el.exportPreviewFmtBadge) {
-        el.exportPreviewFmtBadge.textContent = isPdf ? "PDF" : "HTML";
+        el.exportPreviewFmtBadge.textContent = isPdf ? "PDF" : isJson ? "JSON" : "HTML";
         el.exportPreviewFmtBadge.classList.toggle("is-pdf", isPdf);
-        el.exportPreviewFmtBadge.classList.toggle("is-html", !isPdf);
+        el.exportPreviewFmtBadge.classList.toggle("is-html", isHtml);
+        el.exportPreviewFmtBadge.classList.toggle("is-json", isJson);
+      }
+      for (const b of el.epModeButtons || []) {
+        const active = b.getAttribute("data-ep-mode") === mode;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+      }
+      if (el.exportScopePill) {
+        el.exportScopePill.hidden = !isSelectedOverride;
+        if (el.exportScopePillText) {
+          el.exportScopePillText.textContent = `${filtered.length} selected`;
+        }
       }
       if (el.exportPreviewTitle) {
-        el.exportPreviewTitle.textContent = isPdf ? "PDF Export Preview" : "HTML Export Preview";
+        const baseTitle = isPdf ? "PDF Export Preview" : isJson ? "JSON Export Preview" : "HTML Export Preview";
+        el.exportPreviewTitle.textContent = collection ? `${baseTitle} — ${collection.name}` : baseTitle;
       }
       if (el.exportPreviewDownloadLabel) {
-        el.exportPreviewDownloadLabel.textContent = isPdf ? "Download PDF (.pdf)" : "Download HTML (.html)";
+        el.exportPreviewDownloadLabel.textContent = isPdf
+          ? "Download PDF (.pdf)"
+          : isJson
+            ? "Download JSON (.json)"
+            : "Download HTML (.html)";
       }
-      if (el.btnExportPreviewPrint) {
-        el.btnExportPreviewPrint.hidden = !isPdf;
+      if (el.epZoomGroup) {
+        el.epZoomGroup.hidden = isJson;
       }
       if (el.exportPreviewControlsPdf) el.exportPreviewControlsPdf.hidden = !isPdf;
-      if (el.exportPreviewControlsHtml) el.exportPreviewControlsHtml.hidden = isPdf;
+      if (el.exportPreviewControlsHtml) el.exportPreviewControlsHtml.hidden = !isHtml;
+      if (el.exportPreviewControlsJson) el.exportPreviewControlsJson.hidden = !isJson;
+      if (typeof renderExportPresetBar === "function") renderExportPresetBar();
 
       if (isPdf) {
         const sizeLbl = state.pdfPageSize === "letter" ? "US Letter" : "A4";
         const marginLbl = state.pdfMargins === "compact" ? "Compact" : state.pdfMargins === "wide" ? "Wide" : "Standard";
-        const colorLbl = state.pdfPrintColor === "bw" ? "Print Classic" : `Palette (${state.pdfPalette})`;
+        const colorLbl =
+          state.pdfPrintColor === "bw" || state.pdfPalette === "print-classic"
+            ? "Print Classic"
+            : `Palette (${state.pdfPalette})`;
         if (el.exportPreviewMeta) {
           el.exportPreviewMeta.textContent = `${filtered.length} ex. · ${sizeLbl} · ${marginLbl} · ${colorLbl}`;
         }
@@ -10435,15 +11326,58 @@
         if (el.epPaletteSelect) {
           el.epPaletteSelect.value = state.pdfPalette;
         }
+        for (const inp of el.pdfRangeInputs || []) {
+          const k = inp.getAttribute("data-pdf-range");
+          if (k === "marginTopMm") inp.value = String(state.pdfMarginTopMm);
+          else if (k === "marginRightMm") inp.value = String(state.pdfMarginRightMm);
+          else if (k === "marginBottomMm") inp.value = String(state.pdfMarginBottomMm);
+          else if (k === "marginLeftMm") inp.value = String(state.pdfMarginLeftMm);
+          else if (k === "cardPaddingMm") inp.value = String(state.pdfCardPaddingMm);
+          else if (k === "colGapMm") inp.value = String(state.pdfColGapMm);
+          else if (k === "borderWidthMm") inp.value = String(state.pdfBorderWidthMm);
+        }
+        for (const out of el.pdfRangeOutputs || []) {
+          const k = out.getAttribute("data-pdf-out");
+          if (k === "marginTopMm") out.textContent = `${state.pdfMarginTopMm}mm`;
+          else if (k === "marginRightMm") out.textContent = `${state.pdfMarginRightMm}mm`;
+          else if (k === "marginBottomMm") out.textContent = `${state.pdfMarginBottomMm}mm`;
+          else if (k === "marginLeftMm") out.textContent = `${state.pdfMarginLeftMm}mm`;
+          else if (k === "cardPaddingMm") out.textContent = `${state.pdfCardPaddingMm}mm`;
+          else if (k === "colGapMm") out.textContent = `${state.pdfColGapMm}mm`;
+          else if (k === "borderWidthMm") out.textContent = `${state.pdfBorderWidthMm}mm`;
+        }
+        const rgbToHex = (arr) =>
+          Array.isArray(arr) && arr.length === 3
+            ? `#${arr.map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0")).join("")}`
+            : "#ffffff";
+        const effPalKey =
+          state.pdfPrintColor === "bw" || state.pdfPalette === "print-classic" ? "print-classic" : state.pdfPalette;
+        const effPal = PDF_PALETTES[effPalKey] || PDF_PALETTES.classic;
+        for (const inp of el.pdfColorInputs || []) {
+          const k = inp.getAttribute("data-pdf-color");
+          if (k === "customBgColor") inp.value = state.pdfCustomBg || rgbToHex(effPal.paper);
+          else if (k === "customTextColor") inp.value = state.pdfCustomText || rgbToHex(effPal.ink);
+          else if (k === "customAccentColor") inp.value = state.pdfCustomAccent || rgbToHex(effPal.accent);
+          else if (k === "customCardBg") inp.value = state.pdfCustomCardBg || rgbToHex(effPal.solBg);
+        }
+        for (const btn of el.pdfSegButtons || []) {
+          if (btn.getAttribute("data-pdf-seg") === "headerAlign") {
+            const on = btn.getAttribute("data-val") === state.pdfHeaderAlign;
+            btn.classList.toggle("is-active", on);
+            btn.setAttribute("aria-pressed", on ? "true" : "false");
+          }
+        }
         if (el.btnEpToc) el.btnEpToc.setAttribute("aria-pressed", state.pdfShowToc ? "true" : "false");
         if (el.btnEpSolutions) el.btnEpSolutions.setAttribute("aria-pressed", state.pdfShowSolutions ? "true" : "false");
         if (el.btnEpHints) el.btnEpHints.setAttribute("aria-pressed", state.pdfPrintHints ? "true" : "false");
         if (el.btnEpMeta) el.btnEpMeta.setAttribute("aria-pressed", state.pdfShowMeta ? "true" : "false");
-      } else {
+      } else if (isHtml) {
         const langLbl = state.htmlExportLang === "both" ? "EN | FR" : state.htmlExportLang.toUpperCase();
         const themeLbl = state.htmlExportTheme === "dark" ? "Dark" : "Light";
+        const colLbl = `${state.htmlExportCols} col`;
+        const fontLbl = state.htmlExportFont === "serif" ? "Serif" : state.htmlExportFont === "mono" ? "Mono" : "Sans";
         if (el.exportPreviewMeta) {
-          el.exportPreviewMeta.textContent = `${filtered.length} ex. · ${langLbl} · ${themeLbl} · Editorial style`;
+          el.exportPreviewMeta.textContent = `${filtered.length} ex. · ${langLbl} · ${themeLbl} · ${colLbl} · ${fontLbl}`;
         }
         for (const b of el.epHtmlLangButtons) {
           const active = b.getAttribute("data-ep-html-lang") === state.htmlExportLang;
@@ -10455,18 +11389,93 @@
           b.classList.toggle("is-active", active);
           b.setAttribute("aria-pressed", active ? "true" : "false");
         }
+        for (const b of el.epHtmlColButtons) {
+          const active = Number(b.getAttribute("data-ep-html-col")) === state.htmlExportCols;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+        for (const b of el.epHtmlFontButtons) {
+          const active = b.getAttribute("data-ep-html-font") === state.htmlExportFont;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+        for (const b of el.epHtmlFigSizeButtons) {
+          const active = b.getAttribute("data-ep-html-figsize") === state.htmlExportFigSize;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+        for (const b of el.epHtmlBorderButtons || []) {
+          const active = b.getAttribute("data-ep-html-border") === state.htmlExportBorder;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+        for (const inp of el.htmlRangeInputs || []) {
+          const k = inp.getAttribute("data-html-range");
+          if (k === "margin") inp.value = String(state.htmlExportMargin);
+          else if (k === "cardPad") inp.value = String(state.htmlExportCardPad);
+          else if (k === "cardGap") inp.value = String(state.htmlExportCardGap);
+          else if (k === "fontSize") inp.value = String(state.htmlExportFontSize);
+          else if (k === "lineHeight") inp.value = String(state.htmlExportLineHeight);
+          else if (k === "radius") inp.value = String(state.htmlExportRadius);
+          else if (k === "maxWidth") inp.value = String(state.htmlExportMaxWidth);
+        }
+        for (const out of el.htmlRangeOutputs || []) {
+          const k = out.getAttribute("data-html-out");
+          if (k === "margin") out.textContent = `${state.htmlExportMargin}px`;
+          else if (k === "cardPad") out.textContent = `${state.htmlExportCardPad}px`;
+          else if (k === "cardGap") out.textContent = `${state.htmlExportCardGap}px`;
+          else if (k === "fontSize") out.textContent = `${state.htmlExportFontSize}px`;
+          else if (k === "lineHeight") out.textContent = `${state.htmlExportLineHeight}`;
+          else if (k === "radius") out.textContent = `${state.htmlExportRadius}px`;
+          else if (k === "maxWidth") out.textContent = `${state.htmlExportMaxWidth}px`;
+        }
+        const isDarkHtml = state.htmlExportTheme === "dark";
+        for (const inp of el.htmlColorInputs || []) {
+          const k = inp.getAttribute("data-html-color");
+          if (k === "bg") inp.value = state.htmlExportBg || (isDarkHtml ? "#111419" : "#ffffff");
+          else if (k === "text") inp.value = state.htmlExportText || (isDarkHtml ? "#e8edf3" : "#15181e");
+          else if (k === "accent") inp.value = state.htmlExportAccent || (isDarkHtml ? "#e05a47" : "#c43626");
+          else if (k === "cardBg") inp.value = state.htmlExportCardBg || (isDarkHtml ? "#171b22" : "#f6f7f9");
+        }
+        if (el.btnEpHtmlToc) el.btnEpHtmlToc.setAttribute("aria-pressed", state.htmlExportToc ? "true" : "false");
         if (el.btnEpHtmlSolutions) el.btnEpHtmlSolutions.setAttribute("aria-pressed", state.htmlExportSolutions ? "true" : "false");
         if (el.btnEpHtmlHints) el.btnEpHtmlHints.setAttribute("aria-pressed", state.htmlExportHints ? "true" : "false");
         if (el.btnEpHtmlOrigins) el.btnEpHtmlOrigins.setAttribute("aria-pressed", state.htmlExportOrigins ? "true" : "false");
+        if (el.btnEpHtmlKeepFigColors) el.btnEpHtmlKeepFigColors.setAttribute("aria-pressed", state.figuresKeepColor ? "true" : "false");
+      } else if (isJson) {
+        const langLbl = state.jsonExportLang === "both" ? "EN | FR" : state.jsonExportLang.toUpperCase();
+        const fmtLbl = state.jsonExportIndent === 0 ? "Minified" : `${state.jsonExportIndent} sp`;
+        for (const b of el.epJsonLangButtons || []) {
+          const active = b.getAttribute("data-ep-json-lang") === state.jsonExportLang;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+        for (const b of el.epJsonIndentButtons || []) {
+          const active = Number(b.getAttribute("data-ep-json-indent")) === state.jsonExportIndent;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+        if (el.btnEpJsonMeta) el.btnEpJsonMeta.setAttribute("aria-pressed", state.jsonExportMeta ? "true" : "false");
+        if (el.btnEpJsonSolutions) el.btnEpJsonSolutions.setAttribute("aria-pressed", state.jsonExportSolutions ? "true" : "false");
+        if (el.btnEpJsonHints) el.btnEpJsonHints.setAttribute("aria-pressed", state.jsonExportHints ? "true" : "false");
+        if (el.btnEpJsonFigures) el.btnEpJsonFigures.setAttribute("aria-pressed", state.jsonExportFigures ? "true" : "false");
+        if (el.btnEpJsonStatus) el.btnEpJsonStatus.setAttribute("aria-pressed", state.jsonExportStatus ? "true" : "false");
+        if (el.exportPreviewMeta) {
+          el.exportPreviewMeta.textContent = `${filtered.length} ex. · ${langLbl} · ${fmtLbl}`;
+        }
       }
     }
 
     const PREVIEW_INITIAL_LIMIT = 12;
-    const PREVIEW_PDF_MAX_PAGES = 3;
     let previewRenderToken = 0;
     let previewShowAll = false;
     let previewPdfBlobUrl = "";
     let previewPdfDebounceTimer = null;
+    let previewLoaderHideTimer = null;
+    let activePdfJsDoc = null;
+    let activePdfJsTask = null;
+    let activePdfJsSig = "";
+    let pdfCanvasRenderToken = 0;
 
     function revokePreviewPdfUrl() {
       if (previewPdfBlobUrl) {
@@ -10477,34 +11486,136 @@
       }
     }
 
+    async function destroyActivePdfJsDoc() {
+      const taskToDestroy = activePdfJsTask;
+      const docToDestroy = activePdfJsDoc;
+      activePdfJsTask = null;
+      activePdfJsDoc = null;
+      activePdfJsSig = "";
+      if (taskToDestroy && typeof taskToDestroy.destroy === "function") {
+        try {
+          await taskToDestroy.destroy();
+        } catch (_err) {}
+      } else if (docToDestroy && typeof docToDestroy.destroy === "function") {
+        try {
+          await docToDestroy.destroy();
+        } catch (_err) {}
+      }
+    }
+
+    async function ensurePdfJsLib() {
+      if (typeof window !== "undefined" && window.pdfjsLib && typeof window.pdfjsLib.getDocument === "function") {
+        return window.pdfjsLib;
+      }
+      const mod = await import("./assets/pdf/pdf.min.mjs").catch(() =>
+        import("./public/assets/pdf/pdf.min.mjs")
+      );
+      if (mod && mod.GlobalWorkerOptions && !mod.GlobalWorkerOptions.workerSrc) {
+        const base = window.location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "");
+        mod.GlobalWorkerOptions.workerSrc = `${base}public/assets/pdf/pdf.worker.min.mjs`;
+      }
+      if (typeof window !== "undefined") window.pdfjsLib = mod;
+      return mod;
+    }
+
+    async function renderPdfJsPages(pdfDocProxy, token) {
+      const container = el.pdfPreviewPages;
+      if (!container || !pdfDocProxy) return;
+      const myRenderToken = ++pdfCanvasRenderToken;
+      const zoom = Math.min(2.5, Math.max(0.4, Number(state.exportPreviewZoom) || 1));
+      const dpr = Math.min(2, (typeof window !== "undefined" && window.devicePixelRatio) || 1);
+      const total = pdfDocProxy.numPages || 0;
+      const frag = document.createDocumentFragment();
+      const pageCanvases = [];
+
+      for (let pageNum = 1; pageNum <= total; pageNum += 1) {
+        const page = await pdfDocProxy.getPage(pageNum);
+        if (token !== previewRenderToken || myRenderToken !== pdfCanvasRenderToken || state.exportPreviewMode !== "pdf") {
+          return;
+        }
+        const cssScale = zoom * 1.2;
+        const viewport = page.getViewport({ scale: cssScale });
+        const renderViewport = page.getViewport({ scale: cssScale * dpr });
+
+        const wrap = document.createElement("div");
+        wrap.className = "pdf-preview-page-wrap";
+        wrap.style.width = `${Math.round(viewport.width)}px`;
+        wrap.style.height = `${Math.round(viewport.height)}px`;
+
+        const canvas = document.createElement("canvas");
+        canvas.className = "pdf-preview-page-canvas";
+        canvas.width = Math.max(1, Math.round(renderViewport.width));
+        canvas.height = Math.max(1, Math.round(renderViewport.height));
+        canvas.style.width = `${Math.round(viewport.width)}px`;
+        canvas.style.height = `${Math.round(viewport.height)}px`;
+        canvas.setAttribute("aria-label", `PDF page ${pageNum} of ${total}`);
+
+        const badge = document.createElement("span");
+        badge.className = "pdf-preview-page-badge tabular-nums";
+        badge.textContent = `${pageNum} / ${total}`;
+
+        wrap.appendChild(canvas);
+        wrap.appendChild(badge);
+        frag.appendChild(wrap);
+        pageCanvases.push({ page, canvas, renderViewport });
+      }
+
+      container.innerHTML = "";
+      container.appendChild(frag);
+
+      for (const item of pageCanvases) {
+        if (token !== previewRenderToken || myRenderToken !== pdfCanvasRenderToken || state.exportPreviewMode !== "pdf") {
+          return;
+        }
+        const ctx = item.canvas.getContext("2d");
+        if (!ctx) continue;
+        await item.page.render({
+          canvasContext: ctx,
+          viewport: item.renderViewport,
+        }).promise;
+      }
+    }
+
     function setExportPreviewStatus(message, visible) {
       if (!el.exportPreviewStatus) return;
-      if (message) el.exportPreviewStatus.textContent = message;
+      if (el.exportPreviewStatusText && message) {
+        el.exportPreviewStatusText.textContent = message;
+      } else if (!el.exportPreviewStatusText && message) {
+        el.exportPreviewStatus.textContent = message;
+      }
+      const isErr = Boolean(visible && typeof message === "string" && /^Erreur\b/i.test(message));
+      el.exportPreviewStatus.classList.toggle("is-error", isErr);
       el.exportPreviewStatus.hidden = !visible;
     }
 
     function updatePdfPreviewMeta(result) {
       if (!el.exportPreviewMeta || state.exportPreviewMode !== "pdf") return;
-      const filtered = getFilteredRecords();
+      const { records: filtered } = getExportScope();
       const sizeLbl = state.pdfPageSize === "letter" ? "US Letter" : "A4";
       const marginLbl = state.pdfMargins === "compact" ? "Compact" : state.pdfMargins === "wide" ? "Wide" : "Standard";
-      const colorLbl = state.pdfPrintColor === "bw" ? "Print Classic" : `Palette (${state.pdfPalette})`;
+      const colorLbl =
+        state.pdfPrintColor === "bw" || state.pdfPalette === "print-classic"
+          ? "Print Classic"
+          : `Palette (${state.pdfPalette})`;
       const total = result && Number.isFinite(result.totalExercises) ? result.totalExercises : filtered.length;
+      const fullTotal = result && Number.isFinite(result.fullTotalExercises) ? result.fullTotalExercises : filtered.length;
+      const countLbl = total < fullTotal ? `Aperçu ${total}/${fullTotal} ex.` : `${total} ex.`;
       if (result && result.ok) {
-        const pagePrefix = result.truncated
-          ? `Preview: first ${result.pageCount} page${result.pageCount > 1 ? "s" : ""}`
-          : `Full preview: ${result.pageCount} page${result.pageCount > 1 ? "s" : ""}`;
-        el.exportPreviewMeta.textContent = `${pagePrefix} · ${total} ex. · ${sizeLbl} · ${marginLbl} · ${colorLbl}`;
+        const sizeLabel =
+          result.sizeBytes >= 1024 * 1024
+            ? `${(result.sizeBytes / (1024 * 1024)).toFixed(2)} MB`
+            : `${Math.max(1, Math.round(result.sizeBytes / 1024))} KB`;
+        el.exportPreviewMeta.textContent = `${result.pageCount} page${result.pageCount > 1 ? "s" : ""} · ${sizeLabel} · ${result.elapsedMs} ms · ${countLbl} · ${sizeLbl} · ${marginLbl} · ${colorLbl}`;
       } else {
-        el.exportPreviewMeta.textContent = `${total} ex. · ${sizeLbl} · ${marginLbl} · ${colorLbl}`;
+        el.exportPreviewMeta.textContent = `${countLbl} · ${sizeLbl} · ${marginLbl} · ${colorLbl}`;
       }
     }
 
-    function patchExportPreviewInPlace() {
+    function patchExportPreviewInPlace(opts = {}) {
       const iframe = el.exportPreviewFrame;
       if (!iframe || !state.exportPreviewMode) return false;
       if (state.exportPreviewMode === "pdf") {
-        // Real PDF preview renders as a jsPDF Blob — never patch as HTML
+        // Real PDF preview renders as an application/pdf Blob — never patch as HTML
         return false;
       }
       let doc;
@@ -10518,18 +11629,151 @@
         if (!doc.querySelector(".export-web-header")) return false;
         const nextTheme = state.htmlExportTheme === "dark" ? "dark" : "light";
         doc.documentElement.setAttribute("data-theme", nextTheme);
+        doc.body.classList.toggle("figures-keep-color", Boolean(state.figuresKeepColor));
+        doc.body.classList.toggle("figures-keep-brightness", Boolean(state.figuresKeepBrightness));
         const isFr = state.htmlExportLang === "fr";
         const themeBtn = doc.getElementById("ew-theme-btn");
         if (themeBtn) {
-          themeBtn.textContent =
-            nextTheme === "dark"
-              ? (isFr ? "Mode clair" : "Light mode")
-              : (isFr ? "Mode sombre" : "Dark mode");
+          themeBtn.textContent = nextTheme === "dark" ? (isFr ? "Clair" : "Light") : (isFr ? "Sombre" : "Dark");
+        }
+        if (opts.updateVars) {
+          const figSz = state.htmlExportFigSize;
+          doc.documentElement.style.setProperty("--ew-fig-w", figSz === "small" ? "55%" : figSz === "full" ? "100%" : "80%");
+          doc.documentElement.style.setProperty("--ew-fig-maxh", figSz === "small" ? "170px" : figSz === "full" ? "520px" : "270px");
+          doc.documentElement.style.setProperty("--ew-float-w", figSz === "small" ? "24%" : figSz === "full" ? "44%" : "34%");
+          doc.documentElement.style.setProperty("--ew-float-maxh", figSz === "small" ? "160px" : figSz === "full" ? "380px" : "245px");
+          doc.documentElement.style.setProperty(
+            "--ew-font-body",
+            state.htmlExportFont === "serif"
+              ? '"Source Serif 4", Georgia, "Times New Roman", serif'
+              : state.htmlExportFont === "mono"
+                ? '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace'
+                : '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+          );
+          const colCount = state.htmlExportCols === 3 ? 3 : state.htmlExportCols === 2 ? 2 : 1;
+          doc.body.setAttribute("data-ew-cols", String(colCount));
+          doc.querySelectorAll(".ew-cards-grid").forEach((g) => {
+            g.style.gridTemplateColumns = colCount > 1 ? `repeat(${colCount}, minmax(0, 1fr))` : "minmax(0, 1fr)";
+          });
         }
         syncExportPreviewControls();
         return true;
       }
       return false;
+    }
+
+    function syncExportPreviewZoomUi() {
+      const z = Math.min(2.5, Math.max(0.4, Number(state.exportPreviewZoom) || 1));
+      state.exportPreviewZoom = z;
+      if (el.btnEpZoomReset) el.btnEpZoomReset.textContent = `${Math.round(z * 100)}%`;
+      if (el.btnEpZoomOut) el.btnEpZoomOut.disabled = z <= 0.41;
+      if (el.btnEpZoomIn) el.btnEpZoomIn.disabled = z >= 2.49;
+    }
+
+    function applyExportPreviewZoom() {
+      syncExportPreviewZoomUi();
+      if (state.exportPreviewMode === "pdf") {
+        if (activePdfJsDoc) {
+          renderPdfJsPages(activePdfJsDoc, previewRenderToken).catch(() => {});
+        }
+        return;
+      }
+      const iframe = el.exportPreviewFrame;
+      if (!iframe) return;
+      let doc;
+      try {
+        doc = iframe.contentDocument;
+      } catch (_err) {
+        return;
+      }
+      if (!doc || !doc.documentElement) return;
+      doc.documentElement.style.zoom = Math.abs(state.exportPreviewZoom - 1) < 0.005 ? "" : String(state.exportPreviewZoom);
+    }
+
+    function setExportPreviewZoom(nextZoom) {
+      const clamped = Math.min(2.5, Math.max(0.4, Math.round(Number(nextZoom) * 100) / 100));
+      if (!Number.isFinite(clamped)) return;
+      state.exportPreviewZoom = clamped;
+      applyExportPreviewZoom();
+    }
+
+    function fitExportPreviewZoom() {
+      if (state.exportPreviewMode === "pdf") {
+        const viewer = el.pdfPreviewViewer;
+        const pageWPx = (state.pdfPageSize === "letter" ? 612 : 595.28) * 1.2;
+        const avail = Math.max(240, ((viewer && viewer.clientWidth) || 720) - 56);
+        setExportPreviewZoom(avail / pageWPx);
+        return;
+      }
+      const iframe = el.exportPreviewFrame;
+      if (!iframe) return;
+      let targetW = state.htmlExportToc ? 1240 : 1040;
+      try {
+        const doc = iframe.contentDocument;
+        const sheet = doc ? doc.querySelector(".main-content, .export-web-shell") : null;
+        if (sheet && sheet.offsetWidth > 100) {
+          targetW = sheet.offsetWidth;
+        }
+      } catch (_err) {}
+      const avail = Math.max(240, (iframe.clientWidth || 720) - 36);
+      setExportPreviewZoom(avail / targetW);
+    }
+
+    const PREVIEW_PDF_MAX_EXERCISES = 3;
+
+    async function renderPdfPreviewNow(token) {
+      if (token !== previewRenderToken || state.exportPreviewMode !== "pdf") return;
+      const fullPdfData = buildCurrentPdfData();
+      const previewRecords = fullPdfData.records.slice(0, PREVIEW_PDF_MAX_EXERCISES);
+      const pdfData = { ...fullPdfData, records: previewRecords };
+      const pdfConfig = buildCurrentPdfConfig();
+      const sig = `preview3::${pdfData.records.map((r) => r.key).join(",")}::${JSON.stringify(pdfConfig)}`;
+      let result =
+        cachedPreviewPdf.signature === sig && cachedPreviewPdf.result && cachedPreviewPdf.result.ok
+          ? cachedPreviewPdf.result
+          : null;
+      if (!result) {
+        const generated = await generateCustomPdf(pdfData, pdfConfig);
+        if (generated && generated.ok) {
+          result = { ...generated, fullTotalExercises: fullPdfData.records.length };
+          cachedPreviewPdf = { signature: sig, result };
+        } else {
+          result = generated;
+        }
+      }
+      if (token !== previewRenderToken || state.exportPreviewMode !== "pdf") return;
+      if (!result || !result.ok || !result.bytes) {
+        setExportPreviewStatus(
+          `Erreur PDF : ${(result && result.error) || "génération impossible"}`,
+          true
+        );
+        return;
+      }
+
+      if (el.exportPreviewFrame) {
+        el.exportPreviewFrame.hidden = true;
+        el.exportPreviewFrame.removeAttribute("src");
+        el.exportPreviewFrame.removeAttribute("srcdoc");
+      }
+      if (el.pdfPreviewViewer) {
+        el.pdfPreviewViewer.hidden = false;
+      }
+
+      const pdfjsLib = await ensurePdfJsLib();
+      if (token !== previewRenderToken || state.exportPreviewMode !== "pdf") return;
+
+      if (!activePdfJsDoc || activePdfJsSig !== sig) {
+        await destroyActivePdfJsDoc();
+        if (token !== previewRenderToken || state.exportPreviewMode !== "pdf") return;
+        const loadingTask = pdfjsLib.getDocument({ data: result.bytes.slice() });
+        activePdfJsTask = loadingTask;
+        activePdfJsDoc = await loadingTask.promise;
+        activePdfJsSig = sig;
+      }
+      await renderPdfJsPages(activePdfJsDoc, token);
+      if (token !== previewRenderToken || state.exportPreviewMode !== "pdf") return;
+      updatePdfPreviewMeta(result);
+      setExportPreviewStatus("", false);
     }
 
     function refreshExportPreview(opts = {}) {
@@ -10538,58 +11782,91 @@
         window.clearTimeout(previewPdfDebounceTimer);
         previewPdfDebounceTimer = null;
       }
+      if (previewLoaderHideTimer) {
+        window.clearTimeout(previewLoaderHideTimer);
+        previewLoaderHideTimer = null;
+      }
       const token = ++previewRenderToken;
       syncExportPreviewControls();
-      const filtered = getFilteredRecords();
+      syncExportPreviewZoomUi();
+      const { records: filtered, collection } = getExportScope();
       const modeSnapshot = state.exportPreviewMode;
       const showAllSnapshot = previewShowAll;
 
-      if (modeSnapshot === "pdf") {
-        // Render real jsPDF pages directly onto canvases — never load a PDF blob in an iframe (which triggers a download)
-        el.exportPreviewFrame.hidden = true;
-        el.exportPreviewFrame.removeAttribute("src");
-        el.exportPreviewFrame.removeAttribute("srcdoc");
-        if (el.exportPreviewPdfPages) el.exportPreviewPdfPages.hidden = false;
-        revokePreviewPdfUrl();
-        setExportPreviewStatus("Generating 3-page PDF preview…", true);
-        const delayMs = opts && opts.immediate ? 0 : 90;
-        previewPdfDebounceTimer = window.setTimeout(async () => {
-          previewPdfDebounceTimer = null;
-          if (token !== previewRenderToken || state.exportPreviewMode !== "pdf") return;
-          const res = await generatePdfWithJs(null, { isPreview: true, maxPages: PREVIEW_PDF_MAX_PAGES });
-          if (token !== previewRenderToken || state.exportPreviewMode !== "pdf") return;
-          if (!res || !res.ok || !res.recorder) {
-            const msg =
-              res && res.error === "no-jspdf"
-                ? "PDF generator is still loading — please retry in a moment."
-                : res && res.error === "empty"
-                  ? "No exercises match the active filters."
-                  : `Could not generate PDF preview${res && res.error ? `: ${res.error}` : "."}`;
-            setExportPreviewStatus(msg, true);
-            return;
-          }
-          await res.recorder.renderToContainer(
-            el.exportPreviewPdfPages,
-            () => token !== previewRenderToken || state.exportPreviewMode !== "pdf"
-          );
-          if (token !== previewRenderToken || state.exportPreviewMode !== "pdf") return;
-          setExportPreviewStatus("", false);
-          updatePdfPreviewMeta(res);
-        }, delayMs);
+      setExportPreviewStatus(
+        modeSnapshot === "pdf"
+          ? "Génération du PDF vectoriel Starmath…"
+          : modeSnapshot === "json"
+            ? "Préparation de l’aperçu JSON…"
+            : "Préparation de l’aperçu HTML Starmath…",
+        modeSnapshot !== "json"
+      );
+
+      if (modeSnapshot === "json") {
+        destroyActivePdfJsDoc();
+        if (el.pdfPreviewViewer) el.pdfPreviewViewer.hidden = true;
+        if (el.pdfPreviewPages) el.pdfPreviewPages.innerHTML = "";
+        if (el.exportPreviewFrame) {
+          el.exportPreviewFrame.hidden = true;
+          el.exportPreviewFrame.removeAttribute("src");
+          el.exportPreviewFrame.removeAttribute("srcdoc");
+        }
+        if (el.jsonPreviewViewer) el.jsonPreviewViewer.hidden = false;
+        const jsonText = buildCustomizedJsonString(filtered, collection);
+        const kb = Math.max(1, Math.round((new Blob([jsonText]).size) / 1024));
+        if (el.jsonPreviewCode) {
+          el.jsonPreviewCode.textContent = jsonText.length > 180000
+            ? jsonText.slice(0, 180000) + "\n… (preview truncated — download includes full JSON)"
+            : jsonText;
+        }
+        if (el.exportPreviewMeta) {
+          const langLbl = state.jsonExportLang === "both" ? "EN | FR" : state.jsonExportLang.toUpperCase();
+          el.exportPreviewMeta.textContent = `${filtered.length} ex. · ${kb} KB · ${langLbl}`;
+        }
+        setExportPreviewStatus("", false);
         return;
       }
 
-      setExportPreviewStatus("", false);
-      revokePreviewPdfUrl();
-      if (el.exportPreviewPdfPages) {
-        el.exportPreviewPdfPages.hidden = true;
-        el.exportPreviewPdfPages.innerHTML = "";
+      if (el.jsonPreviewViewer) el.jsonPreviewViewer.hidden = true;
+
+      if (modeSnapshot === "pdf") {
+        if (el.exportPreviewFrame) {
+          el.exportPreviewFrame.hidden = true;
+          el.exportPreviewFrame.removeAttribute("src");
+          el.exportPreviewFrame.removeAttribute("srcdoc");
+        }
+        if (el.pdfPreviewViewer) {
+          el.pdfPreviewViewer.hidden = false;
+        }
+        const run = () => {
+          renderPdfPreviewNow(token).catch((err) => {
+            if (token !== previewRenderToken) return;
+            setExportPreviewStatus(
+              `Erreur PDF : ${err && err.message ? err.message : String(err)}`,
+              true
+            );
+          });
+        };
+        if (opts.debounce) {
+          previewPdfDebounceTimer = window.setTimeout(() => {
+            previewPdfDebounceTimer = null;
+            run();
+          }, 140);
+        } else {
+          window.requestAnimationFrame(run);
+        }
+        return;
       }
-      el.exportPreviewFrame.hidden = false;
+
+      destroyActivePdfJsDoc();
+      if (el.pdfPreviewViewer) el.pdfPreviewViewer.hidden = true;
+      if (el.pdfPreviewPages) el.pdfPreviewPages.innerHTML = "";
+      if (el.exportPreviewFrame) el.exportPreviewFrame.hidden = false;
       window.requestAnimationFrame(() => {
         if (token !== previewRenderToken || state.exportPreviewMode !== "html") return;
-        const docHtml = buildEditorialHtmlDocument(filtered, { isPreview: true, showAll: showAllSnapshot });
+        const docHtml = buildEditorialHtmlDocument(filtered, { isPreview: true, showAll: showAllSnapshot, collection });
         el.exportPreviewFrame.removeAttribute("src");
+        el.exportPreviewFrame.setAttribute("type", "text/html");
         el.exportPreviewFrame.srcdoc = docHtml;
       });
     }
@@ -10608,19 +11885,28 @@
       }
     });
 
-    function openExportPreview(mode) {
-      const filtered = getFilteredRecords();
+    function openExportPreview(mode, collectionId = "", selectedOnly = false) {
+      state.exportSelectedOnly = Boolean(selectedOnly);
+      state.exportCollectionId = !selectedOnly && typeof collectionId === "string" ? collectionId : "";
+      const { records: filtered, collection } = getExportScope();
       if (filtered.length === 0) {
-        showToast("No exercises match the active filters");
+        state.exportCollectionId = "";
+        state.exportSelectedOnly = false;
+        showToast(
+          collection
+            ? `Collection "${collection.name}" has no loaded exercises to export`
+            : "No exercises match the active filters"
+        );
         return;
       }
       if (!el.exportPreviewDialog) return;
       previewShowAll = false;
-      state.exportPreviewMode = mode === "html" ? "html" : "pdf";
+      state.exportPreviewMode = mode === "html" ? "html" : mode === "json" ? "json" : "pdf";
       if (state.exportPreviewMode === "html") {
         state.htmlExportLang = state.langMode;
         state.htmlExportTheme = state.theme;
         state.htmlExportOrigins = state.showOriginLabels;
+        state.htmlExportFigSize = state.pdfFigureSize || "medium";
       }
       state.toolbarExportMenuOpen = false;
       syncLanguageAndPdfControls();
@@ -10633,22 +11919,29 @@
     if (el.exportPreviewDialog) {
       el.exportPreviewDialog.addEventListener("close", () => {
         state.exportPreviewMode = "";
+        state.exportCollectionId = "";
+        state.exportSelectedOnly = false;
         previewShowAll = false;
         previewRenderToken += 1;
         if (previewPdfDebounceTimer) {
           window.clearTimeout(previewPdfDebounceTimer);
           previewPdfDebounceTimer = null;
         }
+        if (previewLoaderHideTimer) {
+          window.clearTimeout(previewLoaderHideTimer);
+          previewLoaderHideTimer = null;
+        }
         setExportPreviewStatus("", false);
         revokePreviewPdfUrl();
-        if (el.exportPreviewPdfPages) {
-          el.exportPreviewPdfPages.hidden = true;
-          el.exportPreviewPdfPages.innerHTML = "";
-        }
+        destroyActivePdfJsDoc();
+        pdfCanvasRenderToken += 1;
+        if (el.pdfPreviewPages) el.pdfPreviewPages.innerHTML = "";
+        if (el.pdfPreviewViewer) el.pdfPreviewViewer.hidden = true;
+        if (el.jsonPreviewViewer) el.jsonPreviewViewer.hidden = true;
         if (el.exportPreviewFrame) {
-          el.exportPreviewFrame.hidden = false;
+          el.exportPreviewFrame.hidden = true;
           el.exportPreviewFrame.removeAttribute("src");
-          el.exportPreviewFrame.srcdoc = "";
+          el.exportPreviewFrame.removeAttribute("srcdoc");
         }
       });
       el.exportPreviewDialog.addEventListener("click", (e) => {
@@ -10661,60 +11954,90 @@
     if (el.btnExportPreviewDownload) {
       el.btnExportPreviewDownload.addEventListener("click", () => {
         if (state.exportPreviewMode === "pdf") {
-          generatePdfWithJs(el.btnExportPreviewDownload);
+          downloadPdfDirect(el.btnExportPreviewDownload);
         } else if (state.exportPreviewMode === "html") {
           downloadEditorialHtml(el.btnExportPreviewDownload);
+        } else if (state.exportPreviewMode === "json") {
+          downloadCustomizedJson(el.btnExportPreviewDownload);
         }
       });
     }
 
-    if (el.btnExportPreviewPrint) {
-      el.btnExportPreviewPrint.addEventListener("click", () => {
-        if (state.exportPreviewMode === "pdf" && el.exportPreviewPdfPages) {
-          const canvases = Array.from(el.exportPreviewPdfPages.querySelectorAll("canvas"));
-          if (canvases.length === 0) {
-            showToast("Preview is still loading — please wait");
-            return;
-          }
-          try {
-            const pageCss = state.pdfPageSize === "letter" ? "letter" : "A4";
-            const imgs = canvases
-              .map((c) => `<div class="p"><img src="${c.toDataURL("image/png")}" alt="" /></div>`)
-              .join("");
-            const printFrame = document.createElement("iframe");
-            printFrame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
-            printFrame.srcdoc = `<!doctype html><html><head><style>@page{size:${pageCss};margin:0}html,body{margin:0;padding:0;background:#fff}.p{page-break-after:always}.p:last-child{page-break-after:auto}img{display:block;width:100%;height:auto}</style></head><body>${imgs}</body></html>`;
-            document.body.appendChild(printFrame);
-            printFrame.onload = () => {
-              try {
-                printFrame.contentWindow.focus();
-                printFrame.contentWindow.print();
-              } catch (_err) {
-                showToast("Printing blocked in preview — use Download PDF");
-              } finally {
-                window.setTimeout(() => printFrame.remove(), 1200);
-              }
-            };
-          } catch (_err) {
-            showToast("Printing blocked in preview — use Download PDF");
-          }
+    if (el.exportPreviewFrame) {
+      el.exportPreviewFrame.addEventListener("load", () => {
+        if (state.exportPreviewMode === "html") {
+          applyExportPreviewZoom();
+        }
+        const hideWhenReady = () => {
+          if (previewLoaderHideTimer) window.clearTimeout(previewLoaderHideTimer);
+          previewLoaderHideTimer = window.setTimeout(() => {
+            previewLoaderHideTimer = null;
+            setExportPreviewStatus("", false);
+          }, 140);
+        };
+        if (state.exportPreviewMode === "pdf") {
+          hideWhenReady();
           return;
         }
         try {
-          if (el.exportPreviewFrame && el.exportPreviewFrame.contentWindow) {
-            el.exportPreviewFrame.contentWindow.focus();
-            el.exportPreviewFrame.contentWindow.print();
+          const fDoc = el.exportPreviewFrame.contentDocument;
+          if (fDoc && !fDoc.__miterZoomWired) {
+            fDoc.__miterZoomWired = true;
+            fDoc.addEventListener(
+              "wheel",
+              (e) => {
+                if (e.ctrlKey || e.metaKey) {
+                  e.preventDefault();
+                  const step = e.deltaY < 0 ? 0.1 : -0.1;
+                  setExportPreviewZoom(state.exportPreviewZoom + step);
+                }
+              },
+              { passive: false }
+            );
+          }
+          if (fDoc && fDoc.fonts && fDoc.fonts.ready) {
+            Promise.race([fDoc.fonts.ready, new Promise((r) => window.setTimeout(r, 900))]).then(hideWhenReady);
+          } else {
+            hideWhenReady();
           }
         } catch (_err) {
-          showToast("Printing blocked in preview — use Download PDF");
+          hideWhenReady();
         }
       });
+    }
+
+    if (el.pdfPreviewViewer) {
+      el.pdfPreviewViewer.addEventListener(
+        "wheel",
+        (e) => {
+          if (state.exportPreviewMode === "pdf" && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault();
+            const step = e.deltaY < 0 ? 0.1 : -0.1;
+            setExportPreviewZoom(state.exportPreviewZoom + step);
+          }
+        },
+        { passive: false }
+      );
+    }
+
+    if (el.btnEpZoomOut) {
+      el.btnEpZoomOut.addEventListener("click", () => setExportPreviewZoom(state.exportPreviewZoom - 0.15));
+    }
+    if (el.btnEpZoomIn) {
+      el.btnEpZoomIn.addEventListener("click", () => setExportPreviewZoom(state.exportPreviewZoom + 0.15));
+    }
+    if (el.btnEpZoomReset) {
+      el.btnEpZoomReset.addEventListener("click", () => setExportPreviewZoom(1));
+    }
+    if (el.btnEpZoomFit) {
+      el.btnEpZoomFit.addEventListener("click", () => fitExportPreviewZoom());
     }
 
     for (const b of el.epLangButtons) {
       b.addEventListener("click", () => {
         state.langMode = b.getAttribute("data-ep-lang") || "en";
         safeStorageSet(STORAGE_KEY_LANG, state.langMode);
+        scheduleDiskPrefsSave();
         syncLanguageAndPdfControls();
         renderResults();
         refreshExportPreview();
@@ -10722,7 +12045,8 @@
     }
     for (const b of el.epColButtons) {
       b.addEventListener("click", () => {
-        state.pdfColumns = Number(b.getAttribute("data-ep-col")) === 2 ? 2 : 1;
+        const parsed = Number(b.getAttribute("data-ep-col"));
+        state.pdfColumns = parsed === 3 ? 3 : parsed === 2 ? 2 : 1;
         savePrefs();
         syncLanguageAndPdfControls();
         refreshExportPreview();
@@ -10738,15 +12062,31 @@
     }
     for (const b of el.epMarginButtons) {
       b.addEventListener("click", () => {
-        state.pdfMargins = b.getAttribute("data-ep-margin") || "standard";
+        const preset = b.getAttribute("data-ep-margin") || "standard";
+        state.pdfMargins = preset;
+        const [mt, mr, mb, ml] =
+          preset === "compact"
+            ? [8, 9, 11, 9]
+            : preset === "wide"
+              ? [17, 18, 19, 18]
+              : [12, 13, 15, 13];
+        state.pdfMarginTopMm = mt;
+        state.pdfMarginRightMm = mr;
+        state.pdfMarginBottomMm = mb;
+        state.pdfMarginLeftMm = ml;
         savePrefs();
         syncLanguageAndPdfControls();
+        syncExportPreviewControls();
         refreshExportPreview();
       });
     }
     for (const b of el.epColorButtons) {
       b.addEventListener("click", () => {
-        state.pdfPrintColor = b.getAttribute("data-ep-color") === "palette" ? "palette" : "bw";
+        const nextColor = b.getAttribute("data-ep-color") === "palette" ? "palette" : "bw";
+        state.pdfPrintColor = nextColor;
+        if (nextColor === "palette" && state.pdfPalette === "print-classic") {
+          state.pdfPalette = "classic";
+        }
         savePrefs();
         syncLanguageAndPdfControls();
         refreshExportPreview();
@@ -10795,6 +12135,419 @@
       });
     }
 
+    // Export preview drawer tabs (Typography / Figures / Content / Reading comfort)
+    for (const tabBtn of el.epTabButtons) {
+      tabBtn.addEventListener("click", () => {
+        const target = tabBtn.getAttribute("data-ep-tab");
+        const alreadyActive = tabBtn.classList.contains("is-active");
+        const nextActive = alreadyActive ? "" : target;
+        for (const t of el.epTabButtons) {
+          const isOn = t.getAttribute("data-ep-tab") === nextActive;
+          t.classList.toggle("is-active", isOn);
+          t.setAttribute("aria-selected", isOn ? "true" : "false");
+        }
+        const drawer = document.getElementById("ep-drawer-panels");
+        if (drawer) drawer.hidden = !nextActive;
+        for (const panel of el.epPanels) {
+          panel.hidden = panel.getAttribute("data-ep-panel") !== nextActive;
+        }
+      });
+    }
+
+    // Shared PDF typography, spacing, figure alignment/size & content handlers
+    for (const sel of el.pdfOptSelects) {
+      sel.addEventListener("change", () => {
+        const key = sel.getAttribute("data-pdf-opt");
+        const val = sel.value;
+        if (key === "bodyFont") state.pdfBodyFont = val;
+        else if (key === "mathFont") state.pdfMathFont = val;
+        else if (key === "lineHeight") state.pdfLineHeight = val;
+        else if (key === "exGap") state.pdfExGap = val;
+        else if (key === "figureAlign") state.pdfFigureAlign = val;
+        else if (key === "figureSize") state.pdfFigureSize = val;
+        else if (key === "figureFit") state.pdfFigureFit = val === "cover" ? "cover" : "contain";
+        savePrefs();
+        syncLanguageAndPdfControls();
+        if (state.exportPreviewMode === "pdf") {
+          refreshExportPreview();
+        }
+      });
+    }
+
+    for (const inp of el.pdfRangeInputs) {
+      inp.addEventListener("input", () => {
+        const key = inp.getAttribute("data-pdf-range");
+        const val = Number.parseFloat(inp.value);
+        if (!Number.isFinite(val)) return;
+        if (key === "fontSize") state.pdfFontSize = Math.min(13.5, Math.max(8, Math.round(val * 2) / 2));
+        else if (key === "marginTopMm") state.pdfMarginTopMm = Math.min(30, Math.max(5, Math.round(val)));
+        else if (key === "marginRightMm") state.pdfMarginRightMm = Math.min(30, Math.max(5, Math.round(val)));
+        else if (key === "marginBottomMm") state.pdfMarginBottomMm = Math.min(30, Math.max(5, Math.round(val)));
+        else if (key === "marginLeftMm") state.pdfMarginLeftMm = Math.min(30, Math.max(5, Math.round(val)));
+        else if (key === "cardPaddingMm") state.pdfCardPaddingMm = Math.min(8, Math.max(0.5, Math.round(val * 2) / 2));
+        else if (key === "colGapMm") state.pdfColGapMm = Math.min(14, Math.max(2, Math.round(val * 2) / 2));
+        else if (key === "borderWidthMm") state.pdfBorderWidthMm = Math.min(0.9, Math.max(0, Math.round(val * 20) / 20));
+        savePrefs();
+        syncLanguageAndPdfControls();
+        if (state.exportPreviewMode === "pdf") {
+          refreshExportPreview({ debounce: true });
+        }
+      });
+    }
+
+    for (const inp of el.pdfColorInputs || []) {
+      inp.addEventListener("input", () => {
+        const key = inp.getAttribute("data-pdf-color");
+        if (key === "customBgColor") state.pdfCustomBg = inp.value;
+        else if (key === "customTextColor") state.pdfCustomText = inp.value;
+        else if (key === "customAccentColor") state.pdfCustomAccent = inp.value;
+        else if (key === "customCardBg") state.pdfCustomCardBg = inp.value;
+        if (state.exportPreviewMode === "pdf") refreshExportPreview({ debounce: true });
+      });
+    }
+
+    if (el.btnEpPdfResetColors) {
+      el.btnEpPdfResetColors.addEventListener("click", () => {
+        state.pdfCustomBg = "";
+        state.pdfCustomText = "";
+        state.pdfCustomAccent = "";
+        state.pdfCustomCardBg = "";
+        syncExportPreviewControls();
+        if (state.exportPreviewMode === "pdf") refreshExportPreview();
+      });
+    }
+
+    for (const btn of el.pdfSegButtons) {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-pdf-seg");
+        const val = btn.getAttribute("data-val");
+        if (key === "lineHeight") state.pdfLineHeight = val;
+        else if (key === "exGap") state.pdfExGap = val;
+        else if (key === "figureAlign") state.pdfFigureAlign = val;
+        else if (key === "figureSize") state.pdfFigureSize = val;
+        else if (key === "figureFit") state.pdfFigureFit = val === "cover" ? "cover" : "contain";
+        else if (key === "headerAlign") state.pdfHeaderAlign = val === "center" || val === "right" ? val : "left";
+        savePrefs();
+        syncLanguageAndPdfControls();
+        if (state.exportPreviewMode === "pdf") {
+          refreshExportPreview();
+        }
+      });
+    }
+
+    for (const btn of el.pdfBoolButtons) {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-pdf-bool");
+        if (key === "figureBorder") state.pdfFigureBorder = !state.pdfFigureBorder;
+        else if (key === "figureCaptions") state.pdfFigureCaptions = !state.pdfFigureCaptions;
+        else if (key === "showHeader") state.pdfShowHeader = !state.pdfShowHeader;
+        else if (key === "showFooter") state.pdfShowFooter = !state.pdfShowFooter;
+        else if (key === "showPageNumbers") state.pdfShowPageNumbers = !state.pdfShowPageNumbers;
+        savePrefs();
+        syncLanguageAndPdfControls();
+        if (state.exportPreviewMode === "pdf") {
+          refreshExportPreview();
+        }
+      });
+    }
+
+    // Saveable export style presets (PDF / HTML / JSON — persisted to public/export_presets.json)
+    const loadExportPresets = () => {
+      try {
+        const raw = JSON.parse(safeStorageGet(STORAGE_KEY_EXPORT_PRESETS) || "null");
+        if (raw && typeof raw === "object") {
+          return {
+            pdf: Array.isArray(raw.pdf) ? raw.pdf : [],
+            html: Array.isArray(raw.html) ? raw.html : [],
+            json: Array.isArray(raw.json) ? raw.json : [],
+          };
+        }
+      } catch (_err) {}
+      return { pdf: [], html: [], json: [] };
+    };
+
+    state.exportPresets = state.exportPresets || loadExportPresets();
+    const saveExportPresets = () => {
+      safeStorageSet(STORAGE_KEY_EXPORT_PRESETS, JSON.stringify(state.exportPresets));
+      if (typeof window.fetch === "function") {
+        window
+          .fetch("/api/export-presets", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(state.exportPresets),
+          })
+          .catch(() => {});
+      }
+    };
+
+    const captureExportPresetSettings = (mode) => {
+      if (mode === "pdf") {
+        return {
+          langMode: state.langMode,
+          pdfColumns: state.pdfColumns,
+          pdfPageSize: state.pdfPageSize,
+          pdfMargins: state.pdfMargins,
+          pdfPrintColor: state.pdfPrintColor,
+          pdfPalette: state.pdfPalette,
+          pdfBodyFont: state.pdfBodyFont,
+          pdfMathFont: state.pdfMathFont,
+          pdfFontSize: state.pdfFontSize,
+          pdfLineHeight: state.pdfLineHeight,
+          pdfExGap: state.pdfExGap,
+          pdfFigureAlign: state.pdfFigureAlign,
+          pdfFigureSize: state.pdfFigureSize,
+          pdfFigureFit: state.pdfFigureFit,
+          pdfFigureBorder: state.pdfFigureBorder,
+          pdfFigureCaptions: state.pdfFigureCaptions,
+          figuresKeepColor: state.figuresKeepColor,
+          pdfShowHeader: state.pdfShowHeader,
+          pdfShowFooter: state.pdfShowFooter,
+          pdfShowPageNumbers: state.pdfShowPageNumbers,
+          pdfShowToc: state.pdfShowToc,
+          pdfShowSolutions: state.pdfShowSolutions,
+          pdfPrintHints: state.pdfPrintHints,
+          pdfShowMeta: state.pdfShowMeta,
+          pdfCustomBg: state.pdfCustomBg,
+          pdfCustomText: state.pdfCustomText,
+          pdfCustomAccent: state.pdfCustomAccent,
+          pdfCustomCardBg: state.pdfCustomCardBg,
+          pdfMarginTopMm: state.pdfMarginTopMm,
+          pdfMarginRightMm: state.pdfMarginRightMm,
+          pdfMarginBottomMm: state.pdfMarginBottomMm,
+          pdfMarginLeftMm: state.pdfMarginLeftMm,
+          pdfCardPaddingMm: state.pdfCardPaddingMm,
+          pdfColGapMm: state.pdfColGapMm,
+          pdfBorderWidthMm: state.pdfBorderWidthMm,
+          pdfHeaderAlign: state.pdfHeaderAlign,
+        };
+      }
+      if (mode === "html") {
+        return {
+          htmlExportLang: state.htmlExportLang,
+          htmlExportTheme: state.htmlExportTheme,
+          htmlExportCols: state.htmlExportCols,
+          htmlExportFont: state.htmlExportFont,
+          htmlExportFigSize: state.htmlExportFigSize,
+          htmlExportBorder: state.htmlExportBorder,
+          htmlExportBg: state.htmlExportBg,
+          htmlExportText: state.htmlExportText,
+          htmlExportAccent: state.htmlExportAccent,
+          htmlExportCardBg: state.htmlExportCardBg,
+          htmlExportMargin: state.htmlExportMargin,
+          htmlExportCardPad: state.htmlExportCardPad,
+          htmlExportCardGap: state.htmlExportCardGap,
+          htmlExportFontSize: state.htmlExportFontSize,
+          htmlExportLineHeight: state.htmlExportLineHeight,
+          htmlExportRadius: state.htmlExportRadius,
+          htmlExportMaxWidth: state.htmlExportMaxWidth,
+          htmlExportToc: state.htmlExportToc,
+          htmlExportSolutions: state.htmlExportSolutions,
+          htmlExportHints: state.htmlExportHints,
+          htmlExportOrigins: state.htmlExportOrigins,
+          figuresKeepColor: state.figuresKeepColor,
+        };
+      }
+      return {
+        jsonExportLang: state.jsonExportLang,
+        jsonExportIndent: state.jsonExportIndent,
+        jsonExportMeta: state.jsonExportMeta,
+        jsonExportSolutions: state.jsonExportSolutions,
+        jsonExportHints: state.jsonExportHints,
+        jsonExportFigures: state.jsonExportFigures,
+        jsonExportStatus: state.jsonExportStatus,
+      };
+    };
+
+    const applyExportPresetSettings = (mode, settings) => {
+      if (!settings || typeof settings !== "object") return;
+      for (const [k, v] of Object.entries(settings)) {
+        if (k in state) state[k] = v;
+      }
+      if (mode === "pdf" || "figuresKeepColor" in settings) {
+        savePrefs();
+        applyComfort();
+      }
+      syncLanguageAndPdfControls();
+      syncExportPreviewControls();
+      refreshExportPreview({ immediate: true });
+    };
+
+    function renderExportPresetBar() {
+      const mode = state.exportPreviewMode;
+      if (!el.epPresetSelect || (mode !== "pdf" && mode !== "html" && mode !== "json")) return;
+      const list = (state.exportPresets && state.exportPresets[mode]) || [];
+      if (!list.some((p) => p.id === state.activeExportPresetId)) {
+        state.activeExportPresetId = "";
+      }
+      el.epPresetSelect.innerHTML = "";
+      const emptyOpt = document.createElement("option");
+      emptyOpt.value = "";
+      emptyOpt.textContent = list.length > 0 ? `— Saved ${mode.toUpperCase()} presets (${list.length}) —` : `— No saved ${mode.toUpperCase()} presets —`;
+      el.epPresetSelect.appendChild(emptyOpt);
+      for (const p of list) {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.name;
+        el.epPresetSelect.appendChild(opt);
+      }
+      el.epPresetSelect.value = state.activeExportPresetId;
+      const hasSel = Boolean(state.activeExportPresetId);
+      if (el.btnEpPresetUpdate) el.btnEpPresetUpdate.disabled = !hasSel;
+      if (el.btnEpPresetDelete) el.btnEpPresetDelete.disabled = !hasSel;
+    }
+
+    if (el.epPresetSelect) {
+      el.epPresetSelect.addEventListener("change", () => {
+        const mode = state.exportPreviewMode;
+        const id = el.epPresetSelect.value;
+        state.activeExportPresetId = id;
+        const preset = ((state.exportPresets && state.exportPresets[mode]) || []).find((p) => p.id === id);
+        if (preset) {
+          applyExportPresetSettings(mode, preset.settings);
+          showToast(`Preset "${preset.name}" applied`);
+        }
+        renderExportPresetBar();
+      });
+    }
+
+    if (el.btnEpPresetSave) {
+      el.btnEpPresetSave.addEventListener("click", () => {
+        if (!el.epPresetForm) return;
+        el.epPresetForm.hidden = false;
+        if (el.epPresetName) {
+          el.epPresetName.value = "";
+          el.epPresetName.focus();
+        }
+      });
+    }
+
+    if (el.btnEpPresetCancel) {
+      el.btnEpPresetCancel.addEventListener("click", () => {
+        if (el.epPresetForm) el.epPresetForm.hidden = true;
+      });
+    }
+
+    if (el.epPresetForm) {
+      el.epPresetForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const mode = state.exportPreviewMode;
+        if (mode !== "pdf" && mode !== "html" && mode !== "json") return;
+        const name = (el.epPresetName && el.epPresetName.value.trim()) || "";
+        if (!name) return;
+        const id = `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        state.exportPresets = state.exportPresets || { pdf: [], html: [], json: [] };
+        state.exportPresets[mode] = state.exportPresets[mode] || [];
+        state.exportPresets[mode].push({ id, name, settings: captureExportPresetSettings(mode) });
+        state.activeExportPresetId = id;
+        saveExportPresets();
+        el.epPresetForm.hidden = true;
+        renderExportPresetBar();
+        showToast(`Saved ${mode.toUpperCase()} preset "${name}"`);
+      });
+    }
+
+    if (el.btnEpPresetUpdate) {
+      el.btnEpPresetUpdate.addEventListener("click", () => {
+        const mode = state.exportPreviewMode;
+        const list = (state.exportPresets && state.exportPresets[mode]) || [];
+        const preset = list.find((p) => p.id === state.activeExportPresetId);
+        if (!preset) return;
+        preset.settings = captureExportPresetSettings(mode);
+        saveExportPresets();
+        showToast(`Updated preset "${preset.name}"`);
+      });
+    }
+
+    if (el.btnEpPresetDelete) {
+      el.btnEpPresetDelete.addEventListener("click", () => {
+        const mode = state.exportPreviewMode;
+        const list = (state.exportPresets && state.exportPresets[mode]) || [];
+        const idx = list.findIndex((p) => p.id === state.activeExportPresetId);
+        if (idx === -1) return;
+        const [removed] = list.splice(idx, 1);
+        state.activeExportPresetId = "";
+        saveExportPresets();
+        renderExportPresetBar();
+        showToast(`Deleted preset "${removed.name}"`);
+      });
+    }
+
+    for (const b of el.epModeButtons || []) {
+      b.addEventListener("click", () => {
+        const m = b.getAttribute("data-ep-mode");
+        if (m === "pdf" || m === "html" || m === "json") {
+          state.exportPreviewMode = m;
+          state.activeExportPresetId = "";
+          if (el.epPresetForm) el.epPresetForm.hidden = true;
+          refreshExportPreview({ immediate: true });
+        }
+      });
+    }
+
+    if (el.btnExportScopeClear) {
+      el.btnExportScopeClear.addEventListener("click", () => {
+        state.exportSelectedOnly = false;
+        refreshExportPreview({ immediate: true });
+      });
+    }
+
+    // Bulk selection bar handlers
+    if (el.btnSelAllFiltered) {
+      el.btnSelAllFiltered.addEventListener("click", () => {
+        const filtered = getFilteredRecords();
+        const allSelected =
+          filtered.length > 0 && filtered.every((r) => state.selectedExerciseIds.has(r.raw && r.raw.exercise_id));
+        if (allSelected) {
+          for (const r of filtered) {
+            const id = r.raw && r.raw.exercise_id;
+            if (id) state.selectedExerciseIds.delete(id);
+          }
+        } else {
+          for (const r of filtered) {
+            const id = r.raw && r.raw.exercise_id;
+            if (id) state.selectedExerciseIds.add(id);
+          }
+        }
+        renderResults();
+      });
+    }
+    if (el.btnSelPage) {
+      el.btnSelPage.addEventListener("click", () => {
+        const visibleIds = Array.from(el.exercisesList.querySelectorAll("[data-select-exercise]"))
+          .map((n) => n.getAttribute("data-select-exercise") || "")
+          .filter(Boolean);
+        const allPageSelected = visibleIds.length > 0 && visibleIds.every((id) => state.selectedExerciseIds.has(id));
+        for (const id of visibleIds) {
+          if (allPageSelected) state.selectedExerciseIds.delete(id);
+          else state.selectedExerciseIds.add(id);
+        }
+        renderResults();
+      });
+    }
+    if (el.btnSelClear) {
+      el.btnSelClear.addEventListener("click", () => {
+        state.selectedExerciseIds.clear();
+        state.lastSelectedCardId = "";
+        renderResults();
+      });
+    }
+    if (el.btnSelMarkSolved) {
+      el.btnSelMarkSolved.addEventListener("click", () => applyBulkStatus("solved", el.btnSelMarkSolved));
+    }
+    if (el.btnSelMarkTodo) {
+      el.btnSelMarkTodo.addEventListener("click", () => applyBulkStatus("todo", el.btnSelMarkTodo));
+    }
+    if (el.btnSelExportPdf) {
+      el.btnSelExportPdf.addEventListener("click", () => openExportPreview("pdf", "", true));
+    }
+    if (el.btnSelExportHtml) {
+      el.btnSelExportHtml.addEventListener("click", () => openExportPreview("html", "", true));
+    }
+    if (el.btnSelExportJson) {
+      el.btnSelExportJson.addEventListener("click", () => openExportPreview("json", "", true));
+    }
+
+    // HTML export customization handlers
     for (const b of el.epHtmlLangButtons) {
       b.addEventListener("click", () => {
         state.htmlExportLang = b.getAttribute("data-ep-html-lang") || "both";
@@ -10805,6 +12558,126 @@
       b.addEventListener("click", () => {
         state.htmlExportTheme = b.getAttribute("data-ep-html-theme") === "dark" ? "dark" : "light";
         if (!patchExportPreviewInPlace()) refreshExportPreview();
+      });
+    }
+    for (const b of el.epHtmlColButtons) {
+      b.addEventListener("click", () => {
+        const n = Number(b.getAttribute("data-ep-html-col"));
+        state.htmlExportCols = n === 3 ? 3 : n === 2 ? 2 : 1;
+        refreshExportPreview();
+      });
+    }
+    for (const b of el.epHtmlFontButtons) {
+      b.addEventListener("click", () => {
+        const f = b.getAttribute("data-ep-html-font");
+        state.htmlExportFont = f === "serif" ? "serif" : f === "mono" ? "mono" : "sans";
+        refreshExportPreview();
+      });
+    }
+    for (const b of el.epHtmlFigSizeButtons) {
+      b.addEventListener("click", () => {
+        const v = b.getAttribute("data-ep-html-figsize");
+        state.htmlExportFigSize = v === "small" || v === "full" ? v : "medium";
+        state.pdfFigureSize = state.htmlExportFigSize;
+        savePrefs();
+        syncLanguageAndPdfControls();
+        if (!patchExportPreviewInPlace({ updateVars: true })) refreshExportPreview();
+      });
+    }
+    for (const b of el.epHtmlBorderButtons || []) {
+      b.addEventListener("click", () => {
+        const v = b.getAttribute("data-ep-html-border");
+        state.htmlExportBorder = v === "none" || v === "strong" ? v : "thin";
+        refreshExportPreview();
+      });
+    }
+    for (const inp of el.htmlColorInputs || []) {
+      inp.addEventListener("input", () => {
+        const k = inp.getAttribute("data-html-color");
+        if (k === "bg") state.htmlExportBg = inp.value;
+        else if (k === "text") state.htmlExportText = inp.value;
+        else if (k === "accent") state.htmlExportAccent = inp.value;
+        else if (k === "cardBg") state.htmlExportCardBg = inp.value;
+        if (state.exportPreviewMode === "html") refreshExportPreview();
+      });
+    }
+    if (el.btnEpHtmlResetColors) {
+      el.btnEpHtmlResetColors.addEventListener("click", () => {
+        state.htmlExportBg = "";
+        state.htmlExportText = "";
+        state.htmlExportAccent = "";
+        state.htmlExportCardBg = "";
+        syncExportPreviewControls();
+        if (state.exportPreviewMode === "html") refreshExportPreview();
+      });
+    }
+    for (const inp of el.htmlRangeInputs || []) {
+      inp.addEventListener("input", () => {
+        const k = inp.getAttribute("data-html-range");
+        const val = Number.parseFloat(inp.value);
+        if (!Number.isFinite(val)) return;
+        if (k === "margin") state.htmlExportMargin = val;
+        else if (k === "cardPad") state.htmlExportCardPad = val;
+        else if (k === "cardGap") state.htmlExportCardGap = val;
+        else if (k === "fontSize") state.htmlExportFontSize = val;
+        else if (k === "lineHeight") state.htmlExportLineHeight = Math.round(val * 20) / 20;
+        else if (k === "radius") state.htmlExportRadius = val;
+        else if (k === "maxWidth") state.htmlExportMaxWidth = val;
+        if (state.exportPreviewMode === "html") {
+          syncExportPreviewControls();
+          refreshExportPreview();
+        }
+      });
+    }
+
+    // JSON export customization handlers
+    for (const b of el.epJsonLangButtons || []) {
+      b.addEventListener("click", () => {
+        const v = b.getAttribute("data-ep-json-lang");
+        state.jsonExportLang = v === "en" || v === "fr" ? v : "both";
+        if (state.exportPreviewMode === "json") refreshExportPreview();
+      });
+    }
+    for (const b of el.epJsonIndentButtons || []) {
+      b.addEventListener("click", () => {
+        state.jsonExportIndent = Number(b.getAttribute("data-ep-json-indent")) || 0;
+        if (state.exportPreviewMode === "json") refreshExportPreview();
+      });
+    }
+    if (el.btnEpJsonMeta) {
+      el.btnEpJsonMeta.addEventListener("click", () => {
+        state.jsonExportMeta = !state.jsonExportMeta;
+        if (state.exportPreviewMode === "json") refreshExportPreview();
+      });
+    }
+    if (el.btnEpJsonSolutions) {
+      el.btnEpJsonSolutions.addEventListener("click", () => {
+        state.jsonExportSolutions = !state.jsonExportSolutions;
+        if (state.exportPreviewMode === "json") refreshExportPreview();
+      });
+    }
+    if (el.btnEpJsonHints) {
+      el.btnEpJsonHints.addEventListener("click", () => {
+        state.jsonExportHints = !state.jsonExportHints;
+        if (state.exportPreviewMode === "json") refreshExportPreview();
+      });
+    }
+    if (el.btnEpJsonFigures) {
+      el.btnEpJsonFigures.addEventListener("click", () => {
+        state.jsonExportFigures = !state.jsonExportFigures;
+        if (state.exportPreviewMode === "json") refreshExportPreview();
+      });
+    }
+    if (el.btnEpJsonStatus) {
+      el.btnEpJsonStatus.addEventListener("click", () => {
+        state.jsonExportStatus = !state.jsonExportStatus;
+        if (state.exportPreviewMode === "json") refreshExportPreview();
+      });
+    }
+    if (el.btnEpHtmlToc) {
+      el.btnEpHtmlToc.addEventListener("click", () => {
+        state.htmlExportToc = !state.htmlExportToc;
+        refreshExportPreview();
       });
     }
     if (el.btnEpHtmlSolutions) {
@@ -10825,9 +12698,13 @@
         refreshExportPreview();
       });
     }
-
-    if (el.btnPdfPopoverBrowserPrint) {
-      el.btnPdfPopoverBrowserPrint.addEventListener("click", triggerPrintWithFallback);
+    if (el.btnEpHtmlKeepFigColors) {
+      el.btnEpHtmlKeepFigColors.addEventListener("click", () => {
+        state.figuresKeepColor = !state.figuresKeepColor;
+        applyComfort();
+        savePrefs();
+        syncExportPreviewControls();
+      });
     }
 
     if (el.btnPdfPopoverExport) {
@@ -10835,7 +12712,7 @@
     }
 
     if (el.btnPdfPopoverExportJson) {
-      el.btnPdfPopoverExportJson.addEventListener("click", () => exportFilteredJson(el.btnPdfPopoverExportJson));
+      el.btnPdfPopoverExportJson.addEventListener("click", () => openExportPreview("json"));
     }
 
     if (el.btnPdfExportHtml) {
@@ -10843,7 +12720,7 @@
     }
 
     if (el.btnPdfExportJson) {
-      el.btnPdfExportJson.addEventListener("click", () => exportFilteredJson(el.btnPdfExportJson));
+      el.btnPdfExportJson.addEventListener("click", () => openExportPreview("json"));
     }
 
     if (el.btnToolbarExport) {
@@ -10875,12 +12752,8 @@
       el.btnToolbarExportJson.addEventListener("click", () => {
         state.toolbarExportMenuOpen = false;
         syncLanguageAndPdfControls();
-        exportFilteredJson(el.btnToolbarExport);
+        openExportPreview("json");
       });
-    }
-
-    if (el.btnPdfHelpExport) {
-      el.btnPdfHelpExport.addEventListener("click", () => openExportPreview("html"));
     }
 
     document.addEventListener("click", (e) => {
@@ -10909,12 +12782,6 @@
         renderConceptMultiSelect();
       }
     });
-
-    if (el.btnPdfHelpClose) {
-      el.btnPdfHelpClose.addEventListener("click", () => {
-        if (el.pdfPrintHelp) el.pdfPrintHelp.hidden = true;
-      });
-    }
 
     el.btnToggleAllSolutions.addEventListener("click", () => {
       const filtered = getFilteredRecords();
@@ -11092,6 +12959,9 @@
         const nextGoal = Number(el.btnGoalCalcApply.getAttribute("data-apply-goal"));
         if (Number.isFinite(nextGoal) && nextGoal >= 1) {
           setDailyGoal(nextGoal);
+          triggerMiterSnap(document.getElementById("goal-calc-mascot"));
+          triggerMiterSnap(el.activityMascot);
+          spawnMiterMiniEffect(el.btnGoalCalcApply);
         }
       });
     }
@@ -11533,6 +13403,502 @@
     for (const btn of el.libTabButtons || []) {
       btn.addEventListener("click", () => switchLibTab(btn.getAttribute("data-lib-tab") || "exercises"));
     }
+
+    /* Interactive 2-Column Layout Controls (Auto / 1 / 2) */
+    for (const btn of el.readerColButtons || []) {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-reader-col");
+        const parsed = Number(val);
+        state.readerColumns = [1, 2, 3, 4, 5].includes(parsed) ? parsed : "auto";
+        savePrefs();
+        syncReaderColumnsLayout();
+      });
+    }
+
+    /* Exercise Collections Sidebar & Picker Event Listeners */
+    if (el.btnNewCollection && el.newCollectionForm && el.newCollectionInput) {
+      el.btnNewCollection.addEventListener("click", () => {
+        const willShow = el.newCollectionForm.hidden;
+        el.newCollectionForm.hidden = !willShow;
+        if (willShow) {
+          el.newCollectionInput.value = "";
+          el.newCollectionInput.focus();
+        }
+      });
+      el.newCollectionForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = el.newCollectionInput.value.trim();
+        if (!name) return;
+        const col = createCollection(name);
+        el.newCollectionInput.value = "";
+        el.newCollectionForm.hidden = true;
+        renderCollectionsList();
+        if (col) showToast(`Collection "${col.name}" created`);
+      });
+      el.newCollectionInput.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          el.newCollectionForm.hidden = true;
+        }
+      });
+    }
+
+    if (el.btnClearActiveCollection) {
+      el.btnClearActiveCollection.addEventListener("click", () => {
+        state.selectedCollectionId = "";
+        state.currentPage = 1;
+        renderCollectionsList();
+        renderResults();
+      });
+    }
+
+    if (el.btnExportCollections) {
+      el.btnExportCollections.addEventListener("click", () => {
+        exportAllCollectionsJson();
+      });
+    }
+
+    if (el.activityCollectionsList) {
+      el.activityCollectionsList.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-activity-solve-col]");
+        if (!btn) return;
+        const cid = btn.getAttribute("data-activity-solve-col") || "";
+        if (cid) solveCollectionSinceCreation(cid, btn);
+      });
+    }
+
+    if (el.collectionsList) {
+      el.collectionsList.addEventListener("click", (e) => {
+        const solveBtn = e.target.closest("[data-solve-collection]");
+        if (solveBtn) {
+          const cid = solveBtn.getAttribute("data-solve-collection") || "";
+          if (cid) solveCollectionSinceCreation(cid, solveBtn);
+          return;
+        }
+
+        const expBtn = e.target.closest("[data-export-collection]");
+        if (expBtn) {
+          const cid = expBtn.getAttribute("data-export-collection") || "";
+          openCollectionExportPopover(cid, expBtn);
+          return;
+        }
+
+        const selBtn = e.target.closest("[data-select-collection]");
+        if (selBtn) {
+          const cid = selBtn.getAttribute("data-select-collection") || "";
+          state.selectedCollectionId = state.selectedCollectionId === cid ? "" : cid;
+          state.currentPage = 1;
+          renderCollectionsList();
+          renderResults();
+          closeMobileSidebar();
+          scrollToResultsTop();
+          return;
+        }
+
+        const renBtn = e.target.closest("[data-rename-collection]");
+        if (renBtn) {
+          const cid = renBtn.getAttribute("data-rename-collection");
+          const col = (state.collections || []).find((c) => c.id === cid);
+          const row = el.collectionsList.querySelector(`[data-col-row="${CSS.escape(cid)}"]`);
+          if (!col || !row) return;
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "col-create-input";
+          inp.value = col.name;
+          inp.maxLength = 80;
+          inp.setAttribute("aria-label", "Rename collection");
+          row.innerHTML = "";
+          row.appendChild(inp);
+          inp.focus();
+          inp.select();
+          let renameDone = false;
+          const onBlur = () => finishRename(true);
+          const finishRename = (save) => {
+            if (renameDone) return;
+            renameDone = true;
+            inp.removeEventListener("blur", onBlur);
+            if (save) {
+              const next = inp.value.trim();
+              if (next && next !== col.name) {
+                col.name = next.slice(0, 80);
+                persistCollectionsChange();
+                showToast(`Renamed to "${col.name}"`);
+              }
+            }
+            renderCollectionsList();
+          };
+          inp.addEventListener("keydown", (ke) => {
+            if (ke.key === "Enter") {
+              ke.preventDefault();
+              finishRename(true);
+            } else if (ke.key === "Escape") {
+              ke.preventDefault();
+              finishRename(false);
+            }
+          });
+          inp.addEventListener("blur", onBlur);
+          return;
+        }
+
+        const delBtn = e.target.closest("[data-delete-collection]");
+        if (delBtn) {
+          const cid = delBtn.getAttribute("data-delete-collection");
+          const col = (state.collections || []).find((c) => c.id === cid);
+          if (!col) return;
+          if (!delBtn.getAttribute("data-armed")) {
+            delBtn.setAttribute("data-armed", "1");
+            delBtn.classList.add("is-armed");
+            delBtn.textContent = "OK?";
+            window.setTimeout(() => {
+              if (delBtn.isConnected) {
+                delBtn.removeAttribute("data-armed");
+                delBtn.classList.remove("is-armed");
+                delBtn.textContent = "×";
+              }
+            }, 3000);
+            return;
+          }
+          state.collections = (state.collections || []).filter((c) => c.id !== cid);
+          if (state.selectedCollectionId === cid) state.selectedCollectionId = "";
+          if (state.collectionExportId === cid) closeCollectionExportPopover();
+          if (state.exportCollectionId === cid) state.exportCollectionId = "";
+          persistCollectionsChange();
+          renderCollectionsList();
+          renderResults();
+          showToast(`Deleted "${col.name}"`);
+        }
+      });
+    }
+
+    if (el.collectionExportPopover) {
+      el.collectionExportPopover.addEventListener("click", (e) => {
+        const fmtBtn = e.target.closest("[data-ce-format]");
+        if (!fmtBtn || !state.collectionExportId) return;
+        const cid = state.collectionExportId;
+        const fmt = fmtBtn.getAttribute("data-ce-format");
+        closeCollectionExportPopover();
+        if (fmt === "pdf") {
+          openExportPreview("pdf", cid);
+        } else if (fmt === "html") {
+          openExportPreview("html", cid);
+        } else if (fmt === "json") {
+          exportSingleCollectionJson(cid);
+        }
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (
+        el.collectionExportPopover &&
+        !el.collectionExportPopover.hidden &&
+        !e.target.closest("#collection-export-popover") &&
+        !e.target.closest("[data-export-collection]")
+      ) {
+        closeCollectionExportPopover();
+      }
+    });
+
+    if (el.collectionPickerPopover) {
+      el.collectionPickerPopover.addEventListener("change", (e) => {
+        const cb = e.target.closest("[data-cp-toggle]");
+        if (!cb || !state.collectionPickerExId) return;
+        const cid = cb.getAttribute("data-cp-toggle");
+        const exId = state.collectionPickerExId;
+        const added = toggleExerciseInCollection(cid, exId);
+        const col = (state.collections || []).find((c) => c.id === cid);
+        renderCollectionsList();
+        renderCollectionPickerList(exId);
+        syncCardCollectionButtonDom(exId);
+        if (state.selectedCollectionId === cid && !added) {
+          renderResults();
+        }
+        if (col) showToast(added ? `Added to "${col.name}"` : `Removed from "${col.name}"`);
+      });
+    }
+
+    if (el.cpCreateForm && el.cpCreateInput) {
+      el.cpCreateForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = el.cpCreateInput.value.trim();
+        const exId = state.collectionPickerExId;
+        if (!name || !exId) return;
+        const col = createCollection(name, exId);
+        el.cpCreateInput.value = "";
+        renderCollectionsList();
+        renderCollectionPickerList(exId);
+        syncCardCollectionButtonDom(exId);
+        if (col) showToast(`Added to "${col.name}"`);
+      });
+    }
+
+    /* Generator Prompt Modal (with canonical theorems & fixed chapter option) */
+    const getAllLoadedTheorems = () => Array.from(state.theoremsById.values());
+
+    const buildTheoremsCopyText = (includeDetails) => {
+      const list = getAllLoadedTheorems();
+      if (list.length === 0) return "// No theorems loaded in theorems.json yet.";
+      if (!includeDetails) {
+        const compact = list.map((t) => ({
+          id: t.id,
+          name_en: t.name_en || "",
+          name_fr: t.name_fr || "",
+          category: t.category || "",
+        }));
+        return JSON.stringify(compact, null, 2);
+      }
+      return JSON.stringify({ theorems: list }, null, 2);
+    };
+
+    const populateGenPromptChapters = () => {
+      if (!el.gpChapterSelect) return;
+      const prev = el.gpChapterSelect.value;
+      const names = new Set();
+      for (const ch of state.allChapters || []) {
+        const label = typeof ch === "string" ? ch : ch.id || ch.label || "";
+        if (label && label.trim()) names.add(label.trim());
+      }
+      const sorted = Array.from(names).sort((a, b) => a.localeCompare(b, "fr"));
+      el.gpChapterSelect.innerHTML = "";
+      const autoOpt = document.createElement("option");
+      autoOpt.value = "";
+      autoOpt.textContent = "Auto (assign per exercise)";
+      el.gpChapterSelect.appendChild(autoOpt);
+      for (const chName of sorted) {
+        const opt = document.createElement("option");
+        opt.value = chName;
+        opt.textContent = chName;
+        el.gpChapterSelect.appendChild(opt);
+      }
+      const customOpt = document.createElement("option");
+      customOpt.value = "__custom__";
+      customOpt.textContent = "Custom chapter…";
+      el.gpChapterSelect.appendChild(customOpt);
+      if (prev && Array.from(el.gpChapterSelect.options).some((o) => o.value === prev)) {
+        el.gpChapterSelect.value = prev;
+      }
+      if (el.gpChapterCustomWrap) {
+        el.gpChapterCustomWrap.hidden = el.gpChapterSelect.value !== "__custom__";
+      }
+    };
+
+    const getChosenFixedChapter = () => {
+      if (!el.gpChapterSelect) return "";
+      if (el.gpChapterSelect.value === "__custom__") {
+        return el.gpChapterCustom ? el.gpChapterCustom.value.trim() : "";
+      }
+      return el.gpChapterSelect.value.trim();
+    };
+
+    const buildGeneratorPromptText = () => {
+      const isCountAuto = el.gpCountAuto ? el.gpCountAuto.checked : false;
+      const count = Math.max(1, Math.min(100, Number(el.gpCount && el.gpCount.value) || 10));
+      const lang = (el.gpLang && el.gpLang.value) || "auto";
+      const prov = (el.gpProvenance && el.gpProvenance.value) || "auto";
+      const diff = (el.gpDifficulty && el.gpDifficulty.value) || "auto";
+      const fixedChapter = getChosenFixedChapter();
+      const includeTh = el.gpIncludeTheorems ? el.gpIncludeTheorems.checked : true;
+      const includeDetails = el.gpIncludeThDetails ? el.gpIncludeThDetails.checked : false;
+      const thList = getAllLoadedTheorems();
+
+      const chapterChoices = Array.from(
+        new Set(
+          (state.allChapters || [])
+            .map((ch) => (typeof ch === "string" ? ch : ch.id || ch.label || "").trim())
+            .filter(Boolean)
+        )
+      ).sort((a, b) => a.localeCompare(b, "fr"));
+
+      const baseProvChoices = ["Moroccan exercises", "SAT", "OpenDoors", "IMO / Olympiad"];
+      const loadedProvChoices = (state.allProvenances || [])
+        .map((p) => (typeof p === "string" ? p : p.id || p.label || "").trim())
+        .filter(Boolean);
+      const provChoices = Array.from(new Set([...baseProvChoices, ...loadedProvChoices]));
+
+      const langRule =
+        lang === "auto"
+          ? `AUTO (choose per exercise from all possible values): "both" (bilingual EN + FR complete statements & solutions), "fr" (French primary: statement_is_synthetic_fr/solution_is_synthetic_fr false when verbatim + English translation synthetic: true), or "en" (English primary: statement_is_synthetic_en/solution_is_synthetic_en false when verbatim + French translation synthetic: true). Always output both EN and FR fields.`
+          : lang === "fr"
+            ? "Primary source is French (statement_is_synthetic_fr: false, solution_is_synthetic_fr: false when verbatim); provide faithful English translations (synthetic: true)."
+            : lang === "en"
+              ? "Primary source is English (statement_is_synthetic_en: false, solution_is_synthetic_en: false when verbatim); provide faithful French translations (synthetic: true)."
+              : "Provide complete, mathematically rigorous bilingual EN and FR statements and step-by-step solutions.";
+
+      const provRule =
+        prov === "auto"
+          ? `AUTO (choose the best matching value per exercise for "source_provenance" from: ${provChoices.map((p) => `"${p}"`).join(", ")}).`
+          : prov === "Custom"
+            ? `set "source_provenance" using any of: ${provChoices.map((p) => `"${p}"`).join(", ")} (or a custom label if needed).`
+            : `set "source_provenance" to "${prov}".`;
+
+      const diffMap = {
+        mixed: "0.5 to 3.5 (varied progression)",
+        easy: "0.5 to 1.5 (foundational / direct application)",
+        medium: "1.5 to 2.5 (standard exam / multi-step)",
+        hard: "2.5 to 3.5 (challenging / synthesis)",
+        olympiad: "3.5+ (olympiad / proof-heavy)",
+      };
+      const diffRule =
+        diff === "auto"
+          ? `AUTO (choose per exercise from all possible ranges): easy (0.5–1.5, foundational), medium (1.5–2.5, standard exam / multi-step), hard (2.5–3.5, challenging / synthesis), olympiad (3.5+, proof-heavy), or mixed (0.5–3.5). Output a numeric value.`
+          : `${diffMap[diff] || diffMap.mixed}.`;
+
+      const chapterRule = fixedChapter
+        ? `FIXED CHAPTER — IMPORTANT: Set "best_matching_chapter" to EXACTLY "${fixedChapter}" for EVERY single exercise in the output array. Do not invent or vary the chapter name.`
+        : chapterChoices.length > 0
+          ? `AUTO — Assign "best_matching_chapter" per exercise by choosing the exact matching value from all available chapters: ${chapterChoices.map((c) => `"${c}"`).join(", ")}.`
+          : `AUTO — Assign an accurate BIOF chapter name to "best_matching_chapter" for each exercise (keep consistent spelling across exercises).`;
+
+      const sampleChapter = fixedChapter || chapterChoices[0] || "Limites et continuité";
+      const sampleProv = prov === "auto" || prov === "Custom" ? provChoices[0] || "Moroccan exercises" : prov;
+
+      const lines = [
+        isCountAuto
+          ? `Generate a valid JSON array containing mathematics exercises compatible with Starmath (count: AUTO — include ALL exercises found in the provided source, or choose an appropriate balanced number matching the requested scope).`
+          : `Generate a valid JSON array containing exactly ${count} mathematics exercises compatible with Starmath.`,
+        ``,
+        `## Requirements`,
+        `- Output ONLY valid JSON (no markdown commentary outside the JSON block).`,
+        `- Language policy: ${langRule}`,
+        `- Provenance: ${provRule}`,
+        `- Difficulty (AoPS-like numeric scale): ${diffRule}`,
+        `- ${chapterRule}`,
+        `- Use clean LaTeX math delimiters: inline $...$ and display $$...$$ (escape backslashes properly in JSON strings).`,
+        `- Keep every "exercise_id" unique, concise, lowercase with underscores.`,
+        `- Include "sub_questions" as an array of { "label", "statement_fr", "statement_en" } when the exercise has numbered parts, or [] otherwise.`,
+        `- Tag every exercise with 1–5 canonical IDs in "recommended_theorems".`,
+        ``,
+        `## Exact Exercise JSON Schema`,
+        `[`,
+        `  {`,
+        `    "exercise_id": "unique_slug_ex1",`,
+        `    "statement_fr": "Énoncé en français avec LaTeX $x^2$",`,
+        `    "statement_en": "Statement in English with LaTeX $x^2$",`,
+        `    "solution_fr": "Corrigé détaillé en français",`,
+        `    "solution_en": "Detailed solution in English",`,
+        `    "authenticity": "directly extracted",`,
+        `    "statement_is_synthetic_fr": false,`,
+        `    "statement_is_synthetic_en": true,`,
+        `    "solution_is_synthetic_fr": false,`,
+        `    "solution_is_synthetic_en": true,`,
+        `    "sub_questions": [`,
+        `      { "label": "1)", "statement_fr": "...", "statement_en": "..." }`,
+        `    ],`,
+        `    "best_matching_chapter": "${sampleChapter}",`,
+        `    "difficulty": 2.1,`,
+        `    "source_provenance": "${sampleProv}",`,
+        `    "recommended_theorems": ["canonical-theorem-id"]`,
+        `  }`,
+        `]`,
+      ];
+
+      if (includeTh && thList.length > 0) {
+        lines.push(``);
+        lines.push(`## Existing Canonical Theorems (${thList.length} entries — REUSE these IDs first!)`);
+        lines.push(`Whenever a theorem already exists below, reuse its exact "id" in "recommended_theorems" instead of inventing a duplicate.`);
+        lines.push(`If you genuinely need a new theorem not listed here, output a separate JSON object { "theorems": [...] } matching the schema: { "id", "name_en", "name_fr", "category", "category_fr", "definition_en", "definition_fr", "formula_en", "formula_fr", "general_hint_en", "general_hint_fr" }.`);
+        lines.push(``);
+        lines.push(buildTheoremsCopyText(includeDetails));
+      } else if (includeTh && thList.length === 0) {
+        lines.push(``);
+        lines.push(`## Theorems`);
+        lines.push(`No theorems.json entries are currently loaded. Provide canonical kebab-case IDs in "recommended_theorems" and a companion { "theorems": [...] } JSON file.`);
+      }
+
+      return lines.join("\n");
+    };
+
+    const updateGenPromptPreview = () => {
+      const thCount = getAllLoadedTheorems().length;
+      if (el.gpThCount) el.gpThCount.textContent = String(thCount);
+      if (!el.gpTextarea) return;
+      const text = buildGeneratorPromptText();
+      el.gpTextarea.value = text;
+      if (el.gpMeta) {
+        const fixedCh = getChosenFixedChapter();
+        const isCountAuto = el.gpCountAuto ? el.gpCountAuto.checked : false;
+        const parts = [`${thCount} theorems`, `${text.length.toLocaleString("en-US")} chars`];
+        if (isCountAuto) parts.unshift("Count: Auto");
+        if (fixedCh) parts.unshift(`Chapter: ${fixedCh}`);
+        el.gpMeta.textContent = parts.join(" · ");
+      }
+    };
+
+    if (el.btnOpenGenPrompt && el.genPromptDialog) {
+      el.btnOpenGenPrompt.addEventListener("click", () => {
+        populateGenPromptChapters();
+        updateGenPromptPreview();
+        openDialog(el.genPromptDialog);
+      });
+    }
+
+    if (el.btnQuickCopyPrompt) {
+      el.btnQuickCopyPrompt.addEventListener("click", async () => {
+        populateGenPromptChapters();
+        const promptText = buildGeneratorPromptText();
+        const thCount = getAllLoadedTheorems().length;
+        await copyText(promptText, `Prompt copied (${thCount} theorems)`);
+        triggerMiterSnap(el.btnQuickCopyPrompt);
+      });
+    }
+
+    if (el.genPromptDialog) {
+      el.genPromptDialog.addEventListener("click", (e) => {
+        if (e.target === el.genPromptDialog) closeDialog(el.genPromptDialog);
+      });
+    }
+
+    if (el.gpCountAuto) {
+      el.gpCountAuto.addEventListener("change", () => {
+        if (el.gpCount) {
+          el.gpCount.disabled = el.gpCountAuto.checked;
+          if (!el.gpCountAuto.checked) el.gpCount.focus();
+        }
+        updateGenPromptPreview();
+      });
+    }
+
+    for (const inputEl of [
+      el.gpChapterSelect,
+      el.gpChapterCustom,
+      el.gpCount,
+      el.gpLang,
+      el.gpProvenance,
+      el.gpDifficulty,
+      el.gpIncludeTheorems,
+      el.gpIncludeThDetails,
+    ]) {
+      if (!inputEl) continue;
+      const evName = inputEl.tagName === "INPUT" && (inputEl.type === "text" || inputEl.type === "number") ? "input" : "change";
+      inputEl.addEventListener(evName, () => {
+        if (inputEl === el.gpChapterSelect && el.gpChapterCustomWrap) {
+          el.gpChapterCustomWrap.hidden = el.gpChapterSelect.value !== "__custom__";
+          if (!el.gpChapterCustomWrap.hidden && el.gpChapterCustom) el.gpChapterCustom.focus();
+        }
+        updateGenPromptPreview();
+      });
+    }
+
+    if (el.btnGpCopy) {
+      el.btnGpCopy.addEventListener("click", async () => {
+        const text = el.gpTextarea ? el.gpTextarea.value : buildGeneratorPromptText();
+        await copyText(text, "Generator prompt copied");
+        const prev = el.btnGpCopy.textContent;
+        el.btnGpCopy.textContent = "Copied!";
+        triggerMiterSnap(document.querySelector('[data-miter="prompt"]'));
+        spawnMiterMiniEffect(el.btnGpCopy);
+        window.setTimeout(() => {
+          if (el.btnGpCopy && el.btnGpCopy.isConnected) el.btnGpCopy.textContent = prev || "Copy prompt";
+        }, 1600);
+      });
+    }
+
+    if (el.btnGpCopyTheorems) {
+      el.btnGpCopyTheorems.addEventListener("click", async () => {
+        const includeDetails = el.gpIncludeThDetails ? el.gpIncludeThDetails.checked : false;
+        const thText = buildTheoremsCopyText(includeDetails);
+        const thCount = getAllLoadedTheorems().length;
+        await copyText(thText, `Copied ${thCount} theorems`);
+      });
+    }
     if (el.libExFileInput) {
       el.libExFileInput.addEventListener("change", () => {
         const f = el.libExFileInput.files && el.libExFileInput.files[0];
@@ -11565,6 +13931,14 @@
           syncLanguageAndPdfControls();
           return;
         }
+        if (el.collectionExportPopover && !el.collectionExportPopover.hidden) {
+          closeCollectionExportPopover();
+          return;
+        }
+        if (el.collectionPickerPopover && !el.collectionPickerPopover.hidden) {
+          closeCollectionPicker();
+          return;
+        }
         if (state.searchTipsOpen) {
           state.searchTipsOpen = false;
           syncLanguageAndPdfControls();
@@ -11594,6 +13968,7 @@
           el.lightboxDialog.open ||
           Boolean(el.activityDialog && el.activityDialog.open) ||
           Boolean(el.libraryDialog && el.libraryDialog.open) ||
+          Boolean(el.genPromptDialog && el.genPromptDialog.open) ||
           Boolean(el.exportPreviewDialog && el.exportPreviewDialog.open);
         if (!anyDialogOpen && state.pdfMode) {
           if (state.pdfPrintMenuOpen) {
@@ -11632,11 +14007,132 @@
     });
   }
 
+  function triggerMiterSnap(host) {
+    if (!host || !(host instanceof Element)) return;
+    host.classList.remove("is-snapping");
+    // Force reflow so rapid consecutive clicks/solves replay the mechanical snap cleanly
+    void host.getBoundingClientRect();
+    host.classList.add("is-snapping");
+    window.clearTimeout(host._miterSnapTimer);
+    host._miterSnapTimer = window.setTimeout(() => {
+      host.classList.remove("is-snapping");
+    }, 520);
+  }
+
+  function pulseResultsMiniMark() {
+    const miniMark = document.getElementById("results-mini-mark");
+    if (!miniMark) return;
+    miniMark.classList.remove("is-pulsing");
+    void miniMark.getBoundingClientRect();
+    miniMark.classList.add("is-pulsing");
+    window.clearTimeout(miniMark._pulseTimer);
+    miniMark._pulseTimer = window.setTimeout(() => {
+      miniMark.classList.remove("is-pulsing");
+    }, 320);
+  }
+
+  function spawnMiterMiniEffect(anchorEl) {
+    pulseResultsMiniMark();
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || !anchorEl || !(anchorEl instanceof Element)) return;
+    const rect = anchorEl.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) return;
+
+    const pop = document.createElement("span");
+    pop.className = "miter-mini-pop";
+    pop.setAttribute("aria-hidden", "true");
+    pop.style.left = `${Math.round(rect.left + rect.width * 0.5)}px`;
+    pop.style.top = `${Math.round(Math.max(12, rect.top - 4))}px`;
+
+    pop.innerHTML = `<svg class="miter-mini-svg" viewBox="0 0 20 20" width="18" height="18" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><path d="M10 2.2L12.3 7.7L17.8 10L12.3 12.3L10 17.8L7.7 12.3L2.2 10L7.7 7.7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter" fill="none"/></svg>`;
+
+    document.body.appendChild(pop);
+    window.setTimeout(() => {
+      if (pop.parentNode) pop.parentNode.removeChild(pop);
+    }, 620);
+  }
+
+  function initMiterMascot() {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const hosts = Array.from(document.querySelectorAll(".miter-host"));
+    if (hosts.length === 0) return;
+
+    hosts.forEach((host) => {
+      host.addEventListener("click", () => {
+        triggerMiterSnap(host);
+        spawnMiterMiniEffect(host);
+      });
+    });
+
+    const brandLink = document.getElementById("brand-link");
+    const topbarMiter = document.querySelector('[data-miter="topbar"]');
+    if (brandLink && topbarMiter) {
+      brandLink.addEventListener("click", () => {
+        triggerMiterSnap(topbarMiter);
+        spawnMiterMiniEffect(topbarMiter);
+      });
+    }
+
+    if (prefersReduced) return;
+
+    // Subtle cursor parallax strictly on the Hero medium emblem
+    const heroHost = document.querySelector('[data-miter="hero"]');
+    if (!heroHost) return;
+    let rafId = 0;
+    let lastX = 0;
+    let lastY = 0;
+    const maxReach = 240;
+
+    function updateParallax() {
+      rafId = 0;
+      const rect = heroHost.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      const dx = lastX - cx;
+      const dy = lastY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist <= maxReach) {
+        const weight = 1 - dist / maxReach;
+        const mx = Math.max(-1, Math.min(1, (dx / maxReach) * (0.7 + weight * 0.9)));
+        const my = Math.max(-1, Math.min(1, (dy / maxReach) * (0.7 + weight * 0.9)));
+        heroHost.style.setProperty("--mx", mx.toFixed(3));
+        heroHost.style.setProperty("--my", my.toFixed(3));
+      } else if (heroHost.style.getPropertyValue("--mx") !== "0") {
+        heroHost.style.setProperty("--mx", "0");
+        heroHost.style.setProperty("--my", "0");
+      }
+    }
+
+    document.addEventListener(
+      "pointermove",
+      (ev) => {
+        if (ev.pointerType === "touch") return;
+        lastX = ev.clientX;
+        lastY = ev.clientY;
+        if (!rafId) rafId = window.requestAnimationFrame(updateParallax);
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      "pointerleave",
+      () => {
+        heroHost.style.setProperty("--mx", "0");
+        heroHost.style.setProperty("--my", "0");
+      },
+      { passive: true }
+    );
+  }
+
   /* Initialization */
   applyTheme(state.theme);
   applyComfort();
   syncSidebarState();
   bindEvents();
+  initMiterMascot();
   el.sidebarManifestLabel.textContent = state.settings.manifestPath.split("/").pop() || "manifest.json";
   checkLocalServerHealth();
   loadFromManifest();

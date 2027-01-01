@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kestrel — Bilingual Math Workbench</title>
+    <title>Starmath — Bilingual Math Workbench</title>
     <meta
       name="description"
       content="Fast local workbench for manifest-indexed JSON collections of bilingual EN/FR mathematics exercises with live file management and theorem deduplication."
     />
-    <meta property="og:title" content="Kestrel — Bilingual Math Workbench" />
+    <meta property="og:title" content="Starmath — Bilingual Math Workbench" />
     <meta
       property="og:description"
       content="Fast local workbench for manifest-indexed JSON collections of bilingual EN/FR mathematics exercises with live file management and theorem deduplication."
@@ -16,6 +16,7 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="./public/favicon.svg" />
+    <link rel="apple-touch-icon" href="./public/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -25,7 +26,13 @@
     <link rel="stylesheet" href="./public/assets/katex/katex.min.css" />
     <link rel="stylesheet" href="./public/style.css" />
     <script defer src="./public/assets/katex/katex.min.js"></script>
-    <script defer src="./public/assets/pdf/jspdf.umd.min.js"></script>
+    <script defer src="./public/assets/pdf/pdf-lib.min.js"></script>
+    <script defer src="./public/assets/pdf/fontkit.umd.min.js"></script>
+    <script type="module">
+      import * as pdfjsLib from "./public/assets/pdf/pdf.min.mjs";
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "./public/assets/pdf/pdf.worker.min.mjs";
+      window.pdfjsLib = pdfjsLib;
+    </script>
     <script defer src="./public/script.js"></script>
   </head>
   <body>
@@ -145,21 +152,13 @@
                   </svg>
                   <span>Download PDF (.pdf)</span>
                 </button>
-                <button type="button" id="btn-pdf-popover-browser-print" class="pdf-btn pdf-popover-action-btn" title="Open native browser print dialog (Ctrl+P / Cmd+P)">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="6 9 6 2 18 2 18 9" />
-                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                    <rect x="6" y="14" width="12" height="8" />
-                  </svg>
-                  <span>Browser Print (Ctrl+P)</span>
-                </button>
-                <button type="button" id="btn-pdf-popover-export" class="pdf-btn pdf-popover-action-btn" title="Download self-contained HTML with embedded KaTeX fonts">
+                <button type="button" id="btn-pdf-popover-export" class="pdf-btn pdf-popover-action-btn" title="Preview and download self-contained HTML">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                     <polyline points="7 10 12 15 17 10" />
                     <line x1="12" y1="15" x2="12" y2="3" />
                   </svg>
-                  <span>Offline Printable HTML</span>
+                  <span>Export HTML (.html)</span>
                 </button>
                 <button type="button" id="btn-pdf-popover-export-json" class="pdf-btn pdf-popover-action-btn" title="Download filtered exercises as JSON">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -214,6 +213,7 @@
               <div class="pdf-segmented" role="group" aria-label="PDF column layout">
                 <button type="button" class="pdf-seg-btn is-active" data-pdf-col="1" aria-pressed="true">1 col</button>
                 <button type="button" class="pdf-seg-btn" data-pdf-col="2" aria-pressed="false">2 col</button>
+                <button type="button" class="pdf-seg-btn" data-pdf-col="3" aria-pressed="false">3 col</button>
               </div>
             </div>
 
@@ -221,7 +221,7 @@
               <span class="pdf-setting-label">Content</span>
               <div class="pdf-inline-toggles">
                 <button type="button" id="btn-pdf-toc" class="pdf-btn pdf-toggle" aria-pressed="true" title="Show or hide BIOF chapters table of contents">
-                  TOC: ON
+                  Table of contents: ON
                 </button>
                 <button type="button" id="btn-pdf-solutions" class="pdf-btn pdf-toggle" aria-pressed="true" title="Include or hide solutions when printing">
                   Solutions: ON
@@ -283,59 +283,76 @@
             </div>
           </div>
 
-          <div class="pdf-setting-group pdf-comfort-row">
-            <span class="pdf-setting-label">Comfort</span>
+          <div class="pdf-setting-group pdf-typo-row">
+            <span class="pdf-setting-label">Typography &amp; Figures</span>
             <label class="comfort-inline">
-              <span>Brightness</span>
-              <input type="range" data-comfort="brightness" min="70" max="115" step="1" value="100" />
-              <output class="tabular-nums" data-comfort-out="brightness">100%</output>
+              <span>Body font</span>
+              <select class="pdf-inline-select" data-pdf-opt="bodyFont" aria-label="PDF body font">
+                <option value="serif">Source Serif 4</option>
+                <option value="sans">Plus Jakarta Sans</option>
+                <option value="editorial">Georgia Classic</option>
+                <option value="mono">IBM Plex Mono</option>
+              </select>
             </label>
             <label class="comfort-inline">
-              <span>Contrast</span>
-              <input type="range" data-comfort="contrast" min="80" max="125" step="1" value="100" />
-              <output class="tabular-nums" data-comfort-out="contrast">100%</output>
+              <span>Formula font</span>
+              <select class="pdf-inline-select" data-pdf-opt="mathFont" aria-label="PDF formula font">
+                <option value="katex">KaTeX Classic</option>
+                <option value="match">Match body font</option>
+                <option value="serif">Serif (Georgia)</option>
+                <option value="sans">Sans (Clean)</option>
+                <option value="mono">Monospace</option>
+              </select>
             </label>
             <label class="comfort-inline">
-              <span>Night warmth</span>
-              <input type="range" data-comfort="warmth" min="0" max="60" step="1" value="0" />
-              <output class="tabular-nums" data-comfort-out="warmth">0%</output>
+              <span>Font size</span>
+              <input type="range" data-pdf-range="fontSize" min="8" max="13.5" step="0.5" value="10" aria-label="PDF font size in points" />
+              <output class="tabular-nums" data-pdf-out="fontSize">10pt</output>
             </label>
             <label class="comfort-inline">
-              <span>Text size</span>
-              <input type="range" data-comfort="fontScale" min="85" max="120" step="1" value="100" />
-              <output class="tabular-nums" data-comfort-out="fontScale">100%</output>
+              <span>Line spacing</span>
+              <select class="pdf-inline-select" data-pdf-opt="lineHeight" aria-label="PDF line spacing">
+                <option value="compact">Compact</option>
+                <option value="normal" selected>Normal</option>
+                <option value="relaxed">Relaxed</option>
+              </select>
             </label>
-            <div class="pdf-inline-toggles">
-              <label class="comfort-check-inline">
-                <input type="checkbox" data-comfort-toggle="figuresKeepColor" />
-                <span>Keep figure colors</span>
-              </label>
-              <label class="comfort-check-inline">
-                <input type="checkbox" data-comfort-toggle="figuresKeepBrightness" />
-                <span>Ignore brightness on figures</span>
-              </label>
-            </div>
-            <div class="pdf-inline-toggles">
-              <button type="button" class="pdf-btn" data-comfort-preset="soft" title="Softer low-glare reading">Soft</button>
-              <button type="button" class="pdf-btn" data-comfort-preset="night" title="Warm dimmed night reading">Night</button>
-              <button type="button" class="pdf-btn pdf-btn-exit" data-comfort-preset="reset" title="Reset reading comfort">Reset</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="pdf-print-help" class="pdf-print-help" role="status" aria-live="polite" hidden>
-        <div class="pdf-print-help-inner">
-          <span>
-            Printing may be blocked in this embedded preview. Press <kbd>Ctrl+P</kbd> / <kbd>Cmd+P</kbd>, open the app in a new tab, or export a printable file:
-          </span>
-          <div class="pdf-print-help-actions">
-            <button type="button" id="btn-pdf-help-export" class="pdf-btn pdf-btn-primary">
-              Download printable HTML
-            </button>
-            <button type="button" id="btn-pdf-help-close" class="pdf-btn pdf-btn-exit" aria-label="Dismiss print notice">
-              Dismiss
-            </button>
+            <label class="comfort-inline">
+              <span>Exercise gap</span>
+              <select class="pdf-inline-select" data-pdf-opt="exGap" aria-label="Spacing between exercises">
+                <option value="tight">Tight</option>
+                <option value="normal" selected>Normal</option>
+                <option value="spacious">Spacious</option>
+              </select>
+            </label>
+            <label class="comfort-inline">
+              <span>Figures</span>
+              <select class="pdf-inline-select" data-pdf-opt="figureAlign" aria-label="PDF figure alignment">
+                <option value="left">Align left</option>
+                <option value="center" selected>Align center</option>
+                <option value="right">Align right</option>
+                <option value="float">Float right (1 col)</option>
+              </select>
+            </label>
+            <label class="comfort-inline">
+              <span>Fig size</span>
+              <select class="pdf-inline-select" data-pdf-opt="figureSize" aria-label="PDF figure size">
+                <option value="small">Small (55%)</option>
+                <option value="medium" selected>Medium (80%)</option>
+                <option value="full">Full (100%)</option>
+              </select>
+            </label>
+            <label class="comfort-inline">
+              <span>Fig fit</span>
+              <select class="pdf-inline-select" data-pdf-opt="figureFit" aria-label="PDF figure framing">
+                <option value="contain" selected>Contain</option>
+                <option value="cover">Cover</option>
+              </select>
+            </label>
+            <label class="comfort-check-inline">
+              <input type="checkbox" data-comfort-toggle="figuresKeepColor" checked />
+              <span>Keep original figure colors</span>
+            </label>
           </div>
         </div>
       </div>
@@ -361,18 +378,11 @@
             </svg>
           </button>
           <span class="topbar-brand-sep" aria-hidden="true"></span>
-          <a href="#top" id="brand-link" class="brand" aria-label="Kestrel — Home">
-            <span class="brand-emblem kestrel-host kestrel-perched" aria-hidden="true">
-              <svg class="brand-logo kestrel-svg" viewBox="0 0 36 36" width="32" height="32" fill="none">
-                <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="5" fill="var(--brand-bg)" stroke="var(--brand-border)" stroke-width="1.25" />
-                <g class="kestrel-body">
-                  <path class="kestrel-silhouette" d="M7.5 26.5 L15.2 12.2 C16.6 9.8 19.6 9.1 22.4 10.1 L28.8 12.6 L23.5 14.8 C23.1 21.4 18.6 26.5 12 26.5 Z" fill="var(--brand-ink)" />
-                  <path class="kestrel-wing" d="M10.2 24.4 L18.4 15.6 C20 17.5 20.1 20.2 18.2 22.4 C16.2 24.6 13.1 25.3 10.2 24.4 Z" fill="var(--accent)" />
-                  <circle class="kestrel-eye" cx="21.6" cy="12.6" r="1.25" fill="var(--brand-bg)" />
-                </g>
-              </svg>
+          <a href="#top" id="brand-link" class="brand" aria-label="Starmath — Home">
+            <span class="brand-emblem miter-host miter-logo-mini-wrap" data-miter="topbar" role="img" aria-label="Starmath emblem">
+              <svg class="miter-logo-svg" viewBox="0 0 32 32" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><path d="M16 4L19.4 12.6L28 16L19.4 19.4L16 28L12.6 19.4L4 16L12.6 12.6Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" fill="none"/><circle cx="16" cy="16" r="2.2" fill="var(--accent, #c43626)"/></svg>
             </span>
-            <span class="brand-word">Kestrel</span>
+            <span class="brand-word">Starmath</span>
           </a>
         </div>
 
@@ -449,6 +459,17 @@
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
+        </div>
+
+        <div class="sidebar-brand-strip">
+          <span class="sidebar-miter miter-host miter-logo-mini-wrap" data-miter="sidebar" title="Starmath" aria-hidden="true">
+            <svg class="miter-logo-svg" viewBox="0 0 32 32" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><path d="M16 4L19.4 12.6L28 16L19.4 19.4L16 28L12.6 19.4L4 16L12.6 12.6Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" fill="none"/><circle cx="16" cy="16" r="2.2" fill="var(--accent, #c43626)"/></svg>
+          </span>
+          <div class="sidebar-brand-copy">
+            <span class="sidebar-brand-title">STARMATH</span>
+            <span class="sidebar-brand-sub">LOCAL MATH INDEX</span>
+          </div>
+          <span class="sidebar-brand-rule" aria-hidden="true"></span>
         </div>
 
         <section class="sidebar-section" aria-labelledby="heading-filters">
@@ -740,24 +761,32 @@
               <span class="goal-mini-link">Calendar &amp; graph →</span>
             </div>
           </button>
-          <div class="progress-actions-grid">
-            <button type="button" id="btn-progress-link" class="progress-action-btn" title="Link a local progress.json file for automatic direct saving">
-              Link JSON
-            </button>
-            <button type="button" id="btn-progress-import" class="progress-action-btn" title="Import statuses from a JSON file">
-              Import
-            </button>
-            <button type="button" id="btn-progress-export" class="progress-action-btn" title="Download progress.json with exercise IDs and statuses">
-              Export JSON
-            </button>
-            <button type="button" id="btn-progress-clear" class="progress-action-btn is-danger" title="Reset all exercise statuses to none">
-              Clear
-            </button>
-          </div>
-          <input type="file" id="progress-file-input" accept=".json,application/json" hidden />
           <p id="progress-link-note" class="help-text progress-link-note">
             Saved locally. Link <code>progress.json</code> to auto-write directly to disk.
           </p>
+        </section>
+
+        <section class="sidebar-section" aria-labelledby="heading-collections">
+          <div class="section-row">
+            <h2 id="heading-collections" class="sidebar-heading">Collections</h2>
+            <div class="col-header-actions">
+              <button type="button" id="btn-export-collections" class="col-add-btn" title="Export all collections (JSON)">Export</button>
+              <button type="button" id="btn-new-collection" class="col-add-btn" title="Create a new exercise collection">+ New</button>
+            </div>
+          </div>
+          <form id="new-collection-form" class="col-create-form" hidden>
+            <input
+              type="text"
+              id="new-collection-input"
+              class="col-create-input"
+              placeholder="Collection name…"
+              maxlength="80"
+              autocomplete="off"
+              aria-label="New collection name"
+            />
+            <button type="submit" class="col-create-submit">Add</button>
+          </form>
+          <div id="collections-list" class="collections-list" role="navigation" aria-label="Exercise collections"></div>
         </section>
 
         <section class="sidebar-section" aria-labelledby="heading-files">
@@ -785,6 +814,11 @@
           <label class="toggle-option" for="opt-origin-labels">
             <input type="checkbox" id="opt-origin-labels" checked />
             <span>Show origin labels</span>
+          </label>
+
+          <label class="toggle-option" for="opt-hide-borders">
+            <input type="checkbox" id="opt-hide-borders" />
+            <span>Hide borders</span>
           </label>
 
           <div id="reader-palette-row" class="filter-group reader-palette-row" hidden>
@@ -834,7 +868,7 @@
               </label>
               <div class="comfort-toggles">
                 <label class="toggle-option comfort-check">
-                  <input type="checkbox" data-comfort-toggle="figuresKeepColor" />
+                  <input type="checkbox" data-comfort-toggle="figuresKeepColor" checked />
                   <span>Keep original figure colors</span>
                 </label>
                 <label class="toggle-option comfort-check">
@@ -865,15 +899,8 @@
                 Local workbench for manifest-indexed JSON collections and theorem references.
               </p>
             </div>
-            <div class="intro-mascot kestrel-host kestrel-perched" aria-hidden="true">
-              <svg class="kestrel-svg" viewBox="0 0 48 36" width="52" height="39" fill="none">
-                <line x1="4" y1="31.5" x2="44" y2="31.5" stroke="var(--border-strong)" stroke-width="1.2" stroke-linecap="round" />
-                <g class="kestrel-body">
-                  <path class="kestrel-silhouette" d="M11 30.5 L20 13.5 C21.8 10.2 25.5 9.2 29 10.4 L37 13.4 L30.4 16 C30 24.1 24.4 30.5 16.4 30.5 Z" fill="var(--text)" />
-                  <path class="kestrel-wing" d="M14.4 27.8 L24.4 17.2 C26.4 19.6 26.5 22.9 24.2 25.5 C21.8 28.1 18 29 14.4 27.8 Z" fill="var(--accent)" />
-                  <circle class="kestrel-eye" cx="28.1" cy="13.5" r="1.45" fill="var(--bg)" />
-                </g>
-              </svg>
+            <div class="intro-mascot miter-host miter-logo-medium-wrap" data-miter="hero" title="Starmath" aria-hidden="true">
+              <svg class="miter-logo-svg miter-logo-svg-medium" viewBox="0 0 64 64" width="88" height="88" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><line x1="12" y1="10" x2="52" y2="10" stroke="currentColor" stroke-width="1" opacity="0.2"/><line x1="12" y1="54" x2="52" y2="54" stroke="currentColor" stroke-width="1" opacity="0.2"/><path d="M32 10L38.2 25.8L54 32L38.2 38.2L32 54L25.8 38.2L10 32L25.8 25.8Z" stroke="currentColor" stroke-width="3" stroke-linejoin="miter" fill="none"/><circle cx="32" cy="32" r="3.4" fill="var(--accent, #c43626)"/></svg>
             </div>
           </div>
         </section>
@@ -1013,6 +1040,35 @@
               </div>
             </div>
 
+            <div class="gp-toolbar-pair" role="group" aria-label="Generator prompt">
+              <button
+                type="button"
+                id="btn-open-gen-prompt"
+                class="btn btn-secondary btn-compact"
+                title="Open generator prompt builder (with theorems &amp; fixed chapter)"
+              >
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="8" y1="13" x2="16" y2="13" />
+                  <line x1="8" y1="17" x2="13" y2="17" />
+                </svg>
+                <span>Prompt</span>
+              </button>
+              <button
+                type="button"
+                id="btn-quick-copy-prompt"
+                class="btn btn-secondary btn-compact gp-quick-copy-btn"
+                title="Copy generator prompt with theorems to clipboard"
+                aria-label="Copy generator prompt with theorems"
+              >
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+              </button>
+            </div>
+
             <button
               type="button"
               id="btn-open-library"
@@ -1044,22 +1100,46 @@
           </div>
         </section>
 
-        <div id="load-progress" class="load-progress" hidden aria-live="polite">
-          <svg class="kestrel-svg kestrel-soar" viewBox="0 0 36 28" width="24" height="19" fill="none" aria-hidden="true">
-            <g class="kestrel-body">
-              <path class="kestrel-silhouette" d="M4 22.5 L12.5 8.5 C14.2 5.9 17.6 5.2 20.6 6.4 L28 9.2 L22 11.4 C21.4 17.8 16.4 22.5 9.2 22.5 Z" fill="currentColor" />
-              <path class="kestrel-wing" d="M7 20.2 L16.2 11.2 C18 13.4 18 16.3 15.8 18.6 C13.5 20.9 10 21.5 7 20.2 Z" fill="var(--accent)" />
-            </g>
-          </svg>
+        <div id="load-progress" class="load-progress miter-loader-bar" hidden aria-live="polite">
+          <span class="miter-spinner-wrap" data-miter="loading" aria-hidden="true">
+            <svg class="miter-spinner-svg" viewBox="0 0 48 48" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><circle cx="24" cy="24" r="19" stroke="currentColor" stroke-width="1.2" opacity="0.2"/><path d="M24 5 A19 19 0 0 1 43 24" stroke="var(--accent, #c43626)" stroke-width="2.6" stroke-linecap="butt"/><path d="M24 43 A19 19 0 0 1 5 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" opacity="0.5"/><path d="M24 12.5L27.2 20.8L35.5 24L27.2 27.2L24 35.5L20.8 27.2L12.5 24L20.8 20.8Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" fill="none"/><circle cx="24" cy="24" r="1.9" fill="var(--accent, #c43626)"/></svg>
+          </span>
           <span id="load-progress-text">Loading manifest.json…</span>
+        </div>
+
+        <div id="reader-preview-loader" class="reader-preview-loader" hidden aria-live="polite">
+          <div class="miter-loader-stage">
+            <span class="miter-loader-emblem miter-spinner-wrap" aria-hidden="true">
+              <svg class="miter-spinner-svg" viewBox="0 0 48 48" width="72" height="72" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><circle cx="24" cy="24" r="19" stroke="currentColor" stroke-width="1.2" opacity="0.2"/><path d="M24 5 A19 19 0 0 1 43 24" stroke="var(--accent, #c43626)" stroke-width="2.6" stroke-linecap="butt"/><path d="M24 43 A19 19 0 0 1 5 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" opacity="0.5"/><path d="M24 12.5L27.2 20.8L35.5 24L27.2 27.2L24 35.5L20.8 27.2L12.5 24L20.8 20.8Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" fill="none"/><circle cx="24" cy="24" r="1.9" fill="var(--accent, #c43626)"/></svg>
+            </span>
+            <span id="reader-preview-loader-text" class="miter-loader-label">Mise en page Starmath…</span>
+          </div>
         </div>
 
         <div id="results-bar" class="results-bar" aria-live="polite">
           <div class="results-left">
+            <span id="results-mini-mark" class="miter-mini-wrap is-sm results-mini-mark" aria-hidden="true">
+              <svg class="miter-mini-svg" viewBox="0 0 20 20" width="15" height="15" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><path d="M10 2.2L12.3 7.7L17.8 10L12.3 12.3L10 17.8L7.7 12.3L2.2 10L7.7 7.7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter" fill="none"/></svg>
+            </span>
             <span id="results-count" class="tabular-nums">0 exercises</span>
             <span id="results-range" class="results-range tabular-nums" hidden></span>
+            <span id="active-collection-chip" class="active-collection-chip" hidden>
+              <span id="active-collection-chip-name"></span>
+              <button type="button" id="btn-clear-active-collection" class="active-col-clear" title="Exit collection filter" aria-label="Exit collection filter">&times;</button>
+            </span>
           </div>
           <div class="results-right">
+            <div class="results-col-control" role="group" aria-label="Interactive column layout">
+              <span class="results-col-label">Cols</span>
+              <div class="results-col-seg">
+                <button type="button" class="results-col-btn is-active" data-reader-col="auto" aria-pressed="true" title="Automatic columns based on screen width">Auto</button>
+                <button type="button" class="results-col-btn" data-reader-col="1" aria-pressed="false" title="1 column">1</button>
+                <button type="button" class="results-col-btn" data-reader-col="2" aria-pressed="false" title="2 columns">2</button>
+                <button type="button" class="results-col-btn" data-reader-col="3" aria-pressed="false" title="3 columns">3</button>
+                <button type="button" class="results-col-btn" data-reader-col="4" aria-pressed="false" title="4 columns">4</button>
+                <button type="button" class="results-col-btn" data-reader-col="5" aria-pressed="false" title="5 columns">5</button>
+              </div>
+            </div>
             <label class="results-size-label" for="results-page-size">
               <span>Per page</span>
               <select id="results-page-size" class="results-size-select tabular-nums" aria-label="Exercises per page">
@@ -1074,21 +1154,45 @@
           </div>
         </div>
 
+        <div id="bulk-selection-bar" class="bulk-selection-bar" hidden aria-label="Exercise selection and bulk actions">
+          <div class="bulk-sel-left">
+            <button type="button" id="btn-sel-all-filtered" class="btn btn-secondary btn-compact" title="Select all exercises matching current filters">
+              Select all (<span id="sel-all-filtered-count" class="tabular-nums">0</span>)
+            </button>
+            <button type="button" id="btn-sel-page" class="btn btn-secondary btn-compact" title="Select or toggle exercises on current page">
+              Page
+            </button>
+            <span id="sel-count-badge" class="sel-count-badge tabular-nums" hidden>0 selected</span>
+            <button type="button" id="btn-sel-clear" class="link-btn" hidden>Deselect</button>
+          </div>
+          <div id="bulk-sel-actions" class="bulk-sel-actions" hidden>
+            <button type="button" id="btn-sel-mark-solved" class="btn btn-primary btn-compact" title="Mark all selected exercises as solved">
+              Mark solved
+            </button>
+            <button type="button" id="btn-sel-mark-todo" class="btn btn-secondary btn-compact" title="Mark all selected exercises as to do">
+              To do
+            </button>
+            <span class="bulk-sel-sep" aria-hidden="true"></span>
+            <button type="button" id="btn-sel-export-pdf" class="btn btn-secondary btn-compact" title="Export selected exercises as PDF">
+              PDF
+            </button>
+            <button type="button" id="btn-sel-export-html" class="btn btn-secondary btn-compact" title="Export selected exercises as HTML">
+              HTML
+            </button>
+            <button type="button" id="btn-sel-export-json" class="btn btn-secondary btn-compact" title="Export selected exercises as JSON">
+              JSON
+            </button>
+          </div>
+        </div>
+
         <header id="pdf-sheet-header" class="pdf-sheet-header" hidden></header>
         <nav id="pdf-toc" class="pdf-toc" aria-label="Table of contents" hidden></nav>
 
         <section id="exercises-list" class="exercises-list" aria-label="Exercise list"></section>
 
         <div id="empty-state" class="empty-state" hidden>
-          <div class="empty-mascot kestrel-host kestrel-scan" aria-hidden="true">
-            <svg class="kestrel-svg" viewBox="0 0 48 36" width="52" height="39" fill="none">
-              <line x1="6" y1="31.5" x2="42" y2="31.5" stroke="var(--border-strong)" stroke-width="1.2" stroke-linecap="round" />
-              <g class="kestrel-body">
-                <path class="kestrel-silhouette" d="M11 30.5 L20 13.5 C21.8 10.2 25.5 9.2 29 10.4 L37 13.4 L30.4 16 C30 24.1 24.4 30.5 16.4 30.5 Z" fill="var(--text)" />
-                <path class="kestrel-wing" d="M14.4 27.8 L24.4 17.2 C26.4 19.6 26.5 22.9 24.2 25.5 C21.8 28.1 18 29 14.4 27.8 Z" fill="var(--accent)" />
-                <circle class="kestrel-eye" cx="28.1" cy="13.5" r="1.45" fill="var(--surface)" />
-              </g>
-            </svg>
+          <div class="empty-mascot miter-host miter-logo-medium-wrap" data-miter="empty" title="Starmath" aria-hidden="true">
+            <svg class="miter-logo-svg miter-logo-svg-medium" viewBox="0 0 64 64" width="80" height="80" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><line x1="12" y1="10" x2="52" y2="10" stroke="currentColor" stroke-width="1" opacity="0.2"/><line x1="12" y1="54" x2="52" y2="54" stroke="currentColor" stroke-width="1" opacity="0.2"/><path d="M32 10L38.2 25.8L54 32L38.2 38.2L32 54L25.8 38.2L10 32L25.8 25.8Z" stroke="currentColor" stroke-width="3" stroke-linejoin="miter" fill="none"/><circle cx="32" cy="32" r="3.4" fill="var(--accent, #c43626)"/></svg>
           </div>
           <h2 id="empty-title" class="empty-title">No exercises loaded</h2>
           <p id="empty-description" class="empty-description"></p>
@@ -1152,11 +1256,16 @@
         </nav>
 
         <footer class="footer">
-          <p>
-            Kestrel — Local Bilingual Math Workbench.
-            <span class="sep" aria-hidden="true">·</span>
-            Lightweight local Node.js file server.
-          </p>
+          <div class="footer-brand-line">
+            <span class="footer-miter miter-host miter-logo-mini-wrap" data-miter="footer" title="Starmath" aria-hidden="true">
+              <svg class="miter-logo-svg" viewBox="0 0 32 32" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><path d="M16 4L19.4 12.6L28 16L19.4 19.4L16 28L12.6 19.4L4 16L12.6 12.6Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" fill="none"/><circle cx="16" cy="16" r="2.2" fill="var(--accent, #c43626)"/></svg>
+            </span>
+            <p>
+              <strong>Starmath</strong> — Local Bilingual Math Workbench.
+              <span class="sep" aria-hidden="true">·</span>
+              Lightweight local Node.js file server.
+            </p>
+          </div>
         </footer>
       </main>
     </div>
@@ -1164,7 +1273,12 @@
     <dialog id="settings-dialog" class="modal-dialog" aria-labelledby="settings-title">
       <form method="dialog" id="settings-form" class="modal-card">
         <div class="modal-header">
-          <h2 id="settings-title" class="modal-title">Settings</h2>
+          <div class="modal-title-with-mascot">
+            <span class="settings-mascot miter-host miter-logo-mini-wrap" data-miter="settings" aria-hidden="true">
+              <svg class="miter-logo-svg" viewBox="0 0 32 32" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><path d="M16 4L19.4 12.6L28 16L19.4 19.4L16 28L12.6 19.4L4 16L12.6 12.6Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" fill="none"/><circle cx="16" cy="16" r="2.2" fill="var(--accent, #c43626)"/></svg>
+            </span>
+            <h2 id="settings-title" class="modal-title">Settings</h2>
+          </div>
           <button type="button" class="icon-btn" data-close-dialog="settings-dialog" aria-label="Close">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18" />
@@ -1213,15 +1327,8 @@
         <div class="modal-header">
           <div class="activity-header-main">
             <div class="activity-title-row">
-              <span id="activity-mascot" class="kestrel-host kestrel-perched" aria-hidden="true">
-                <svg class="kestrel-svg" viewBox="0 0 36 36" width="28" height="28" fill="none">
-                  <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="5" fill="var(--brand-bg)" stroke="var(--brand-border)" stroke-width="1.25" />
-                  <g class="kestrel-body">
-                    <path class="kestrel-silhouette" d="M7.5 26.5 L15.2 12.2 C16.6 9.8 19.6 9.1 22.4 10.1 L28.8 12.6 L23.5 14.8 C23.1 21.4 18.6 26.5 12 26.5 Z" fill="var(--brand-ink)" />
-                    <path class="kestrel-wing" d="M10.2 24.4 L18.4 15.6 C20 17.5 20.1 20.2 18.2 22.4 C16.2 24.6 13.1 25.3 10.2 24.4 Z" fill="var(--accent)" />
-                    <circle class="kestrel-eye" cx="21.6" cy="12.6" r="1.25" fill="var(--brand-bg)" />
-                  </g>
-                </svg>
+              <span id="activity-mascot" class="miter-host miter-logo-mini-wrap" data-miter="activity" aria-hidden="true">
+                <svg class="miter-logo-svg" viewBox="0 0 32 32" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><path d="M16 4L19.4 12.6L28 16L19.4 19.4L16 28L12.6 19.4L4 16L12.6 12.6Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" fill="none"/><circle cx="16" cy="16" r="2.2" fill="var(--accent, #c43626)"/></svg>
               </span>
               <h2 id="activity-title" class="modal-title">Activity &amp; Daily Goal</h2>
             </div>
@@ -1275,11 +1382,26 @@
             </div>
           </section>
 
+          <section class="activity-collections-section" aria-labelledby="activity-collections-title">
+            <div class="activity-section-head">
+              <div class="activity-section-title-wrap">
+                <h3 id="activity-collections-title" class="activity-section-title">Collection progression</h3>
+                <p id="activity-collections-sub" class="activity-section-meta">Mark an entire collection solved spread from its creation date up to now</p>
+              </div>
+            </div>
+            <div id="activity-collections-list" class="activity-collections-list"></div>
+          </section>
+
           <section class="goal-calc-panel" aria-labelledby="goal-calc-title">
             <div class="goal-calc-head">
-              <div>
-                <h3 id="goal-calc-title" class="activity-section-title">Daily Goal Calculator</h3>
-                <p id="goal-calc-sub" class="activity-section-meta">Plan your daily pace from selected exercises and target duration</p>
+              <div class="goal-calc-title-wrap">
+                <span id="goal-calc-mascot" class="goal-calc-mascot miter-host miter-logo-mini-wrap" data-miter="goal-calc" aria-hidden="true">
+                  <svg class="miter-logo-svg" viewBox="0 0 32 32" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><path d="M16 4L19.4 12.6L28 16L19.4 19.4L16 28L12.6 19.4L4 16L12.6 12.6Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" fill="none"/><circle cx="16" cy="16" r="2.2" fill="var(--accent, #c43626)"/></svg>
+                </span>
+                <div>
+                  <h3 id="goal-calc-title" class="activity-section-title">Daily Goal Calculator</h3>
+                  <p id="goal-calc-sub" class="activity-section-meta">Plan your daily pace from selected exercises and target duration</p>
+                </div>
               </div>
               <button type="button" id="btn-goal-calc-apply" class="btn btn-primary btn-compact">Apply goal</button>
             </div>
@@ -1423,7 +1545,12 @@
       <div class="modal-card library-card">
         <div class="modal-header">
           <div class="activity-header-main">
-            <h2 id="library-title" class="modal-title">Local Files &amp; Theorem Merge</h2>
+            <div class="modal-title-with-mascot">
+              <span class="library-mascot miter-host miter-logo-mini-wrap" data-miter="library" aria-hidden="true">
+                <svg class="miter-logo-svg" viewBox="0 0 32 32" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><path d="M16 4L19.4 12.6L28 16L19.4 19.4L16 28L12.6 19.4L4 16L12.6 12.6Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" fill="none"/><circle cx="16" cy="16" r="2.2" fill="var(--accent, #c43626)"/></svg>
+              </span>
+              <h2 id="library-title" class="modal-title">Local Files &amp; Theorem Merge</h2>
+            </div>
             <p class="activity-subtitle" id="library-subtitle">Upload generated exercise JSON files and merge theorems without losing existing entries</p>
           </div>
           <button type="button" class="icon-btn" data-close-dialog="library-dialog" aria-label="Close files dialog">
@@ -1506,20 +1633,30 @@
         <div class="modal-header export-preview-header">
           <div class="export-preview-title-block">
             <div class="export-preview-title-row">
+              <span class="export-preview-mascot miter-host miter-logo-mini-wrap" data-miter="export-preview" aria-hidden="true">
+                <svg class="miter-logo-svg" viewBox="0 0 32 32" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><path d="M16 4L19.4 12.6L28 16L19.4 19.4L16 28L12.6 19.4L4 16L12.6 12.6Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" fill="none"/><circle cx="16" cy="16" r="2.2" fill="var(--accent, #c43626)"/></svg>
+              </span>
               <span id="export-preview-fmt-badge" class="export-fmt-badge is-pdf">PDF</span>
               <h2 id="export-preview-title" class="modal-title">PDF Export Preview</h2>
+              <div class="ep-mode-switch" role="group" aria-label="Export format">
+                <button type="button" class="ep-seg-btn is-active" data-ep-mode="pdf" aria-pressed="true">PDF</button>
+                <button type="button" class="ep-seg-btn" data-ep-mode="html" aria-pressed="false">HTML</button>
+                <button type="button" class="ep-seg-btn" data-ep-mode="json" aria-pressed="false">JSON</button>
+              </div>
+              <span id="export-scope-pill" class="export-scope-pill" hidden>
+                <span id="export-scope-pill-text">Selected only</span>
+                <button type="button" id="btn-export-scope-clear" title="Switch back to all filtered exercises" aria-label="Switch back to all filtered exercises">&times;</button>
+              </span>
             </div>
             <p id="export-preview-meta" class="export-preview-meta tabular-nums">0 exercises · A4 · Standard · Print Classic</p>
           </div>
           <div class="export-preview-header-actions">
-            <button type="button" id="btn-export-preview-print" class="btn btn-secondary btn-compact" title="Print preview (Ctrl+P)">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="6 9 6 2 18 2 18 9" />
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                <rect x="6" y="14" width="12" height="8" />
-              </svg>
-              <span>Print</span>
-            </button>
+            <div id="ep-zoom-group" class="ep-zoom-group" role="group" aria-label="Preview zoom">
+              <button type="button" id="btn-ep-zoom-out" class="ep-zoom-btn" title="Zoom out" aria-label="Zoom out">−</button>
+              <button type="button" id="btn-ep-zoom-reset" class="ep-zoom-btn ep-zoom-val tabular-nums" title="Reset zoom (100%)" aria-label="Reset zoom to 100%">100%</button>
+              <button type="button" id="btn-ep-zoom-in" class="ep-zoom-btn" title="Zoom in" aria-label="Zoom in">+</button>
+              <button type="button" id="btn-ep-zoom-fit" class="ep-zoom-btn" title="Fit width" aria-label="Fit page width">Fit</button>
+            </div>
             <button type="button" id="btn-export-preview-download" class="btn btn-primary btn-compact">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -1537,100 +1674,526 @@
           </div>
         </div>
 
-        <div id="export-preview-controls-pdf" class="export-preview-controls">
-          <div class="ep-ctrl-group">
-            <span class="ep-ctrl-label">Language</span>
-            <div class="ep-segmented" role="group" aria-label="Preview language">
-              <button type="button" class="ep-seg-btn" data-ep-lang="en" aria-pressed="false">EN</button>
-              <button type="button" class="ep-seg-btn" data-ep-lang="both" aria-pressed="false">EN | FR</button>
-              <button type="button" class="ep-seg-btn" data-ep-lang="fr" aria-pressed="false">FR</button>
+        <div id="ep-preset-bar" class="ep-preset-bar" aria-label="Export style presets">
+          <span class="ep-ctrl-label">Preset</span>
+          <select id="ep-preset-select" class="ep-select ep-preset-select" aria-label="Select saved style preset">
+            <option value="">— Saved presets —</option>
+          </select>
+          <button type="button" id="btn-ep-preset-save" class="ep-toggle-btn" title="Save current style as a new preset">Save preset</button>
+          <button type="button" id="btn-ep-preset-update" class="ep-toggle-btn" title="Overwrite selected preset" disabled>Update</button>
+          <button type="button" id="btn-ep-preset-delete" class="ep-toggle-btn ep-preset-del-btn" title="Delete selected preset" disabled>Delete</button>
+          <form id="ep-preset-form" class="ep-preset-form" hidden>
+            <input type="text" id="ep-preset-name" class="ep-preset-input" maxlength="40" placeholder="Preset name…" autocomplete="off" aria-label="New preset name" />
+            <button type="submit" class="btn btn-primary btn-compact">Save</button>
+            <button type="button" id="btn-ep-preset-cancel" class="btn btn-secondary btn-compact">Cancel</button>
+          </form>
+        </div>
+
+        <div id="export-preview-controls-pdf" class="export-preview-controls ep-controls-stack">
+          <div class="ep-controls-main">
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Language</span>
+              <div class="ep-segmented" role="group" aria-label="Preview language">
+                <button type="button" class="ep-seg-btn" data-ep-lang="en" aria-pressed="false">EN</button>
+                <button type="button" class="ep-seg-btn" data-ep-lang="both" aria-pressed="false">EN | FR</button>
+                <button type="button" class="ep-seg-btn" data-ep-lang="fr" aria-pressed="false">FR</button>
+              </div>
+            </div>
+
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Layout</span>
+              <div class="ep-segmented" role="group" aria-label="PDF column layout">
+                <button type="button" class="ep-seg-btn" data-ep-col="1" aria-pressed="false">1 col</button>
+                <button type="button" class="ep-seg-btn" data-ep-col="2" aria-pressed="false">2 col</button>
+                <button type="button" class="ep-seg-btn" data-ep-col="3" aria-pressed="false">3 col</button>
+              </div>
+            </div>
+
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Paper</span>
+              <div class="ep-segmented" role="group" aria-label="Paper size">
+                <button type="button" class="ep-seg-btn" data-ep-size="a4" aria-pressed="false">A4</button>
+                <button type="button" class="ep-seg-btn" data-ep-size="letter" aria-pressed="false">Letter</button>
+              </div>
+            </div>
+
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Margins</span>
+              <div class="ep-segmented" role="group" aria-label="Page margins">
+                <button type="button" class="ep-seg-btn" data-ep-margin="compact" aria-pressed="false">Compact</button>
+                <button type="button" class="ep-seg-btn" data-ep-margin="standard" aria-pressed="false">Standard</button>
+                <button type="button" class="ep-seg-btn" data-ep-margin="wide" aria-pressed="false">Wide</button>
+              </div>
+            </div>
+
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Colors</span>
+              <div class="ep-segmented" role="group" aria-label="PDF color mode">
+                <button type="button" class="ep-seg-btn" data-ep-color="bw" aria-pressed="false">Print Classic</button>
+                <button type="button" class="ep-seg-btn" data-ep-color="palette" aria-pressed="false">Palette</button>
+              </div>
+            </div>
+
+            <div class="ep-ctrl-group">
+              <label class="ep-ctrl-label" for="ep-palette-select">Palette</label>
+              <select id="ep-palette-select" class="ep-select" aria-label="PDF paper palette">
+                <option value="classic">Archival Press</option>
+                <option value="print-classic">Monochrome Print</option>
+                <option value="cotton">Cotton Rag</option>
+                <option value="mineral">Mineral Slate</option>
+                <option value="linen">Botanical Linen</option>
+                <option value="vellum">Library Vellum</option>
+                <option value="blueprint">Drafting Sheet</option>
+                <option value="obsidian">Night Folio</option>
+              </select>
+            </div>
+
+            <div class="ep-drawer-tabs" role="tablist" aria-label="More PDF export settings">
+              <button type="button" role="tab" class="ep-tab-btn is-active" data-ep-tab="typo" aria-selected="true" aria-controls="ep-panel-typo">Typography</button>
+              <button type="button" role="tab" class="ep-tab-btn" data-ep-tab="style" aria-selected="false" aria-controls="ep-panel-style">Colors &amp; Spacing</button>
+              <button type="button" role="tab" class="ep-tab-btn" data-ep-tab="figures" aria-selected="false" aria-controls="ep-panel-figures">Figures</button>
+              <button type="button" role="tab" class="ep-tab-btn" data-ep-tab="content" aria-selected="false" aria-controls="ep-panel-content">Content</button>
             </div>
           </div>
 
-          <div class="ep-ctrl-group">
-            <span class="ep-ctrl-label">Layout</span>
-            <div class="ep-segmented" role="group" aria-label="PDF column layout">
-              <button type="button" class="ep-seg-btn" data-ep-col="1" aria-pressed="false">1 col</button>
-              <button type="button" class="ep-seg-btn" data-ep-col="2" aria-pressed="false">2 col</button>
+          <div class="ep-drawer-panels" id="ep-drawer-panels">
+            <div class="ep-subrow" id="ep-panel-typo" role="tabpanel" data-ep-panel="typo">
+              <div class="ep-ctrl-group">
+                <label class="ep-ctrl-label" for="ep-body-font">Body font</label>
+                <select id="ep-body-font" class="ep-select" data-pdf-opt="bodyFont" aria-label="PDF body font">
+                  <option value="serif">Source Serif 4 (Serif)</option>
+                  <option value="sans">Plus Jakarta Sans (Sans)</option>
+                  <option value="editorial">Georgia (Classic Serif)</option>
+                  <option value="mono">IBM Plex Mono</option>
+                </select>
+              </div>
+              <div class="ep-ctrl-group">
+                <label class="ep-ctrl-label" for="ep-math-font">Formula font</label>
+                <select id="ep-math-font" class="ep-select" data-pdf-opt="mathFont" aria-label="PDF formula font">
+                  <option value="katex">KaTeX Classic</option>
+                  <option value="match">Match body font</option>
+                  <option value="serif">Serif (Georgia)</option>
+                  <option value="sans">Sans (Clean)</option>
+                  <option value="mono">Monospace</option>
+                </select>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-font-size">Font size</label>
+                <input type="range" id="ep-font-size" class="ep-range" data-pdf-range="fontSize" min="8" max="13.5" step="0.5" value="10" aria-label="Font size in points" />
+                <output id="ep-font-size-out" class="ep-range-out tabular-nums" data-pdf-out="fontSize">10pt</output>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Line spacing</span>
+                <div class="ep-segmented" role="group" aria-label="Line spacing">
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="lineHeight" data-val="compact" aria-pressed="false">Compact</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="lineHeight" data-val="normal" aria-pressed="true">Normal</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="lineHeight" data-val="relaxed" aria-pressed="false">Relaxed</button>
+                </div>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Exercise gap</span>
+                <div class="ep-segmented" role="group" aria-label="Exercise spacing">
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="exGap" data-val="tight" aria-pressed="false">Tight</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="exGap" data-val="normal" aria-pressed="true">Normal</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="exGap" data-val="spacious" aria-pressed="false">Spacious</button>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div class="ep-ctrl-group">
-            <span class="ep-ctrl-label">Paper</span>
-            <div class="ep-segmented" role="group" aria-label="Paper size">
-              <button type="button" class="ep-seg-btn" data-ep-size="a4" aria-pressed="false">A4</button>
-              <button type="button" class="ep-seg-btn" data-ep-size="letter" aria-pressed="false">Letter</button>
+            <div class="ep-subrow" id="ep-panel-style" role="tabpanel" data-ep-panel="style" hidden>
+              <div class="ep-ctrl-group ep-color-group">
+                <label class="ep-ctrl-label" for="ep-pdf-bg">Page bg</label>
+                <input type="color" id="ep-pdf-bg" class="ep-color-input" data-pdf-color="customBgColor" value="#ffffff" aria-label="Custom PDF page background color" />
+              </div>
+              <div class="ep-ctrl-group ep-color-group">
+                <label class="ep-ctrl-label" for="ep-pdf-ink">Text</label>
+                <input type="color" id="ep-pdf-ink" class="ep-color-input" data-pdf-color="customTextColor" value="#1a1d23" aria-label="Custom PDF text color" />
+              </div>
+              <div class="ep-ctrl-group ep-color-group">
+                <label class="ep-ctrl-label" for="ep-pdf-accent">Accent</label>
+                <input type="color" id="ep-pdf-accent" class="ep-color-input" data-pdf-color="customAccentColor" value="#c43626" aria-label="Custom PDF accent color" />
+              </div>
+              <div class="ep-ctrl-group ep-color-group">
+                <label class="ep-ctrl-label" for="ep-pdf-cardbg">Box bg</label>
+                <input type="color" id="ep-pdf-cardbg" class="ep-color-input" data-pdf-color="customCardBg" value="#f6f7f9" aria-label="Custom PDF box background color" />
+              </div>
+              <button type="button" id="btn-ep-pdf-reset-colors" class="ep-toggle-btn" title="Revert to palette colors">Reset colors</button>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-m-top">Margin T</label>
+                <input type="range" id="ep-m-top" class="ep-range" data-pdf-range="marginTopMm" min="5" max="30" step="1" value="12" />
+                <output class="ep-range-out tabular-nums" data-pdf-out="marginTopMm">12mm</output>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-m-right">Margin R</label>
+                <input type="range" id="ep-m-right" class="ep-range" data-pdf-range="marginRightMm" min="5" max="30" step="1" value="13" />
+                <output class="ep-range-out tabular-nums" data-pdf-out="marginRightMm">13mm</output>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-m-bottom">Margin B</label>
+                <input type="range" id="ep-m-bottom" class="ep-range" data-pdf-range="marginBottomMm" min="5" max="30" step="1" value="15" />
+                <output class="ep-range-out tabular-nums" data-pdf-out="marginBottomMm">15mm</output>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-m-left">Margin L</label>
+                <input type="range" id="ep-m-left" class="ep-range" data-pdf-range="marginLeftMm" min="5" max="30" step="1" value="13" />
+                <output class="ep-range-out tabular-nums" data-pdf-out="marginLeftMm">13mm</output>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-card-pad">Padding</label>
+                <input type="range" id="ep-card-pad" class="ep-range" data-pdf-range="cardPaddingMm" min="1" max="8" step="0.5" value="2.5" />
+                <output class="ep-range-out tabular-nums" data-pdf-out="cardPaddingMm">2.5mm</output>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-col-gap">Col gap</label>
+                <input type="range" id="ep-col-gap" class="ep-range" data-pdf-range="colGapMm" min="2" max="14" step="0.5" value="5" />
+                <output class="ep-range-out tabular-nums" data-pdf-out="colGapMm">5mm</output>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-border-w">Border</label>
+                <input type="range" id="ep-border-w" class="ep-range" data-pdf-range="borderWidthMm" min="0" max="0.9" step="0.05" value="0.2" />
+                <output class="ep-range-out tabular-nums" data-pdf-out="borderWidthMm">0.2mm</output>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Header align</span>
+                <div class="ep-segmented" role="group" aria-label="Sheet header alignment">
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="headerAlign" data-val="left" aria-pressed="true">L</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="headerAlign" data-val="center" aria-pressed="false">C</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="headerAlign" data-val="right" aria-pressed="false">R</button>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div class="ep-ctrl-group">
-            <span class="ep-ctrl-label">Margins</span>
-            <div class="ep-segmented" role="group" aria-label="Page margins">
-              <button type="button" class="ep-seg-btn" data-ep-margin="compact" aria-pressed="false">Compact</button>
-              <button type="button" class="ep-seg-btn" data-ep-margin="standard" aria-pressed="false">Standard</button>
-              <button type="button" class="ep-seg-btn" data-ep-margin="wide" aria-pressed="false">Wide</button>
+            <div class="ep-subrow" id="ep-panel-figures" role="tabpanel" data-ep-panel="figures" hidden>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Figure alignment</span>
+                <div class="ep-segmented" role="group" aria-label="Figure alignment">
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="figureAlign" data-val="left" aria-pressed="false">Left</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="figureAlign" data-val="center" aria-pressed="true">Center</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="figureAlign" data-val="right" aria-pressed="false">Right</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="figureAlign" data-val="float" aria-pressed="false">Float right</button>
+                </div>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Figure size</span>
+                <div class="ep-segmented" role="group" aria-label="Figure maximum size">
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="figureSize" data-val="small" aria-pressed="false">Small (55%)</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="figureSize" data-val="medium" aria-pressed="true">Medium (80%)</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="figureSize" data-val="full" aria-pressed="false">Full (100%)</button>
+                </div>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Figure framing</span>
+                <div class="ep-segmented" role="group" aria-label="Figure framing mode">
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="figureFit" data-val="contain" aria-pressed="true">Contain</button>
+                  <button type="button" class="ep-seg-btn" data-pdf-seg="figureFit" data-val="cover" aria-pressed="false">Cover</button>
+                </div>
+              </div>
+              <div class="ep-ctrl-group ep-toggles">
+                <button type="button" id="btn-ep-fig-border" class="ep-toggle-btn" data-pdf-bool="figureBorder" aria-pressed="true">Figure border</button>
+                <button type="button" id="btn-ep-fig-captions" class="ep-toggle-btn" data-pdf-bool="figureCaptions" aria-pressed="true">Figure captions</button>
+              </div>
+              <label class="ep-check-inline">
+                <input type="checkbox" data-comfort-toggle="figuresKeepColor" checked />
+                <span>Keep original figure colors</span>
+              </label>
             </div>
-          </div>
 
-          <div class="ep-ctrl-group">
-            <span class="ep-ctrl-label">Colors</span>
-            <div class="ep-segmented" role="group" aria-label="PDF color mode">
-              <button type="button" class="ep-seg-btn" data-ep-color="bw" aria-pressed="false">Print Classic</button>
-              <button type="button" class="ep-seg-btn" data-ep-color="palette" aria-pressed="false">Palette</button>
+            <div class="ep-subrow" id="ep-panel-content" role="tabpanel" data-ep-panel="content" hidden>
+              <div class="ep-ctrl-group ep-toggles">
+                <button type="button" id="btn-ep-toc" class="ep-toggle-btn" aria-pressed="true">Table of contents</button>
+                <button type="button" id="btn-ep-solutions" class="ep-toggle-btn" aria-pressed="true">Solutions</button>
+                <button type="button" id="btn-ep-hints" class="ep-toggle-btn" aria-pressed="true">Hints</button>
+                <button type="button" id="btn-ep-meta" class="ep-toggle-btn" aria-pressed="true">Metadata</button>
+                <button type="button" id="btn-ep-header" class="ep-toggle-btn" data-pdf-bool="showHeader" aria-pressed="true">Sheet header</button>
+                <button type="button" id="btn-ep-footer" class="ep-toggle-btn" data-pdf-bool="showFooter" aria-pressed="true">Footer</button>
+                <button type="button" id="btn-ep-pagenums" class="ep-toggle-btn" data-pdf-bool="showPageNumbers" aria-pressed="true">Page numbers</button>
+              </div>
             </div>
-          </div>
-
-          <div class="ep-ctrl-group">
-            <label class="ep-ctrl-label" for="ep-palette-select">Palette</label>
-            <select id="ep-palette-select" class="ep-select" aria-label="PDF paper palette">
-              <option value="classic">Archival Press</option>
-              <option value="print-classic">Monochrome Print</option>
-              <option value="cotton">Cotton Rag</option>
-              <option value="mineral">Mineral Slate</option>
-              <option value="linen">Botanical Linen</option>
-              <option value="vellum">Library Vellum</option>
-              <option value="blueprint">Drafting Sheet</option>
-              <option value="obsidian">Night Folio</option>
-            </select>
-          </div>
-
-          <div class="ep-ctrl-group ep-toggles">
-            <button type="button" id="btn-ep-toc" class="ep-toggle-btn" aria-pressed="true">TOC</button>
-            <button type="button" id="btn-ep-solutions" class="ep-toggle-btn" aria-pressed="true">Solutions</button>
-            <button type="button" id="btn-ep-hints" class="ep-toggle-btn" aria-pressed="true">Hints</button>
-            <button type="button" id="btn-ep-meta" class="ep-toggle-btn" aria-pressed="true">Metadata</button>
           </div>
         </div>
 
-        <div id="export-preview-controls-html" class="export-preview-controls" hidden>
-          <div class="ep-ctrl-group">
-            <span class="ep-ctrl-label">Language</span>
-            <div class="ep-segmented" role="group" aria-label="HTML preview language">
-              <button type="button" class="ep-seg-btn" data-ep-html-lang="en" aria-pressed="false">EN</button>
-              <button type="button" class="ep-seg-btn" data-ep-html-lang="both" aria-pressed="false">EN | FR</button>
-              <button type="button" class="ep-seg-btn" data-ep-html-lang="fr" aria-pressed="false">FR</button>
+        <div id="export-preview-controls-html" class="export-preview-controls ep-controls-stack" hidden>
+          <div class="ep-controls-main">
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Language</span>
+              <div class="ep-segmented" role="group" aria-label="HTML preview language">
+                <button type="button" class="ep-seg-btn" data-ep-html-lang="en" aria-pressed="false">EN</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-lang="both" aria-pressed="false">EN | FR</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-lang="fr" aria-pressed="false">FR</button>
+              </div>
+            </div>
+
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Theme</span>
+              <div class="ep-segmented" role="group" aria-label="HTML export theme">
+                <button type="button" class="ep-seg-btn" data-ep-html-theme="light" aria-pressed="false">Light</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-theme="dark" aria-pressed="false">Dark</button>
+              </div>
+            </div>
+
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Layout</span>
+              <div class="ep-segmented" role="group" aria-label="HTML columns">
+                <button type="button" class="ep-seg-btn" data-ep-html-col="1" aria-pressed="true">1 col</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-col="2" aria-pressed="false">2 col</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-col="3" aria-pressed="false">3 col</button>
+              </div>
+            </div>
+
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Typography</span>
+              <div class="ep-segmented" role="group" aria-label="HTML font style">
+                <button type="button" class="ep-seg-btn" data-ep-html-font="sans" aria-pressed="true">Sans</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-font="serif" aria-pressed="false">Serif</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-font="mono" aria-pressed="false">Mono</button>
+              </div>
+            </div>
+
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Figures</span>
+              <div class="ep-segmented" role="group" aria-label="HTML figure size">
+                <button type="button" class="ep-seg-btn" data-ep-html-figsize="small" aria-pressed="false">Small</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-figsize="medium" aria-pressed="true">Medium</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-figsize="full" aria-pressed="false">Full</button>
+              </div>
+            </div>
+
+            <div class="ep-ctrl-group ep-toggles">
+              <button type="button" id="btn-ep-html-toc" class="ep-toggle-btn" aria-pressed="true">Chapters &amp; TOC</button>
+              <button type="button" id="btn-ep-html-solutions" class="ep-toggle-btn" aria-pressed="true">Solutions</button>
+              <button type="button" id="btn-ep-html-hints" class="ep-toggle-btn" aria-pressed="true">Hints</button>
+              <button type="button" id="btn-ep-html-origins" class="ep-toggle-btn" aria-pressed="true">Origin labels</button>
+              <button type="button" id="btn-ep-html-keep-fig-colors" class="ep-toggle-btn" aria-pressed="true">Keep figure colors</button>
             </div>
           </div>
 
-          <div class="ep-ctrl-group">
-            <span class="ep-ctrl-label">Theme</span>
-            <div class="ep-segmented" role="group" aria-label="HTML export theme">
-              <button type="button" class="ep-seg-btn" data-ep-html-theme="light" aria-pressed="false">Light</button>
-              <button type="button" class="ep-seg-btn" data-ep-html-theme="dark" aria-pressed="false">Dark</button>
+          <div class="ep-drawer-panels">
+            <div class="ep-subrow">
+              <div class="ep-ctrl-group ep-color-group">
+                <label class="ep-ctrl-label" for="ep-html-bg">Bg</label>
+                <input type="color" id="ep-html-bg" class="ep-color-input" data-html-color="bg" value="#ffffff" />
+              </div>
+              <div class="ep-ctrl-group ep-color-group">
+                <label class="ep-ctrl-label" for="ep-html-text">Text</label>
+                <input type="color" id="ep-html-text" class="ep-color-input" data-html-color="text" value="#15181e" />
+              </div>
+              <div class="ep-ctrl-group ep-color-group">
+                <label class="ep-ctrl-label" for="ep-html-accent">Accent</label>
+                <input type="color" id="ep-html-accent" class="ep-color-input" data-html-color="accent" value="#c43626" />
+              </div>
+              <div class="ep-ctrl-group ep-color-group">
+                <label class="ep-ctrl-label" for="ep-html-cardbg">Card</label>
+                <input type="color" id="ep-html-cardbg" class="ep-color-input" data-html-color="cardBg" value="#f6f7f9" />
+              </div>
+              <button type="button" id="btn-ep-html-reset-colors" class="ep-toggle-btn" title="Revert to theme colors">Reset colors</button>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-html-margin">Margin</label>
+                <input type="range" id="ep-html-margin" class="ep-range" data-html-range="margin" min="8" max="72" step="2" value="22" />
+                <output class="ep-range-out tabular-nums" data-html-out="margin">22px</output>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-html-pad">Padding</label>
+                <input type="range" id="ep-html-pad" class="ep-range" data-html-range="cardPad" min="8" max="40" step="2" value="20" />
+                <output class="ep-range-out tabular-nums" data-html-out="cardPad">20px</output>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-html-gap">Gap</label>
+                <input type="range" id="ep-html-gap" class="ep-range" data-html-range="cardGap" min="4" max="36" step="2" value="18" />
+                <output class="ep-range-out tabular-nums" data-html-out="cardGap">18px</output>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-html-fsize">Font</label>
+                <input type="range" id="ep-html-fsize" class="ep-range" data-html-range="fontSize" min="12" max="20" step="0.5" value="15" />
+                <output class="ep-range-out tabular-nums" data-html-out="fontSize">15px</output>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-html-lh">Line H</label>
+                <input type="range" id="ep-html-lh" class="ep-range" data-html-range="lineHeight" min="1.2" max="2.0" step="0.05" value="1.55" />
+                <output class="ep-range-out tabular-nums" data-html-out="lineHeight">1.55</output>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-html-radius">Radius</label>
+                <input type="range" id="ep-html-radius" class="ep-range" data-html-range="radius" min="0" max="16" step="1" value="0" />
+                <output class="ep-range-out tabular-nums" data-html-out="radius">0px</output>
+              </div>
+              <div class="ep-ctrl-group ep-range-group">
+                <label class="ep-ctrl-label" for="ep-html-maxw">Width</label>
+                <input type="range" id="ep-html-maxw" class="ep-range" data-html-range="maxWidth" min="760" max="1600" step="40" value="1240" />
+                <output class="ep-range-out tabular-nums" data-html-out="maxWidth">1240px</output>
+              </div>
+              <div class="ep-ctrl-group">
+                <span class="ep-ctrl-label">Border</span>
+                <div class="ep-segmented" role="group" aria-label="HTML card border">
+                  <button type="button" class="ep-seg-btn" data-ep-html-border="none" aria-pressed="false">None</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-border="thin" aria-pressed="true">Thin</button>
+                  <button type="button" class="ep-seg-btn" data-ep-html-border="strong" aria-pressed="false">Bold</button>
+                </div>
+              </div>
             </div>
           </div>
+        </div>
 
-          <div class="ep-ctrl-group ep-toggles">
-            <button type="button" id="btn-ep-html-solutions" class="ep-toggle-btn" aria-pressed="true">Solutions</button>
-            <button type="button" id="btn-ep-html-hints" class="ep-toggle-btn" aria-pressed="true">Hints</button>
-            <button type="button" id="btn-ep-html-origins" class="ep-toggle-btn" aria-pressed="true">Origin labels</button>
+        <div id="export-preview-controls-json" class="export-preview-controls ep-controls-stack" hidden>
+          <div class="ep-controls-main">
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Language</span>
+              <div class="ep-segmented" role="group" aria-label="JSON export language">
+                <button type="button" class="ep-seg-btn" data-ep-json-lang="both" aria-pressed="true">EN | FR</button>
+                <button type="button" class="ep-seg-btn" data-ep-json-lang="en" aria-pressed="false">EN</button>
+                <button type="button" class="ep-seg-btn" data-ep-json-lang="fr" aria-pressed="false">FR</button>
+              </div>
+            </div>
+
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Format</span>
+              <div class="ep-segmented" role="group" aria-label="JSON indentation">
+                <button type="button" class="ep-seg-btn" data-ep-json-indent="2" aria-pressed="true">2 spaces</button>
+                <button type="button" class="ep-seg-btn" data-ep-json-indent="4" aria-pressed="false">4 spaces</button>
+                <button type="button" class="ep-seg-btn" data-ep-json-indent="0" aria-pressed="false">Minified</button>
+              </div>
+            </div>
+
+            <div class="ep-ctrl-group ep-toggles">
+              <button type="button" id="btn-ep-json-meta" class="ep-toggle-btn" aria-pressed="true">Metadata wrapper</button>
+              <button type="button" id="btn-ep-json-solutions" class="ep-toggle-btn" aria-pressed="true">Solutions</button>
+              <button type="button" id="btn-ep-json-hints" class="ep-toggle-btn" aria-pressed="true">Hints</button>
+              <button type="button" id="btn-ep-json-figures" class="ep-toggle-btn" aria-pressed="true">Figures</button>
+              <button type="button" id="btn-ep-json-status" class="ep-toggle-btn" aria-pressed="false">Include progress</button>
+            </div>
           </div>
         </div>
 
         <div id="export-preview-stage" class="export-preview-stage">
-          <div id="export-preview-status" class="export-preview-status" hidden aria-live="polite">Generating 3-page PDF preview…</div>
-          <div id="export-preview-pdf-pages" class="export-preview-pdf-pages" hidden aria-label="PDF page previews"></div>
-          <iframe id="export-preview-frame" class="export-preview-frame" title="Export preview"></iframe>
+          <div id="export-preview-status" class="export-preview-status" hidden aria-live="polite">
+            <div class="miter-loader-stage">
+              <span class="miter-loader-emblem miter-spinner-wrap" data-miter="preview-loader" aria-hidden="true">
+                <svg class="miter-spinner-svg" viewBox="0 0 48 48" width="76" height="76" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><circle cx="24" cy="24" r="19" stroke="currentColor" stroke-width="1.2" opacity="0.2"/><path d="M24 5 A19 19 0 0 1 43 24" stroke="var(--accent, #c43626)" stroke-width="2.6" stroke-linecap="butt"/><path d="M24 43 A19 19 0 0 1 5 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" opacity="0.5"/><path d="M24 12.5L27.2 20.8L35.5 24L27.2 27.2L24 35.5L20.8 27.2L12.5 24L20.8 20.8Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" fill="none"/><circle cx="24" cy="24" r="1.9" fill="var(--accent, #c43626)"/></svg>
+              </span>
+              <span id="export-preview-status-text" class="miter-loader-label">Chargement de l’aperçu…</span>
+              <span class="miter-loader-bar-track" aria-hidden="true"><span class="miter-loader-bar-fill"></span></span>
+            </div>
+          </div>
+          <div id="pdf-preview-viewer" class="pdf-preview-viewer" hidden aria-label="PDF pages preview">
+            <div id="pdf-preview-pages" class="pdf-preview-pages"></div>
+          </div>
+          <iframe id="export-preview-frame" class="export-preview-frame" hidden title="HTML export preview"></iframe>
+          <div id="json-preview-viewer" class="json-preview-viewer" hidden aria-label="JSON export preview">
+            <pre id="json-preview-code" class="json-preview-code"></pre>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="gen-prompt-dialog" class="modal-dialog gen-prompt-dialog" aria-labelledby="gen-prompt-title">
+      <div class="modal-card gen-prompt-card">
+        <div class="modal-header">
+          <div class="activity-header-main">
+            <div class="modal-title-with-mascot">
+              <span class="miter-host miter-logo-mini-wrap" data-miter="prompt" aria-hidden="true">
+                <svg class="miter-logo-svg" viewBox="0 0 32 32" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><path d="M16 4L19.4 12.6L28 16L19.4 19.4L16 28L12.6 19.4L4 16L12.6 12.6Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" fill="none"/><circle cx="16" cy="16" r="2.2" fill="var(--accent, #c43626)"/></svg>
+              </span>
+              <h2 id="gen-prompt-title" class="modal-title">Generator Prompt</h2>
+            </div>
+            <p class="activity-subtitle">Copy a ready-to-paste prompt with your canonical theorems and optional fixed chapter</p>
+          </div>
+          <button type="button" class="icon-btn" data-close-dialog="gen-prompt-dialog" aria-label="Close generator prompt dialog">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="gen-prompt-body">
+          <div class="gp-grid">
+            <label class="gp-field" for="gp-chapter-select">
+              <span>Fixed chapter</span>
+              <select id="gp-chapter-select" class="gp-control">
+                <option value="">Auto (assign per exercise)</option>
+              </select>
+            </label>
+
+            <label class="gp-field" for="gp-chapter-custom" id="gp-chapter-custom-wrap" hidden>
+              <span>Custom chapter name</span>
+              <input type="text" id="gp-chapter-custom" class="gp-control" placeholder="e.g. Nombres complexes" autocomplete="off" />
+            </label>
+
+            <div class="gp-field">
+              <div class="gp-field-head">
+                <label for="gp-count">Exercises count</label>
+                <label class="gp-inline-auto" for="gp-count-auto">
+                  <input type="checkbox" id="gp-count-auto" checked />
+                  <span>Auto</span>
+                </label>
+              </div>
+              <input type="number" id="gp-count" class="gp-control tabular-nums" min="1" max="100" value="10" placeholder="Auto" disabled />
+            </div>
+
+            <label class="gp-field" for="gp-lang">
+              <span>Source language</span>
+              <select id="gp-lang" class="gp-control">
+                <option value="auto" selected>Auto (choose per exercise)</option>
+                <option value="both">Bilingual EN + FR</option>
+                <option value="fr">FR primary + EN translation</option>
+                <option value="en">EN primary + FR translation</option>
+              </select>
+            </label>
+
+            <label class="gp-field" for="gp-provenance">
+              <span>Provenance</span>
+              <select id="gp-provenance" class="gp-control">
+                <option value="auto" selected>Auto (choose per exercise)</option>
+                <option value="Moroccan exercises">Moroccan exercises</option>
+                <option value="SAT">SAT</option>
+                <option value="OpenDoors">OpenDoors</option>
+                <option value="IMO / Olympiad">IMO / Olympiad</option>
+                <option value="Custom">Mixed / Custom</option>
+              </select>
+            </label>
+
+            <label class="gp-field" for="gp-difficulty">
+              <span>Difficulty range</span>
+              <select id="gp-difficulty" class="gp-control">
+                <option value="auto" selected>Auto (choose per exercise)</option>
+                <option value="mixed">Mixed (0.5 – 3.5)</option>
+                <option value="easy">Easy (0.5 – 1.5)</option>
+                <option value="medium">Medium (1.5 – 2.5)</option>
+                <option value="hard">Hard (2.5 – 3.5)</option>
+                <option value="olympiad">Olympiad (3.5+)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="gp-checks">
+            <label class="gp-check">
+              <input type="checkbox" id="gp-include-theorems" checked />
+              <span>Include existing theorems (<span id="gp-th-count" class="tabular-nums">0</span> canonical IDs)</span>
+            </label>
+            <label class="gp-check">
+              <input type="checkbox" id="gp-include-th-details" />
+              <span>Include full theorem definitions &amp; formulas</span>
+            </label>
+          </div>
+
+          <div class="gp-preview-wrap">
+            <div class="gp-preview-head">
+              <span class="gp-preview-label">Prompt preview</span>
+              <span id="gp-meta" class="gp-meta tabular-nums">0 chars</span>
+            </div>
+            <textarea id="gp-textarea" class="gp-textarea" readonly spellcheck="false" aria-label="Generated prompt text"></textarea>
+          </div>
+
+          <div class="gp-footer">
+            <button type="button" id="btn-gp-copy-theorems" class="btn btn-secondary btn-compact">
+              Copy theorems only
+            </button>
+            <div class="gp-footer-right">
+              <button type="button" class="btn btn-secondary btn-compact" data-close-dialog="gen-prompt-dialog">Close</button>
+              <button type="button" id="btn-gp-copy" class="btn btn-primary btn-compact">
+                Copy prompt
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </dialog>
@@ -1647,12 +2210,72 @@
           </button>
         </div>
         <div class="lightbox-body">
+          <div id="lightbox-loader" class="lightbox-loader" hidden aria-live="polite">
+            <span class="miter-spinner-wrap" aria-hidden="true">
+              <svg class="miter-spinner-svg" viewBox="0 0 48 48" width="70" height="70" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><circle cx="24" cy="24" r="19" stroke="currentColor" stroke-width="1.2" opacity="0.2"/><path d="M24 5 A19 19 0 0 1 43 24" stroke="var(--accent, #c43626)" stroke-width="2.6" stroke-linecap="butt"/><path d="M24 43 A19 19 0 0 1 5 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt" opacity="0.5"/><path d="M24 12.5L27.2 20.8L35.5 24L27.2 27.2L24 35.5L20.8 27.2L12.5 24L20.8 20.8Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" fill="none"/><circle cx="24" cy="24" r="1.9" fill="var(--accent, #c43626)"/></svg>
+            </span>
+          </div>
           <img id="lightbox-img" alt="" />
         </div>
         <div id="lightbox-meta" class="lightbox-meta tabular-nums"></div>
       </div>
     </dialog>
 
-    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <div id="collection-picker-popover" class="collection-picker-popover" role="dialog" aria-label="Add exercise to collections" hidden>
+      <div class="cp-head">
+        <span class="cp-title">Collections</span>
+        <span id="cp-ex-id" class="cp-ex-id"></span>
+      </div>
+      <div id="cp-list" class="cp-list"></div>
+      <form id="cp-create-form" class="cp-create-form">
+        <input
+          type="text"
+          id="cp-create-input"
+          class="col-create-input"
+          placeholder="New collection…"
+          maxlength="80"
+          autocomplete="off"
+          aria-label="Create collection and add exercise"
+        />
+        <button type="submit" class="col-create-submit">Add</button>
+      </form>
+    </div>
+
+    <div id="collection-export-popover" class="collection-export-popover" role="dialog" aria-label="Export collection" hidden>
+      <div class="cp-head">
+        <span id="ce-col-name" class="cp-title">Collection</span>
+        <span id="ce-col-count" class="cp-ex-id tabular-nums">0 ex.</span>
+      </div>
+      <div class="ce-actions" role="menu" aria-label="Collection export format">
+        <button type="button" class="ce-action-btn" data-ce-format="pdf" role="menuitem">
+          <span class="export-fmt-badge is-pdf">PDF</span>
+          <span class="ce-action-text">
+            <span class="ce-action-title">Export PDF</span>
+            <span class="ce-action-sub">Preview &amp; download (.pdf)</span>
+          </span>
+        </button>
+        <button type="button" class="ce-action-btn" data-ce-format="html" role="menuitem">
+          <span class="export-fmt-badge is-html">HTML</span>
+          <span class="ce-action-text">
+            <span class="ce-action-title">Export HTML</span>
+            <span class="ce-action-sub">Styled web sheet (.html)</span>
+          </span>
+        </button>
+        <button type="button" class="ce-action-btn" data-ce-format="json" role="menuitem">
+          <span class="export-fmt-badge is-json">JSON</span>
+          <span class="ce-action-text">
+            <span class="ce-action-title">Export JSON</span>
+            <span class="ce-action-sub">Collection dataset (.json)</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+      <span class="miter-mini-wrap is-sm" aria-hidden="true">
+        <svg class="miter-mini-svg" viewBox="0 0 20 20" width="15" height="15" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-hidden="true"><path d="M10 2.2L12.3 7.7L17.8 10L12.3 12.3L10 17.8L7.7 12.3L2.2 10L7.7 7.7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter" fill="none"/></svg>
+      </span>
+      <span id="toast-msg"></span>
+    </div>
   </body>
 </html>

@@ -13,7 +13,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || "0.0.0.0";
 const MAX_BODY_BYTES = 15 * 1024 * 1024; // 15 MB for exercise JSON with base64 figures
 
-const PROTECTED_FILES = new Set(["manifest.json", "theorems.json", "progress.json"]);
+const PROTECTED_FILES = new Set(["manifest.json", "theorems.json", "progress.json", "preferences.json", "export_presets.json"]);
 const SAFE_JSON_NAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,120}\.json$/;
 
 const MIME_TYPES = {
@@ -428,15 +428,104 @@ async function handleApi(req, res, pathname) {
         }
       }
     }
+    const collections = [];
+    if (Array.isArray(body.collections)) {
+      const seenColIds = new Set();
+      for (const rawCol of body.collections) {
+        if (!isPlainObject(rawCol)) continue;
+        const cid = String(rawCol.id || "").trim().slice(0, 80);
+        const cname = String(rawCol.name || "").trim().slice(0, 120);
+        if (!cid || !cname || seenColIds.has(cid)) continue;
+        seenColIds.add(cid);
+        const exSet = new Set();
+        if (Array.isArray(rawCol.exercise_ids)) {
+          for (const exId of rawCol.exercise_ids) {
+            const cleanId = String(exId || "").trim();
+            if (cleanId) exSet.add(cleanId);
+          }
+        }
+        const createdAt =
+          typeof rawCol.created_at === "string" && !Number.isNaN(Date.parse(rawCol.created_at))
+            ? new Date(rawCol.created_at).toISOString()
+            : new Date().toISOString();
+        collections.push({
+          id: cid,
+          name: cname,
+          exercise_ids: Array.from(exSet),
+          created_at: createdAt,
+        });
+      }
+    }
     const payload = {
       version: 2,
       updated_at: new Date().toISOString(),
       daily_goal: dailyGoal,
       statuses,
       solved_at: solvedAt,
+      collections,
     };
     await atomicWriteJson(path.join(PUBLIC_DIR, "progress.json"), payload);
     return sendJson(res, 200, { ok: true, progress: payload });
+  }
+
+  // Read/write preferences.json directly on disk
+  if (req.method === "GET" && pathname === "/api/preferences") {
+    const prefsData = await readJsonFile(path.join(PUBLIC_DIR, "preferences.json"), null);
+    return sendJson(res, 200, { ok: true, preferences: isPlainObject(prefsData) ? prefsData : null });
+  }
+
+  if (req.method === "POST" && pathname === "/api/preferences") {
+    const body = await readRequestBody(req);
+    if (!isPlainObject(body)) return sendJson(res, 400, { error: "Preferences payload must be a JSON object" });
+    const payload = {
+      version: 1,
+      updated_at: new Date().toISOString(),
+      theme: body.theme === "dark" ? "dark" : "light",
+      langMode: body.langMode === "fr" || body.langMode === "both" ? body.langMode : "en",
+      prefs: isPlainObject(body.prefs) ? body.prefs : {},
+      settings: isPlainObject(body.settings) ? body.settings : {},
+    };
+    await atomicWriteJson(path.join(PUBLIC_DIR, "preferences.json"), payload);
+    return sendJson(res, 200, { ok: true, preferences: payload });
+  }
+
+  // Read/write export_presets.json directly on disk
+  if (req.method === "GET" && pathname === "/api/export-presets") {
+    const raw = await readJsonFile(path.join(PUBLIC_DIR, "export_presets.json"), null);
+    const presets = {
+      pdf: isPlainObject(raw) && Array.isArray(raw.pdf) ? raw.pdf : [],
+      html: isPlainObject(raw) && Array.isArray(raw.html) ? raw.html : [],
+      json: isPlainObject(raw) && Array.isArray(raw.json) ? raw.json : [],
+    };
+    return sendJson(res, 200, { ok: true, presets });
+  }
+
+  if (req.method === "POST" && pathname === "/api/export-presets") {
+    const body = await readRequestBody(req);
+    if (!isPlainObject(body)) return sendJson(res, 400, { error: "Export presets payload must be a JSON object" });
+    const sanitizeList = (arr) => {
+      if (!Array.isArray(arr)) return [];
+      const out = [];
+      const seen = new Set();
+      for (const item of arr.slice(0, 200)) {
+        if (!isPlainObject(item)) continue;
+        const id = String(item.id || "").trim().slice(0, 80);
+        const name = String(item.name || "").trim().slice(0, 60);
+        if (!id || !name || seen.has(id) || !isPlainObject(item.settings)) continue;
+        seen.add(id);
+        out.push({ id, name, settings: item.settings });
+      }
+      return out;
+    };
+    const payload = {
+      version: 1,
+      updated_at: new Date().toISOString(),
+      pdf: sanitizeList(body.pdf),
+      html: sanitizeList(body.html),
+      json: sanitizeList(body.json),
+    };
+    await atomicWriteJson(path.join(PUBLIC_DIR, "export_presets.json"), payload);
+    return sendJson(res, 200, { ok: true, presets: payload });
   }
 
   // Upload or overwrite an exercises JSON file and register it in manifest.json

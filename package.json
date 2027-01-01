@@ -9,5 +9,10 @@
     "build": "node -e \"import('node:fs').then(fs=>{fs.rmSync('dist',{recursive:true,force:true});fs.cpSync('public','dist/public',{recursive:true});fs.copyFileSync('index.html','dist/index.html');fs.copyFileSync('server.mjs','dist/server.mjs');})\"",
     "clean": "rm -rf dist",
     "lint": "node --check server.mjs && node --check public/script.js"
+  },
+  "dependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "4.10.38"
   }
 }
