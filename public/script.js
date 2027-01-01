@@ -718,7 +718,6 @@
     settingsForm: document.getElementById("settings-form"),
     settingManifestPath: document.getElementById("setting-manifest-path"),
     settingRenderKatex: document.getElementById("setting-render-katex"),
-    settingPrintClassic: document.getElementById("setting-print-classic"),
     settingStmtTranslations: document.getElementById("setting-stmt-translations"),
     settingSolTranslations: document.getElementById("setting-sol-translations"),
     settingOriginLabels: document.getElementById("setting-origin-labels"),
@@ -3211,7 +3210,7 @@
       pdfStyleOutside: false,
       pdfPageSize: "a4",
       pdfMargins: "standard",
-      pdfPrintColor: "bw",
+      pdfPrintColor: "palette",
       pdfPrintHints: true,
       pdfBodyFont: "serif",
       pdfMathFont: "katex",
@@ -3288,6 +3287,7 @@
       nord: "blueprint",
     };
     const resolvePalette = (raw) => {
+      if (raw === "print-classic") return "classic";
       if (validPalettes.has(raw)) return raw;
       if (raw && legacyPaletteMap[raw]) return legacyPaletteMap[raw];
       return "classic";
@@ -3345,7 +3345,7 @@
           pdfStyleOutside: saved.pdfStyleOutside === true,
           pdfPageSize: validPageSizes.has(saved.pdfPageSize) ? saved.pdfPageSize : "a4",
           pdfMargins: validMargins.has(saved.pdfMargins) ? saved.pdfMargins : "standard",
-          pdfPrintColor: validPrintColors.has(saved.pdfPrintColor) ? saved.pdfPrintColor : "bw",
+          pdfPrintColor: "palette",
           pdfPrintHints: saved.pdfPrintHints !== false,
           pdfBodyFont: validBodyFonts.has(saved.pdfBodyFont) ? saved.pdfBodyFont : "serif",
           pdfMathFont: validMathFonts.has(saved.pdfMathFont) ? saved.pdfMathFont : "katex",
@@ -7462,9 +7462,6 @@
   function openSettingsDialog() {
     el.settingManifestPath.value = state.settings.manifestPath;
     el.settingRenderKatex.checked = state.settings.renderKatex;
-    if (el.settingPrintClassic) {
-      el.settingPrintClassic.checked = state.pdfPalette === "print-classic";
-    }
     if (el.settingStmtTranslations) el.settingStmtTranslations.checked = state.showStatementTranslations;
     if (el.settingSolTranslations) el.settingSolTranslations.checked = state.showSolutionTranslations;
     if (el.settingOriginLabels) el.settingOriginLabels.checked = state.showOriginLabels;
@@ -7650,7 +7647,6 @@
     el.btnSettingsDefaults.addEventListener("click", () => {
       el.settingManifestPath.value = DEFAULT_SETTINGS.manifestPath;
       el.settingRenderKatex.checked = DEFAULT_SETTINGS.renderKatex;
-      if (el.settingPrintClassic) el.settingPrintClassic.checked = false;
       if (el.settingStmtTranslations) el.settingStmtTranslations.checked = true;
       if (el.settingSolTranslations) el.settingSolTranslations.checked = true;
       if (el.settingOriginLabels) el.settingOriginLabels.checked = true;
@@ -7689,18 +7685,6 @@
         displayChanged = true;
       }
 
-      if (el.settingPrintClassic) {
-        const wantPrintClassic = el.settingPrintClassic.checked;
-        if (wantPrintClassic) {
-          state.pdfPalette = "print-classic";
-          state.pdfPrintColor = "bw";
-          if (!state.pdfMode) state.pdfStyleOutside = true;
-        } else if (state.pdfPalette === "print-classic") {
-          state.pdfPalette = "classic";
-        }
-        displayChanged = true;
-      }
-
       if (displayChanged) {
         savePrefs();
         syncLanguageAndPdfControls();
@@ -7711,9 +7695,7 @@
         loadFromManifest();
       } else {
         if (displayChanged) renderResults();
-        showToast(
-          state.pdfPalette === "print-classic" ? "Print Classic mode enabled" : "Options updated"
-        );
+        showToast("Options updated");
       }
     });
 
@@ -8412,9 +8394,7 @@
       el.readerPaletteSelect.addEventListener("change", () => {
         const chosen = el.readerPaletteSelect.value || "classic";
         state.pdfPalette = chosen;
-        if (chosen === "print-classic") {
-          state.pdfPrintColor = "bw";
-        }
+        state.pdfPrintColor = "palette";
         savePrefs();
         syncLanguageAndPdfControls();
       });
@@ -8505,9 +8485,7 @@
       btn.addEventListener("click", () => {
         const chosen = btn.getAttribute("data-pdf-palette") || "classic";
         state.pdfPalette = chosen;
-        if (chosen === "print-classic") {
-          state.pdfPrintColor = "bw";
-        }
+        state.pdfPrintColor = "palette";
         savePrefs();
         syncLanguageAndPdfControls();
       });
@@ -13221,7 +13199,7 @@
       el.epPaletteSelect.addEventListener("change", () => {
         const chosen = el.epPaletteSelect.value;
         state.pdfPalette = chosen;
-        state.pdfPrintColor = chosen === "print-classic" ? "bw" : "palette";
+        state.pdfPrintColor = "palette";
         savePrefs();
         syncLanguageAndPdfControls();
         refreshExportPreview();
@@ -14037,6 +14015,9 @@
         const s = entry.preset.settings || {};
         const hay = [
           entry.preset.name,
+          entry.preset.description,
+          entry.preset.purpose,
+          entry.preset.specs ? Object.values(entry.preset.specs).join(" ") : "",
           entry.fmt,
           s.pdfPalette,
           s.pdfShadow || s.htmlExportShadow,
@@ -14190,49 +14171,71 @@
         const thumbCols = Math.max(1, Math.min(3, cols));
         const thumbAspect = thumbPageSize === "letter" ? "1.294" : "1.414";
 
-        const thumbExBlock = (withSol, withHint) => `
-          <div class="epgt-ex">
-            <div class="epgt-ex-head">
-              <span class="epgt-num" style="background:${accent};"></span>
-              <span class="epgt-chip" style="border-color:${borderCol};"></span>
-            </div>
-            <span class="epgt-line" style="width:94%;background:${ink};"></span>
-            <span class="epgt-line" style="width:80%;background:${ink};opacity:.72;"></span>
-            <span class="epgt-line" style="width:58%;background:${ink};opacity:.5;"></span>
-            ${withHint ? `<div class="epgt-hint" style="border-left:2px solid ${accent};"><span class="epgt-line" style="width:56%;background:${accent};opacity:.75;"></span></div>` : ""}
-            ${withSol ? `<div class="epgt-sol" style="background:${cardBg};border:${hasBorder ? `0.5px solid ${borderCol}` : "none"};border-left:${hasLisiere ? `2.5px solid ${lisiereCol}` : "none"};">
-              <span class="epgt-line" style="width:26%;background:${accent};"></span>
-              <span class="epgt-line" style="width:72%;background:${ink};opacity:.78;"></span>
-              <span class="epgt-line" style="width:50%;background:${ink};opacity:.5;"></span>
-            </div>` : ""}
-          </div>
-        `;
-
-        const thumbInner = `
-          ${effectTop ? `<div class="epgt-topbar" style="background:${accent};"></div>` : ""}
-          ${thumbShowHeader ? `<div class="epgt-head" style="${effectHead}text-align:${thumbHeadAlign};">
-            <span class="epgt-title" style="background:${ink};width:${thumbHeadAlign === "left" ? "56%" : thumbHeadAlign === "right" ? "42%" : "48%"};margin-${thumbHeadAlign === "right" ? "left" : "right"}:auto;"></span>
-            <span class="epgt-sub" style="background:${accent};width:${thumbLangBoth ? "38%" : "26%"};margin-${thumbHeadAlign === "right" ? "left" : "right"}:auto;"></span>
-          </div>` : ""}
-          <div class="epgt-cols" style="grid-template-columns:repeat(${thumbCols}, minmax(0, 1fr));gap:${thumbCols > 1 ? "7%" : "0"};">
-            ${Array.from({ length: thumbCols }, (_, i) => thumbExBlock(thumbShowSol, thumbShowHints && i === 0)).join("")}
-          </div>
-        `;
-
-        card.innerHTML = `
-          <div class="ep-gallery-card-head">
-            <label class="ep-gallery-cb-wrap">
-              <input type="checkbox" class="ep-gallery-cb" ${isSelected ? "checked" : ""} aria-label="Select preset ${escapeHtml(preset.name)}" />
-              <span>Select</span>
-            </label>
-            <span class="ep-gallery-fmt is-${fmt}">${fmt}</span>
-          </div>
-          <div class="ep-gallery-thumb" style="background:${bg};border-color:${hasBorder ? borderCol : "transparent"};${effectOutline}font-family:${thumbFontFam};aspect-ratio:${thumbAspect};">
-            ${thumbInner}
-          </div>
-          <div class="ep-gallery-name" title="${escapeHtml(preset.name)}">${escapeHtml(preset.name)}</div>
-          <div class="ep-gallery-tags">${escapeHtml(tagParts.join(" · ") || (hasLisiere ? "Lisière" : "Clean"))}</div>
-        `;
+        const thumbPageWidth = 98;
+        const thumbPageHeight = thumbPageSize === "letter" ? 126 : 138;
+        const thumbFontPt = isPdfFmt ? (Number(s.pdfFontSize) || 10) : 10;
+        const thumbBlock = (kind, label, tone, edge) =>
+          '<div class="epgt-block epgt-' + kind + '" style="background:' + tone + ';border-left:' + (hasLisiere ? "2px solid " + edge : "0") + ';border-top:' + (hasBorder ? "0.5px solid " + borderCol : "0") + ';">' +
+            '<b style="color:' + edge + ';">' + label + '</b>' +
+            '<i style="width:91%;background:' + ink + ';"></i><i style="width:72%;background:' + ink + ';"></i>' +
+          '</div>';
+        const thumbExercise = (n) => {
+          const hint = isPdfFmt ? s.pdfPrintHints === true : false;
+          const solution = isPdfFmt ? s.pdfShowSolutions !== false : true;
+          const hintMarkup = hint ? thumbBlock("hint", "HINT · THEOREM", "color-mix(in srgb, " + accent + " 9%, " + bg + ")", accent) : "";
+          const solutionMarkup = solution ? thumbBlock("solution", "SOLUTION", cardBg, lisiereCol) : "";
+          const optionalMarkup = s.pdfBlockOrder === "solution-first"
+            ? solutionMarkup + hintMarkup
+            : hintMarkup + solutionMarkup;
+          return '<div class="epgt-ex">' +
+            '<div class="epgt-ex-head"><b style="color:' + accent + ';">0' + n + ' · EXERCISE</b><span style="color:' + ink + ';">2.5 pts</span></div>' +
+            '<div class="epgt-meta"><i style="width:31%;background:' + ink + ';"></i><i style="width:21%;background:' + ink + ';"></i></div>' +
+            '<div class="epgt-statement"><i style="width:95%;background:' + ink + ';"></i><i style="width:82%;background:' + ink + ';"></i><i style="width:67%;background:' + ink + ';"></i></div>' +
+            '<div class="epgt-subq"><i style="width:80%;background:' + ink + ';"></i><i style="width:58%;background:' + ink + ';"></i></div>' +
+            optionalMarkup + '</div>';
+        };
+        const thumbColumn = (col) =>
+          '<div class="epgt-col">' + thumbExercise(col * 2 + 1) + thumbExercise(col * 2 + 2) + '</div>';
+        const thumbLangLabel = s.langMode === "both"
+          ? (s.pdfLangOrder === "fr-en" ? "FR / EN" : "EN / FR")
+          : (s.langMode || "en").toUpperCase();
+        const thumbHeader = thumbShowHeader
+          ? '<header class="epgt-head" style="text-align:' + thumbHeadAlign + ';' + effectHead + '">' +
+              '<span class="epgt-kicker" style="color:' + accent + ';">MATH READER · ' + thumbLangLabel + '</span>' +
+              '<b class="epgt-title" style="color:' + ink + ';">Problem Collection</b>' +
+              '<span class="epgt-sub" style="color:' + ink + ';">12 EXERCISES · ' + thumbPageSize.toUpperCase() + '</span>' +
+              '<i class="epgt-head-rule" style="background:' + borderCol + ';"></i></header>'
+          : "";
+        const thumbInner = fmt === "json"
+          ? '<div class="epgt-page epgt-json" style="width:' + thumbPageWidth + 'px;height:' + thumbPageHeight + 'px;background:' + bg + ';color:' + ink + ';border-color:' + borderCol + ';">' +
+              '<b style="color:' + accent + ';">MATH READER · JSON</b>' +
+              '<span><strong>"exercise_id"</strong> : <i></i></span><span><strong>"statement_en"</strong> : <i></i></span>' +
+              '<span><strong>"solution"</strong> : <i></i></span><span><strong>"theorems"</strong> : <i></i></span>' +
+              '<span><strong>"difficulty"</strong> : <i></i></span><span><strong>"figures"</strong> : <i></i></span></div>'
+          : '<div class="epgt-page" style="width:' + thumbPageWidth + 'px;height:' + thumbPageHeight + 'px;background:' + bg + ';color:' + ink + ';border-color:' + (hasBorder ? borderCol : "transparent") + ';font-family:' + thumbFontFam + ';box-shadow:' + shadowCss + ';' + effectTop + effectOutline + '">' +
+              thumbHeader +
+              '<div class="epgt-cols" style="grid-template-columns:repeat(' + thumbCols + ',minmax(0,1fr));">' +
+                Array.from({ length: thumbCols }, (_, i) => thumbColumn(i)).join("") +
+              '</div><footer class="epgt-footer" style="color:' + ink + ';border-top:' + (hasBorder ? "0.5px solid " + borderCol : "0") + ';">MATH READER <span>01 / 04</span></footer></div>';
+        const description = preset.description || preset.purpose || (fmt.toUpperCase() + " export preset.");
+        const purposeLabel = preset.purpose || "";
+        const specSummary = preset.specs
+          ? Object.values(preset.specs).filter(Boolean).join(" · ")
+          : (thumbPageSize.toUpperCase() + " · " + thumbCols + " column" + (thumbCols > 1 ? "s" : ""));
+        if (isPdfFmt) {
+          tagParts.push(thumbPageSize.toUpperCase());
+          tagParts.push(thumbFont + " " + thumbFontPt + "pt");
+          if (thumbLangBoth) tagParts.push(s.pdfLangOrder === "fr-en" ? "FR → EN" : "EN → FR");
+          if (s.pdfBlockOrder === "solution-first") tagParts.push("Solution first");
+        }
+        card.innerHTML =
+          '<div class="ep-gallery-card-head"><label class="ep-gallery-cb-wrap">' +
+            '<input type="checkbox" class="ep-gallery-cb" ' + (isSelected ? "checked" : "") + ' aria-label="Select preset ' + escapeHtml(preset.name) + '" />' +
+            '<span>Select</span></label><span class="ep-gallery-fmt is-' + fmt + '">' + fmt + '</span></div>' +
+          '<div class="ep-gallery-thumb" style="background:var(--surface-2, #edf0f3);border-color:transparent;">' + thumbInner + '</div>' +
+          '<div class="ep-gallery-name" title="' + escapeHtml(preset.name) + '">' + escapeHtml(preset.name) + '</div>' +
+          '<div class="ep-gallery-description" title="' + escapeHtml(purposeLabel) + '">' + escapeHtml(description) + '</div>' +
+          '<div class="ep-gallery-tags" title="' + escapeHtml(specSummary) + '">' + escapeHtml(specSummary || tagParts.join(" · ") || "Custom layout") + '</div>';
 
         const cb = card.querySelector(".ep-gallery-cb");
         const cbWrap = card.querySelector(".ep-gallery-cb-wrap");
