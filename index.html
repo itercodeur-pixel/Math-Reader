@@ -122,14 +122,6 @@
                 </div>
               </div>
 
-              <div class="pdf-popover-row">
-                <span class="pdf-popover-label">Open Hints</span>
-                <div class="pdf-segmented" role="group" aria-label="Include open hints in PDF">
-                  <button type="button" class="pdf-seg-btn is-active" data-print-hints="show" aria-pressed="true">Include</button>
-                  <button type="button" class="pdf-seg-btn" data-print-hints="hide" aria-pressed="false">Hide</button>
-                </div>
-              </div>
-
               <div class="pdf-popover-actions">
                 <button type="button" id="btn-pdf-popover-print" class="pdf-btn pdf-btn-primary pdf-popover-action-btn">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -210,9 +202,6 @@
               <div class="pdf-inline-toggles">
                 <button type="button" id="btn-pdf-toc" class="pdf-btn pdf-toggle" aria-pressed="true" title="Show or hide BIOF chapters table of contents">
                   Table of contents: ON
-                </button>
-                <button type="button" id="btn-pdf-solutions" class="pdf-btn pdf-toggle" aria-pressed="true" title="Include or hide solutions when printing">
-                  Solutions: ON
                 </button>
                 <button type="button" id="btn-pdf-meta" class="pdf-btn pdf-toggle" aria-pressed="true" title="Show exercise ID and chapter">
                   Metadata
@@ -332,10 +321,6 @@
                 <option value="contain" selected>Contain</option>
                 <option value="cover">Cover</option>
               </select>
-            </label>
-            <label class="comfort-check-inline">
-              <input type="checkbox" data-comfort-toggle="figuresKeepColor" checked />
-              <span>Keep original figure colors</span>
             </label>
           </div>
         </div>
@@ -918,10 +903,6 @@
                 <input type="range" data-comfort="fontScale" min="85" max="120" step="1" value="100" />
               </label>
               <div class="comfort-toggles">
-                <label class="toggle-option comfort-check">
-                  <input type="checkbox" data-comfort-toggle="figuresKeepColor" checked />
-                  <span>Keep original figure colors</span>
-                </label>
                 <label class="toggle-option comfort-check">
                   <input type="checkbox" data-comfort-toggle="figuresKeepBrightness" />
                   <span>Ignore brightness on figures</span>
@@ -1713,6 +1694,9 @@
             <button type="button" class="ep-toggle-btn" data-common-bool="showStatementTranslations" aria-pressed="true">Translated statements</button>
             <button type="button" class="ep-toggle-btn" data-common-bool="showSolutionTranslations" aria-pressed="true">Translated solutions</button>
             <button type="button" class="ep-toggle-btn" data-common-bool="showOriginLabels" aria-pressed="true">Source / synthetic labels</button>
+            <button type="button" class="ep-toggle-btn" data-common-bool="showHints" aria-pressed="true">Hints</button>
+            <button type="button" class="ep-toggle-btn" data-common-bool="showSolutions" aria-pressed="true">Solutions</button>
+            <button type="button" class="ep-toggle-btn" data-common-bool="figuresKeepColor" aria-pressed="true">Keep figure colors</button>
           </div>
         </section>
 
@@ -2054,17 +2038,11 @@
                 <button type="button" id="btn-ep-fig-border" class="ep-toggle-btn" data-pdf-bool="figureBorder" aria-pressed="true">Figure border</button>
                 <button type="button" id="btn-ep-fig-captions" class="ep-toggle-btn" data-pdf-bool="figureCaptions" aria-pressed="true">Figure captions</button>
               </div>
-              <label class="ep-check-inline">
-                <input type="checkbox" data-comfort-toggle="figuresKeepColor" checked />
-                <span>Keep original figure colors</span>
-              </label>
             </div>
 
             <div class="ep-subrow" id="ep-panel-content" role="tabpanel" data-ep-panel="content" hidden>
               <div class="ep-ctrl-group ep-toggles">
                 <button type="button" id="btn-ep-toc" class="ep-toggle-btn" aria-pressed="true">Table of contents</button>
-                <button type="button" id="btn-ep-solutions" class="ep-toggle-btn" aria-pressed="true">Solutions</button>
-                <button type="button" id="btn-ep-hints" class="ep-toggle-btn" aria-pressed="true">Hints</button>
                 <button type="button" id="btn-ep-meta" class="ep-toggle-btn" aria-pressed="true">Metadata</button>
                 <button type="button" id="btn-ep-header" class="ep-toggle-btn" data-pdf-bool="showHeader" aria-pressed="true">Sheet header</button>
                 <button type="button" id="btn-ep-footer" class="ep-toggle-btn" data-pdf-bool="showFooter" aria-pressed="true">Footer</button>
@@ -2129,9 +2107,6 @@
 
             <div class="ep-ctrl-group ep-toggles">
               <button type="button" id="btn-ep-html-toc" class="ep-toggle-btn" aria-pressed="true">Chapters &amp; TOC</button>
-              <button type="button" id="btn-ep-html-solutions" class="ep-toggle-btn" aria-pressed="true">Solutions</button>
-              <button type="button" id="btn-ep-html-hints" class="ep-toggle-btn" aria-pressed="true">Hints</button>
-              <button type="button" id="btn-ep-html-keep-fig-colors" class="ep-toggle-btn" aria-pressed="true">Keep figure colors</button>
             </div>
           </div>
 
