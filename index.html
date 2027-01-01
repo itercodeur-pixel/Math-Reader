@@ -202,18 +202,18 @@
             <div class="pdf-setting-group">
               <span class="pdf-setting-label">Language</span>
               <div class="pdf-segmented" role="group" aria-label="Language in PDF mode">
-                <button type="button" class="pdf-seg-btn is-active" data-lang="en" aria-pressed="true">EN</button>
-                <button type="button" class="pdf-seg-btn" data-lang="both" aria-pressed="false">EN | FR</button>
-                <button type="button" class="pdf-seg-btn" data-lang="fr" aria-pressed="false">FR</button>
+                <button type="button" class="pdf-seg-btn is-active" data-lang="en" aria-pressed="true" aria-label="Show PDF in English">English</button>
+                <button type="button" class="pdf-seg-btn" data-lang="both" aria-pressed="false" aria-label="Show PDF in English and French">English + French</button>
+                <button type="button" class="pdf-seg-btn" data-lang="fr" aria-pressed="false" aria-label="Show PDF in French">French</button>
               </div>
             </div>
 
             <div class="pdf-setting-group">
               <span class="pdf-setting-label">Layout</span>
               <div class="pdf-segmented" role="group" aria-label="PDF column layout">
-                <button type="button" class="pdf-seg-btn is-active" data-pdf-col="1" aria-pressed="true">1 col</button>
-                <button type="button" class="pdf-seg-btn" data-pdf-col="2" aria-pressed="false">2 col</button>
-                <button type="button" class="pdf-seg-btn" data-pdf-col="3" aria-pressed="false">3 col</button>
+                <button type="button" class="pdf-seg-btn is-active" data-pdf-col="1" aria-pressed="true">1 column</button>
+                <button type="button" class="pdf-seg-btn" data-pdf-col="2" aria-pressed="false">2 columns</button>
+                <button type="button" class="pdf-seg-btn" data-pdf-col="3" aria-pressed="false">3 columns</button>
               </div>
             </div>
 
@@ -1030,10 +1030,10 @@
           </div>
 
           <div class="toolbar-controls">
-            <div class="segmented" role="group" aria-label="Language display mode">
-              <button type="button" class="seg-btn is-active" data-lang="en" aria-pressed="true">EN</button>
-              <button type="button" class="seg-btn" data-lang="both" aria-pressed="false">EN | FR</button>
-              <button type="button" class="seg-btn" data-lang="fr" aria-pressed="false">FR</button>
+            <div class="segmented" role="group" aria-label="Exercise language">
+              <button type="button" class="seg-btn is-active" data-lang="en" aria-pressed="true" aria-label="Show exercises in English">English</button>
+              <button type="button" class="seg-btn" data-lang="both" aria-pressed="false" aria-label="Show exercises in English and French">English + French</button>
+              <button type="button" class="seg-btn" data-lang="fr" aria-pressed="false" aria-label="Show exercises in French">Français</button>
             </div>
 
             <button type="button" id="btn-toggle-all-solutions" class="btn btn-secondary btn-compact">
@@ -1292,6 +1292,16 @@
         </div>
 
         <div class="modal-body">
+          <div class="form-field">
+            <label for="setting-ui-language" id="setting-ui-language-label" class="form-label">Interface language</label>
+            <select id="setting-ui-language" class="form-input" aria-label="Interface language">
+              <option value="en">English</option>
+              <option value="fr">Français</option>
+              <option value="ar">العربية</option>
+            </select>
+            <p class="form-hint" id="setting-ui-language-hint">Changes interface labels only. Exercise and solution languages are selected separately.</p>
+          </div>
+
           <div class="form-field">
             <label for="setting-manifest-path" class="form-label">Relative manifest path</label>
             <input type="text" id="setting-manifest-path" class="form-input mono-input" placeholder="./public/manifest.json" />
@@ -1752,20 +1762,36 @@
         <div id="export-preview-controls-pdf" class="export-preview-controls ep-controls-stack">
           <div class="ep-controls-main">
             <div class="ep-ctrl-group">
-              <span class="ep-ctrl-label">Language</span>
-              <div class="ep-segmented" role="group" aria-label="Preview language">
-                <button type="button" class="ep-seg-btn" data-ep-lang="en" aria-pressed="false">EN</button>
-                <button type="button" class="ep-seg-btn" data-ep-lang="both" aria-pressed="false">EN | FR</button>
-                <button type="button" class="ep-seg-btn" data-ep-lang="fr" aria-pressed="false">FR</button>
+              <span class="ep-ctrl-label" id="ep-pdf-language-label">PDF language</span>
+              <div class="ep-segmented" role="group" aria-label="PDF exercise language">
+                <button type="button" class="ep-seg-btn" data-ep-lang="en" aria-pressed="false">English</button>
+                <button type="button" class="ep-seg-btn" data-ep-lang="both" aria-pressed="false">English + French</button>
+                <button type="button" class="ep-seg-btn" data-ep-lang="fr" aria-pressed="false">French</button>
+              </div>
+            </div>
+
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label" id="ep-pdf-language-order-label">PDF language order</span>
+              <div class="ep-segmented" role="group" aria-label="Order of languages in the PDF">
+                <button type="button" class="ep-seg-btn" data-ep-language-order="en-fr" aria-pressed="true" id="ep-language-order-en">English first</button>
+                <button type="button" class="ep-seg-btn" data-ep-language-order="fr-en" aria-pressed="false" id="ep-language-order-fr">French first</button>
+              </div>
+            </div>
+
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label" id="ep-pdf-content-order-label">PDF section order</span>
+              <div class="ep-segmented" role="group" aria-label="Order of hints and solutions in the PDF">
+                <button type="button" class="ep-seg-btn" data-ep-content-order="hints-first" aria-pressed="true" id="ep-content-order-hints">Hints, then solutions</button>
+                <button type="button" class="ep-seg-btn" data-ep-content-order="solutions-first" aria-pressed="false" id="ep-content-order-solutions">Solutions, then hints</button>
               </div>
             </div>
 
             <div class="ep-ctrl-group">
               <span class="ep-ctrl-label">Layout</span>
               <div class="ep-segmented" role="group" aria-label="PDF column layout">
-                <button type="button" class="ep-seg-btn" data-ep-col="1" aria-pressed="false">1 col</button>
-                <button type="button" class="ep-seg-btn" data-ep-col="2" aria-pressed="false">2 col</button>
-                <button type="button" class="ep-seg-btn" data-ep-col="3" aria-pressed="false">3 col</button>
+                <button type="button" class="ep-seg-btn" data-ep-col="1" aria-pressed="false">1 column</button>
+                <button type="button" class="ep-seg-btn" data-ep-col="2" aria-pressed="false">2 columns</button>
+                <button type="button" class="ep-seg-btn" data-ep-col="3" aria-pressed="false">3 columns</button>
               </div>
             </div>
 
@@ -2084,9 +2110,9 @@
             <div class="ep-ctrl-group">
               <span class="ep-ctrl-label">Language</span>
               <div class="ep-segmented" role="group" aria-label="HTML preview language">
-                <button type="button" class="ep-seg-btn" data-ep-html-lang="en" aria-pressed="false">EN</button>
-                <button type="button" class="ep-seg-btn" data-ep-html-lang="both" aria-pressed="false">EN | FR</button>
-                <button type="button" class="ep-seg-btn" data-ep-html-lang="fr" aria-pressed="false">FR</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-lang="en" aria-pressed="false">English</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-lang="both" aria-pressed="false">English + French</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-lang="fr" aria-pressed="false">French</button>
               </div>
             </div>
 
@@ -2101,9 +2127,9 @@
             <div class="ep-ctrl-group">
               <span class="ep-ctrl-label">Layout</span>
               <div class="ep-segmented" role="group" aria-label="HTML columns">
-                <button type="button" class="ep-seg-btn" data-ep-html-col="1" aria-pressed="true">1 col</button>
-                <button type="button" class="ep-seg-btn" data-ep-html-col="2" aria-pressed="false">2 col</button>
-                <button type="button" class="ep-seg-btn" data-ep-html-col="3" aria-pressed="false">3 col</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-col="1" aria-pressed="true">1 column</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-col="2" aria-pressed="false">2 columns</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-col="3" aria-pressed="false">3 columns</button>
               </div>
             </div>
 
@@ -2306,9 +2332,9 @@
             <div class="ep-ctrl-group">
               <span class="ep-ctrl-label">Language</span>
               <div class="ep-segmented" role="group" aria-label="JSON export language">
-                <button type="button" class="ep-seg-btn" data-ep-json-lang="both" aria-pressed="true">EN | FR</button>
-                <button type="button" class="ep-seg-btn" data-ep-json-lang="en" aria-pressed="false">EN</button>
-                <button type="button" class="ep-seg-btn" data-ep-json-lang="fr" aria-pressed="false">FR</button>
+                <button type="button" class="ep-seg-btn" data-ep-json-lang="both" aria-pressed="true">English + French</button>
+                <button type="button" class="ep-seg-btn" data-ep-json-lang="en" aria-pressed="false">English</button>
+                <button type="button" class="ep-seg-btn" data-ep-json-lang="fr" aria-pressed="false">French</button>
               </div>
             </div>
 

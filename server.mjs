@@ -512,6 +512,7 @@ async function handleApi(req, res, pathname) {
       updated_at: new Date().toISOString(),
       theme: body.theme === "dark" ? "dark" : "light",
       langMode: body.langMode === "fr" || body.langMode === "both" ? body.langMode : "en",
+      uiLang: body.uiLang === "fr" || body.uiLang === "ar" ? body.uiLang : "en",
       prefs: isPlainObject(body.prefs) ? body.prefs : {},
       settings: isPlainObject(body.settings) ? body.settings : {},
     };

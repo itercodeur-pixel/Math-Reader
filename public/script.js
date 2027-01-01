@@ -5,6 +5,7 @@
   const STORAGE_KEY_SETTINGS = "axiom_settings_v2";
   const STORAGE_KEY_THEME = "axiom_theme_v1";
   const STORAGE_KEY_LANG = "axiom_lang_v2";
+  const STORAGE_KEY_UI_LANG = "axiom_ui_lang_v1";
   const STORAGE_KEY_PREFS = "axiom_prefs_v2";
   const STORAGE_KEY_EXPORT_PRESETS = "starmath_export_presets_v1";
   const STORAGE_KEY_PROGRESS = "axiom_progress_v1";
@@ -147,6 +148,7 @@
     settings: loadSettings(),
     theme: loadTheme(),
     langMode: loadLangMode(), // "en" (default) | "both" | "fr"
+    uiLang: loadUiLang(),
     showStatementTranslations: savedPrefs.showStatementTranslations,
     showSolutionTranslations: savedPrefs.showSolutionTranslations,
     showOriginLabels: savedPrefs.showOriginLabels,
@@ -154,6 +156,8 @@
     pdfMode: false,
     readerColumns: savedPrefs.readerColumns, // "auto" | 1 | 2 | 3 | 4 | 5
     pdfColumns: savedPrefs.pdfColumns,
+    pdfContentOrder: savedPrefs.pdfContentOrder,
+    pdfLanguageOrder: savedPrefs.pdfLanguageOrder,
     pdfShowSolutions: savedPrefs.pdfShowSolutions,
     pdfShowMeta: savedPrefs.pdfShowMeta,
     pdfShowToc: savedPrefs.pdfShowToc,
@@ -487,6 +491,8 @@
     exportPreviewStatus: document.getElementById("export-preview-status"),
     exportPreviewStatusText: document.getElementById("export-preview-status-text"),
     epLangButtons: Array.from(document.querySelectorAll("[data-ep-lang]")),
+    epContentOrderButtons: Array.from(document.querySelectorAll("[data-ep-content-order]")),
+    epLanguageOrderButtons: Array.from(document.querySelectorAll("[data-ep-language-order]")),
     epColButtons: Array.from(document.querySelectorAll("[data-ep-col]")),
     epSizeButtons: Array.from(document.querySelectorAll("[data-ep-size]")),
     epMarginButtons: Array.from(document.querySelectorAll("[data-ep-margin]")),
@@ -713,6 +719,7 @@
     settingsDialog: document.getElementById("settings-dialog"),
     settingsForm: document.getElementById("settings-form"),
     settingManifestPath: document.getElementById("setting-manifest-path"),
+    settingUiLanguage: document.getElementById("setting-ui-language"),
     settingRenderKatex: document.getElementById("setting-render-katex"),
     settingPrintClassic: document.getElementById("setting-print-classic"),
     settingStmtTranslations: document.getElementById("setting-stmt-translations"),
@@ -891,6 +898,7 @@
     return {
       theme: state.theme === "dark" ? "dark" : "light",
       langMode: state.langMode === "fr" || state.langMode === "both" ? state.langMode : "en",
+      uiLang: state.uiLang,
       settings: state.settings,
       prefs: {
         showStatementTranslations: state.showStatementTranslations,
@@ -899,6 +907,8 @@
         hideBorders: state.hideBorders,
         readerColumns: state.readerColumns,
         pdfColumns: state.pdfColumns,
+        pdfContentOrder: state.pdfContentOrder,
+        pdfLanguageOrder: state.pdfLanguageOrder,
         pdfShowSolutions: state.pdfShowSolutions,
         pdfShowMeta: state.pdfShowMeta,
         pdfShowToc: state.pdfShowToc,
@@ -1073,7 +1083,7 @@
   }
 
   function getUiLocaleTag() {
-    return state.langMode === "fr" ? "fr-FR" : "en-GB";
+    return state.uiLang === "fr" ? "fr-FR" : state.uiLang === "ar" ? "ar" : "en-GB";
   }
 
   function formatSolvedBadge(iso) {
@@ -1360,7 +1370,7 @@
 
   function syncBulkSelectionBar() {
     if (!el.bulkSelectionBar) return;
-    const isFr = state.langMode === "fr";
+    const isFr = state.uiLang === "fr";
     const filtered = getFilteredRecords();
     const total = filtered.length;
     const selCount = state.selectedExerciseIds ? state.selectedExerciseIds.size : 0;
@@ -1401,7 +1411,7 @@
   async function applyBulkStatus(rawNextStatus, anchorEl) {
     const ids = Array.from(state.selectedExerciseIds || []).filter((s) => typeof s === "string" && s.trim());
     if (ids.length === 0) return;
-    const isFr = state.langMode === "fr";
+    const isFr = state.uiLang === "fr";
     const nextStatus = normalizeStatusValue(rawNextStatus);
     const nowIso = new Date().toISOString();
     for (const id of ids) {
@@ -1619,7 +1629,7 @@
 
   async function solveCollectionSinceCreation(colId, anchorEl) {
     const col = getCollectionById(colId);
-    const isFr = state.langMode === "fr";
+    const isFr = state.uiLang === "fr";
     if (!col) return;
     if (col.solved_once) {
       showToast(
@@ -1792,7 +1802,7 @@
     const normalized = Math.min(1, totalRate / Math.max(1, goal));
     const tintPct = Math.round(Math.min(88, Math.max(10, 10 + 78 * normalized)));
     const borderPct = Math.round(Math.min(72, Math.max(20, 20 + 52 * normalized)));
-    const isFr = state.langMode === "fr";
+    const isFr = state.uiLang === "fr";
     const solvedSpans = covering.filter((s) => s.solvedCount > 0);
     const summary =
       solvedSpans.length === 1
@@ -1810,7 +1820,7 @@
 
   function renderCollectionsList() {
     if (!el.collectionsList) return;
-    const isFr = state.langMode === "fr";
+    const isFr = state.uiLang === "fr";
     const list = state.collections || [];
     if (el.btnExportCollections) {
       el.btnExportCollections.disabled = list.length === 0;
@@ -2075,7 +2085,7 @@
   }
 
   function statusLabel(st) {
-    const isFr = state.langMode === "fr";
+    const isFr = state.uiLang === "fr";
     if (st === "solved") return isFr ? "Résolu" : "Solved";
     if (st === "todo") return isFr ? "À faire" : "To do";
     return isFr ? "Rien" : "None";
@@ -2120,10 +2130,10 @@
       if (hasStatusSelection) {
         const count = state.filterStatuses.size;
         el.statusFilterHint.textContent =
-          state.langMode === "fr" ? `${count} actif${count > 1 ? "s" : ""}` : `${count} selected`;
+          state.uiLang === "fr" ? `${count} actif${count > 1 ? "s" : ""}` : `${count} selected`;
         el.statusFilterHint.classList.add("is-active");
       } else {
-        el.statusFilterHint.textContent = state.langMode === "fr" ? "Multi-sélection" : "Multi-select";
+        el.statusFilterHint.textContent = state.uiLang === "fr" ? "Multi-sélection" : "Multi-select";
         el.statusFilterHint.classList.remove("is-active");
       }
     }
@@ -2132,7 +2142,7 @@
     const byDay = getSolvedByDayMap();
     const stats = computeActivityStats(byDay, state.dailyGoal);
     const goalPct = Math.min(100, stats.goal > 0 ? (stats.todayCount / stats.goal) * 100 : 0);
-    const isFr = state.langMode === "fr";
+    const isFr = state.uiLang === "fr";
     if (el.sidebarGoalLabel) el.sidebarGoalLabel.textContent = isFr ? "Objectif du jour" : "Daily goal";
     if (el.sidebarGoalBadge) el.sidebarGoalBadge.textContent = `${stats.todayCount} / ${stats.goal}`;
     if (el.sidebarGoalFill) el.sidebarGoalFill.style.width = `${goalPct.toFixed(2)}%`;
@@ -2263,7 +2273,7 @@
       const card = btn.closest(".exercise-card");
       if (card) touchedCards.add(card);
     }
-    const isFr = state.langMode === "fr";
+    const isFr = state.uiLang === "fr";
     for (const card of touchedCards) {
       card.classList.toggle("is-status-solved", nextStatus === "solved");
       card.classList.toggle("is-status-todo", nextStatus === "todo");
@@ -2353,7 +2363,7 @@
     }
     syncProgressPanel();
     showToast(
-      state.langMode === "fr"
+      state.uiLang === "fr"
         ? `Objectif journalier : ${clamped} exo/jour`
         : `Daily goal: ${clamped} ex/day`
     );
@@ -2394,7 +2404,7 @@
 
   function renderHeatmap(byDayMap, stats) {
     if (!el.activityHeatmapGrid || !el.activityHeatmapMonths) return;
-    const isFr = state.langMode === "fr";
+    const isFr = state.uiLang === "fr";
     const locale = getUiLocaleTag();
     const todayDate = parseDateKey(stats.todayKey) || new Date();
     todayDate.setHours(12, 0, 0, 0);
@@ -2543,7 +2553,7 @@
 
   function renderCalendar(byDayMap, stats) {
     if (!el.calGrid || !el.calWeekdays) return;
-    const isFr = state.langMode === "fr";
+    const isFr = state.uiLang === "fr";
     const locale = getUiLocaleTag();
     const year = state.activityCalYear;
     const month = state.activityCalMonth;
@@ -2701,7 +2711,7 @@
     if (!el.dayLogList || !el.dayLogTitle || !el.dayLogSub || !el.dayLogBadge || !el.dayLogEmpty) {
       return;
     }
-    const isFr = state.langMode === "fr";
+    const isFr = state.uiLang === "fr";
     const selKey = state.activitySelectedDate || stats.todayKey;
     const entries = byDayMap.get(selKey) || [];
     const count = entries.length;
@@ -2763,7 +2773,7 @@
   function renderActivityDialog(precomputedByDay, precomputedStats) {
     const byDay = precomputedByDay || getSolvedByDayMap();
     const stats = precomputedStats || computeActivityStats(byDay, state.dailyGoal);
-    const isFr = state.langMode === "fr";
+    const isFr = state.uiLang === "fr";
 
     if (!state.activitySelectedDate) state.activitySelectedDate = stats.todayKey;
 
@@ -2881,7 +2891,7 @@
 
   function renderGoalCalculator() {
     if (!el.goalCalcRecVal || !el.goalCalcScope) return;
-    const isFr = state.langMode === "fr";
+    const isFr = state.uiLang === "fr";
     const locale = getUiLocaleTag();
     const calc = computeGoalCalculator();
 
@@ -3190,6 +3200,92 @@
     return "en";
   }
 
+  function loadUiLang() {
+    const saved = safeStorageGet(STORAGE_KEY_UI_LANG);
+    return saved === "fr" || saved === "ar" ? saved : "en";
+  }
+
+  function applyUiLanguage() {
+    const language = state.uiLang === "fr" || state.uiLang === "ar" ? state.uiLang : "en";
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+    if (el.settingUiLanguage) el.settingUiLanguage.value = language;
+
+    const labels = {
+      "btn-settings": { en: "Options", fr: "Options", ar: "الإعدادات" },
+      "btn-open-library": { en: "Files", fr: "Fichiers", ar: "الملفات" },
+      "btn-open-activity": { en: "Activity", fr: "Activité", ar: "النشاط" },
+      "btn-open-gen-prompt": { en: "Build prompt", fr: "Créer un prompt", ar: "إنشاء طلب" },
+      "btn-quick-copy-prompt": { en: "Copy prompt", fr: "Copier le prompt", ar: "نسخ الطلب" },
+      "btn-reload": { en: "Reload", fr: "Recharger", ar: "إعادة التحميل" },
+      "btn-toggle-all-solutions": { en: "Show all solutions", fr: "Afficher toutes les solutions", ar: "إظهار كل الحلول" },
+      "btn-toolbar-export": { en: "Export", fr: "Exporter", ar: "تصدير" },
+      "btn-pdf-exit": { en: "Exit PDF", fr: "Quitter le PDF", ar: "الخروج من PDF" },
+      "btn-pdf-settings": { en: "PDF settings", fr: "Réglages PDF", ar: "إعدادات PDF" },
+      "btn-pdf-print": { en: "Download PDF", fr: "Télécharger le PDF", ar: "تنزيل PDF" },
+      "btn-settings-defaults": { en: "Restore defaults", fr: "Rétablir les réglages", ar: "استعادة الإعدادات" },
+    };
+    for (const [id, translations] of Object.entries(labels)) {
+      const button = document.getElementById(id);
+      if (!button) continue;
+      const target = button.querySelector(".topbar-btn-label, .pdf-print-label, span") || button;
+      target.textContent = translations[language];
+      button.setAttribute("aria-label", translations[language]);
+    }
+    const contentLanguageLabels = {
+      en: { en: "English", both: "English + French", fr: "French" },
+      fr: { en: "Anglais", both: "Anglais + Français", fr: "Français" },
+      ar: { en: "الإنجليزية", both: "الإنجليزية + الفرنسية", fr: "الفرنسية" },
+    };
+    for (const button of document.querySelectorAll("[data-lang], [data-ep-lang], [data-ep-html-lang], [data-ep-json-lang]")) {
+      const value =
+        button.getAttribute("data-lang") ||
+        button.getAttribute("data-ep-lang") ||
+        button.getAttribute("data-ep-html-lang") ||
+        button.getAttribute("data-ep-json-lang");
+      if (contentLanguageLabels[language][value]) button.textContent = contentLanguageLabels[language][value];
+    }
+    const exportLabels = {
+      "ep-pdf-language-label": { en: "PDF language", fr: "Langue du PDF", ar: "لغة PDF" },
+      "ep-pdf-language-order-label": { en: "PDF language order", fr: "Ordre des langues du PDF", ar: "ترتيب لغات PDF" },
+      "ep-pdf-content-order-label": { en: "PDF section order", fr: "Ordre des sections du PDF", ar: "ترتيب أقسام PDF" },
+      "ep-language-order-en": { en: "English first", fr: "Anglais d’abord", ar: "الإنجليزية أولاً" },
+      "ep-language-order-fr": { en: "French first", fr: "Français d’abord", ar: "الفرنسية أولاً" },
+      "ep-content-order-hints": { en: "Hints, then solutions", fr: "Indices, puis solutions", ar: "التلميحات ثم الحلول" },
+      "ep-content-order-solutions": { en: "Solutions, then hints", fr: "Solutions, puis indices", ar: "الحلول ثم التلميحات" },
+    };
+    for (const [id, translations] of Object.entries(exportLabels)) {
+      const element = document.getElementById(id);
+      if (element) element.textContent = translations[language];
+    }
+    const settingsSubmit = el.settingsForm && el.settingsForm.querySelector('button[type="submit"]');
+    if (settingsSubmit) {
+      settingsSubmit.textContent = { en: "Apply", fr: "Appliquer", ar: "تطبيق" }[language];
+    }
+    const settingsCancel = el.settingsForm && el.settingsForm.querySelector('[data-close-dialog="settings-dialog"].btn-secondary');
+    if (settingsCancel) {
+      settingsCancel.textContent = { en: "Cancel", fr: "Annuler", ar: "إلغاء" }[language];
+    }
+    const settingsTitle = document.getElementById("settings-title");
+    if (settingsTitle) settingsTitle.textContent = { en: "Options", fr: "Options", ar: "الإعدادات" }[language];
+    const uiLanguageLabel = document.getElementById("setting-ui-language-label");
+    if (uiLanguageLabel) {
+      uiLanguageLabel.textContent = {
+        en: "Interface language",
+        fr: "Langue de l’interface",
+        ar: "لغة الواجهة",
+      }[language];
+    }
+    const uiLanguageHint = document.getElementById("setting-ui-language-hint");
+    if (uiLanguageHint) {
+      uiLanguageHint.textContent = {
+        en: "Changes interface labels only. Exercise and solution languages are selected separately.",
+        fr: "Change uniquement les libellés de l’interface. La langue des exercices et des solutions se règle séparément.",
+        ar: "يغيّر تسميات الواجهة فقط. تُحدَّد لغة التمارين والحلول بشكل منفصل.",
+      }[language];
+    }
+  }
+
   function loadPrefs() {
     const defaults = {
       showStatementTranslations: true,
@@ -3198,6 +3294,8 @@
       hideBorders: false,
       readerColumns: "auto",
       pdfColumns: 1,
+      pdfContentOrder: "hints-first",
+      pdfLanguageOrder: "en-fr",
       pdfShowSolutions: true,
       pdfShowMeta: true,
       pdfShowToc: true,
@@ -3332,6 +3430,8 @@
           hideBorders: saved.hideBorders === true,
           readerColumns: [1, 2, 3, 4, 5].includes(saved.readerColumns) ? saved.readerColumns : "auto",
           pdfColumns: saved.pdfColumns === 3 ? 3 : saved.pdfColumns === 2 ? 2 : 1,
+          pdfContentOrder: saved.pdfContentOrder === "solutions-first" ? "solutions-first" : "hints-first",
+          pdfLanguageOrder: saved.pdfLanguageOrder === "fr-en" ? "fr-en" : "en-fr",
           pdfShowSolutions: saved.pdfShowSolutions !== false,
           pdfShowMeta: saved.pdfShowMeta !== false,
           pdfShowToc: saved.pdfShowToc !== false,
@@ -3422,6 +3522,8 @@
         hideBorders: state.hideBorders,
         readerColumns: state.readerColumns,
         pdfColumns: state.pdfColumns,
+        pdfContentOrder: state.pdfContentOrder,
+        pdfLanguageOrder: state.pdfLanguageOrder,
         pdfShowSolutions: state.pdfShowSolutions,
         pdfShowMeta: state.pdfShowMeta,
         pdfShowToc: state.pdfShowToc,
@@ -4243,6 +4345,9 @@
           if (remote.langMode === "en" || remote.langMode === "fr" || remote.langMode === "both") {
             state.langMode = remote.langMode;
           }
+          if (remote.uiLang === "en" || remote.uiLang === "fr" || remote.uiLang === "ar") {
+            state.uiLang = remote.uiLang;
+          }
           if (isPlainObject(remote.settings)) {
             state.settings = { ...state.settings, ...remote.settings };
           }
@@ -4261,6 +4366,8 @@
           document.documentElement.setAttribute("data-theme", state.theme);
           safeStorageSet(STORAGE_KEY_THEME, state.theme);
           safeStorageSet(STORAGE_KEY_LANG, state.langMode);
+          safeStorageSet(STORAGE_KEY_UI_LANG, state.uiLang);
+          applyUiLanguage();
           safeStorageSet(STORAGE_KEY_SETTINGS, JSON.stringify(state.settings));
           applyComfort();
           syncLanguageAndPdfControls();
@@ -5385,7 +5492,7 @@
   }
 
   function getTheoremUiStrings(count) {
-    if (state.langMode === "fr") {
+    if (state.uiLang === "fr") {
       return {
         toggleShow: `Indices & théorèmes (${count})`,
         toggleHide: "Masquer les indices",
@@ -5396,15 +5503,15 @@
         idTitle: "Identifiant canonique du théorème",
       };
     }
-    if (state.langMode === "both") {
+    if (state.uiLang === "ar") {
       return {
-        toggleShow: `Hints & Theorems (${count})`,
-        toggleHide: "Hide hints",
-        panelLabel: "Hints & Theorems · Indices & théorèmes",
-        defTag: "Definition / Définition",
-        formulaTag: "Formula / Formule",
-        hintTag: "General hint / Indice général",
-        idTitle: "Canonical theorem ID / Identifiant canonique",
+        toggleShow: `تلميحات ونظريات (${count})`,
+        toggleHide: "إخفاء التلميحات",
+        panelLabel: "تلميحات ونظريات",
+        defTag: "تعريف",
+        formulaTag: "صيغة",
+        hintTag: "تلميح عام",
+        idTitle: "المعرّف الأساسي للنظرية",
       };
     }
     return {
@@ -5731,7 +5838,12 @@
 
     if (el.btnPdfToc) {
       el.btnPdfToc.setAttribute("aria-pressed", state.pdfShowToc ? "true" : "false");
-      el.btnPdfToc.textContent = state.pdfShowToc ? "Table of contents: ON" : "Table of contents: OFF";
+      const tocLabels = {
+        en: ["Show table of contents", "Hide table of contents"],
+        fr: ["Afficher la table des matières", "Masquer la table des matières"],
+        ar: ["إظهار جدول المحتويات", "إخفاء جدول المحتويات"],
+      };
+      el.btnPdfToc.textContent = tocLabels[state.uiLang][state.pdfShowToc ? 0 : 1];
     }
 
     for (const sel of el.pdfOptSelects) {
@@ -5787,7 +5899,12 @@
 
     if (el.btnPdfSolutions) {
       el.btnPdfSolutions.setAttribute("aria-pressed", state.pdfShowSolutions ? "true" : "false");
-      el.btnPdfSolutions.textContent = state.pdfShowSolutions ? "Solutions: ON" : "Solutions: OFF";
+      const solutionLabels = {
+        en: ["Show solutions", "Hide solutions"],
+        fr: ["Afficher les solutions", "Masquer les solutions"],
+        ar: ["إظهار الحلول", "إخفاء الحلول"],
+      };
+      el.btnPdfSolutions.textContent = solutionLabels[state.uiLang][state.pdfShowSolutions ? 0 : 1];
     }
 
     if (el.btnPdfMeta) {
@@ -6154,14 +6271,17 @@
       synFr: opts.synFr,
       allowTranslation: opts.allowTranslation,
     });
+    const languages = [...resolved.langs];
+    const languageOrder = opts.languageOrder || (state.pdfMode || state.exportPreviewMode === "pdf" ? state.pdfLanguageOrder : "en-fr");
+    if (languageOrder === "fr-en" && languages.length > 1) languages.reverse();
     const parts = [];
     const labelHtml = opts.label
       ? `<span class="subq-label">${escapeHtml(opts.label)}</span>`
       : "";
-    const showColHeaders = !opts.hideHeaders && resolved.langs.length > 1;
+    const showColHeaders = !opts.hideHeaders && languages.length > 1;
     const showSynBadge = Boolean(state.showOriginLabels) && !opts.hideHeaders;
 
-    resolved.langs.forEach((lang, idx) => {
+    languages.forEach((lang, idx) => {
       if (idx > 0) {
         parts.push(`<div class="bilingual-divider" aria-hidden="true"></div>`);
       }
@@ -6218,11 +6338,11 @@
   function buildProvenanceTagHtml(raw) {
     const rawProv = raw && typeof raw.source_provenance === "string" ? raw.source_provenance.trim() : "";
     const key = rawProv.toLowerCase();
-    let label = rawProv || (state.langMode === "fr" ? "Autre" : "Other");
+    let label = rawProv || (state.uiLang === "fr" ? "Autre" : "Other");
     let cls = "is-other";
 
     if (key.includes("moroccan")) {
-      label = state.langMode === "fr" ? "Maroc" : "Moroccan";
+      label = state.uiLang === "fr" ? "Maroc" : "Moroccan";
       cls = "is-moroccan";
     } else if (key.includes("sat")) {
       label = "SAT";
@@ -6234,7 +6354,7 @@
       label = "IMO Shortlist";
       cls = "is-imo";
     } else if (key === "other" || key === "autre" || !rawProv) {
-      label = state.langMode === "fr" ? "Autre" : "Other";
+      label = state.uiLang === "fr" ? "Autre" : "Other";
       cls = "is-other";
     }
 
@@ -6248,7 +6368,7 @@
         ? getAopsScaleInfo(raw.difficulty)
         : null;
     if (!info) return "";
-    const desc = state.langMode === "fr" ? info.fr : info.en;
+    const desc = state.uiLang === "fr" ? info.fr : info.en;
     return `<span class="ex-diff-pill is-${info.tier} tabular-nums" title="${escapeHtml(`AoPS ${info.formatted}/10 · ${desc}`)}">AoPS ${info.formatted}</span>`;
   }
 
@@ -6259,7 +6379,7 @@
       en: raw.authenticity || "Unknown",
       fr: raw.authenticity || "Inconnue",
     };
-    const authDisplay = state.langMode === "fr" ? authInfo.fr : authInfo.en;
+    const authDisplay = state.uiLang === "fr" ? authInfo.fr : authInfo.en;
 
     const primaryChapter = raw.best_matching_chapter || "";
     const provenance = typeof raw.source_provenance === "string" ? raw.source_provenance : "";
@@ -6272,7 +6392,7 @@
       : [];
     const metaTooltipParts = [id, rec.fileName];
     if (provenance) metaTooltipParts.push(provenance);
-    if (diffInfo) metaTooltipParts.push(`AoPS ${diffInfo.formatted}/10 (${state.langMode === "fr" ? diffInfo.fr : diffInfo.en})`);
+    if (diffInfo) metaTooltipParts.push(`AoPS ${diffInfo.formatted}/10 (${state.uiLang === "fr" ? diffInfo.fr : diffInfo.en})`);
     metaTooltipParts.push(`Authenticity: ${authDisplay}`);
     const metaTooltip = metaTooltipParts.join(" · ");
     const numLabel = String((rec.indexInFile ?? 0) + 1).padStart(2, "0");
@@ -6291,7 +6411,9 @@
         : exStatus === "todo"
           ? "is-status-todo"
           : "";
-    const isFrUi = state.langMode === "fr";
+    const isFrUi = state.uiLang === "fr";
+    const isArUi = state.uiLang === "ar";
+    const uiText = (en, fr, ar) => (isArUi ? ar : isFrUi ? fr : en);
     const solvedIso = rawExId ? getExerciseSolvedAt(rawExId) : "";
     const solvedBadgeHtml =
       exStatus === "solved" && solvedIso
@@ -6303,14 +6425,14 @@
         : "";
     const statusGroupHtml = rawExId
       ? `
-            <div class="ex-status-group" role="group" aria-label="${isFrUi ? "Statut de l'exercice" : "Exercise status"}">
+            <div class="ex-status-group" role="group" aria-label="${uiText("Exercise status", "Statut de l'exercice", "حالة التمرين")}">
               <button
                 type="button"
                 class="ex-status-btn ${exStatus === "none" ? "is-active" : ""}"
                 data-set-status="none"
                 data-status-ex-id="${escapeHtml(rawExId)}"
                 aria-pressed="${exStatus === "none" ? "true" : "false"}"
-                title="${isFrUi ? "Rien / non marqué (x)" : "None / unmarked (x)"}"
+                title="${uiText("None / unmarked (x)", "Rien / non marqué (x)", "غير محدد (x)")}"
               >—</button>
               <button
                 type="button"
@@ -6318,16 +6440,16 @@
                 data-set-status="todo"
                 data-status-ex-id="${escapeHtml(rawExId)}"
                 aria-pressed="${exStatus === "todo" ? "true" : "false"}"
-                title="${isFrUi ? "À faire (t)" : "To do (t)"}"
-              >${isFrUi ? "À faire" : "To do"}</button>
+                title="${uiText("To do (t)", "À faire (t)", "للإنجاز (t)")}"
+              >${uiText("To do", "À faire", "للإنجاز")}</button>
               <button
                 type="button"
                 class="ex-status-btn ${exStatus === "solved" ? "is-active" : ""}"
                 data-set-status="solved"
                 data-status-ex-id="${escapeHtml(rawExId)}"
                 aria-pressed="${exStatus === "solved" ? "true" : "false"}"
-                title="${isFrUi ? "Résolu (d)" : "Solved (d)"}"
-              >${isFrUi ? "Résolu" : "Solved"}</button>
+                title="${uiText("Solved (d)", "Résolu (d)", "تم الحل (d)")}"
+              >${uiText("Solved", "Résolu", "تم الحل")}</button>
             </div>${solvedBadgeHtml}`
       : "";
     const safeDomId = `${rec.fileId.replace(/[^a-zA-Z0-9_-]/g, "_")}-${rec.indexInFile}`;
@@ -6352,8 +6474,8 @@
         })
         .join("");
       subqHtml = `
-        <section class="ex-section" aria-label="${isFrUi ? "Sous-questions" : "Sub-questions"}">
-          <h4 class="ex-section-title">${isFrUi ? "Sous-questions" : "Sub-questions"} (${raw.sub_questions.length})</h4>
+        <section class="ex-section" aria-label="${uiText("Sub-questions", "Sous-questions", "أسئلة فرعية")}">
+          <h4 class="ex-section-title">${uiText("Sub-questions", "Sous-questions", "أسئلة فرعية")} (${raw.sub_questions.length})</h4>
           <ol class="subq-list">${items}</ol>
         </section>
       `;
@@ -6576,7 +6698,7 @@
       >
         <header class="ex-header">
           <div class="ex-heading-inline" title="${escapeHtml(metaTooltip)}">
-            <label class="ex-select-wrap" title="${isFrUi ? "Sélectionner (Maj+Clic pour une plage)" : "Select (Shift+Click for range)"}">
+            <label class="ex-select-wrap" title="${uiText("Select (Shift+Click for range)", "Sélectionner (Maj+Clic pour une plage)", "تحديد (Shift+Clic لاختيار نطاق)")}">
               <input type="checkbox" class="ex-select-cb" data-select-exercise="${escapeHtml(id)}" ${isSelected ? "checked" : ""} aria-label="Select ${escapeHtml(id)}" />
             </label>
             <span class="ex-num tabular-nums">${numLabel}</span>
@@ -6650,7 +6772,7 @@
                 aria-expanded="${isSolOpen ? "true" : "false"}"
                 aria-controls="${solId}"
               >
-                <span>${isSolOpen ? (isFrUi ? "Masquer la solution" : "Hide solution") : (isFrUi ? "Afficher la solution" : "Show solution")}</span>
+                <span>${isSolOpen ? uiText("Hide solution", "Masquer la solution", "إخفاء الحل") : uiText("Show solution", "Afficher la solution", "إظهار الحل")}</span>
                 <svg class="solution-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
@@ -6712,6 +6834,7 @@
 
     const canSideBySideSolution =
       state.pdfShowSolutions &&
+      state.pdfContentOrder === "hints-first" &&
       state.pdfColumns === 1 &&
       state.langMode !== "both" &&
       figCount <= 1 &&
@@ -6877,6 +7000,9 @@
               const inner = `<div class="hint-text math-prose" lang="fr">${renderMathText(frContent)}</div>`;
               blocks.push(isBoth ? `<div class="hint-lang-row"><span class="hint-lang-badge">FR</span>${inner}</div>` : inner);
             }
+            if ((state.pdfMode || state.exportPreviewMode === "pdf") && state.pdfLanguageOrder === "fr-en" && blocks.length > 1) {
+              blocks.reverse();
+            }
             return blocks;
           };
           const defBlocks = renderEntry(th.definition_en, th.definition_fr);
@@ -6915,7 +7041,6 @@
       </section>
       ${subqHtml}
       ${figuresHtml}
-      ${pdfHintsHtml}
     `;
 
     const solutionBlockHtml = `
@@ -6931,9 +7056,12 @@
       </section>
     `;
 
+    const orderedSections = state.pdfContentOrder === "solutions-first"
+      ? `${solutionBlockHtml}${pdfHintsHtml}`
+      : `${pdfHintsHtml}${solutionBlockHtml}`;
     const bodyHtml = canSideBySideSolution
-      ? `<div class="pdf-ex-split"><div class="pdf-ex-question-col">${questionBlockHtml}</div>${solutionBlockHtml}</div>`
-      : `${questionBlockHtml}${solutionBlockHtml}`;
+      ? `<div class="pdf-ex-split"><div class="pdf-ex-question-col">${questionBlockHtml}${pdfHintsHtml}</div>${solutionBlockHtml}</div>`
+      : `${questionBlockHtml}${orderedSections}`;
 
     return `
       <article class="exercise-card ${canSideBySideSolution ? "is-pdf-split" : ""}" data-record-key="${escapeHtml(rec.key)}" id="ex-${safeDomId}">
@@ -7453,6 +7581,7 @@
 
   function openSettingsDialog() {
     el.settingManifestPath.value = state.settings.manifestPath;
+    if (el.settingUiLanguage) el.settingUiLanguage.value = state.uiLang;
     el.settingRenderKatex.checked = state.settings.renderKatex;
     if (el.settingPrintClassic) {
       el.settingPrintClassic.checked = state.pdfPalette === "print-classic";
@@ -7651,6 +7780,14 @@
 
     el.settingsForm.addEventListener("submit", (e) => {
       e.preventDefault();
+      const nextUiLanguage = el.settingUiLanguage && ["en", "fr", "ar"].includes(el.settingUiLanguage.value)
+        ? el.settingUiLanguage.value
+        : "en";
+      const uiLanguageChanged = state.uiLang !== nextUiLanguage;
+      state.uiLang = nextUiLanguage;
+      safeStorageSet(STORAGE_KEY_UI_LANG, state.uiLang);
+      applyUiLanguage();
+      scheduleDiskPrefsSave();
       const nextManifest = normalizeManifestPath(el.settingManifestPath.value);
       const nextKatex = el.settingRenderKatex.checked;
       const needReload =
@@ -7662,7 +7799,7 @@
       };
       saveSettings();
 
-      let displayChanged = false;
+      let displayChanged = uiLanguageChanged;
       if (el.settingStmtTranslations && state.showStatementTranslations !== el.settingStmtTranslations.checked) {
         state.showStatementTranslations = el.settingStmtTranslations.checked;
         displayChanged = true;
@@ -7701,6 +7838,7 @@
       closeDialog(el.settingsDialog);
       if (needReload) {
         loadFromManifest();
+        applyUiLanguage();
       } else {
         if (displayChanged) renderResults();
         showToast(
@@ -8832,6 +8970,8 @@
         palette: typeof config.palette === "string" ? config.palette : "classic",
         columns: config.columns === 3 ? 3 : config.columns === 2 ? 2 : 1,
         langMode: config.langMode === "fr" || config.langMode === "both" ? config.langMode : "en",
+        contentOrder: config.contentOrder === "solutions-first" ? "solutions-first" : "hints-first",
+        languageOrder: config.languageOrder === "fr-en" ? "fr-en" : "en-fr",
         showStatementTranslations: config.showStatementTranslations !== false,
         showSolutionTranslations: config.showSolutionTranslations !== false,
         showOriginLabels: config.showOriginLabels !== false,
@@ -9971,6 +10111,7 @@
         const cols = [];
         if (en) cols.push({ lang: "en", label: "ENGLISH", text: en, isSyn: synEn === true });
         if (fr) cols.push({ lang: "fr", label: "FRANÇAIS", text: fr, isSyn: synFr === true });
+        if (cfg.languageOrder === "fr-en" && cols.length > 1) cols.reverse();
         return cols;
       };
 
@@ -10366,6 +10507,7 @@
           }
         }
 
+        const contentBlocksStart = bodyBlocks.length;
         const thIds = cfg.showHints && Array.isArray(raw.recommended_theorems)
           ? raw.recommended_theorems.filter((id) => typeof id === "string" && id.trim().length > 0)
           : [];
@@ -10403,6 +10545,7 @@
             for (const p of hp.parts) hTotal += 3.0 + p.plan.h + 1.0;
           });
           bodyBlocks.push({
+            contentKind: "hints",
             h: hTotal,
             marginBeforeMm: cfg.blockMarginMm,
             draw: (page, xMm, yMm) => {
@@ -10446,6 +10589,7 @@
             const solH = solPadY * 2 + 3.6 + solPlan.h;
             const solMarginAfter = cfg.solutionMarginMm * 0.3;
             bodyBlocks.push({
+              contentKind: "solution",
               h: solH,
               marginBeforeMm: cfg.solutionMarginMm,
               marginAfterMm: solMarginAfter,
@@ -10463,6 +10607,15 @@
               },
             });
           }
+        }
+
+        if (cfg.contentOrder === "solutions-first") {
+          const contentBlocks = bodyBlocks.splice(contentBlocksStart);
+          contentBlocks.sort((a, b) => {
+            const order = { solution: 0, hints: 1 };
+            return (order[a.contentKind] ?? 2) - (order[b.contentKind] ?? 2);
+          });
+          bodyBlocks.push(...contentBlocks);
         }
 
         const blockGap = cfg.blockMarginMm;
@@ -10822,6 +10975,8 @@
         palette: state.pdfPalette,
         columns: state.pdfColumns,
         langMode: state.langMode,
+        contentOrder: state.pdfContentOrder,
+        languageOrder: state.pdfLanguageOrder,
         showStatementTranslations: state.showStatementTranslations,
         showSolutionTranslations: state.showSolutionTranslations,
         showOriginLabels: state.showOriginLabels,
@@ -12246,6 +12401,16 @@
           b.classList.toggle("is-active", active);
           b.setAttribute("aria-pressed", active ? "true" : "false");
         }
+        for (const b of el.epContentOrderButtons) {
+          const active = b.getAttribute("data-ep-content-order") === state.pdfContentOrder;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+        for (const b of el.epLanguageOrderButtons) {
+          const active = b.getAttribute("data-ep-language-order") === state.pdfLanguageOrder;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        }
         for (const b of el.epColButtons) {
           const active = Number(b.getAttribute("data-ep-col")) === state.pdfColumns;
           b.classList.toggle("is-active", active);
@@ -13078,6 +13243,24 @@
         refreshExportPreview();
       });
     }
+    for (const b of el.epContentOrderButtons) {
+      b.addEventListener("click", () => {
+        state.pdfContentOrder = b.getAttribute("data-ep-content-order") === "solutions-first"
+          ? "solutions-first"
+          : "hints-first";
+        savePrefs();
+        syncExportPreviewControls();
+        refreshExportPreview();
+      });
+    }
+    for (const b of el.epLanguageOrderButtons) {
+      b.addEventListener("click", () => {
+        state.pdfLanguageOrder = b.getAttribute("data-ep-language-order") === "fr-en" ? "fr-en" : "en-fr";
+        savePrefs();
+        syncExportPreviewControls();
+        refreshExportPreview();
+      });
+    }
     for (const b of el.epColButtons) {
       b.addEventListener("click", () => {
         const parsed = Number(b.getAttribute("data-ep-col"));
@@ -13768,6 +13951,8 @@
         return {
           langMode: state.langMode,
           pdfColumns: state.pdfColumns,
+          pdfContentOrder: state.pdfContentOrder,
+          pdfLanguageOrder: state.pdfLanguageOrder,
           pdfPageSize: state.pdfPageSize,
           pdfMargins: state.pdfMargins,
           pdfPrintColor: state.pdfPrintColor,
