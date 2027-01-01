@@ -230,9 +230,6 @@
     pdfShowProvSubtitles: savedPrefs.pdfShowProvSubtitles,
     pdfMetaOrder: savedPrefs.pdfMetaOrder,
     pdfMetaVisible: savedPrefs.pdfMetaVisible,
-    uiLang: ["en", "fr", "ar"].includes(savedPrefs.uiLang) ? savedPrefs.uiLang : "en",
-    pdfExportOrder: savedPrefs.pdfExportOrder === "solutions_first" ? "solutions_first" : "hints_first",
-    pdfLangOrder: savedPrefs.pdfLangOrder === "fr_first" ? "fr_first" : "en_first",
     pdfHeaderAlign: "left",
     dailyGoal: 3,
     progressUpdatedAt: null,
@@ -3272,9 +3269,6 @@
       figuresKeepColor: true,
       figuresKeepBrightness: false,
       sidebarCollapsed: false,
-      uiLang: "en",
-      pdfExportOrder: "hints_first",
-      pdfLangOrder: "en_first",
       pageSize: 20,
     };
     const validPalettes = new Set(["classic", "print-classic", "cotton", "mineral", "linen", "vellum", "blueprint", "obsidian"]);
@@ -3347,9 +3341,6 @@
           pdfMargins: validMargins.has(saved.pdfMargins) ? saved.pdfMargins : "standard",
           pdfPrintColor: validPrintColors.has(saved.pdfPrintColor) ? saved.pdfPrintColor : "bw",
           pdfPrintHints: saved.pdfPrintHints !== false,
-          uiLang: ["en", "fr", "ar"].includes(saved.uiLang) ? saved.uiLang : "en",
-          pdfExportOrder: saved.pdfExportOrder === "solutions_first" ? "solutions_first" : "hints_first",
-          pdfLangOrder: saved.pdfLangOrder === "fr_first" ? "fr_first" : "en_first",
           pdfBodyFont: validBodyFonts.has(saved.pdfBodyFont) ? saved.pdfBodyFont : "serif",
           pdfMathFont: validMathFonts.has(saved.pdfMathFont) ? saved.pdfMathFont : "katex",
           pdfFontSize: clampHalf(saved.pdfFontSize, 8, 13.5, 10),
@@ -3421,104 +3412,6 @@
     return defaults;
   }
 
-  /* ---------- UI language (EN / FR / AR) — affects only the interface, never exercise content ---------- */
-  const UI_I18N = {"fr":{"Files":"Fichiers","Activity":"Activité","Options":"Options","Reload":"Recharger","Reset":"Réinitialiser","Settings":"Réglages","Exit":"Quitter","Generate PDF":"Générer le PDF","Download PDF (.pdf)":"Télécharger le PDF (.pdf)","Export HTML (.html)":"Exporter en HTML (.html)","Export JSON (.json)":"Exporter en JSON (.json)","Paper":"Papier","US Letter":"Lettre US","Margins":"Marges","Compact":"Compact","Standard":"Standard","Wide":"Large","Colors":"Couleurs","Black & white":"Noir & blanc","Keep Palette":"Garder les couleurs","Keep colors":"Garder les couleurs","Open Hints":"Indices ouverts","Include":"Inclure","Hide":"Masquer","Language":"Langue","Language order":"Ordre des langues","Order":"Ordre","Layout":"Disposition","Content":"Contenu","Table of contents: ON":"Sommaire : activé","Table of contents: OFF":"Sommaire : désactivé","Solutions: ON":"Solutions : activées","Solutions: OFF":"Solutions : désactivées","IDs & chapters":"IDs & chapitres","Quick Export":"Export rapide","Paper palette":"Palette du papier","Typography & Figures":"Typographie & figures","Body font":"Police du texte","Formula font":"Police des formules","Font size":"Taille du texte","Line spacing":"Interligne","Exercise gap":"Espacement des exercices","Figures":"Figures","Fig size":"Taille des figures","Fig fit":"Cadrage des figures","Show all solutions":"Afficher toutes les solutions","PDF style":"Style PDF","Export":"Exporter","Select all":"Tout sélectionner","Deselect":"Tout désélectionner","Mark solved":"Marquer résolu","To do":"À faire","All":"Tous","Solved":"Résolus","None":"Aucun","All chapters":"Tous les chapitres","All sources":"Toutes les sources","All concepts":"Tous les concepts","Daily goal":"Objectif du jour","+ New":"+ Nouvelle","Add":"Ajouter","Copy":"Copier","Cancel":"Annuler","Apply":"Appliquer","Apply goal":"Appliquer l'objectif","Restore defaults":"Réglages par défaut","Month":"Mois","Year":"Année","Today":"Aujourd'hui","Upload Exercises JSON":"Importer un JSON d'exercices","Compare & Merge Theorems":"Comparer & fusionner les théorèmes","Files on Disk":"Fichiers sur le disque","Save to library":"Enregistrer dans la bibliothèque","Merge selected new theorems":"Fusionner les nouveaux théorèmes sélectionnés","Refresh":"Actualiser","Save preset":"Enregistrer le préréglage","Update":"Mettre à jour","Delete":"Supprimer","Gallery (100)":"Galerie (100)","Clear":"Effacer","Close":"Fermer","Toggle border":"Bordure on/off","Toggle side bar":"Barre latérale on/off","Duplicate":"Dupliquer","Delete selected":"Supprimer la sélection","Reset colors":"Réinitialiser les couleurs","Left":"Gauche","Center":"Centré","Right":"Droite","Prev":"Précédent","Next":"Suivant","Go":"Aller","Save":"Enregistrer","Normal":"Normal","Relaxed":"Aéré","Tight":"Serré","Spacious":"Espacé","Plain":"Simple","Indented":"En retrait","Boxed":"Encadré","Side bar":"Barre latérale","Side bar (left)":"Barre latérale (gauche)","Auto":"Auto","Soft":"Doux","Hard":"Fort","Accent":"Accent","Top bar":"Barre haute","Double frame":"Double cadre","Tinted head":"En-tête teinté","Hints first":"Indices d'abord","Solutions first":"Solutions d'abord","Selected only":"Sélection seulement","AI Prompt":"Invite IA","Night":"Nuit","Page":"Page","Reset filters":"Réinitialiser les filtres","Reload manifest":"Recharger le manifeste","Search":"Rechercher","Show":"Afficher","Print":"Imprimer","Download":"Télécharger","Preview":"Aperçu","Typography":"Typographie","Colors & Spacing":"Couleurs & espacement","Subq & Effects":"Sous-questions & effets","Content & Meta":"Contenu & méta","Float right":"Flottant à droite","Align left":"Aligner à gauche","Align center":"Centrer","Align right":"Aligner à droite","Full (100%)":"Complet (100 %)","Medium (80%)":"Moyen (80 %)","Small (55%)":"Petit (55 %)","New collection…":"Nouvelle collection…","Collections":"Collections","Export PDF":"Exporter en PDF","Export HTML":"Exporter en HTML","Export JSON":"Exporter en JSON","Preview & download (.pdf)":"Aperçu & téléchargement (.pdf)","Styled web sheet (.html)":"Feuille web stylée (.html)","Collection dataset (.json)":"Données de la collection (.json)","Filtered JSON":"JSON filtré","Structured dataset (.json)":"Jeu de données structuré (.json)","Clear search":"Effacer la recherche"},"ar":{"Files":"الملفات","Activity":"النشاط","Options":"الخيارات","Reload":"تحديث","Reset":"إعادة تعيين","Settings":"الإعدادات","Exit":"خروج","Generate PDF":"إنشاء PDF","Download PDF (.pdf)":"تنزيل PDF","Export HTML (.html)":"تصدير HTML","Export JSON (.json)":"تصدير JSON","Paper":"الورق","US Letter":"ليتر أمريكي","Margins":"الهوامش","Compact":"مضغوط","Standard":"قياسي","Wide":"واسع","Colors":"الألوان","Black & white":"أبيض وأسود","Keep Palette":"أبقِ الألوان","Keep colors":"أبقِ الألوان","Open Hints":"التلميحات المفتوحة","Include":"تضمين","Hide":"إخفاء","Language":"اللغة","Language order":"ترتيب اللغات","Order":"الترتيب","Layout":"التنسيق","Content":"المحتوى","Table of contents: ON":"الفهرس: مفعّل","Table of contents: OFF":"الفهرس: متوقف","Solutions: ON":"الحلول: مفعّلة","Solutions: OFF":"الحلول: متوقفة","IDs & chapters":"المعرّفات والفصول","Quick Export":"تصدير سريع","Paper palette":"لوحة الورق","Typography & Figures":"الخطوط والأشكال","Body font":"خط النص","Formula font":"خط الصيغ","Font size":"حجم الخط","Line spacing":"تباعد الأسطر","Exercise gap":"تباعد التمارين","Figures":"الأشكال","Fig size":"حجم الأشكال","Fig fit":"إطار الأشكال","Show all solutions":"إظهار كل الحلول","PDF style":"نمط PDF","Export":"تصدير","Select all":"تحديد الكل","Deselect":"إلغاء التحديد","Mark solved":"وضع علامة محلول","To do":"للإنجاز","All":"الكل","Solved":"محلولة","None":"لا شيء","All chapters":"كل الفصول","All sources":"كل المصادر","All concepts":"كل المفاهيم","Daily goal":"هدف اليوم","+ New":"+ جديد","Add":"إضافة","Copy":"نسخ","Cancel":"إلغاء","Apply":"تطبيق","Apply goal":"تطبيق الهدف","Restore defaults":"استعادة الافتراضي","Month":"شهر","Year":"سنة","Today":"اليوم","Upload Exercises JSON":"استيراد تمارين JSON","Compare & Merge Theorems":"مقارنة ودمج النظريات","Files on Disk":"الملفات على القرص","Save to library":"حفظ في المكتبة","Merge selected new theorems":"دمج النظريات الجديدة المحددة","Refresh":"تحديث","Save preset":"حفظ الإعداد","Update":"تحديث","Delete":"حذف","Gallery (100)":"المعرض (100)","Clear":"مسح","Close":"إغلاق","Toggle border":"تبديل الإطار","Toggle side bar":"تبديل الشريط الجانبي","Duplicate":"تكرار","Delete selected":"حذف المحدد","Reset colors":"إعادة ضبط الألوان","Left":"يسار","Center":"وسط","Right":"يمين","Prev":"السابق","Next":"التالي","Go":"اذهب","Save":"حفظ","Normal":"عادي","Relaxed":"مريح","Tight":"ضيق","Spacious":"واسع","Plain":"بسيط","Indented":"بمسافة بادئة","Boxed":"مؤطر","Side bar":"شريط جانبي","Side bar (left)":"شريط جانبي (يسار)","Auto":"تلقائي","Soft":"ناعم","Hard":"قوي","Accent":"مميز","Top bar":"شريط علوي","Double frame":"إطار مزدوج","Tinted head":"رأس مظلل","Hints first":"التلميحات أولاً","Solutions first":"الحلول أولاً","Selected only":"المحدد فقط","AI Prompt":"أمر الذكاء الاصطناعي","Night":"ليلي","Page":"صفحة","Reset filters":"إعادة ضبط عوامل التصفية","Reload manifest":"تحديث قائمة الملفات","Search":"بحث","Show":"إظهار","Print":"طباعة","Download":"تنزيل","Preview":"معاينة","Typography":"الخطوط","Colors & Spacing":"الألوان والتباعد","Subq & Effects":"الأسئلة الفرعية والتأثيرات","Content & Meta":"المحتوى والبيانات","Float right":"عائم لليمين","Align left":"محاذاة يسار","Align center":"توسيط","Align right":"محاذاة يمين","Full (100%)":"كامل (100%)","Medium (80%)":"متوسط (80%)","Small (55%)":"صغير (55%)","New collection…":"مجموعة جديدة…","Collections":"المجموعات","Export PDF":"تصدير PDF","Export HTML":"تصدير HTML","Export JSON":"تصدير JSON","Preview & download (.pdf)":"معاينة وتنزيل (.pdf)","Styled web sheet (.html)":"ورقة ويب منسقة (.html)","Collection dataset (.json)":"بيانات المجموعة (.json)","Filtered JSON":"JSON مفلتر","Structured dataset (.json)":"بيانات منظمة (.json)","Clear search":"مسح البحث"}};
-  const UI_SKIP_SEL = ".math-prose, .hint-text, .katex, code, pre, textarea, input, select, script, style, .pdf-sheet";
-  function uiT() { return UI_I18N[state.uiLang] || null; }
-  function uiInjectStyle() {
-    if (document.getElementById("ui-lang-style")) return;
-    const st = document.createElement("style");
-    st.id = "ui-lang-style";
-    st.textContent = 'html[dir="rtl"] .exercise-card, html[dir="rtl"] .math-prose, html[dir="rtl"] .bilingual-grid, html[dir="rtl"] .hints-panel, html[dir="rtl"] pre, html[dir="rtl"] code, html[dir="rtl"] .pdf-sheet { direction: ltr; text-align: left; }';
-    document.head.appendChild(st);
-  }
-  function uiTranslateText(root) {
-    const t = uiT();
-    if (!t || !root) return;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: function (node) {
-        const p = node.parentElement;
-        if (!p || p.closest(UI_SKIP_SEL)) return NodeFilter.FILTER_REJECT;
-        const v = node.nodeValue.trim();
-        return v && t[v] ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
-      },
-    });
-    const nodes = [];
-    let n;
-    while ((n = walker.nextNode())) nodes.push(n);
-    for (const node of nodes) {
-      const raw = node.nodeValue;
-      const key = raw.trim();
-      const tr = t[key];
-      if (tr) node.nodeValue = raw.split(key).join(tr);
-    }
-  }
-  function uiTranslateAttrs(root) {
-    const t = uiT();
-    if (!t || !root || !root.querySelectorAll) return;
-    for (const el of root.querySelectorAll("[title], [aria-label], [placeholder]")) {
-      for (const a of ["title", "aria-label", "placeholder"]) {
-        const v = el.getAttribute(a);
-        if (!v) continue;
-        const tr = t[v.trim()];
-        if (tr) el.setAttribute(a, tr);
-      }
-    }
-  }
-  function applyUiLanguage(root) {
-    const rtl = state.uiLang === "ar";
-    document.documentElement.setAttribute("lang", state.uiLang);
-    document.documentElement.setAttribute("dir", rtl ? "rtl" : "ltr");
-    uiInjectStyle();
-    const target = root || document.body;
-    if (rtl && target.querySelectorAll) {
-      for (const el of target.querySelectorAll(".exercise-card, .bilingual-grid, .hints-panel")) el.setAttribute("dir", "ltr");
-    }
-    uiTranslateText(target);
-    uiTranslateAttrs(target);
-    for (const b of document.querySelectorAll("[data-uilang]")) {
-      const on = b.getAttribute("data-uilang") === state.uiLang;
-      b.classList.toggle("is-active", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-    }
-  }
-  function initUiLanguage() {
-    for (const btn of document.querySelectorAll("[data-uilang]")) {
-      btn.addEventListener("click", function () {
-        state.uiLang = btn.getAttribute("data-uilang");
-        savePrefs();
-        applyUiLanguage(document.body);
-      });
-    }
-    let uiTimer = null;
-    const uiObserver = new MutationObserver(function (muts) {
-      if (state.uiLang === "en") return;
-      const roots = [];
-      for (const m of muts) {
-        if (m.type === "childList") {
-          for (const nd of m.addedNodes) if (nd.nodeType === 1) roots.push(nd);
-        } else if (m.type === "attributes") {
-          roots.push(m.target);
-        }
-      }
-      if (roots.length === 0) return;
-      if (uiTimer) window.clearTimeout(uiTimer);
-      uiTimer = window.setTimeout(function () {
-        const seen = new Set();
-        for (const r of roots) {
-          if (!seen.has(r) && r.isConnected) {
-            seen.add(r);
-            applyUiLanguage(r);
-          }
-        }
-      }, 100);
-    });
-    uiObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["title", "aria-label", "placeholder"] });
-    applyUiLanguage(document.body);
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initUiLanguage);
-  else initUiLanguage();
-
   function savePrefs() {
     safeStorageSet(
       STORAGE_KEY_PREFS,
@@ -3568,9 +3461,6 @@
         pdfShowProvSubtitles: state.pdfShowProvSubtitles,
         pdfMetaOrder: state.pdfMetaOrder,
         pdfMetaVisible: state.pdfMetaVisible,
-        uiLang: state.uiLang,
-        pdfExportOrder: state.pdfExportOrder,
-        pdfLangOrder: state.pdfLangOrder,
         pdfCustomBg: state.pdfCustomBg,
         pdfCustomText: state.pdfCustomText,
         pdfCustomAccent: state.pdfCustomAccent,
@@ -5877,8 +5767,6 @@
       else if (key === "shadow") active = state.pdfShadow === val;
       else if (key === "effect") active = state.pdfEffect === val;
       else if (key === "groupBy") active = state.pdfGroupBy === val;
-      else if (key === "exportOrder") active = state.pdfExportOrder === val;
-      else if (key === "langOrder") active = state.pdfLangOrder === val;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     }
@@ -5960,7 +5848,7 @@
       const marginText =
         state.pdfMargins === "compact" ? "Compact" : state.pdfMargins === "wide" ? "Wide" : "Standard";
       const colorText =
-        state.pdfPrintColor === "bw" || state.pdfPalette === "print-classic" ? "Black & white" : "Keep Palette";
+        state.pdfPrintColor === "bw" || state.pdfPalette === "print-classic" ? "Print Classic" : "Keep Palette";
       el.pdfPopoverSummary.textContent = `${sizeText} · ${marginText} · ${colorText}`;
     }
 
@@ -6211,8 +6099,7 @@
     if (synEn === false) originals.push("en");
     if (synFr === false) originals.push("fr");
 
-    const bothOrder = state.pdfLangOrder === "fr_first" ? ["fr", "en"] : ["en", "fr"];
-    const requested = mode === "fr" ? ["fr"] : mode === "en" ? ["en"] : bothOrder;
+    const requested = mode === "fr" ? ["fr"] : mode === "en" ? ["en"] : ["en", "fr"];
 
     if (allowTranslation) {
       return { langs: requested, fallbackNote: "" };
@@ -7028,6 +6915,7 @@
       </section>
       ${subqHtml}
       ${figuresHtml}
+      ${pdfHintsHtml}
     `;
 
     const solutionBlockHtml = `
@@ -7043,13 +6931,9 @@
       </section>
     `;
 
-    const solutionsFirst = state.pdfExportOrder === "solutions_first";
-    const mainHtml = solutionsFirst
-      ? `${solutionBlockHtml}${pdfHintsHtml}`
-      : `${pdfHintsHtml}${solutionBlockHtml}`;
     const bodyHtml = canSideBySideSolution
       ? `<div class="pdf-ex-split"><div class="pdf-ex-question-col">${questionBlockHtml}</div>${solutionBlockHtml}</div>`
-      : `${questionBlockHtml}${mainHtml}`;
+      : `${questionBlockHtml}${solutionBlockHtml}`;
 
     return `
       <article class="exercise-card ${canSideBySideSolution ? "is-pdf-split" : ""}" data-record-key="${escapeHtml(rec.key)}" id="ex-${safeDomId}">
@@ -7820,7 +7704,7 @@
       } else {
         if (displayChanged) renderResults();
         showToast(
-          state.pdfPalette === "print-classic" ? "Black & white mode enabled" : "Options updated"
+          state.pdfPalette === "print-classic" ? "Print Classic mode enabled" : "Options updated"
         );
       }
     });
@@ -12352,7 +12236,7 @@
         const marginLbl = state.pdfMargins === "compact" ? "Compact" : state.pdfMargins === "wide" ? "Wide" : "Standard";
         const colorLbl =
           state.pdfPrintColor === "bw" || state.pdfPalette === "print-classic"
-            ? "Black & white"
+            ? "Print Classic"
             : `Palette (${state.pdfPalette})`;
         if (el.exportPreviewMeta) {
           el.exportPreviewMeta.textContent = `${filtered.length} ex. · ${sizeLbl} · ${marginLbl} · ${colorLbl}`;
@@ -12746,7 +12630,7 @@
       const marginLbl = state.pdfMargins === "compact" ? "Compact" : state.pdfMargins === "wide" ? "Wide" : "Standard";
       const colorLbl =
         state.pdfPrintColor === "bw" || state.pdfPalette === "print-classic"
-          ? "Black & white"
+          ? "Print Classic"
           : `Palette (${state.pdfPalette})`;
       const total = result && Number.isFinite(result.totalExercises) ? result.totalExercises : filtered.length;
       const fullTotal = result && Number.isFinite(result.fullTotalExercises) ? result.fullTotalExercises : filtered.length;
@@ -13715,8 +13599,6 @@
         else if (key === "shadow") state.pdfShadow = val;
         else if (key === "effect") state.pdfEffect = val;
         else if (key === "groupBy") state.pdfGroupBy = val;
-        else if (key === "exportOrder") state.pdfExportOrder = val === "solutions_first" ? "solutions_first" : "hints_first";
-        else if (key === "langOrder") state.pdfLangOrder = val === "fr_first" ? "fr_first" : "en_first";
         savePrefs();
         syncLanguageAndPdfControls();
         syncExportPreviewControls();
@@ -14227,7 +14109,7 @@
             </div>
           </div>
           <div class="ep-gallery-name" title="${escapeHtml(preset.name)}">${escapeHtml(preset.name)}</div>
-          <div class="ep-gallery-tags">${escapeHtml(tagParts.join(" · ") || (hasLisiere ? "Side bar" : "Clean"))}</div>
+          <div class="ep-gallery-tags">${escapeHtml(tagParts.join(" · ") || (hasLisiere ? "Lisière" : "Clean"))}</div>
         `;
 
         const cb = card.querySelector(".ep-gallery-cb");
