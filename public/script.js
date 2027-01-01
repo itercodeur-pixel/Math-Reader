@@ -283,7 +283,6 @@
     filterStatuses: new Set(),
     exportPreviewMode: "",
     activeExportPresetId: "",
-    htmlExportLang: "both",
     htmlExportTheme: "light",
     htmlExportCols: 1,
     htmlExportFont: "sans",
@@ -291,7 +290,6 @@
     htmlExportToc: true,
     htmlExportSolutions: true,
     htmlExportHints: true,
-    htmlExportOrigins: true,
     htmlExportBg: savedPrefs.htmlExportBg,
     htmlExportText: savedPrefs.htmlExportText,
     htmlExportAccent: savedPrefs.htmlExportAccent,
@@ -538,7 +536,6 @@
     btnEpHtmlToc: document.getElementById("btn-ep-html-toc"),
     btnEpHtmlSolutions: document.getElementById("btn-ep-html-solutions"),
     btnEpHtmlHints: document.getElementById("btn-ep-html-hints"),
-    btnEpHtmlOrigins: document.getElementById("btn-ep-html-origins"),
     btnEpHtmlKeepFigColors: document.getElementById("btn-ep-html-keep-fig-colors"),
     stColorPickerPopover: document.getElementById("st-color-picker-popover"),
     stCpPreviewSwatch: document.getElementById("st-cp-preview-swatch"),
@@ -959,7 +956,6 @@
         pdfMetaOrder: state.pdfMetaOrder,
         pdfMetaVisible: state.pdfMetaVisible,
         pdfHeaderAlign: state.pdfHeaderAlign,
-        htmlExportLang: state.htmlExportLang,
         htmlExportTheme: state.htmlExportTheme,
         htmlExportCols: state.htmlExportCols,
         htmlExportFont: state.htmlExportFont,
@@ -994,7 +990,6 @@
         htmlExportToc: state.htmlExportToc,
         htmlExportSolutions: state.htmlExportSolutions,
         htmlExportHints: state.htmlExportHints,
-        htmlExportOrigins: state.htmlExportOrigins,
         jsonExportLang: state.jsonExportLang,
         jsonExportIndent: state.jsonExportIndent,
         jsonExportMeta: state.jsonExportMeta,
@@ -12543,7 +12538,6 @@
         if (el.btnEpHtmlToc) el.btnEpHtmlToc.setAttribute("aria-pressed", state.htmlExportToc ? "true" : "false");
         if (el.btnEpHtmlSolutions) el.btnEpHtmlSolutions.setAttribute("aria-pressed", state.htmlExportSolutions ? "true" : "false");
         if (el.btnEpHtmlHints) el.btnEpHtmlHints.setAttribute("aria-pressed", state.htmlExportHints ? "true" : "false");
-        if (el.btnEpHtmlOrigins) el.btnEpHtmlOrigins.setAttribute("aria-pressed", state.htmlExportOrigins ? "true" : "false");
         if (el.btnEpHtmlKeepFigColors) el.btnEpHtmlKeepFigColors.setAttribute("aria-pressed", state.figuresKeepColor ? "true" : "false");
       } else if (isJson) {
         const langLbl = state.jsonExportLang === "both" ? "EN | FR" : state.jsonExportLang.toUpperCase();
@@ -13020,7 +13014,6 @@
       state.exportPreviewMode = mode === "html" ? "html" : mode === "json" ? "json" : "pdf";
       if (state.exportPreviewMode === "html") {
         state.htmlExportTheme = state.theme;
-        state.htmlExportOrigins = state.showOriginLabels;
         state.htmlExportFigSize = state.pdfFigureSize || "medium";
       }
       state.toolbarExportMenuOpen = false;
@@ -13972,8 +13965,7 @@
           htmlExportToc: state.htmlExportToc,
           htmlExportSolutions: state.htmlExportSolutions,
           htmlExportHints: state.htmlExportHints,
-          htmlExportOrigins: state.htmlExportOrigins,
-          htmlExportSubqStyle: state.htmlExportSubqStyle,
+            htmlExportSubqStyle: state.htmlExportSubqStyle,
           htmlExportSubqLabels: state.htmlExportSubqLabels,
           htmlExportSubqGap: state.htmlExportSubqGap,
           htmlExportShadow: state.htmlExportShadow,
@@ -14248,7 +14240,7 @@
         const thumbHeadAlign = isPdfFmt ? (s.pdfHeaderAlign || "left") : "left";
         const thumbShowSol = isPdfFmt ? s.pdfShowSolutions !== false : true;
         const thumbShowHints = isPdfFmt ? s.pdfPrintHints === true : false;
-        const thumbLangBoth = isPdfFmt ? (s.langMode || "en") === "both" : (s.htmlExportLang || "both") === "both";
+        const thumbLangBoth = (s.langMode || s.htmlExportLang || "en") === "both";
         const thumbCols = Math.max(1, Math.min(3, cols));
         const thumbAspect = thumbPageSize === "letter" ? "1.294" : "1.414";
 
@@ -14875,12 +14867,6 @@
     if (el.btnEpHtmlHints) {
       el.btnEpHtmlHints.addEventListener("click", () => {
         state.htmlExportHints = !state.htmlExportHints;
-        refreshExportPreview();
-      });
-    }
-    if (el.btnEpHtmlOrigins) {
-      el.btnEpHtmlOrigins.addEventListener("click", () => {
-        state.htmlExportOrigins = !state.htmlExportOrigins;
         refreshExportPreview();
       });
     }
