@@ -14174,14 +14174,50 @@
           if (groupBy !== "chapter") tagParts.push(`grp:${groupBy}`);
         }
 
-        const thumbCardsHtml = Array.from({ length: Math.min(3, cols) }, () => `
-          <div class="ep-gal-thumb-card" style="background:${cardBg};border:${hasBorder ? `1px solid ${borderCol}` : "none"};box-shadow:${shadowCss};${effectTop}${effectOutline}">
-            <div class="ep-gal-thumb-line" style="background:${ink};"></div>
-            <div class="ep-gal-thumb-sol" style="background:${bg};border-left:${hasLisiere ? `3px solid ${lisiereCol}` : "none"};">
-              <div class="ep-gal-thumb-line" style="width:62%;background:${accent};"></div>
+        const isPdfFmt = fmt === "pdf";
+        const thumbPageSize = isPdfFmt ? (s.pdfPageSize || "a4") : "a4";
+        const thumbFont = isPdfFmt ? (s.pdfBodyFont || "editorial") : (s.htmlExportFont || "sans");
+        const thumbFontFam =
+          thumbFont === "mono" ? "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+            : thumbFont === "serif" ? "Georgia, 'Times New Roman', serif"
+              : thumbFont === "editorial" ? "'Iowan Old Style', Georgia, serif"
+                : "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
+        const thumbShowHeader = isPdfFmt ? s.pdfShowHeader !== false : true;
+        const thumbHeadAlign = isPdfFmt ? (s.pdfHeaderAlign || "left") : "left";
+        const thumbShowSol = isPdfFmt ? s.pdfShowSolutions !== false : true;
+        const thumbShowHints = isPdfFmt ? s.pdfPrintHints === true : false;
+        const thumbLangBoth = isPdfFmt ? (s.langMode || "en") === "both" : (s.htmlExportLang || "both") === "both";
+        const thumbCols = Math.max(1, Math.min(3, cols));
+        const thumbAspect = thumbPageSize === "letter" ? "1.294" : "1.414";
+
+        const thumbExBlock = (withSol, withHint) => `
+          <div class="epgt-ex">
+            <div class="epgt-ex-head">
+              <span class="epgt-num" style="background:${accent};"></span>
+              <span class="epgt-chip" style="border-color:${borderCol};"></span>
             </div>
+            <span class="epgt-line" style="width:94%;background:${ink};"></span>
+            <span class="epgt-line" style="width:80%;background:${ink};opacity:.72;"></span>
+            <span class="epgt-line" style="width:58%;background:${ink};opacity:.5;"></span>
+            ${withHint ? `<div class="epgt-hint" style="border-left:2px solid ${accent};"><span class="epgt-line" style="width:56%;background:${accent};opacity:.75;"></span></div>` : ""}
+            ${withSol ? `<div class="epgt-sol" style="background:${cardBg};border:${hasBorder ? `0.5px solid ${borderCol}` : "none"};border-left:${hasLisiere ? `2.5px solid ${lisiereCol}` : "none"};">
+              <span class="epgt-line" style="width:26%;background:${accent};"></span>
+              <span class="epgt-line" style="width:72%;background:${ink};opacity:.78;"></span>
+              <span class="epgt-line" style="width:50%;background:${ink};opacity:.5;"></span>
+            </div>` : ""}
           </div>
-        `).join("");
+        `;
+
+        const thumbInner = `
+          ${effectTop ? `<div class="epgt-topbar" style="background:${accent};"></div>` : ""}
+          ${thumbShowHeader ? `<div class="epgt-head" style="${effectHead}text-align:${thumbHeadAlign};">
+            <span class="epgt-title" style="background:${ink};width:${thumbHeadAlign === "left" ? "56%" : thumbHeadAlign === "right" ? "42%" : "48%"};margin-${thumbHeadAlign === "right" ? "left" : "right"}:auto;"></span>
+            <span class="epgt-sub" style="background:${accent};width:${thumbLangBoth ? "38%" : "26%"};margin-${thumbHeadAlign === "right" ? "left" : "right"}:auto;"></span>
+          </div>` : ""}
+          <div class="epgt-cols" style="grid-template-columns:repeat(${thumbCols}, minmax(0, 1fr));gap:${thumbCols > 1 ? "7%" : "0"};">
+            ${Array.from({ length: thumbCols }, (_, i) => thumbExBlock(thumbShowSol, thumbShowHints && i === 0)).join("")}
+          </div>
+        `;
 
         card.innerHTML = `
           <div class="ep-gallery-card-head">
@@ -14191,14 +14227,8 @@
             </label>
             <span class="ep-gallery-fmt is-${fmt}">${fmt}</span>
           </div>
-          <div class="ep-gallery-thumb" style="background:${bg};border-color:${hasBorder ? borderCol : "transparent"};">
-            <div class="ep-gal-thumb-head" style="${effectHead}">
-              <span class="ep-gal-thumb-pill" style="background:${accent};"></span>
-              <span class="ep-gal-thumb-line" style="width:45%;background:${ink};"></span>
-            </div>
-            <div class="ep-gal-thumb-cols" style="grid-template-columns:repeat(${Math.min(3, cols)}, minmax(0, 1fr));">
-              ${thumbCardsHtml}
-            </div>
+          <div class="ep-gallery-thumb" style="background:${bg};border-color:${hasBorder ? borderCol : "transparent"};${effectOutline}font-family:${thumbFontFam};aspect-ratio:${thumbAspect};">
+            ${thumbInner}
           </div>
           <div class="ep-gallery-name" title="${escapeHtml(preset.name)}">${escapeHtml(preset.name)}</div>
           <div class="ep-gallery-tags">${escapeHtml(tagParts.join(" · ") || (hasLisiere ? "Lisière" : "Clean"))}</div>
