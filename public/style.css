@@ -8919,3 +8919,184 @@ body.is-pdf-mode.pdf-3col .bilingual-grid.is-separated .bilingual-divider {
   .ep-common-head { flex-direction: column; gap: 0.45rem; }
   .ep-common-grid > .ep-ctrl-group { flex-basis: 100%; }
 }
+
+
+/* Shared Content — refined standalone settings panel */
+.export-common-standalone {
+  position: relative;
+  isolation: isolate;
+  width: min(100% - 2.5rem, 1480px);
+  margin: 1.15rem auto 1.25rem;
+}
+.export-common-standalone .export-common-controls {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  padding: clamp(1rem, 1.7vw, 1.5rem);
+  border: 1px solid color-mix(in srgb, var(--border) 78%, var(--text) 8%);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 42%),
+    linear-gradient(145deg, color-mix(in srgb, var(--surface, #fff) 96%, var(--text) 4%), var(--surface, #fff));
+  box-shadow: 0 10px 30px rgba(25, 30, 40, 0.055), 0 1px 2px rgba(25, 30, 40, 0.04);
+}
+.export-common-standalone .export-common-controls::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 18%, transparent));
+}
+.export-common-standalone .ep-common-head {
+  align-items: center;
+  gap: 1.25rem;
+  margin: 0 0 1.15rem;
+  padding: 0 0 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+}
+.export-common-standalone .ep-common-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  margin: 0 0 .35rem;
+  color: var(--accent);
+  font-size: .61rem;
+  letter-spacing: .14em;
+}
+.export-common-standalone .ep-common-kicker::before {
+  content: "";
+  width: 16px;
+  height: 1px;
+  background: currentColor;
+  opacity: .75;
+}
+.export-common-standalone .ep-common-head h3 {
+  font-size: clamp(1rem, 1.3vw, 1.18rem);
+  letter-spacing: -.025em;
+  font-weight: 750;
+}
+.export-common-standalone .ep-common-head p {
+  margin-top: .3rem;
+  font-size: .76rem;
+  line-height: 1.5;
+}
+.export-common-standalone .ep-common-scope {
+  padding: .42rem .7rem;
+  border-color: color-mix(in srgb, var(--accent) 20%, var(--border));
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface, #fff));
+  color: var(--text-muted);
+  font-size: .62rem;
+  letter-spacing: .015em;
+}
+.export-common-standalone .ep-common-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: .7rem;
+}
+.export-common-standalone .ep-common-grid > .ep-ctrl-group {
+  flex: 1 1 230px;
+  min-width: min(100%, 210px);
+  padding: .85rem .9rem;
+  border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--surface, #fff) 94%, var(--text) 6%);
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+.export-common-standalone .ep-common-grid > .ep-ctrl-group:hover {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+  background: var(--surface, #fff);
+}
+.export-common-standalone .ep-ctrl-label {
+  display: block;
+  margin: 0 0 .62rem;
+  color: var(--text);
+  font-size: .7rem;
+  font-weight: 750;
+  letter-spacing: .015em;
+}
+.export-common-standalone .ep-segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  max-width: 100%;
+  padding: .22rem;
+  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 4%, var(--surface, #fff));
+}
+.export-common-standalone .ep-seg-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 31px;
+  padding: .38rem .58rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: .68rem;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: normal;
+  transition: color .16s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.export-common-standalone .ep-seg-btn:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.export-common-standalone .ep-seg-btn[aria-pressed="true"],
+.export-common-standalone .ep-seg-btn.is-active {
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--border));
+  background: var(--surface, #fff);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(20, 24, 32, .09);
+}
+.export-common-standalone .ep-common-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin: 1rem 0 0;
+  padding: .9rem 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+}
+.export-common-standalone .ep-common-toggles::before {
+  content: "CONTENT OPTIONS";
+  flex: 0 0 100%;
+  margin: 0 0 .1rem;
+  color: var(--text-muted);
+  font: 700 .58rem/1.2 var(--font-mono);
+  letter-spacing: .12em;
+}
+.export-common-standalone .ep-common-toggles .ep-toggle-btn {
+  min-height: 34px;
+  padding: .45rem .72rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--surface, #fff) 94%, var(--text) 6%);
+  color: var(--text-muted);
+  font-size: .68rem;
+  font-weight: 650;
+  transition: all .16s ease;
+}
+.export-common-standalone .ep-common-toggles .ep-toggle-btn:hover {
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--border));
+  color: var(--text);
+  transform: translateY(-1px);
+}
+.export-common-standalone .ep-common-toggles .ep-toggle-btn[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface, #fff));
+  color: var(--text);
+}
+@media (max-width: 700px) {
+  .export-common-standalone { width: min(100% - 1.25rem, 1480px); margin: .75rem auto 1rem; }
+  .export-common-standalone .export-common-controls { padding: 1rem .85rem; border-radius: 12px; }
+  .export-common-standalone .ep-common-head { align-items: flex-start; }
+  .export-common-standalone .ep-common-scope { align-self: flex-start; }
+  .export-common-standalone .ep-common-grid > .ep-ctrl-group { flex-basis: 100%; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .export-common-standalone .ep-common-grid > .ep-ctrl-group,
+  .export-common-standalone .ep-seg-btn,
+  .export-common-standalone .ep-common-toggles .ep-toggle-btn { transition: none; }
+}
