@@ -163,6 +163,8 @@
     pdfMargins: savedPrefs.pdfMargins,
     pdfPrintColor: savedPrefs.pdfPrintColor,
     pdfPrintHints: savedPrefs.pdfPrintHints,
+    pdfBlockOrder: savedPrefs.pdfBlockOrder === "solution-first" ? "solution-first" : "hint-first",
+    pdfLangOrder: savedPrefs.pdfLangOrder === "fr-en" ? "fr-en" : "en-fr",
     pdfBodyFont: savedPrefs.pdfBodyFont,
     pdfMathFont: savedPrefs.pdfMathFont,
     pdfFontSize: savedPrefs.pdfFontSize,
@@ -490,6 +492,8 @@
     epColButtons: Array.from(document.querySelectorAll("[data-ep-col]")),
     epSizeButtons: Array.from(document.querySelectorAll("[data-ep-size]")),
     epMarginButtons: Array.from(document.querySelectorAll("[data-ep-margin]")),
+    epBlockOrderButtons: Array.from(document.querySelectorAll("[data-ep-block]")),
+    epLangOrderButtons: Array.from(document.querySelectorAll("[data-ep-langorder]")),
     epColorButtons: Array.from(document.querySelectorAll("[data-ep-color]")),
     epPaletteSelect: document.getElementById("ep-palette-select"),
     btnEpToc: document.getElementById("btn-ep-toc"),
@@ -908,6 +912,8 @@
         pdfMargins: state.pdfMargins,
         pdfPrintColor: state.pdfPrintColor,
         pdfPrintHints: state.pdfPrintHints,
+        pdfBlockOrder: state.pdfBlockOrder,
+        pdfLangOrder: state.pdfLangOrder,
         pdfBodyFont: state.pdfBodyFont,
         pdfMathFont: state.pdfMathFont,
         pdfFontSize: state.pdfFontSize,
@@ -3431,6 +3437,8 @@
         pdfMargins: state.pdfMargins,
         pdfPrintColor: state.pdfPrintColor,
         pdfPrintHints: state.pdfPrintHints,
+        pdfBlockOrder: state.pdfBlockOrder,
+        pdfLangOrder: state.pdfLangOrder,
         pdfBodyFont: state.pdfBodyFont,
         pdfMathFont: state.pdfMathFont,
         pdfFontSize: state.pdfFontSize,
@@ -9990,8 +9998,13 @@
               : [];
         }
         const cols = [];
-        if (en) cols.push({ lang: "en", label: "ENGLISH", text: en, isSyn: synEn === true });
-        if (fr) cols.push({ lang: "fr", label: "FRANÇAIS", text: fr, isSyn: synFr === true });
+        if (cfg.langOrder === "fr-en") {
+          if (fr) cols.push({ lang: "fr", label: "FRANÇAIS", text: fr, isSyn: synFr === true });
+          if (en) cols.push({ lang: "en", label: "ENGLISH", text: en, isSyn: synEn === true });
+        } else {
+          if (en) cols.push({ lang: "en", label: "ENGLISH", text: en, isSyn: synEn === true });
+          if (fr) cols.push({ lang: "fr", label: "FRANÇAIS", text: fr, isSyn: synFr === true });
+        }
         return cols;
       };
 
@@ -10405,7 +10418,9 @@
             const thTitle = isFr
               ? th.name_fr || th.name_en || thId
               : cfg.langMode === "both" && th.name_fr && th.name_fr !== th.name_en
-                ? `${th.name_en} / ${th.name_fr}`
+                ? cfg.langOrder === "fr-en"
+                  ? `${th.name_fr} / ${th.name_en}`
+                  : `${th.name_en} / ${th.name_fr}`
                 : th.name_en || th.name_fr || thId;
             const parts = [];
             const defP = planBilingualBlock(th.definition_en, th.definition_fr, hintInnerW, hintPt, pal.inkSecondary, { hideHeaders: true });
@@ -10424,6 +10439,7 @@
             for (const p of hp.parts) hTotal += 3.0 + p.plan.h + 1.0;
           });
           bodyBlocks.push({
+            kind: "hints",
             h: hTotal,
             marginBeforeMm: cfg.blockMarginMm,
             draw: (page, xMm, yMm) => {
@@ -10467,6 +10483,7 @@
             const solH = solPadY * 2 + 3.6 + solPlan.h;
             const solMarginAfter = cfg.solutionMarginMm * 0.3;
             bodyBlocks.push({
+              kind: "solution",
               h: solH,
               marginBeforeMm: cfg.solutionMarginMm,
               marginAfterMm: solMarginAfter,
@@ -10483,6 +10500,16 @@
                 return yMm + solH + solMarginAfter;
               },
             });
+          }
+        }
+
+        if (cfg.blockOrder === "solution-first") {
+          const hi = bodyBlocks.findIndex((b) => b.kind === "hints");
+          const si = bodyBlocks.findIndex((b) => b.kind === "solution");
+          if (hi !== -1 && si !== -1) {
+            const hb = bodyBlocks[hi];
+            bodyBlocks[hi] = bodyBlocks[si];
+            bodyBlocks[si] = hb;
           }
         }
 
@@ -10843,6 +10870,8 @@
         palette: state.pdfPalette,
         columns: state.pdfColumns,
         langMode: state.langMode,
+        blockOrder: state.pdfBlockOrder,
+        langOrder: state.pdfLangOrder,
         showStatementTranslations: state.showStatementTranslations,
         showSolutionTranslations: state.showSolutionTranslations,
         showOriginLabels: state.showOriginLabels,
@@ -11112,9 +11141,10 @@
       });
 
       const isPreview = Boolean(opts.isPreview);
+      const previewLimit = getPreviewInitialLimit();
       const previewItems =
-        isPreview && !opts.showAll && filtered.length > PREVIEW_INITIAL_LIMIT
-          ? filtered.slice(0, PREVIEW_INITIAL_LIMIT)
+        isPreview && !opts.showAll && filtered.length > previewLimit
+          ? filtered.slice(0, previewLimit)
           : filtered;
       const truncated = previewItems.length < filtered.length;
 
@@ -12282,6 +12312,16 @@
           b.classList.toggle("is-active", active);
           b.setAttribute("aria-pressed", active ? "true" : "false");
         }
+        for (const b of el.epBlockOrderButtons || []) {
+          const active = b.getAttribute("data-ep-block") === (state.pdfBlockOrder || "hint-first");
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+        for (const b of el.epLangOrderButtons || []) {
+          const active = b.getAttribute("data-ep-langorder") === (state.pdfLangOrder || "en-fr");
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        }
         for (const b of el.epColorButtons) {
           const active = b.getAttribute("data-ep-color") === state.pdfPrintColor;
           b.classList.toggle("is-active", active);
@@ -12522,7 +12562,13 @@
       }
     }
 
-    const PREVIEW_INITIAL_LIMIT = 12;
+    function getPreviewInitialLimit() {
+      const cols = state.htmlExportCols === 3 ? 3 : state.htmlExportCols === 2 ? 2 : 1;
+      const base = 14;
+      const langFactor = state.htmlExportLang === "both" ? 0.6 : 1;
+      const sizeFactor = state.htmlExportFontSize >= 17 ? 0.8 : state.htmlExportFontSize <= 13 ? 1.2 : 1;
+      return Math.max(4, Math.min(48, Math.round(base * cols * langFactor * sizeFactor)));
+    }
     let previewRenderToken = 0;
     let previewShowAll = false;
     let previewPdfBlobUrl = "";
@@ -12775,12 +12821,19 @@
       setExportPreviewZoom(avail / targetW);
     }
 
-    const PREVIEW_PDF_MAX_EXERCISES = 3;
+    function getPreviewPdfMaxExercises() {
+      const baseRows = state.pdfPageSize === "letter" ? 24 : 26;
+      const colFactor = state.pdfColumns === 3 ? 2.8 : state.pdfColumns === 2 ? 1.7 : 1;
+      const langFactor = state.langMode === "both" ? 0.55 : 1;
+      const marginFactor = state.pdfMargins === "compact" ? 1.15 : state.pdfMargins === "wide" ? 0.85 : 1;
+      const solFactor = state.pdfShowSolutions ? 0.6 : 1;
+      return Math.max(1, Math.min(24, Math.round(baseRows * colFactor * langFactor * marginFactor * solFactor)));
+    }
 
     async function renderPdfPreviewNow(token) {
       if (token !== previewRenderToken || state.exportPreviewMode !== "pdf") return;
       const fullPdfData = buildCurrentPdfData();
-      const previewRecords = fullPdfData.records.slice(0, PREVIEW_PDF_MAX_EXERCISES);
+      const previewRecords = fullPdfData.records.slice(0, getPreviewPdfMaxExercises());
       const pdfData = { ...fullPdfData, records: previewRecords };
       const pdfConfig = buildCurrentPdfConfig();
       const sig = `preview3::${pdfData.records.map((r) => r.key).join(",")}::${JSON.stringify(pdfConfig)}`;
@@ -13145,6 +13198,22 @@
         }
         savePrefs();
         syncLanguageAndPdfControls();
+        refreshExportPreview();
+      });
+    }
+    for (const b of el.epBlockOrderButtons || []) {
+      b.addEventListener("click", () => {
+        state.pdfBlockOrder = b.getAttribute("data-ep-block") === "solution-first" ? "solution-first" : "hint-first";
+        savePrefs();
+        syncExportPreviewControls();
+        refreshExportPreview();
+      });
+    }
+    for (const b of el.epLangOrderButtons || []) {
+      b.addEventListener("click", () => {
+        state.pdfLangOrder = b.getAttribute("data-ep-langorder") === "fr-en" ? "fr-en" : "en-fr";
+        savePrefs();
+        syncExportPreviewControls();
         refreshExportPreview();
       });
     }
@@ -13810,6 +13879,8 @@
           pdfShowToc: state.pdfShowToc,
           pdfShowSolutions: state.pdfShowSolutions,
           pdfPrintHints: state.pdfPrintHints,
+          pdfBlockOrder: state.pdfBlockOrder,
+          pdfLangOrder: state.pdfLangOrder,
           pdfShowMeta: state.pdfShowMeta,
           pdfCustomBg: state.pdfCustomBg,
           pdfCustomText: state.pdfCustomText,
