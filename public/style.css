@@ -8622,3 +8622,18 @@ body.hide-borders .exercise-card {
   .topbar-actions { flex-wrap: wrap; justify-content: flex-end; }
   .topbar, .topbar-inner { height: auto; flex-wrap: wrap; }
 }
+
+/* Realistic preset gallery mini-page previews */
+.ep-gallery-thumb{position:relative;display:flex;flex-direction:column;padding:8% 9%;gap:8%;aspect-ratio:1.414;overflow:hidden;border:1px solid;box-sizing:border-box;}
+.epgt-topbar{position:absolute;top:0;left:0;right:0;height:3.5%;min-height:2px;}
+.epgt-head{display:flex;flex-direction:column;gap:14%;flex:0 0 auto;}
+.epgt-title{display:block;height:9%;min-height:3px;border-radius:1px;opacity:.92;}
+.epgt-sub{display:block;height:5%;min-height:2px;border-radius:1px;opacity:.85;}
+.epgt-cols{flex:1 1 auto;display:grid;min-height:0;}
+.epgt-ex{display:flex;flex-direction:column;gap:9%;min-height:0;min-width:0;}
+.epgt-ex-head{display:flex;align-items:center;gap:9%;flex:0 0 auto;}
+.epgt-num{width:13%;height:10%;min-height:2.5px;border-radius:1px;}
+.epgt-chip{width:18%;height:7%;min-height:2px;border-radius:2px;border:0.5px solid;background:transparent;}
+.epgt-line{display:block;height:5.5%;min-height:1.5px;border-radius:1px;flex:0 0 auto;}
+.epgt-hint{padding:6%;display:flex;align-items:center;border-radius:1px;background:rgba(127,127,127,0.06);flex:0 0 auto;}
+.epgt-sol{padding:7% 8%;display:flex;flex-direction:column;gap:9%;border-radius:1px;flex:1 1 auto;min-height:0;}
