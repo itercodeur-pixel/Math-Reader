@@ -1,0 +1,18 @@
+{
+  "name": "Starmath private live preview",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "postCreateCommand": "chmod +x .devcontainer/live-preview.sh && (npm ci || npm install)",
+  "postAttachCommand": "bash .devcontainer/live-preview.sh",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "Starmath live preview",
+      "onAutoForward": "openPreview",
+      "visibility": "private"
+    }
+  },
+  "containerEnv": {
+    "PORT": "3000",
+    "HOST": "0.0.0.0"
+  }
+}
