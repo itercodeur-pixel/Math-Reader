@@ -10947,3 +10947,64 @@ body:not(.is-pdf-mode) .exercise-card .figure-float-right {
   margin-left: 0;
   margin-right: 0;
 }
+
+
+/* Shared controls: deterministic grid, consistent group alignment, no duplicate columns row. */
+.results-shared-controls .ep-common-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: .6rem .85rem;
+}
+.results-shared-controls .ep-common-margin-group { grid-column: span 2; }
+.results-shared-controls .ep-common-margin-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .22rem .6rem;
+  margin-top: .32rem;
+}
+.results-shared-controls .ep-common-range {
+  display: grid;
+  grid-template-columns: 2.8rem minmax(3.5rem,1fr) 2.8rem;
+  align-items: center;
+  gap: .25rem;
+  min-width: 0;
+}
+.results-shared-controls .ep-common-range span,
+.results-shared-controls .ep-common-range output { font-size: .62rem; white-space: nowrap; }
+.results-shared-controls .ep-common-range input { width: 100%; min-width: 0; }
+.results-shared-controls .ep-common-appearance-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: .5rem;
+  padding-top: .5rem;
+  border-top: 1px solid var(--border-subtle);
+}
+.results-shared-controls .ep-common-toggles { display: flex; flex-wrap: wrap; gap: .28rem; margin-top: .45rem; }
+.results-shared-controls .ep-ctrl-group { min-width: 0; }
+@media (max-width: 1050px) {
+  .results-shared-controls .ep-common-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .results-shared-controls .ep-common-margin-group { grid-column: span 2; }
+  .results-shared-controls .ep-common-appearance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .results-shared-controls .ep-common-grid,
+  .results-shared-controls .ep-common-appearance-grid { grid-template-columns: minmax(0, 1fr); }
+  .results-shared-controls .ep-common-margin-group { grid-column: auto; }
+  .results-shared-controls .ep-common-margin-sides { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* A stale preview remains visible, only slightly muted, until seven seconds of inactivity. */
+.export-preview-stage { transition: opacity 160ms ease, filter 160ms ease; }
+.export-preview-stage.is-preview-stale { opacity: .82; filter: saturate(.62); }
+.export-preview-stage[aria-busy="true"] { cursor: progress; }
+
+/* Compact, in-app preset editor. */
+.preset-editor-dialog { width: min(440px, calc(100vw - 2rem)); }
+.preset-editor-card { width: 100%; max-width: 100%; }
+.preset-editor-body { display: grid; gap: .75rem; padding: 1rem 1.15rem; }
+.preset-editor-field { display: grid; gap: .35rem; color: var(--text-secondary); font-size: .76rem; font-weight: 650; }
+.preset-editor-field .form-input { width: 100%; min-width: 0; }
+.preset-editor-field textarea { resize: vertical; min-height: 4rem; }
+.preset-editor-confirm { margin: 0; color: var(--text-secondary); font-size: .86rem; line-height: 1.5; }
+.preset-editor-error { color: var(--danger, #d45a52); font-size: .74rem; }
+.preset-editor-footer { display: flex; justify-content: flex-end; gap: .45rem; padding: .7rem 1.15rem 1rem; }
