@@ -10368,3 +10368,109 @@ body.reader-cols-5:not(.is-pdf-mode) .ex-status-btn span { display: none; }
     height: 6px;
   }
 }
+
+
+/* Splitter v2: resize the settings pane so the divider physically moves.
+   Preview content retains its zoom and scrolls instead of being scaled down. */
+.export-preview-card {
+  min-height: 0;
+}
+.export-preview-settings {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  max-height: min(58dvh, 470px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.export-preview-settings > * {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.export-preview-settings .ep-preset-gallery {
+  max-height: none;
+  overflow: visible;
+}
+.export-preview-settings .export-preview-controls {
+  flex: 0 0 auto;
+  max-height: none;
+  overflow: visible;
+}
+.export-preview-dialog.is-preview-resized .export-preview-settings {
+  flex: 0 0 auto;
+  min-height: 84px;
+  max-height: none;
+  overflow-y: auto;
+}
+.export-preview-stage,
+.export-preview-dialog.is-preview-resized .export-preview-stage {
+  flex: 1 1 0 !important;
+  width: 100%;
+  height: auto !important;
+  min-height: 120px;
+  max-height: none;
+}
+.export-preview-resizer {
+  position: relative;
+  flex: 0 0 22px;
+  min-height: 22px;
+  width: 100%;
+  cursor: row-resize;
+  touch-action: none !important;
+}
+.export-preview-resizer::before {
+  content: "";
+  position: absolute;
+  inset: -5px 0;
+}
+.export-preview-resizer-grip {
+  width: 64px;
+  height: 6px;
+  border-top: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+}
+.export-preview-resizer:hover .export-preview-resizer-grip,
+.export-preview-resizer:focus-visible .export-preview-resizer-grip {
+  border-color: var(--accent);
+  opacity: 1;
+}
+.export-preview-dialog.is-resizing-preview,
+.export-preview-dialog.is-resizing-preview * {
+  cursor: row-resize !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+.export-preview-dialog.is-resizing-preview iframe,
+.export-preview-dialog.is-resizing-preview canvas {
+  pointer-events: none !important;
+}
+.pdf-preview-viewer {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+.export-preview-frame {
+  min-height: 0;
+  height: 100%;
+}
+.json-preview-viewer {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 820px) {
+  .export-preview-settings { max-height: min(60dvh, 520px); }
+  .export-preview-resizer { flex-basis: 30px; min-height: 30px; }
+  .export-preview-resizer-grip { width: 76px; height: 7px; }
+  .export-preview-stage,
+  .export-preview-dialog.is-preview-resized .export-preview-stage { min-height: 110px; }
+  .export-preview-dialog.is-preview-resized .export-preview-settings { min-height: 72px; }
+}
+@media (max-width: 600px) {
+  .export-preview-settings { max-height: 62dvh; }
+  .export-preview-resizer { flex-basis: 34px; min-height: 34px; }
+  .export-preview-stage,
+  .export-preview-dialog.is-preview-resized .export-preview-stage { min-height: 100px; }
+}
