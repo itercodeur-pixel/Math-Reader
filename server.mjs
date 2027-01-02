@@ -555,10 +555,10 @@ async function handleApi(req, res, pathname) {
     const payload = {
       version: 5,
       updated_at: new Date().toISOString(),
-      shared: sanitizeList(body.shared, 25),
-      pdf: sanitizeList(body.pdf, 10),
-      html: sanitizeList(body.html, 10),
-      json: sanitizeList(body.json, 10),
+      shared: sanitizeList(body.shared, 200),
+      pdf: sanitizeList(body.pdf, 200),
+      html: sanitizeList(body.html, 200),
+      json: sanitizeList(body.json, 200),
     };
     await atomicWriteJson(path.join(PUBLIC_DIR, "export_presets.json"), payload);
     return sendJson(res, 200, { ok: true, presets: payload });
