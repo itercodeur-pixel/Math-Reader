@@ -1103,14 +1103,6 @@
             <button type="button" class="ep-seg-btn" data-common-separation="separate" aria-pressed="false">Yes · separate</button>
           </div>
         </div>
-        <div class="ep-ctrl-group ep-common-layout-group">
-          <span class="ep-ctrl-label">Columns</span>
-          <div class="ep-segmented" role="group" aria-label="Shared reader, PDF and HTML column layout">
-            <button type="button" class="ep-seg-btn" data-common-columns="1" aria-pressed="false">1 col</button>
-            <button type="button" class="ep-seg-btn" data-common-columns="2" aria-pressed="false">2 col</button>
-            <button type="button" class="ep-seg-btn" data-common-columns="3" aria-pressed="false">3 col</button>
-          </div>
-        </div>
         <div class="ep-ctrl-group ep-common-margin-group">
           <span class="ep-ctrl-label">Page margins</span>
           <div class="ep-segmented" role="group" aria-label="Shared page margin preset">
@@ -1656,6 +1648,28 @@
             </div>
             <div id="lib-files-table" class="lib-files-list"></div>
           </section>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="preset-editor-dialog" class="modal-dialog preset-editor-dialog" aria-labelledby="preset-editor-title">
+      <div class="modal-card preset-editor-card">
+        <div class="modal-header">
+          <div><span class="activity-section-meta">PRESET MANAGER</span><h2 id="preset-editor-title" class="modal-title">New preset</h2></div>
+          <button type="button" id="btn-preset-editor-close" class="icon-btn" aria-label="Close preset editor">×</button>
+        </div>
+        <div class="preset-editor-body">
+          <div id="preset-editor-fields">
+            <label class="preset-editor-field"><span>Name</span><input id="preset-editor-name" class="form-input" type="text" maxlength="60" placeholder="e.g. Olympiad handout" autocomplete="off" /></label>
+            <label class="preset-editor-field"><span>Description</span><textarea id="preset-editor-description" class="form-input" rows="2" maxlength="240" placeholder="What this preset changes"></textarea></label>
+          </div>
+          <p id="preset-editor-confirm-text" class="preset-editor-confirm" hidden></p>
+          <div id="preset-editor-error" class="preset-editor-error" role="alert" hidden></div>
+        </div>
+        <div class="modal-footer preset-editor-footer">
+          <button type="button" id="btn-preset-editor-cancel" class="btn btn-secondary btn-compact">Cancel</button>
+          <button type="button" id="btn-preset-editor-save" class="btn btn-primary btn-compact">Save preset</button>
+          <button type="button" id="btn-preset-editor-delete" class="btn btn-danger btn-compact" hidden>Delete preset</button>
         </div>
       </div>
     </dialog>
