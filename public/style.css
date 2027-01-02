@@ -10931,3 +10931,19 @@ body:not(.is-pdf-mode) .exercise-card .figure-float-right { width: var(--reader-
 body:not(.is-pdf-mode) .exercise-card .figure-btn { border-color: var(--reader-figure-border, var(--border)); }
 body:not(.is-pdf-mode) .exercise-card .figure-btn img { max-height: var(--reader-figure-height, 270px); object-fit: var(--reader-figure-fit, contain); }
 body.no-shared-figure-captions:not(.is-pdf-mode) .exercise-card .figure-caption { display: none !important; }
+
+
+/* Shared spacing and figure alignment use flex/multicol layout semantics. */
+body.reader-multicol:not(.is-pdf-mode) .exercise-card {
+  margin-bottom: var(--reader-ex-gap, 1.1rem) !important;
+}
+body:not(.is-pdf-mode) .exercise-card .figures-grid {
+  justify-content: var(--reader-figure-align, center);
+}
+body:not(.is-pdf-mode) .exercise-card .figure-card {
+  width: var(--reader-figure-width, 80%);
+}
+body:not(.is-pdf-mode) .exercise-card .figure-float-right {
+  margin-left: 0;
+  margin-right: 0;
+}
