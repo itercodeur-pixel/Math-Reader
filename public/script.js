@@ -3386,7 +3386,7 @@
           separateLangBlocks: saved.separateLangBlocks === true,
           hideBorders: saved.hideBorders === true,
           readerColumns: [1, 2, 3, 4, 5].includes(saved.readerColumns) ? saved.readerColumns : "auto",
-          pdfColumns: saved.pdfColumns === 3 ? 3 : saved.pdfColumns === 2 ? 2 : (saved.htmlExportCols === 3 ? 3 : saved.htmlExportCols === 2 ? 2 : 1),
+          pdfColumns: [1, 2, 3].includes(saved.pdfColumns) ? saved.pdfColumns : (saved.htmlExportCols === 3 ? 3 : saved.htmlExportCols === 2 ? 2 : 1),
           pdfShowMeta: saved.pdfShowMeta !== false,
           pdfShowToc: saved.pdfShowToc !== false,
           pdfPalette: resolvePalette(saved.pdfPalette),
