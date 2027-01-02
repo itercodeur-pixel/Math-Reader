@@ -9707,3 +9707,359 @@ body.reader-cols-5:not(.is-pdf-mode) .exercise-card {
   .pagination-controls { grid-column: auto; grid-row: auto; }
   .pagination-jump { justify-self: start; }
 }
+
+
+/* ==========================================================================
+   STARMATH — Responsive layout + usable export preview
+   Fixes narrow result bars, grid overflow and preview starvation.
+   ========================================================================== */
+
+/* Every grid/flex child must be allowed to shrink inside its track. */
+.app-shell {
+  width: 100%;
+  max-width: 1840px;
+  grid-template-columns: minmax(0, var(--sidebar-w)) minmax(0, 1fr);
+}
+.app-shell > *, .main-content, .sidebar,
+.toolbar, .results-bar, .results-left, .results-right,
+.exercises-list, .exercise-card, .ex-header, .ex-heading-inline,
+.ex-header-right, .bilingual-grid, .ep-controls-main,
+.ep-subrow, .export-preview-card, .export-preview-stage {
+  min-width: 0;
+}
+.main-content {
+  width: 100%;
+  max-width: none;
+}
+img, video, canvas, svg { max-width: 100%; }
+pre, code, .math-prose, .ex-id-quiet { overflow-wrap: anywhere; }
+
+/* Results must stay legible at narrow widths. Keep the count as one unit;
+   move the control cluster to its own row instead of squeezing both columns. */
+.results-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: .55rem 1rem;
+  width: 100%;
+}
+.results-left {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  flex-wrap: nowrap;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+}
+#results-count {
+  display: inline-block;
+  flex: 0 0 auto;
+  min-width: max-content;
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+.results-range, .active-collection-chip { flex: 0 1 auto; min-width: 0; }
+.results-right {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: .45rem .85rem;
+}
+.results-col-control, .results-size-label, .results-note {
+  flex: 0 0 auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+.results-note {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.results-col-seg { flex: 0 0 auto; }
+.results-size-select { width: auto; min-width: 3.8rem; }
+
+/* The reader uses explicit grid tracks. Column counts step down with space. */
+.exercises-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+body.reader-multicol:not(.is-pdf-mode) .exercises-list {
+  display: grid;
+  grid-template-columns: repeat(var(--reader-cols, 2), minmax(0, 1fr));
+  column-count: initial;
+  column-gap: 1rem;
+  row-gap: 1rem;
+}
+body.reader-multicol:not(.is-pdf-mode) .exercise-card {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  break-inside: auto;
+  -webkit-column-break-inside: auto;
+  page-break-inside: auto;
+}
+.exercise-card, .exercise-card * { min-width: 0; }
+.exercise-card img, .exercise-card svg { height: auto; }
+.exercise-card table { max-width: 100%; overflow-x: auto; }
+.bilingual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.ex-statement.has-float-fig {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, .38fr);
+  align-items: start;
+}
+.toolbar-controls { min-width: 0; }
+.toolbar-controls > * { min-width: 0; }
+.toolbar-controls .btn { max-width: 100%; }
+.toolbar-export-wrap { flex: 0 0 auto; }
+
+/* Export dialog: generous outer dimensions, independently scrolling controls,
+   and a preview area that always retains useful height. */
+.export-preview-dialog {
+  position: fixed;
+  inset: 2vh 1vw;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+}
+.export-preview-dialog::backdrop {
+  background: rgba(5, 8, 13, .72);
+  backdrop-filter: blur(5px);
+}
+.export-preview-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+}
+.export-preview-header {
+  flex: 0 0 auto;
+  align-items: center;
+  min-width: 0;
+  padding: .7rem .9rem;
+  gap: .6rem .9rem;
+}
+.export-preview-title-block { min-width: 0; flex: 1 1 22rem; }
+.export-preview-title-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem .6rem;
+}
+.export-preview-title-row .modal-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.export-preview-header-actions {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .35rem;
+}
+.export-preview-fullscreen { white-space: nowrap; }
+.ep-preset-bar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: .4rem .6rem;
+  padding: .45rem .9rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.ep-preset-bar > * { min-width: 0; }
+.ep-preset-select { flex: 0 1 15rem; max-width: 100%; }
+.ep-preset-form { display: flex; flex: 1 1 16rem; flex-wrap: wrap; gap: .35rem; min-width: min(100%, 14rem); }
+.ep-preset-gallery {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: min(26dvh, 270px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ep-preset-gallery-grid { min-width: 0; }
+.export-preview-controls {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 0;
+  max-height: min(30dvh, 350px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.export-preview-controls[hidden],
+.ep-preset-gallery[hidden] { display: none !important; }
+.ep-controls-main {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: .45rem .8rem;
+  padding: .55rem .9rem;
+}
+.ep-controls-main > *, .ep-subrow > * { min-width: 0; }
+.ep-drawer-tabs {
+  display: flex;
+  flex: 1 1 25rem;
+  flex-wrap: wrap;
+  min-width: 0;
+  margin-left: 0;
+}
+.ep-tab-btn { flex: 0 0 auto; }
+.ep-drawer-panels { min-width: 0; }
+.ep-subrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: .5rem .8rem;
+  padding: .55rem .9rem;
+}
+.ep-ctrl-group {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: .3rem .45rem;
+}
+.ep-ctrl-label { max-width: 100%; }
+.ep-segmented { display: flex; flex-wrap: wrap; max-width: 100%; min-width: 0; }
+.ep-seg-btn { min-width: 0; }
+.ep-range-group { flex: 0 1 15rem; }
+.ep-range { min-width: 4rem; max-width: 100%; }
+.ep-meta-order-group { flex: 1 1 100%; }
+
+.export-preview-stage {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: min(38dvh, 380px);
+  height: auto;
+  overflow: hidden;
+  background: var(--surface-subtle);
+}
+.pdf-preview-viewer, .export-preview-frame, .json-preview-viewer {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.pdf-preview-viewer {
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.pdf-preview-pages { width: max-content; min-width: 100%; }
+.export-preview-frame { display: block; flex: 1 1 auto; }
+.json-preview-viewer {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.json-preview-code { min-width: max-content; max-width: none; }
+.export-preview-status { z-index: 8; }
+
+/* In-page fullscreen mode. No browser permission/API required. */
+.export-preview-dialog.is-fullscreen {
+  inset: 0;
+}
+.export-preview-dialog.is-fullscreen .export-preview-controls {
+  max-height: min(36dvh, 440px);
+}
+.export-preview-dialog.is-fullscreen .ep-preset-gallery {
+  max-height: min(30dvh, 360px);
+}
+.export-preview-dialog.is-fullscreen .export-preview-stage {
+  min-height: min(45dvh, 520px);
+}
+
+/* Narrow viewports: stack result rows, retain readable controls, use one
+   exercise column, and give the preview more of the vertical space. */
+@media (max-width: 1050px) {
+  .results-bar {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .results-left { width: auto; max-width: 100%; }
+  .results-right { justify-content: flex-start; }
+  body.reader-cols-4:not(.is-pdf-mode) .exercises-list,
+  body.reader-cols-5:not(.is-pdf-mode) .exercises-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 820px) {
+  .app-shell, body.sidebar-collapsed .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .main-content { width: 100%; max-width: none; }
+  body.reader-multicol:not(.is-pdf-mode) .exercises-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bilingual-grid, .ex-statement.has-float-fig {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .export-preview-dialog { inset: 1vh .6vw; }
+  .export-preview-controls { max-height: min(28dvh, 300px); }
+  .export-preview-stage { min-height: min(40dvh, 340px); }
+  .export-preview-header-actions { flex: 1 1 100%; justify-content: flex-end; }
+}
+@media (max-width: 600px) {
+  .results-bar { gap: .45rem; }
+  .results-left { flex-wrap: wrap; white-space: normal; }
+  #results-count { white-space: nowrap; }
+  .results-right { display: flex; width: 100%; flex-wrap: wrap; justify-content: flex-start; gap: .45rem .8rem; }
+  .results-col-control, .results-size-label, .results-note { white-space: nowrap; }
+  body.reader-multicol:not(.is-pdf-mode) .exercises-list { grid-template-columns: minmax(0, 1fr); }
+  .main-content { padding-inline: .75rem; }
+  .export-preview-dialog { inset: 0; }
+  .export-preview-header { padding: .55rem .65rem; }
+  .export-preview-header-actions { justify-content: flex-start; }
+  .export-preview-controls { max-height: 27dvh; }
+  .export-preview-stage { min-height: 44dvh; }
+  .ep-controls-main, .ep-subrow { padding-inline: .65rem; }
+  .ep-controls-main { align-items: flex-start; }
+  .ep-drawer-tabs { flex: 1 1 100%; overflow-x: auto; flex-wrap: nowrap; }
+  .ep-tab-btn { white-space: nowrap; }
+}
+@media (max-height: 680px) {
+  .export-preview-controls { max-height: 26dvh; }
+  .ep-preset-gallery { max-height: 20dvh; }
+  .export-preview-stage { min-height: 40dvh; }
+  .export-preview-dialog.is-fullscreen .export-preview-controls { max-height: 30dvh; }
+}
