@@ -943,9 +943,9 @@
         <div>
           <span class="ep-common-kicker">SHARED CONTENT</span>
           <h3>Common settings</h3>
-          <p>These options affect the interactive reader, PDF and HTML exports.</p>
+          <p>Content options affect the reader and both exports. Page layout and typography are shared by PDF and HTML.</p>
         </div>
-        <span class="ep-common-scope">Reader · PDF · HTML</span>
+        <span class="ep-common-scope">Content · PDF · HTML</span>
   </div>
   <div class="ep-common-grid">
         <div class="ep-ctrl-group">
@@ -977,6 +977,53 @@
             <button type="button" class="ep-seg-btn" data-common-separation="separate" aria-pressed="false">Yes · separate</button>
           </div>
         </div>
+        <div class="ep-ctrl-group ep-common-layout-group">
+          <span class="ep-ctrl-label">Columns</span>
+          <div class="ep-segmented" role="group" aria-label="Shared PDF and HTML column layout">
+            <button type="button" class="ep-seg-btn" data-common-columns="1" aria-pressed="false">1 col</button>
+            <button type="button" class="ep-seg-btn" data-common-columns="2" aria-pressed="false">2 col</button>
+            <button type="button" class="ep-seg-btn" data-common-columns="3" aria-pressed="false">3 col</button>
+          </div>
+        </div>
+        <div class="ep-ctrl-group ep-common-margin-group">
+          <span class="ep-ctrl-label">Page margins</span>
+          <div class="ep-segmented" role="group" aria-label="Shared page margin preset">
+            <button type="button" class="ep-seg-btn" data-common-margin="compact" aria-pressed="false">Compact</button>
+            <button type="button" class="ep-seg-btn" data-common-margin="standard" aria-pressed="false">Standard</button>
+            <button type="button" class="ep-seg-btn" data-common-margin="wide" aria-pressed="false">Wide</button>
+          </div>
+          <div class="ep-common-margin-sides" aria-label="Fine page margin adjustment">
+            <label class="ep-common-range"><span>Top</span><input type="range" min="5" max="30" step="1" value="12" data-common-margin-side="top" /><output data-common-margin-out="top">12 mm</output></label>
+            <label class="ep-common-range"><span>Right</span><input type="range" min="5" max="30" step="1" value="13" data-common-margin-side="right" /><output data-common-margin-out="right">13 mm</output></label>
+            <label class="ep-common-range"><span>Bottom</span><input type="range" min="5" max="30" step="1" value="15" data-common-margin-side="bottom" /><output data-common-margin-out="bottom">15 mm</output></label>
+            <label class="ep-common-range"><span>Left</span><input type="range" min="5" max="30" step="1" value="13" data-common-margin-side="left" /><output data-common-margin-out="left">13 mm</output></label>
+          </div>
+        </div>
+        <div class="ep-ctrl-group ep-common-font-group">
+          <label class="ep-ctrl-label" for="common-body-font">Body font</label>
+          <select id="common-body-font" class="ep-select" aria-label="Shared body font">
+            <option value="serif">Source Serif 4</option>
+            <option value="sans">Plus Jakarta Sans</option>
+            <option value="editorial">Georgia Editorial</option>
+            <option value="mono">IBM Plex Mono</option>
+          </select>
+        </div>
+        <div class="ep-ctrl-group ep-common-font-group">
+          <label class="ep-ctrl-label" for="common-math-font">Formula font</label>
+          <select id="common-math-font" class="ep-select" aria-label="Shared formula font">
+            <option value="katex">KaTeX Classic</option>
+            <option value="match">Match body font</option>
+            <option value="serif">Georgia Serif</option>
+            <option value="sans">Sans</option>
+            <option value="mono">IBM Plex Mono</option>
+          </select>
+        </div>
+        <div class="ep-ctrl-group ep-common-size-group">
+          <label class="ep-ctrl-label" for="common-font-size">Font size</label>
+          <input type="range" id="common-font-size" min="8" max="13.5" step="0.5" value="10" aria-label="Shared font size in points" />
+          <output id="common-font-size-out" class="ep-range-out tabular-nums">10 pt</output>
+        </div>
+
   </div>
   <div class="ep-common-toggles">
         <button type="button" class="ep-toggle-btn" data-common-bool="showStatementTranslations" aria-pressed="true">Translated statements</button>
@@ -1780,14 +1827,7 @@
         <div id="export-preview-controls-pdf" class="export-preview-controls ep-controls-stack">
           <div class="ep-controls-main">
 
-            <div class="ep-ctrl-group">
-              <span class="ep-ctrl-label">Layout</span>
-              <div class="ep-segmented" role="group" aria-label="PDF column layout">
-                <button type="button" class="ep-seg-btn" data-ep-col="1" aria-pressed="false">1 col</button>
-                <button type="button" class="ep-seg-btn" data-ep-col="2" aria-pressed="false">2 col</button>
-                <button type="button" class="ep-seg-btn" data-ep-col="3" aria-pressed="false">3 col</button>
-              </div>
-            </div>
+            
 
             <div class="ep-ctrl-group">
               <span class="ep-ctrl-label">Paper</span>
@@ -1797,14 +1837,7 @@
               </div>
             </div>
 
-            <div class="ep-ctrl-group">
-              <span class="ep-ctrl-label">Margins</span>
-              <div class="ep-segmented" role="group" aria-label="Page margins">
-                <button type="button" class="ep-seg-btn" data-ep-margin="compact" aria-pressed="false">Compact</button>
-                <button type="button" class="ep-seg-btn" data-ep-margin="standard" aria-pressed="false">Standard</button>
-                <button type="button" class="ep-seg-btn" data-ep-margin="wide" aria-pressed="false">Wide</button>
-              </div>
-            </div>
+            
 
             <div class="ep-ctrl-group">
               <label class="ep-ctrl-label" for="ep-palette-select">Palette</label>
@@ -1830,30 +1863,9 @@
 
           <div class="ep-drawer-panels" id="ep-drawer-panels">
             <div class="ep-subrow" id="ep-panel-typo" role="tabpanel" data-ep-panel="typo">
-              <div class="ep-ctrl-group">
-                <label class="ep-ctrl-label" for="ep-body-font">Body font</label>
-                <select id="ep-body-font" class="ep-select" data-pdf-opt="bodyFont" aria-label="PDF body font">
-                  <option value="serif">Source Serif 4 (Serif)</option>
-                  <option value="sans">Plus Jakarta Sans (Sans)</option>
-                  <option value="editorial">Georgia (Classic Serif)</option>
-                  <option value="mono">IBM Plex Mono</option>
-                </select>
-              </div>
-              <div class="ep-ctrl-group">
-                <label class="ep-ctrl-label" for="ep-math-font">Formula font</label>
-                <select id="ep-math-font" class="ep-select" data-pdf-opt="mathFont" aria-label="PDF formula font">
-                  <option value="katex">KaTeX Classic</option>
-                  <option value="match">Match body font</option>
-                  <option value="serif">Serif (Georgia)</option>
-                  <option value="sans">Sans (Clean)</option>
-                  <option value="mono">Monospace</option>
-                </select>
-              </div>
-              <div class="ep-ctrl-group ep-range-group">
-                <label class="ep-ctrl-label" for="ep-font-size">Font size</label>
-                <input type="range" id="ep-font-size" class="ep-range" data-pdf-range="fontSize" min="8" max="13.5" step="0.5" value="10" aria-label="Font size in points" />
-                <output id="ep-font-size-out" class="ep-range-out tabular-nums" data-pdf-out="fontSize">10pt</output>
-              </div>
+              
+              
+              
               <div class="ep-ctrl-group">
                 <span class="ep-ctrl-label">Line spacing</span>
                 <div class="ep-segmented" role="group" aria-label="Line spacing">
@@ -1916,26 +1928,10 @@
                 </button>
               </div>
               <button type="button" id="btn-ep-pdf-reset-colors" class="ep-toggle-btn" title="Revert to palette colors">Reset colors</button>
-              <div class="ep-ctrl-group ep-range-group">
-                <label class="ep-ctrl-label" for="ep-m-top">Margin T</label>
-                <input type="range" id="ep-m-top" class="ep-range" data-pdf-range="marginTopMm" min="5" max="30" step="1" value="12" />
-                <output class="ep-range-out tabular-nums" data-pdf-out="marginTopMm">12mm</output>
-              </div>
-              <div class="ep-ctrl-group ep-range-group">
-                <label class="ep-ctrl-label" for="ep-m-right">Margin R</label>
-                <input type="range" id="ep-m-right" class="ep-range" data-pdf-range="marginRightMm" min="5" max="30" step="1" value="13" />
-                <output class="ep-range-out tabular-nums" data-pdf-out="marginRightMm">13mm</output>
-              </div>
-              <div class="ep-ctrl-group ep-range-group">
-                <label class="ep-ctrl-label" for="ep-m-bottom">Margin B</label>
-                <input type="range" id="ep-m-bottom" class="ep-range" data-pdf-range="marginBottomMm" min="5" max="30" step="1" value="15" />
-                <output class="ep-range-out tabular-nums" data-pdf-out="marginBottomMm">15mm</output>
-              </div>
-              <div class="ep-ctrl-group ep-range-group">
-                <label class="ep-ctrl-label" for="ep-m-left">Margin L</label>
-                <input type="range" id="ep-m-left" class="ep-range" data-pdf-range="marginLeftMm" min="5" max="30" step="1" value="13" />
-                <output class="ep-range-out tabular-nums" data-pdf-out="marginLeftMm">13mm</output>
-              </div>
+              
+              
+              
+              
               <div class="ep-ctrl-group ep-range-group">
                 <label class="ep-ctrl-label" for="ep-card-pad">Padding</label>
                 <input type="range" id="ep-card-pad" class="ep-range" data-pdf-range="cardPaddingMm" min="1" max="8" step="0.5" value="2.5" />
@@ -2094,23 +2090,9 @@
               </div>
             </div>
 
-            <div class="ep-ctrl-group">
-              <span class="ep-ctrl-label">Layout</span>
-              <div class="ep-segmented" role="group" aria-label="HTML columns">
-                <button type="button" class="ep-seg-btn" data-ep-html-col="1" aria-pressed="true">1 col</button>
-                <button type="button" class="ep-seg-btn" data-ep-html-col="2" aria-pressed="false">2 col</button>
-                <button type="button" class="ep-seg-btn" data-ep-html-col="3" aria-pressed="false">3 col</button>
-              </div>
-            </div>
+            
 
-            <div class="ep-ctrl-group">
-              <span class="ep-ctrl-label">Typography</span>
-              <div class="ep-segmented" role="group" aria-label="HTML font style">
-                <button type="button" class="ep-seg-btn" data-ep-html-font="sans" aria-pressed="true">Sans</button>
-                <button type="button" class="ep-seg-btn" data-ep-html-font="serif" aria-pressed="false">Serif</button>
-                <button type="button" class="ep-seg-btn" data-ep-html-font="mono" aria-pressed="false">Mono</button>
-              </div>
-            </div>
+            
 
             <div class="ep-ctrl-group">
               <span class="ep-ctrl-label">Figures</span>
@@ -2171,11 +2153,7 @@
                 </button>
               </div>
               <button type="button" id="btn-ep-html-reset-colors" class="ep-toggle-btn" title="Revert to theme colors">Reset colors</button>
-              <div class="ep-ctrl-group ep-range-group">
-                <label class="ep-ctrl-label" for="ep-html-margin">Margin</label>
-                <input type="range" id="ep-html-margin" class="ep-range" data-html-range="margin" min="8" max="72" step="2" value="22" />
-                <output class="ep-range-out tabular-nums" data-html-out="margin">22px</output>
-              </div>
+              
               <div class="ep-ctrl-group ep-range-group">
                 <label class="ep-ctrl-label" for="ep-html-pad">Padding</label>
                 <input type="range" id="ep-html-pad" class="ep-range" data-html-range="cardPad" min="8" max="40" step="2" value="20" />
@@ -2196,11 +2174,7 @@
                 <input type="range" id="ep-html-gap" class="ep-range" data-html-range="cardGap" min="4" max="36" step="2" value="18" />
                 <output class="ep-range-out tabular-nums" data-html-out="cardGap">18px</output>
               </div>
-              <div class="ep-ctrl-group ep-range-group">
-                <label class="ep-ctrl-label" for="ep-html-fsize">Font</label>
-                <input type="range" id="ep-html-fsize" class="ep-range" data-html-range="fontSize" min="12" max="20" step="0.5" value="15" />
-                <output class="ep-range-out tabular-nums" data-html-out="fontSize">15px</output>
-              </div>
+              
               <div class="ep-ctrl-group ep-range-group">
                 <label class="ep-ctrl-label" for="ep-html-lh">Line H</label>
                 <input type="range" id="ep-html-lh" class="ep-range" data-html-range="lineHeight" min="1.2" max="2.0" step="0.05" value="1.55" />
