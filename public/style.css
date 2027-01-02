@@ -10063,3 +10063,172 @@ body.reader-multicol:not(.is-pdf-mode) .exercise-card {
   .export-preview-stage { min-height: 40dvh; }
   .export-preview-dialog.is-fullscreen .export-preview-controls { max-height: 30dvh; }
 }
+
+
+/* ==========================================================================
+   Targeted correction: restore the reader's original newspaper columns and
+   remove the oversized dead zone above the live export preview.
+   ========================================================================== */
+
+/* Restore the established exercise layout (CSS multi-column flow).
+   The responsive Grid experiment is intentionally removed for exercise cards. */
+.exercises-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.25rem;
+}
+body.reader-multicol:not(.is-pdf-mode) .exercises-list {
+  display: block;
+  column-count: var(--reader-cols, 2);
+  column-gap: 1.15rem;
+}
+body.reader-cols-3:not(.is-pdf-mode) .exercises-list { column-gap: .95rem; }
+body.reader-cols-4:not(.is-pdf-mode) .exercises-list { column-gap: .78rem; }
+body.reader-cols-5:not(.is-pdf-mode) .exercises-list { column-gap: .65rem; }
+
+body.reader-multicol:not(.is-pdf-mode) .exercise-card {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 1.1rem;
+  padding: 1.05rem 1.15rem 1.1rem;
+  overflow-wrap: break-word;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  page-break-inside: avoid;
+  content-visibility: visible;
+  contain-intrinsic-size: auto;
+}
+body.reader-cols-3:not(.is-pdf-mode) .exercise-card {
+  margin-bottom: .9rem;
+  padding: .88rem .94rem .95rem;
+}
+body.reader-cols-4:not(.is-pdf-mode) .exercise-card {
+  margin-bottom: .78rem;
+  padding: .72rem .78rem .8rem;
+}
+body.reader-cols-5:not(.is-pdf-mode) .exercise-card {
+  margin-bottom: .65rem;
+  padding: .62rem .66rem .7rem;
+}
+body.reader-multicol:not(.is-pdf-mode) .bilingual-grid {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: .65rem;
+}
+body.reader-multicol:not(.is-pdf-mode) .bilingual-divider {
+  width: 100%;
+  height: 1px;
+}
+body.reader-multicol:not(.is-pdf-mode) .ex-statement.has-float-fig {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: .65rem;
+}
+body.reader-multicol:not(.is-pdf-mode) .figure-float-right { justify-self: start; }
+body.reader-multicol:not(.is-pdf-mode) .ex-header { gap: .38rem .5rem; }
+body.reader-multicol:not(.is-pdf-mode) .ex-heading-inline { flex: 1 1 100%; }
+body.reader-multicol:not(.is-pdf-mode) .ex-header-right {
+  width: 100%;
+  justify-content: space-between;
+  gap: .3rem .4rem;
+}
+body.reader-cols-3:not(.is-pdf-mode) .math-prose { font-size: .9rem; line-height: 1.48; }
+body.reader-cols-4:not(.is-pdf-mode) .math-prose { font-size: .83rem; line-height: 1.44; }
+body.reader-cols-5:not(.is-pdf-mode) .math-prose { font-size: .78rem; line-height: 1.4; }
+body.reader-cols-4:not(.is-pdf-mode) .ex-chapter-inline,
+body.reader-cols-5:not(.is-pdf-mode) .ex-chapter-inline { font-size: .82rem; }
+body.reader-cols-4:not(.is-pdf-mode) .ex-origin-flags,
+body.reader-cols-5:not(.is-pdf-mode) .ex-origin-flags,
+body.reader-cols-4:not(.is-pdf-mode) .ex-header-right .synth-badge,
+body.reader-cols-5:not(.is-pdf-mode) .ex-header-right .synth-badge { display: none; }
+body.reader-cols-4:not(.is-pdf-mode) .ex-status-btn,
+body.reader-cols-5:not(.is-pdf-mode) .ex-status-btn { padding: 0 .34rem; font-size: .68rem; }
+body.reader-cols-5:not(.is-pdf-mode) .ex-status-btn span { display: none; }
+
+/* Do not force the reader into fewer columns at breakpoints. The existing
+   column-count setting remains authoritative; only the smallest screens
+   naturally fall back to one column. */
+@media (max-width: 1050px) {
+  body.reader-cols-4:not(.is-pdf-mode) .exercises-list,
+  body.reader-cols-5:not(.is-pdf-mode) .exercises-list {
+    grid-template-columns: none;
+    column-count: var(--reader-cols, 2);
+  }
+}
+@media (max-width: 820px) {
+  body.reader-multicol:not(.is-pdf-mode) .exercises-list {
+    display: block;
+    grid-template-columns: none;
+    column-count: var(--reader-cols, 2);
+  }
+}
+@media (max-width: 600px) {
+  body.reader-multicol:not(.is-pdf-mode) .exercises-list {
+    display: block;
+    column-count: 1;
+  }
+}
+
+/* The preview should start directly under its controls. Keep the controls
+   compact and scrollable; let the actual document take the remaining space. */
+.export-preview-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.export-preview-controls {
+  flex: 0 1 auto;
+  max-height: min(22dvh, 190px);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.ep-preset-gallery {
+  max-height: min(18dvh, 150px);
+  overflow: auto;
+}
+.export-preview-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  overflow: hidden;
+  background: var(--surface-subtle);
+}
+.pdf-preview-viewer, .json-preview-viewer {
+  min-height: 0;
+  height: 100%;
+}
+.export-preview-frame {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+}
+/* Explicitly honor hidden: the generic iframe display rule must never expose
+   an inactive blank preview and create a misleading empty panel. */
+.export-preview-frame[hidden],
+.pdf-preview-viewer[hidden],
+.json-preview-viewer[hidden],
+.export-preview-controls[hidden],
+.ep-preset-gallery[hidden] {
+  display: none !important;
+}
+.export-preview-dialog.is-fullscreen .export-preview-controls {
+  max-height: min(25dvh, 230px);
+}
+.export-preview-dialog.is-fullscreen .ep-preset-gallery {
+  max-height: min(20dvh, 180px);
+}
+@media (max-width: 820px) {
+  .export-preview-controls { max-height: min(24dvh, 190px); }
+  .export-preview-stage { min-height: 0; }
+}
+@media (max-width: 600px) {
+  .export-preview-controls { max-height: 25dvh; }
+  .export-preview-stage { min-height: 0; }
+}
+@media (max-height: 680px) {
+  .export-preview-controls { max-height: 20dvh; }
+  .ep-preset-gallery { max-height: 15dvh; }
+  .export-preview-stage { min-height: 0; }
+}
