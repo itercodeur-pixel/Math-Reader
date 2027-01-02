@@ -10232,3 +10232,83 @@ body.reader-cols-5:not(.is-pdf-mode) .ex-status-btn span { display: none; }
   .ep-preset-gallery { max-height: 15dvh; }
   .export-preview-stage { min-height: 0; }
 }
+
+
+/* Adjustable preview boundary — pointer/touch friendly and keyboard accessible. */
+.export-preview-resizer {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex: 0 0 14px;
+  align-items: center;
+  justify-content: center;
+  min-height: 14px;
+  width: 100%;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  outline: none;
+}
+.export-preview-resizer::before {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
+}
+.export-preview-resizer-grip {
+  position: relative;
+  display: block;
+  width: 42px;
+  height: 4px;
+  border-top: 1px solid var(--text-muted);
+  border-bottom: 1px solid var(--text-muted);
+  opacity: .7;
+  pointer-events: none;
+}
+.export-preview-resizer:hover,
+.export-preview-resizer:focus-visible {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.export-preview-resizer:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.export-preview-card {
+  --preview-stage-size: 52%;
+}
+.export-preview-stage {
+  flex: 0 1 var(--preview-stage-size, 52%);
+  min-height: 150px;
+  max-height: 85%;
+}
+.export-preview-dialog.is-resizing-preview,
+.export-preview-dialog.is-resizing-preview * {
+  cursor: ns-resize !important;
+  user-select: none !important;
+}
+.export-preview-dialog.is-resizing-preview iframe {
+  pointer-events: none;
+}
+@media (max-width: 820px) {
+  .export-preview-resizer {
+    flex-basis: 22px;
+    min-height: 22px;
+  }
+  .export-preview-resizer-grip {
+    width: 54px;
+    height: 5px;
+  }
+  .export-preview-stage {
+    min-height: 120px;
+  }
+}
+@media (max-width: 600px) {
+  .export-preview-dialog .export-preview-card {
+    --preview-stage-size: 48%;
+  }
+  .export-preview-stage {
+    min-height: 110px;
+  }
+}
