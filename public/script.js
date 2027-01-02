@@ -486,6 +486,17 @@
     btnFormatPresetCreate: document.getElementById("btn-format-preset-create"),
     btnFormatPresetUpdate: document.getElementById("btn-format-preset-update"),
     btnFormatPresetDelete: document.getElementById("btn-format-preset-delete"),
+    presetEditorDialog: document.getElementById("preset-editor-dialog"),
+    presetEditorTitle: document.getElementById("preset-editor-title"),
+    presetEditorFields: document.getElementById("preset-editor-fields"),
+    presetEditorName: document.getElementById("preset-editor-name"),
+    presetEditorDescription: document.getElementById("preset-editor-description"),
+    presetEditorConfirmText: document.getElementById("preset-editor-confirm-text"),
+    presetEditorError: document.getElementById("preset-editor-error"),
+    presetEditorSave: document.getElementById("btn-preset-editor-save"),
+    presetEditorDelete: document.getElementById("btn-preset-editor-delete"),
+    presetEditorCancel: document.getElementById("btn-preset-editor-cancel"),
+    presetEditorClose: document.getElementById("btn-preset-editor-close"),
     epHtmlPageButtons: Array.from(document.querySelectorAll("[data-ep-html-page]")),
     epPresetSelect: document.getElementById("ep-preset-select"),
     btnEpPresetSave: document.getElementById("btn-ep-preset-save"),
@@ -14539,8 +14550,9 @@
         if (el.epCommonPresetDescription) el.epCommonPresetDescription.textContent =
           selected?.description || `${shared.length} shared profiles · applies to reader, PDF and HTML.`;
       }
-      if (el.btnCommonPresetUpdate) el.btnCommonPresetUpdate.disabled = !state.activeSharedPresetId || !shared.some(p => p.id === state.activeSharedPresetId);
-      if (el.btnCommonPresetDelete) el.btnCommonPresetDelete.disabled = !state.activeSharedPresetId || !shared.some(p => p.id === state.activeSharedPresetId);
+      const sharedSelection = state.activeSharedPresetId || el.epCommonPresetSelect?.value || "";
+      if (el.btnCommonPresetUpdate) el.btnCommonPresetUpdate.disabled = !shared.some(p => p.id === sharedSelection);
+      if (el.btnCommonPresetDelete) el.btnCommonPresetDelete.disabled = !shared.some(p => p.id === sharedSelection);
 
       const mode = state.exportPreviewMode;
       const list = ["pdf","html","json"].includes(mode) ? (library[mode] || []) : [];
@@ -14563,47 +14575,115 @@
         const selected = list.find((preset) => preset.id === state.activeExportPresetId);
         el.epPresetDescription.textContent = selected?.description || "Adds only format-specific options. Shared settings stay unchanged.";
       }
-      if (el.btnFormatPresetUpdate) el.btnFormatPresetUpdate.disabled = !state.activeExportPresetId || !list.some(p => p.id === state.activeExportPresetId);
-      if (el.btnFormatPresetDelete) el.btnFormatPresetDelete.disabled = !state.activeExportPresetId || !list.some(p => p.id === state.activeExportPresetId);
+      const formatSelection = state.activeExportPresetId || el.epPresetSelect?.value || "";
+      if (el.btnFormatPresetUpdate) el.btnFormatPresetUpdate.disabled = !list.some(p => p.id === formatSelection);
+      if (el.btnFormatPresetDelete) el.btnFormatPresetDelete.disabled = !list.some(p => p.id === formatSelection);
     }
 
-    const createPreset = async (scope) => {
-      const label = scope === "shared" ? "shared preset" : `${scope.toUpperCase()} add-on`;
-      const name = window.prompt(`Name for the new ${label}:`);
-      if (!name || !name.trim()) return;
-      const list = state.exportPresets[scope];
-      const cleanName = name.trim().slice(0,60);
-      const id = `preset_${scope}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,7)}`;
-      list.push({ id, name: cleanName, description: "User-created preset", settings: capturePresetSettings(scope) });
-      if (scope === "shared") state.activeSharedPresetId = id;
-      else state.activeExportPresetId = id;
-      await saveExportPresets();
-      renderExportPresetBar();
-      showToast(`Created preset "${cleanName}"`);
+    let presetEditorContext = null;
+
+    const getSelectedPreset = (scope) => {
+      const list = scope === "shared" ? state.exportPresets.shared : (state.exportPresets[scope] || []);
+      const selectedId = scope === "shared"
+        ? (state.activeSharedPresetId || el.epCommonPresetSelect?.value || "")
+        : (state.activeExportPresetId || el.epPresetSelect?.value || "");
+      return list.find((item) => item.id === selectedId) || null;
     };
-    const updatePreset = async (scope) => {
-      const list = state.exportPresets[scope];
-      const id = scope === "shared" ? state.activeSharedPresetId : state.activeExportPresetId;
-      const preset = list.find((item) => item.id === id);
-      if (!preset) return;
-      preset.settings = capturePresetSettings(scope);
-      await saveExportPresets();
-      renderExportPresetBar();
-      showToast(`Updated preset "${preset.name}"`);
+
+    const closePresetEditor = () => {
+      if (el.presetEditorDialog?.open) el.presetEditorDialog.close();
+      presetEditorContext = null;
     };
-    const deletePreset = async (scope) => {
-      const list = state.exportPresets[scope];
-      const id = scope === "shared" ? state.activeSharedPresetId : state.activeExportPresetId;
-      const index = list.findIndex((item) => item.id === id);
-      if (index < 0) return;
-      const preset = list[index];
-      if (!window.confirm(`Delete preset "${preset.name}"?`)) return;
-      list.splice(index, 1);
-      if (scope === "shared") state.activeSharedPresetId = "";
-      else state.activeExportPresetId = "";
-      await saveExportPresets();
+
+    const openPresetEditor = (action, scope) => {
+      const preset = action === "create" ? null : getSelectedPreset(scope);
+      if (action !== "create" && !preset) {
+        showToast("Choose a preset first.");
+        return;
+      }
+      presetEditorContext = { action, scope, id: preset?.id || "" };
+      if (el.presetEditorTitle) {
+        el.presetEditorTitle.textContent = action === "create"
+          ? (scope === "shared" ? "New shared preset" : `New ${scope.toUpperCase()} preset`)
+          : action === "update" ? "Update preset" : "Delete preset";
+      }
+      if (el.presetEditorFields) el.presetEditorFields.hidden = action === "delete";
+      if (el.presetEditorConfirmText) {
+        el.presetEditorConfirmText.hidden = action !== "delete";
+        el.presetEditorConfirmText.textContent = action === "delete"
+          ? `Delete "${preset?.name}"? This cannot be undone.`
+          : "";
+      }
+      if (el.presetEditorName) el.presetEditorName.value = preset?.name || "";
+      if (el.presetEditorDescription) el.presetEditorDescription.value = preset?.description || "";
+      if (el.presetEditorError) {
+        el.presetEditorError.hidden = true;
+        el.presetEditorError.textContent = "";
+      }
+      if (el.presetEditorSave) {
+        el.presetEditorSave.hidden = action === "delete";
+        el.presetEditorSave.textContent = action === "update" ? "Save changes" : "Create preset";
+      }
+      if (el.presetEditorDelete) el.presetEditorDelete.hidden = action !== "delete";
+      if (el.presetEditorDialog && !el.presetEditorDialog.open) el.presetEditorDialog.showModal();
+      if (action !== "delete") window.setTimeout(() => el.presetEditorName?.focus(), 40);
+    };
+
+    const persistPresetEditor = async () => {
+      const context = presetEditorContext;
+      if (!context) return;
+      const list = context.scope === "shared" ? state.exportPresets.shared : state.exportPresets[context.scope];
+
+      if (context.action === "delete") {
+        const index = list.findIndex((item) => item.id === context.id);
+        if (index < 0) { closePresetEditor(); return; }
+        const deleted = list.splice(index, 1)[0];
+        if (context.scope === "shared") state.activeSharedPresetId = "";
+        else state.activeExportPresetId = "";
+        const synced = await saveExportPresets();
+        closePresetEditor();
+        renderExportPresetBar();
+        showToast(synced ? `Deleted "${deleted.name}".` : "Deleted locally; server sync failed.");
+        return;
+      }
+
+      const name = String(el.presetEditorName?.value || "").trim().slice(0, 60);
+      const description = String(el.presetEditorDescription?.value || "").trim().slice(0, 240);
+      if (!name) {
+        if (el.presetEditorError) {
+          el.presetEditorError.textContent = "Enter a name for this preset.";
+          el.presetEditorError.hidden = false;
+        }
+        el.presetEditorName?.focus();
+        return;
+      }
+
+      let preset;
+      if (context.action === "create") {
+        preset = {
+          id: `preset_${context.scope}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,7)}`,
+          name,
+          description,
+          settings: capturePresetSettings(context.scope),
+        };
+        list.push(preset);
+      } else {
+        preset = list.find((item) => item.id === context.id);
+        if (!preset) return;
+        preset.name = name;
+        preset.description = description;
+        preset.settings = capturePresetSettings(context.scope);
+      }
+
+      if (context.scope === "shared") state.activeSharedPresetId = preset.id;
+      else state.activeExportPresetId = preset.id;
+
+      const synced = await saveExportPresets();
+      closePresetEditor();
       renderExportPresetBar();
-      showToast(`Deleted preset "${preset.name}"`);
+      showToast(synced
+        ? (context.action === "create" ? `Created "${name}".` : `Updated "${name}".`)
+        : "Preset stored locally; server sync failed.");
     };
 
     if (el.epCommonPresetSelect) el.epCommonPresetSelect.addEventListener("change", () => {
@@ -14627,17 +14707,30 @@
       }
       renderExportPresetBar();
     });
-    if (el.btnCommonPresetCreate) el.btnCommonPresetCreate.addEventListener("click", () => createPreset("shared"));
-    if (el.btnCommonPresetUpdate) el.btnCommonPresetUpdate.addEventListener("click", () => updatePreset("shared"));
-    if (el.btnCommonPresetDelete) el.btnCommonPresetDelete.addEventListener("click", () => deletePreset("shared"));
+    if (el.btnCommonPresetCreate) el.btnCommonPresetCreate.addEventListener("click", () => openPresetEditor("create", "shared"));
+    if (el.btnCommonPresetUpdate) el.btnCommonPresetUpdate.addEventListener("click", () => openPresetEditor("update", "shared"));
+    if (el.btnCommonPresetDelete) el.btnCommonPresetDelete.addEventListener("click", () => openPresetEditor("delete", "shared"));
     if (el.btnFormatPresetCreate) el.btnFormatPresetCreate.addEventListener("click", () => {
-      if (["pdf","html","json"].includes(state.exportPreviewMode)) createPreset(state.exportPreviewMode);
+      if (["pdf","html","json"].includes(state.exportPreviewMode)) openPresetEditor("create", state.exportPreviewMode);
     });
     if (el.btnFormatPresetUpdate) el.btnFormatPresetUpdate.addEventListener("click", () => {
-      if (["pdf","html","json"].includes(state.exportPreviewMode)) updatePreset(state.exportPreviewMode);
+      if (["pdf","html","json"].includes(state.exportPreviewMode)) openPresetEditor("update", state.exportPreviewMode);
     });
     if (el.btnFormatPresetDelete) el.btnFormatPresetDelete.addEventListener("click", () => {
-      if (["pdf","html","json"].includes(state.exportPreviewMode)) deletePreset(state.exportPreviewMode);
+      if (["pdf","html","json"].includes(state.exportPreviewMode)) openPresetEditor("delete", state.exportPreviewMode);
+    });
+    if (el.presetEditorSave) el.presetEditorSave.addEventListener("click", persistPresetEditor);
+    if (el.presetEditorDelete) el.presetEditorDelete.addEventListener("click", persistPresetEditor);
+    if (el.presetEditorCancel) el.presetEditorCancel.addEventListener("click", closePresetEditor);
+    if (el.presetEditorClose) el.presetEditorClose.addEventListener("click", closePresetEditor);
+    if (el.presetEditorDialog) {
+      el.presetEditorDialog.addEventListener("click", (event) => {
+        if (event.target === el.presetEditorDialog) closePresetEditor();
+      });
+      el.presetEditorDialog.addEventListener("close", () => { presetEditorContext = null; });
+    }
+    if (el.presetEditorName) el.presetEditorName.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") { event.preventDefault(); persistPresetEditor(); }
     });
     renderPresetUi = renderExportPresetBar;
     renderExportPresetBar();
