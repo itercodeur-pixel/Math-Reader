@@ -884,6 +884,17 @@
     try {
       const saved = JSON.parse(safeStorageGet(STORAGE_KEY_SETTINGS) || "null");
       if (saved && typeof saved === "object") {
+        const legacyHtmlMarginPx = Number(saved.htmlExportMargin);
+        const legacyHtmlMarginMm = Number.isFinite(legacyHtmlMarginPx)
+          ? Math.min(30, Math.max(5, Math.round(legacyHtmlMarginPx / 2.835)))
+          : 12;
+        const legacyBodyFont = saved.htmlExportFont === "serif" ? "serif"
+          : saved.htmlExportFont === "mono" ? "mono"
+          : saved.htmlExportFont === "sans" ? "sans" : "serif";
+        const legacyColumns = saved.htmlExportCols === 3 ? 3 : saved.htmlExportCols === 2 ? 2 : 1;
+        const legacyFontPt = Number.isFinite(Number(saved.htmlExportFontSize))
+          ? Math.min(13.5, Math.max(8, Math.round(Number(saved.htmlExportFontSize) * 0.75 * 2) / 2))
+          : 10;
         return {
           manifestPath: normalizeManifestPath(saved.manifestPath),
           renderKatex: saved.renderKatex !== false,
@@ -3375,21 +3386,21 @@
           separateLangBlocks: saved.separateLangBlocks === true,
           hideBorders: saved.hideBorders === true,
           readerColumns: [1, 2, 3, 4, 5].includes(saved.readerColumns) ? saved.readerColumns : "auto",
-          pdfColumns: saved.pdfColumns === 3 ? 3 : saved.pdfColumns === 2 ? 2 : 1,
+          pdfColumns: saved.pdfColumns === 3 ? 3 : saved.pdfColumns === 2 ? 2 : (saved.htmlExportCols === 3 ? 3 : saved.htmlExportCols === 2 ? 2 : 1),
           pdfShowMeta: saved.pdfShowMeta !== false,
           pdfShowToc: saved.pdfShowToc !== false,
           pdfPalette: resolvePalette(saved.pdfPalette),
           pdfStyleOutside: saved.pdfStyleOutside === true,
           pdfPageSize: validPageSizes.has(saved.pdfPageSize) ? saved.pdfPageSize : "a4",
-          pdfMargins: validMargins.has(saved.pdfMargins) ? saved.pdfMargins : "standard",
-          pdfMarginTopMm: clamp(saved.pdfMarginTopMm, 5, 30, 12),
-          pdfMarginRightMm: clamp(saved.pdfMarginRightMm, 5, 30, 13),
-          pdfMarginBottomMm: clamp(saved.pdfMarginBottomMm, 5, 30, 15),
-          pdfMarginLeftMm: clamp(saved.pdfMarginLeftMm, 5, 30, 13),
+          pdfMargins: validMargins.has(saved.pdfMargins) ? saved.pdfMargins : (Number.isFinite(legacyHtmlMarginPx) ? "custom" : "standard"),
+          pdfMarginTopMm: clamp(saved.pdfMarginTopMm, 5, 30, legacyHtmlMarginMm),
+          pdfMarginRightMm: clamp(saved.pdfMarginRightMm, 5, 30, legacyHtmlMarginMm),
+          pdfMarginBottomMm: clamp(saved.pdfMarginBottomMm, 5, 30, legacyHtmlMarginMm),
+          pdfMarginLeftMm: clamp(saved.pdfMarginLeftMm, 5, 30, legacyHtmlMarginMm),
           pdfPrintColor: "palette",
-          pdfBodyFont: validBodyFonts.has(saved.pdfBodyFont) ? saved.pdfBodyFont : "serif",
+          pdfBodyFont: validBodyFonts.has(saved.pdfBodyFont) ? saved.pdfBodyFont : legacyBodyFont,
           pdfMathFont: validMathFonts.has(saved.pdfMathFont) ? saved.pdfMathFont : "katex",
-          pdfFontSize: clampHalf(saved.pdfFontSize, 8, 13.5, 10),
+          pdfFontSize: clampHalf(saved.pdfFontSize, 8, 13.5, legacyFontPt),
           pdfLineHeight: validLineHeights.has(saved.pdfLineHeight) ? saved.pdfLineHeight : "normal",
           pdfExGap: validExGaps.has(saved.pdfExGap) ? saved.pdfExGap : "normal",
           pdfFigureAlign: validFigAligns.has(saved.pdfFigureAlign) ? saved.pdfFigureAlign : "center",
@@ -12879,7 +12890,7 @@
       if (!el.exportPreviewMeta || state.exportPreviewMode !== "pdf") return;
       const { records: filtered } = getExportScope();
       const sizeLbl = state.pdfPageSize === "letter" ? "US Letter" : "A4";
-      const marginLbl = state.pdfMargins === "compact" ? "Compact" : state.pdfMargins === "wide" ? "Wide" : "Standard";
+      const marginLbl = state.pdfMargins === "custom" ? "Custom" : state.pdfMargins === "compact" ? "Compact" : state.pdfMargins === "wide" ? "Wide" : "Standard";
       const colorLbl =
         state.pdfPrintColor === "bw" || state.pdfPalette === "print-classic"
           ? "Print Classic"
@@ -14424,6 +14435,24 @@
         state.pdfMetaVisible = normalizeExportMetaVisible(settings.pdfMetaVisible);
         state.pdfHideBorders = !state.pdfNormalBorder;
       } else if (mode === "html") {
+        if (!("pdfColumns" in settings) && Number.isFinite(Number(settings.htmlExportCols))) {
+          state.pdfColumns = settings.htmlExportCols === 3 ? 3 : settings.htmlExportCols === 2 ? 2 : 1;
+        }
+        if (!("pdfBodyFont" in settings) && ["serif", "sans", "mono"].includes(settings.htmlExportFont)) {
+          state.pdfBodyFont = settings.htmlExportFont;
+        }
+        if (!("pdfFontSize" in settings) && Number.isFinite(Number(settings.htmlExportFontSize))) {
+          state.pdfFontSize = Math.min(13.5, Math.max(8, Math.round(Number(settings.htmlExportFontSize) * 0.75 * 2) / 2));
+        }
+        const hasSharedMargins = ["pdfMarginTopMm", "pdfMarginRightMm", "pdfMarginBottomMm", "pdfMarginLeftMm"].some((key) => key in settings);
+        if (!hasSharedMargins && Number.isFinite(Number(settings.htmlExportMargin))) {
+          const legacyMargin = Math.min(30, Math.max(5, Math.round(Number(settings.htmlExportMargin) / 2.835)));
+          state.pdfMarginTopMm = legacyMargin;
+          state.pdfMarginRightMm = legacyMargin;
+          state.pdfMarginBottomMm = legacyMargin;
+          state.pdfMarginLeftMm = legacyMargin;
+          state.pdfMargins = "custom";
+        }
         if (!("htmlExportLisiere" in settings)) state.htmlExportLisiere = true;
         if (!("htmlExportLisiereWidth" in settings)) state.htmlExportLisiereWidth = 3.5;
         if (!("htmlExportBlockMargin" in settings)) state.htmlExportBlockMargin = 12;
