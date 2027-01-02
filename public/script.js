@@ -9129,7 +9129,8 @@
         cardPaddingMm: Number.isFinite(Number(config.cardPaddingMm)) ? Math.min(8, Math.max(0.5, Number(config.cardPaddingMm))) : 2.5,
         blockMarginMm: Number.isFinite(Number(config.blockMarginMm)) ? Math.min(8, Math.max(0, Number(config.blockMarginMm))) : 2.5,
         solutionMarginMm: Number.isFinite(Number(config.solutionMarginMm)) ? Math.min(12, Math.max(0, Number(config.solutionMarginMm))) : 2.5,
-        colGapMm: Number.isFinite(Number(config.colGapMm)) ? Math.min(14, Math.max(2, Number(config.colGapMm))) : null,
+        colGapMm: Number.isFinite(Number(config.colGapMm)) ? Math.min(config.colGapUnit === "percent" ? 8 : 14, Math.max(config.colGapUnit === "percent" ? 1 : 2, Number(config.colGapMm))) : null,
+        colGapUnit: config.colGapUnit === "percent" ? "percent" : "mm",
         borderWidthMm: Number.isFinite(Number(config.borderWidthMm)) ? Math.min(0.9, Math.max(0, Number(config.borderWidthMm))) : 0.2,
         lisiereWidthMm: Number.isFinite(Number(config.lisiereWidthMm)) ? Math.min(2.5, Math.max(0.2, Number(config.lisiereWidthMm))) : 0.7,
         normalBorder: config.normalBorder !== undefined ? config.normalBorder !== false : config.hideBorders !== true,
@@ -10845,7 +10846,7 @@
 
       // 8. Paginate chapters & exercises (1-col or 2/3-col masonry)
       const tocRecorded = [];
-      const colGap = cfg.colGapMm !== null ? cfg.colGapMm : cfg.columns === 3 ? 4.2 : cfg.columns === 2 ? 5.0 : 0;
+      const colGap = cfg.colGapMm !== null ? (cfg.colGapUnit === "percent" ? contentW * cfg.colGapMm / 100 : cfg.colGapMm) : cfg.columns === 3 ? 4.2 : cfg.columns === 2 ? 5.0 : 0;
       const colPadX = cfg.columns >= 2 ? cfg.cardPaddingMm : 0;
       const colPadY = cfg.columns >= 2 ? Math.max(1, cfg.cardPaddingMm * 0.9) : 0;
       const ruleW = noBorders ? 0 : cfg.borderWidthMm;
@@ -11161,6 +11162,7 @@
         blockMarginMm: state.pdfBlockMarginMm,
         solutionMarginMm: state.pdfSolutionMarginMm,
         colGapMm: state.pdfColGapMm,
+        colGapUnit: state.pdfColGapUnit,
         borderWidthMm: state.pdfBorderWidthMm,
         lisiereWidthMm: state.pdfLisiereWidthMm,
         normalBorder: state.pdfNormalBorder,
