@@ -12487,7 +12487,7 @@
 
       if (isPdf) {
         const sizeLbl = state.pdfPageSize === "letter" ? "US Letter" : "A4";
-        const marginLbl = state.pdfMargins === "compact" ? "Compact" : state.pdfMargins === "wide" ? "Wide" : "Standard";
+        const marginLbl = state.pdfMargins === "custom" ? "Custom" : state.pdfMargins === "compact" ? "Compact" : state.pdfMargins === "wide" ? "Wide" : "Standard";
         const colorLbl =
           state.pdfPrintColor === "bw" || state.pdfPalette === "print-classic"
             ? "Print Classic"
@@ -12604,8 +12604,11 @@
         const themeLbl = state.htmlExportTheme === "dark" ? "Dark" : "Light";
         const colLbl = `${state.pdfColumns} col`;
         const fontLbl = state.pdfBodyFont === "mono" ? "Mono" : state.pdfBodyFont === "serif" || state.pdfBodyFont === "editorial" ? "Serif" : "Sans";
+        const marginLbl = state.pdfMargins === "custom" ? "Custom margins"
+          : state.pdfMargins === "compact" ? "Compact margins"
+          : state.pdfMargins === "wide" ? "Wide margins" : "Standard margins";
         if (el.exportPreviewMeta) {
-          el.exportPreviewMeta.textContent = `${filtered.length} ex. · ${langLbl} · ${themeLbl} · ${colLbl} · ${fontLbl}`;
+          el.exportPreviewMeta.textContent = `${filtered.length} ex. · ${langLbl} · ${themeLbl} · ${colLbl} · ${marginLbl} · ${fontLbl} · ${state.pdfFontSize}pt`;
         }
         for (const b of el.epHtmlThemeButtons) {
           const active = b.getAttribute("data-ep-html-theme") === state.htmlExportTheme;
@@ -12926,17 +12929,10 @@
           doc.documentElement.style.setProperty("--ew-fig-maxh", figSz === "small" ? "170px" : figSz === "full" ? "520px" : "270px");
           doc.documentElement.style.setProperty("--ew-float-w", figSz === "small" ? "24%" : figSz === "full" ? "44%" : "34%");
           doc.documentElement.style.setProperty("--ew-float-maxh", figSz === "small" ? "160px" : figSz === "full" ? "380px" : "245px");
-          doc.documentElement.style.setProperty(
-            "--ew-font-body",
-            state.htmlExportFont === "serif"
-              ? '"Source Serif 4", Georgia, "Times New Roman", serif'
-              : state.htmlExportFont === "mono"
-                ? '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace'
-                : '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
-          );
           const colCount = state.pdfColumns === 3 ? 3 : state.pdfColumns === 2 ? 2 : 1;
           doc.body.setAttribute("data-ew-cols", String(colCount));
           doc.documentElement.style.setProperty("--ew-font-body", PDF_BODY_FONT_CSS[state.pdfBodyFont] || PDF_BODY_FONT_CSS.serif);
+          doc.documentElement.style.setProperty("--ew-math-font", resolvePdfMathFontCss() || "inherit");
           const basePt = colCount === 3 ? 7.2 : colCount === 2 ? 8.1 : 9.3;
           const previewPx = basePt * ((Number(state.pdfFontSize) || 10) / 10) *
             ((Number(state.comfortFontScale) || 100) / 100) * (4 / 3);
@@ -14245,6 +14241,15 @@
     const captureExportPresetSettings = (mode) => {
       const sharedSettings = {
         langMode: state.langMode,
+        pdfColumns: state.pdfColumns,
+        pdfMargins: state.pdfMargins,
+        pdfMarginTopMm: state.pdfMarginTopMm,
+        pdfMarginRightMm: state.pdfMarginRightMm,
+        pdfMarginBottomMm: state.pdfMarginBottomMm,
+        pdfMarginLeftMm: state.pdfMarginLeftMm,
+        pdfBodyFont: state.pdfBodyFont,
+        pdfMathFont: state.pdfMathFont,
+        pdfFontSize: state.pdfFontSize,
         blockOrder: state.blockOrder,
         langOrder: state.langOrder,
         separateLangBlocks: state.separateLangBlocks,
