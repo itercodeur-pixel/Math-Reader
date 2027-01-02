@@ -6794,7 +6794,7 @@
     const s = String(rawId || "").trim();
     if (!s) return "";
     const satMatch = s.match(/module[_-]?(\d+)[_-]?question[_-]?(\d+)/i);
-    if (satMatch) return `M${satMatch[1]}·Q${satMatch[2]}`;
+    if (satMatch) return `Module ${satMatch[1]} · Q. ${satMatch[2]}`;
     if (s.length <= 20) return s;
     return `${s.slice(0, 18)}…`;
   }
@@ -6930,30 +6930,68 @@
     }
 
     const isMultiCol = state.pdfColumns >= 2;
+    const isFr = state.langMode === "fr";
     const shortId = compactPdfExerciseId(id);
-    const metaParts = [];
+    const metaItems = [];
     if (state.pdfShowMeta) {
-      metaParts.push(`<code title="${escapeHtml(id)}">${escapeHtml(shortId)}</code>`);
+      metaItems.push(`
+        <div class="pdf-meta-detail pdf-meta-id">
+          <span class="pdf-meta-label">${isFr ? "Identifiant" : "Exercise ID"}</span>
+          <code class="pdf-meta-value" title="${escapeHtml(id)}">${escapeHtml(shortId)}</code>
+        </div>`);
       if (!isMultiCol && raw.best_matching_chapter) {
-        metaParts.push(escapeHtml(raw.best_matching_chapter));
+        metaItems.push(`
+          <div class="pdf-meta-detail pdf-meta-chapter">
+            <span class="pdf-meta-label">${isFr ? "Chapitre" : "Chapter"}</span>
+            <span class="pdf-meta-value">${escapeHtml(raw.best_matching_chapter)}</span>
+          </div>`);
       }
     }
     if (!isMultiCol && state.showOriginLabels) {
-      const synTip = getSyntheticTooltip(raw);
-      if (synTip) {
-        metaParts.push(buildSynthBadgeHtml(synTip, true));
+      const syntheticParts = [];
+      if (raw.statement_is_synthetic_en === true) syntheticParts.push(isFr ? "énoncé EN" : "EN statement");
+      if (raw.statement_is_synthetic_fr === true) syntheticParts.push(isFr ? "énoncé FR" : "FR statement");
+      if (raw.solution_is_synthetic_en === true) syntheticParts.push(isFr ? "corrigé EN" : "EN solution");
+      if (raw.solution_is_synthetic_fr === true) syntheticParts.push(isFr ? "corrigé FR" : "FR solution");
+      if (syntheticParts.length > 0) {
+        metaItems.push(`
+          <div class="pdf-meta-detail pdf-meta-generated">
+            <span class="pdf-meta-label">${isFr ? "Traduction générée" : "Generated translation"}</span>
+            <span class="pdf-meta-value">${escapeHtml(syntheticParts.join(" · "))}</span>
+          </div>`);
       }
     }
 
-    const metaHtml =
-      metaParts.length > 0
-        ? `<span class="pdf-ex-meta">${metaParts.join(' <span aria-hidden="true">·</span> ')}</span>`
-        : "";
+    const metaHtml = metaItems.length > 0
+      ? `<div class="pdf-ex-meta">${metaItems.join("")}</div>`
+      : "";
 
-    const exHeading = state.langMode === "fr" ? `Exercice ${displayNum}` : `Exercise ${displayNum}`;
-    const solHeading = state.langMode === "fr" ? "Corrigé" : "Solution";
-    const pdfProvenanceTag = buildProvenanceTagHtml(raw);
-    const pdfDiffPill = buildDifficultyPillHtml(raw);
+    const sourceRaw = typeof raw.source_provenance === "string" ? raw.source_provenance.trim() : "";
+    const sourceKey = sourceRaw.toLowerCase();
+    const sourceLabel = sourceKey.includes("moroccan") ? (isFr ? "Maroc" : "Morocco")
+      : sourceKey.includes("sat") ? "SAT"
+      : sourceKey.includes("opendoors") ? "OpenDoors"
+      : sourceKey.includes("imo") ? "IMO Shortlist"
+      : sourceRaw;
+    const sourceHtml = sourceLabel
+      ? `<div class="pdf-meta-primary">
+          <span class="pdf-meta-primary-label">${isFr ? "Source" : "Source"}</span>
+          <strong class="pdf-meta-primary-value">${escapeHtml(sourceLabel)}</strong>
+        </div>`
+      : "";
+    const difficultyInfo = typeof raw.difficulty === "number" && Number.isFinite(raw.difficulty)
+      ? getAopsScaleInfo(raw.difficulty)
+      : null;
+    const difficultyHtml = difficultyInfo
+      ? `<div class="pdf-meta-primary">
+          <span class="pdf-meta-primary-label">${isFr ? "Difficulté AoPS" : "AoPS difficulty"}</span>
+          <strong class="pdf-meta-primary-value">${escapeHtml(difficultyInfo.formatted)}/10</strong>
+          <span class="pdf-meta-primary-note">${escapeHtml(isFr ? difficultyInfo.fr : difficultyInfo.en)}</span>
+        </div>`
+      : "";
+
+    const exHeading = isFr ? `Exercice ${displayNum}` : `Exercise ${displayNum}`;
+    const solHeading = isFr ? "Corrigé" : "Solution";
 
     const isHintsOpen = state.showHints && state.openHints.has(rec.key);
     const theorems = state.showHints && Array.isArray(raw.recommended_theorems)
@@ -7060,10 +7098,12 @@
     return `
       <article class="exercise-card ${canSideBySideSolution ? "is-pdf-split" : ""}" data-record-key="${escapeHtml(rec.key)}" id="ex-${safeDomId}">
         <header class="pdf-ex-head">
-          <div class="pdf-ex-head-left">
+          <div class="pdf-ex-head-main">
             <h3 class="pdf-ex-num">${exHeading}</h3>
-            ${pdfProvenanceTag}
-            ${pdfDiffPill}
+            <div class="pdf-ex-head-primary">
+              ${sourceHtml}
+              ${difficultyHtml}
+            </div>
           </div>
           ${metaHtml}
         </header>
