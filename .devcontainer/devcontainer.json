@@ -1,6 +1,6 @@
 {
   "name": "Starmath private live preview",
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22-bookworm",
   "postCreateCommand": "chmod +x .devcontainer/live-preview.sh && (npm ci || npm install)",
   "postAttachCommand": "bash .devcontainer/live-preview.sh",
   "forwardPorts": [3000],
