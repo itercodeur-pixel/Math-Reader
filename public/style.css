@@ -10917,3 +10917,17 @@ body.is-pdf-mode.pdf-3col .pdf-meta-value { font-size: .57rem; }
 #exercises-list { transition: filter 180ms ease, opacity 180ms ease; }
 #exercises-list.is-filter-settling { filter: blur(3.2px); opacity: .76; }
 @media (prefers-reduced-motion: reduce) { #exercises-list { transition: none; } }
+
+
+/* Shared presentation values also control the live reader. */
+body:not(.is-pdf-mode) .exercises-list { row-gap: var(--reader-ex-gap, 1.25rem); column-gap: var(--reader-column-gap, 1.15rem); }
+body.reader-multicol:not(.is-pdf-mode) .exercises-list { column-gap: var(--reader-column-gap, 1.15rem); }
+body:not(.is-pdf-mode) .exercise-card .math-prose,
+body:not(.is-pdf-mode).reader-cols-3 .exercise-card .math-prose,
+body:not(.is-pdf-mode).reader-cols-4 .exercise-card .math-prose,
+body:not(.is-pdf-mode).reader-cols-5 .exercise-card .math-prose { line-height: var(--reader-line-height, 1.4) !important; }
+body:not(.is-pdf-mode) .exercise-card .figure-card { align-self: var(--reader-figure-align, center); max-width: var(--reader-figure-width, 80%); }
+body:not(.is-pdf-mode) .exercise-card .figure-float-right { width: var(--reader-figure-width, 80%); max-width: var(--reader-figure-width, 80%); justify-self: var(--reader-figure-align, center); }
+body:not(.is-pdf-mode) .exercise-card .figure-btn { border-color: var(--reader-figure-border, var(--border)); }
+body:not(.is-pdf-mode) .exercise-card .figure-btn img { max-height: var(--reader-figure-height, 270px); object-fit: var(--reader-figure-fit, contain); }
+body.no-shared-figure-captions:not(.is-pdf-mode) .exercise-card .figure-caption { display: none !important; }
