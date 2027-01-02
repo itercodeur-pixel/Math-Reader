@@ -10516,3 +10516,147 @@ body.reader-cols-5:not(.is-pdf-mode) .ex-status-btn span { display: none; }
   .export-common-standalone .ep-common-grid > .ep-common-margin-group { grid-column: 1 / -1; }
   .ep-common-margin-sides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* PDF exercise metadata — clear hierarchy instead of a chain of badges */
+body.is-pdf-mode .pdf-ex-head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0.3rem;
+  margin-bottom: 0.62rem;
+  padding-bottom: 0.42rem;
+}
+body.is-pdf-mode .pdf-ex-head-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.28rem 0.9rem;
+  min-width: 0;
+}
+body.is-pdf-mode .pdf-ex-head-left {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.9rem;
+  min-width: 0;
+}
+body.is-pdf-mode .pdf-ex-num {
+  flex: 0 0 auto;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+body.is-pdf-mode .pdf-ex-head-primary {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 1rem;
+  min-width: 0;
+}
+body.is-pdf-mode .pdf-meta-primary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.18rem 0.32rem;
+  min-width: 0;
+  line-height: 1.25;
+}
+body.is-pdf-mode .pdf-meta-primary-label {
+  color: var(--pdf-ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+body.is-pdf-mode .pdf-meta-primary-value {
+  color: var(--pdf-ink);
+  font-family: var(--pdf-body-font, inherit);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+body.is-pdf-mode .pdf-meta-primary-note {
+  color: var(--pdf-ink-muted);
+  font-size: 0.62rem;
+  font-style: italic;
+}
+body.is-pdf-mode .pdf-ex-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.32rem 1.05rem;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 0.66rem;
+  line-height: 1.25;
+  color: var(--pdf-ink-muted);
+}
+body.is-pdf-mode .pdf-meta-detail {
+  display: inline-grid;
+  grid-template-rows: auto auto;
+  align-content: start;
+  gap: 0.08rem;
+  max-width: 100%;
+  min-width: 0;
+}
+body.is-pdf-mode .pdf-meta-label {
+  color: var(--pdf-ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.54rem;
+  font-weight: 650;
+  letter-spacing: 0.055em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+body.is-pdf-mode .pdf-meta-value {
+  color: var(--pdf-ink-secondary);
+  font-size: 0.65rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+body.is-pdf-mode .pdf-meta-id .pdf-meta-value {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+}
+body.is-pdf-mode .pdf-meta-generated .pdf-meta-value {
+  color: var(--pdf-ink-muted);
+  font-style: italic;
+}
+body.is-pdf-mode .pdf-ex-meta:empty { display: none; }
+body.is-pdf-mode.pdf-2col .pdf-ex-head,
+body.is-pdf-mode.pdf-3col .pdf-ex-head {
+  gap: 0.24rem;
+}
+body.is-pdf-mode.pdf-2col .pdf-ex-head-main,
+body.is-pdf-mode.pdf-3col .pdf-ex-head-main {
+  align-items: flex-start;
+}
+body.is-pdf-mode.pdf-2col .pdf-ex-head-primary,
+body.is-pdf-mode.pdf-3col .pdf-ex-head-primary {
+  gap: 0.2rem 0.65rem;
+}
+body.is-pdf-mode.pdf-2col .pdf-meta-primary-label,
+body.is-pdf-mode.pdf-3col .pdf-meta-primary-label {
+  font-size: 0.52rem;
+}
+body.is-pdf-mode.pdf-2col .pdf-meta-primary-value,
+body.is-pdf-mode.pdf-3col .pdf-meta-primary-value {
+  font-size: 0.64rem;
+}
+body.is-pdf-mode.pdf-3col .pdf-ex-num { font-size: 0.76rem; }
+body.is-pdf-mode.pdf-2col .pdf-meta-detail,
+body.is-pdf-mode.pdf-3col .pdf-meta-detail {
+  gap: 0.04rem;
+}
+@media print {
+  body.is-pdf-mode .pdf-meta-primary,
+  body.is-pdf-mode .pdf-meta-detail {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
