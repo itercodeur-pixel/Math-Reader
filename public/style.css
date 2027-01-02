@@ -10788,11 +10788,11 @@ body:not(.is-pdf-mode) .math-prose .katex .mord.text {
   height: 112px !important;
   overflow: visible;
 }
-.intro-mascot .miter-logo-svg { width: 92px !important; height: 92px !important; }
+.intro-mascot .miter-logo-svg { position: relative; z-index: 2; width: 92px !important; height: 92px !important; }
 .miter-particles {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 1;
   pointer-events: none;
   overflow: visible;
 }
