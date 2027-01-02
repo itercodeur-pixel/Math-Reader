@@ -13081,43 +13081,43 @@
         }
       });
 
-      // Resize the preview using an explicit pixel height. Window-level
-      // Pointer Events keep dragging reliable across the preview iframe/canvas.
+      // Resize the settings pane, not the rendered document.
+      // The preview stage fills the remaining space and keeps its zoom.
       if (el.exportPreviewResizer) {
-        const minPreviewHeight = 110;
-        const resizeStage = el.exportPreviewDialog.querySelector("#export-preview-stage");
+        const settingsPane = el.exportPreviewDialog.querySelector("#export-preview-settings");
+        const previewStage = el.exportPreviewDialog.querySelector("#export-preview-stage");
+        const minSettingsHeight = 84;
+        const minPreviewHeight = 120;
+
         const getResizeBounds = () => {
           const card = el.exportPreviewDialog.querySelector(".export-preview-card");
-          if (!card || !resizeStage) return null;
           const header = el.exportPreviewDialog.querySelector(".export-preview-header");
-          const presetBar = el.exportPreviewDialog.querySelector("#ep-preset-bar");
-          const gallery = el.exportPreviewDialog.querySelector("#ep-preset-gallery");
-          const controls = Array.from(el.exportPreviewDialog.querySelectorAll(".export-preview-controls"))
-            .filter((node) => !node.hidden && getComputedStyle(node).display !== "none");
-          const fixedTop =
-            (header ? header.offsetHeight : 0) +
-            (presetBar ? presetBar.offsetHeight : 0) +
-            (gallery && !gallery.hidden ? gallery.offsetHeight : 0) +
-            controls.reduce((sum, node) => sum + node.offsetHeight, 0) +
-            el.exportPreviewResizer.offsetHeight;
-          const max = Math.max(minPreviewHeight, card.clientHeight - fixedTop - 18);
-          return { card, max, min: Math.min(minPreviewHeight, max) };
+          if (!card || !header || !settingsPane || !previewStage) return null;
+          const fixedHeight = header.offsetHeight + el.exportPreviewResizer.offsetHeight;
+          const maxSettingsHeight = Math.max(
+            minSettingsHeight,
+            card.clientHeight - fixedHeight - minPreviewHeight
+          );
+          return { card, min: minSettingsHeight, max: maxSettingsHeight };
         };
-        const currentStageHeight = () => {
-          if (!resizeStage) return minPreviewHeight;
-          const rectHeight = resizeStage.getBoundingClientRect().height;
-          return Math.max(minPreviewHeight, rectHeight || minPreviewHeight);
-        };
-        const setStageHeight = (nextHeight) => {
+
+        const currentSettingsHeight = () => settingsPane
+          ? settingsPane.getBoundingClientRect().height
+          : minSettingsHeight;
+
+        const setSettingsHeight = (nextHeight) => {
           const bounds = getResizeBounds();
-          if (!bounds || !resizeStage) return;
+          if (!bounds) return;
           const height = Math.round(Math.max(bounds.min, Math.min(bounds.max, nextHeight)));
-          el.exportPreviewDialog.style.setProperty("--preview-stage-height", height + "px");
-          el.exportPreviewDialog.classList.add("is-preview-resized");
+          settingsPane.style.flex = "0 0 " + height + "px";
+          settingsPane.style.height = height + "px";
+          settingsPane.style.maxHeight = height + "px";
+          settingsPane.style.overflowY = "auto";
           el.exportPreviewResizer.setAttribute("aria-valuenow", String(
             Math.round((height / Math.max(1, bounds.card.clientHeight)) * 100)
           ));
-          el.exportPreviewResizer.setAttribute("aria-valuetext", height + " pixels");
+          el.exportPreviewResizer.setAttribute("aria-valuetext", height + " pixels of settings");
+          el.exportPreviewDialog.classList.add("is-preview-resized");
           return height;
         };
 
@@ -13129,22 +13129,25 @@
           if (event.button !== undefined && event.button !== 0) return;
           if (!event.isPrimary) return;
           const bounds = getResizeBounds();
-          if (!bounds || !resizeStage) return;
+          if (!bounds) return;
           resizePointerId = event.pointerId;
           resizeStartY = event.clientY;
-          resizeStartHeight = Math.min(bounds.max, Math.max(bounds.min, currentStageHeight()));
+          resizeStartHeight = Math.max(
+            bounds.min,
+            Math.min(bounds.max, currentSettingsHeight())
+          );
           el.exportPreviewDialog.classList.add("is-resizing-preview");
-          try {
-            el.exportPreviewResizer.setPointerCapture(event.pointerId);
-          } catch (_err) {}
+          try { el.exportPreviewResizer.setPointerCapture(event.pointerId); } catch (_err) {}
           event.preventDefault();
         });
 
         const onPreviewResizeMove = (event) => {
           if (resizePointerId === null || event.pointerId !== resizePointerId) return;
           event.preventDefault();
-          setStageHeight(resizeStartHeight + resizeStartY - event.clientY);
+          // Drag down = settings pane grows = divider and preview move down.
+          setSettingsHeight(resizeStartHeight + event.clientY - resizeStartY);
         };
+
         const finishPreviewResize = (event) => {
           if (resizePointerId === null || (event && event.pointerId !== resizePointerId)) return;
           const pointerId = resizePointerId;
@@ -13156,22 +13159,23 @@
           } catch (_err) {}
           el.exportPreviewDialog.classList.remove("is-resizing-preview");
         };
+
         window.addEventListener("pointermove", onPreviewResizeMove, { passive: false });
         window.addEventListener("pointerup", finishPreviewResize);
         window.addEventListener("pointercancel", finishPreviewResize);
-
         el.exportPreviewResizer.addEventListener("lostpointercapture", finishPreviewResize);
+
         el.exportPreviewResizer.addEventListener("keydown", (event) => {
           const bounds = getResizeBounds();
           if (!bounds) return;
-          let next = currentStageHeight();
-          if (event.key === "ArrowUp" || event.key === "ArrowRight") next += event.shiftKey ? 80 : 28;
-          else if (event.key === "ArrowDown" || event.key === "ArrowLeft") next -= event.shiftKey ? 80 : 28;
+          let next = currentSettingsHeight();
+          if (event.key === "ArrowDown" || event.key === "ArrowRight") next += event.shiftKey ? 80 : 28;
+          else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next -= event.shiftKey ? 80 : 28;
           else if (event.key === "Home") next = bounds.min;
           else if (event.key === "End") next = bounds.max;
           else return;
           event.preventDefault();
-          setStageHeight(next);
+          setSettingsHeight(next);
         });
       }
 
