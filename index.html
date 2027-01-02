@@ -919,9 +919,16 @@
         <div>
           <span class="ep-common-kicker">SHARED SETTINGS</span>
           <h3>Shared settings</h3>
-          <p>Content, columns, margins and typography apply to the live reader as well as PDF and HTML.</p>
+          <p>Content, columns, margins and typography apply to the live reader and every export format.</p>
         </div>
-        <span class="ep-common-scope">Reader content + layout · PDF/HTML</span>
+        <span class="ep-common-scope">Reader content + layout · PDF/HTML/JSON</span>
+  </div>
+  <div class="ep-common-presets">
+    <label class="ep-ctrl-label" for="ep-common-preset-select">Shared preset</label>
+    <select id="ep-common-preset-select" class="ep-select" aria-label="Apply shared reader and export preset">
+      <option value="">— Choose a shared preset —</option>
+    </select>
+    <span id="ep-common-preset-description" class="ep-preset-help">Applies common content, layout and typography to the reader and exports.</span>
   </div>
   <div class="ep-common-grid">
         <div class="ep-ctrl-group">
@@ -1737,68 +1744,13 @@
         
 
         <div id="export-preview-settings" class="export-preview-settings">
-        <div id="ep-preset-bar" class="ep-preset-bar" aria-label="Export style presets">
-          <span class="ep-ctrl-label">Preset</span>
-          <select id="ep-preset-select" class="ep-select ep-preset-select" aria-label="Select saved style preset">
-            <option value="">— Saved presets —</option>
+        <div id="ep-preset-bar" class="ep-preset-bar" aria-label="Format-specific presets">
+          <label id="ep-preset-label" class="ep-ctrl-label" for="ep-preset-select">PDF-specific add-on</label>
+          <select id="ep-preset-select" class="ep-select ep-preset-select" aria-label="Select a format-specific preset">
+            <option value="">— Choose a PDF add-on —</option>
           </select>
-          <button type="button" id="btn-ep-preset-save" class="ep-toggle-btn" title="Save current style as a new preset">Save preset</button>
-          <button type="button" id="btn-ep-preset-update" class="ep-toggle-btn" title="Overwrite selected preset" disabled>Update</button>
-          <button type="button" id="btn-ep-preset-delete" class="ep-toggle-btn ep-preset-del-btn" title="Delete selected preset" disabled>Delete</button>
-          <button type="button" id="btn-ep-preset-gallery" class="ep-toggle-btn ep-gallery-toggle-btn" aria-expanded="false" aria-controls="ep-preset-gallery" title="Open visual gallery of all presets with multi-select & bulk actions">Gallery</button>
-          <form id="ep-preset-form" class="ep-preset-form" hidden>
-            <input type="text" id="ep-preset-name" class="ep-preset-input" maxlength="40" placeholder="Preset name…" autocomplete="off" aria-label="New preset name" />
-            <button type="submit" class="btn btn-primary btn-compact">Save</button>
-            <button type="button" id="btn-ep-preset-cancel" class="btn btn-secondary btn-compact">Cancel</button>
-          </form>
+          <span id="ep-preset-description" class="ep-preset-help">Adds only PDF-specific settings. Shared Settings remain unchanged.</span>
         </div>
-
-        <section id="ep-preset-gallery" class="ep-preset-gallery" aria-label="Preset visual gallery" hidden>
-          <div class="ep-gallery-toolbar">
-            <div class="ep-segmented" role="group" aria-label="Gallery format filter">
-              <button type="button" class="ep-seg-btn is-active" data-gallery-fmt="all" aria-pressed="true">All <span id="ep-gal-cnt-all">(0)</span></button>
-              <button type="button" class="ep-seg-btn" data-gallery-fmt="pdf" aria-pressed="false">PDF <span id="ep-gal-cnt-pdf">(0)</span></button>
-              <button type="button" class="ep-seg-btn" data-gallery-fmt="html" aria-pressed="false">HTML <span id="ep-gal-cnt-html">(0)</span></button>
-              <button type="button" class="ep-seg-btn" data-gallery-fmt="json" aria-pressed="false">JSON <span id="ep-gal-cnt-json">(0)</span></button>
-            </div>
-            <input type="search" id="ep-gallery-search" class="ep-preset-input ep-gallery-search" placeholder="Filter presets…" aria-label="Filter presets" autocomplete="off" />
-            <div class="ep-gallery-sel-ctrls">
-              <button type="button" id="btn-ep-gal-sel-all" class="ep-toggle-btn">Select all</button>
-              <button type="button" id="btn-ep-gal-sel-none" class="ep-toggle-btn">Clear</button>
-              <span id="ep-gal-sel-count" class="ep-gal-sel-badge tabular-nums">0 selected</span>
-            </div>
-            <button type="button" id="btn-ep-gal-close" class="ep-toggle-btn" title="Close gallery">Close</button>
-          </div>
-
-          <div id="ep-gallery-bulk-bar" class="ep-gallery-bulk-bar" hidden>
-            <span class="ep-ctrl-label">Bulk actions</span>
-            <select id="ep-bulk-shadow" class="ep-select ep-bulk-select" aria-label="Bulk apply shadow">
-              <option value="">Set Shadow…</option>
-              <option value="none">Shadow: None</option>
-              <option value="soft">Shadow: Soft</option>
-              <option value="hard">Shadow: Hard offset</option>
-              <option value="accent">Shadow: Accent</option>
-            </select>
-            <select id="ep-bulk-effect" class="ep-select ep-bulk-select" aria-label="Bulk apply effect">
-              <option value="">Set Effect…</option>
-              <option value="none">Effect: None</option>
-              <option value="top-bar">Effect: Top bar</option>
-              <option value="double-frame">Effect: Double frame</option>
-              <option value="tinted-head">Effect: Tinted head</option>
-            </select>
-            <button type="button" id="btn-ep-bulk-border" class="ep-toggle-btn" title="Toggle normal border on selected">Toggle border</button>
-            <button type="button" id="btn-ep-bulk-lisiere" class="ep-toggle-btn" title="Toggle lisière on selected">Toggle lisière</button>
-            <button type="button" id="btn-ep-bulk-duplicate" class="ep-toggle-btn">Duplicate</button>
-            <button type="button" id="btn-ep-bulk-export" class="ep-toggle-btn">Export JSON</button>
-            <button type="button" id="btn-ep-bulk-delete" class="ep-toggle-btn ep-preset-del-btn">Delete selected</button>
-          </div>
-
-          <div id="ep-preset-gallery-grid" class="ep-preset-gallery-grid" role="list"></div>
-        </section>
-
-
-
-
 
         <div id="export-preview-controls-pdf" class="export-preview-controls ep-controls-stack">
           <div class="ep-controls-main">
@@ -2066,9 +2018,13 @@
               </div>
             </div>
 
-            
-
-            
+            <div class="ep-ctrl-group">
+              <span class="ep-ctrl-label">Page</span>
+              <div class="ep-segmented" role="group" aria-label="HTML export page size">
+                <button type="button" class="ep-seg-btn is-active" data-ep-html-page="a4" aria-pressed="true">A4</button>
+                <button type="button" class="ep-seg-btn" data-ep-html-page="letter" aria-pressed="false">Letter</button>
+              </div>
+            </div>
 
             <div class="ep-ctrl-group">
               <span class="ep-ctrl-label">Figures</span>
@@ -2246,15 +2202,6 @@
         <div id="export-preview-controls-json" class="export-preview-controls ep-controls-stack" hidden>
           <div class="ep-controls-main">
             <div class="ep-ctrl-group">
-              <span class="ep-ctrl-label">Language</span>
-              <div class="ep-segmented" role="group" aria-label="JSON export language">
-                <button type="button" class="ep-seg-btn" data-ep-json-lang="both" aria-pressed="true">EN | FR</button>
-                <button type="button" class="ep-seg-btn" data-ep-json-lang="en" aria-pressed="false">EN</button>
-                <button type="button" class="ep-seg-btn" data-ep-json-lang="fr" aria-pressed="false">FR</button>
-              </div>
-            </div>
-
-            <div class="ep-ctrl-group">
               <span class="ep-ctrl-label">Format</span>
               <div class="ep-segmented" role="group" aria-label="JSON indentation">
                 <button type="button" class="ep-seg-btn" data-ep-json-indent="2" aria-pressed="true">2 spaces</button>
@@ -2263,10 +2210,9 @@
               </div>
             </div>
 
+            <p class="ep-preset-help ep-json-shared-note">Language, hints and solutions follow Shared Settings.</p>
             <div class="ep-ctrl-group ep-toggles">
               <button type="button" id="btn-ep-json-meta" class="ep-toggle-btn" aria-pressed="true">Metadata wrapper</button>
-              <button type="button" id="btn-ep-json-solutions" class="ep-toggle-btn" aria-pressed="true">Solutions</button>
-              <button type="button" id="btn-ep-json-hints" class="ep-toggle-btn" aria-pressed="true">Hints</button>
               <button type="button" id="btn-ep-json-figures" class="ep-toggle-btn" aria-pressed="true">Figures</button>
               <button type="button" id="btn-ep-json-status" class="ep-toggle-btn" aria-pressed="false">Include progress</button>
             </div>
