@@ -468,6 +468,18 @@
     epCommonFontSizeInput: document.getElementById("common-font-size"),
     epCommonFontSizeOutput: document.getElementById("common-font-size-out"),
     epCommonBoolButtons: Array.from(document.querySelectorAll("[data-common-bool]")),
+
+    epCommonPresetSelect: document.getElementById("ep-common-preset-select"),
+    epCommonPresetDescription: document.getElementById("ep-common-preset-description"),
+    btnCommonPresetCreate: document.getElementById("btn-common-preset-create"),
+    btnCommonPresetUpdate: document.getElementById("btn-common-preset-update"),
+    btnCommonPresetDelete: document.getElementById("btn-common-preset-delete"),
+    epPresetLabel: document.getElementById("ep-preset-label"),
+    epPresetDescription: document.getElementById("ep-preset-description"),
+    btnFormatPresetCreate: document.getElementById("btn-format-preset-create"),
+    btnFormatPresetUpdate: document.getElementById("btn-format-preset-update"),
+    btnFormatPresetDelete: document.getElementById("btn-format-preset-delete"),
+    epHtmlPageButtons: Array.from(document.querySelectorAll("[data-ep-html-page]")),
     epPresetSelect: document.getElementById("ep-preset-select"),
     btnEpPresetSave: document.getElementById("btn-ep-preset-save"),
     btnEpPresetUpdate: document.getElementById("btn-ep-preset-update"),
@@ -3632,44 +3644,14 @@
 
   function applyComfort() {
     const rootStyle = document.documentElement.style;
-    const b = state.comfortBrightness / 100;
-    const dimBg =
-      b < 1
-        ? `rgba(0, 0, 0, ${(1 - b).toFixed(3)})`
-        : b > 1
-          ? `rgba(255, 255, 255, ${((b - 1) * 0.55).toFixed(3)})`
-          : "transparent";
-
-    rootStyle.setProperty("--read-brightness", String(b));
-    rootStyle.setProperty("--read-dim-bg", dimBg);
-    rootStyle.setProperty("--read-contrast", String(state.comfortContrast / 100));
-    rootStyle.setProperty("--night-warmth", String((state.comfortWarmth / 100) * 0.55));
-    rootStyle.setProperty("--math-scale", String(state.comfortFontScale / 100));
-
+    rootStyle.setProperty("--read-brightness", "1");
+    rootStyle.setProperty("--read-dim-bg", "transparent");
+    rootStyle.setProperty("--read-contrast", "1");
+    rootStyle.setProperty("--night-warmth", "0");
+    rootStyle.setProperty("--math-scale", "1");
     document.body.classList.toggle("figures-keep-color", Boolean(state.figuresKeepColor));
-    document.body.classList.toggle("figures-keep-brightness", Boolean(state.figuresKeepBrightness));
+    document.body.classList.remove("figures-keep-brightness");
     document.body.classList.toggle("hide-borders", Boolean(state.hideBorders));
-
-    const values = {
-      brightness: state.comfortBrightness,
-      contrast: state.comfortContrast,
-      warmth: state.comfortWarmth,
-      fontScale: state.comfortFontScale,
-    };
-
-    for (const input of el.comfortInputs) {
-      const key = input.getAttribute("data-comfort");
-      if (key && key in values) input.value = String(values[key]);
-    }
-    for (const out of el.comfortOutputs) {
-      const key = out.getAttribute("data-comfort-out");
-      if (key && key in values) out.textContent = `${values[key]}%`;
-    }
-    for (const toggle of el.comfortToggles) {
-      const key = toggle.getAttribute("data-comfort-toggle");
-      if (key === "figuresKeepColor") toggle.checked = Boolean(state.figuresKeepColor);
-      else if (key === "figuresKeepBrightness") toggle.checked = Boolean(state.figuresKeepBrightness);
-    }
     if (typeof patchExportPreviewInPlace === "function" && state.exportPreviewMode === "html") {
       patchExportPreviewInPlace();
     }
@@ -6084,9 +6066,9 @@
     if ([1, 2, 3, 4, 5].includes(preferredColumns)) return preferredColumns;
     const mc = el.mainContent || document.querySelector(".main-content");
     const availW = mc && mc.clientWidth ? mc.clientWidth : (window.innerWidth || 1024);
-    if (availW >= 1880) return 4;
-    if (availW >= 1460) return 3;
-    if (availW >= 1040) return 2;
+    if (availW >= 1680) return 4;
+    if (availW >= 1260) return 3;
+    if (availW >= 850) return 2;
     return 1;
   }
 
@@ -7012,69 +6994,36 @@
       `;
     }
 
-    const isMultiCol = state.pdfColumns >= 2;
     const isFr = state.langMode === "fr";
-    const shortId = compactPdfExerciseId(id);
-    const metaItems = [];
-    if (state.pdfShowMeta) {
-      metaItems.push(`
-        <div class="pdf-meta-detail pdf-meta-id">
-          <span class="pdf-meta-label">${isFr ? "Identifiant" : "Exercise ID"}</span>
-          <code class="pdf-meta-value" title="${escapeHtml(id)}">${escapeHtml(shortId)}</code>
-        </div>`);
-      if (!isMultiCol && raw.best_matching_chapter) {
-        metaItems.push(`
-          <div class="pdf-meta-detail pdf-meta-chapter">
-            <span class="pdf-meta-label">${isFr ? "Chapitre" : "Chapter"}</span>
-            <span class="pdf-meta-value">${escapeHtml(raw.best_matching_chapter)}</span>
-          </div>`);
-      }
-    }
-    if (!isMultiCol && state.showOriginLabels) {
-      const syntheticParts = [];
-      if (raw.statement_is_synthetic_en === true) syntheticParts.push(isFr ? "énoncé EN" : "EN statement");
-      if (raw.statement_is_synthetic_fr === true) syntheticParts.push(isFr ? "énoncé FR" : "FR statement");
-      if (raw.solution_is_synthetic_en === true) syntheticParts.push(isFr ? "corrigé EN" : "EN solution");
-      if (raw.solution_is_synthetic_fr === true) syntheticParts.push(isFr ? "corrigé FR" : "FR solution");
-      if (syntheticParts.length > 0) {
-        metaItems.push(`
-          <div class="pdf-meta-detail pdf-meta-generated">
-            <span class="pdf-meta-label">${isFr ? "Traduction générée" : "Generated translation"}</span>
-            <span class="pdf-meta-value">${escapeHtml(syntheticParts.join(" · "))}</span>
-          </div>`);
-      }
-    }
-
-    const metaHtml = metaItems.length > 0
-      ? `<div class="pdf-ex-meta">${metaItems.join("")}</div>`
-      : "";
-
+    const exHeading = isFr ? `Exercice ${displayNum}` : `Exercise ${displayNum}`;
+    const solHeading = isFr ? "Corrigé" : "Solution";
     const sourceRaw = typeof raw.source_provenance === "string" ? raw.source_provenance.trim() : "";
-    const sourceKey = sourceRaw.toLowerCase();
-    const sourceLabel = sourceKey.includes("moroccan") ? (isFr ? "Maroc" : "Morocco")
-      : sourceKey.includes("sat") ? "SAT"
-      : sourceKey.includes("opendoors") ? "OpenDoors"
-      : sourceKey.includes("imo") ? "IMO Shortlist"
-      : sourceRaw;
-    const sourceHtml = sourceLabel
-      ? `<div class="pdf-meta-primary">
-          <span class="pdf-meta-primary-label">${isFr ? "Source" : "Source"}</span>
-          <strong class="pdf-meta-primary-value">${escapeHtml(sourceLabel)}</strong>
-        </div>`
-      : "";
     const difficultyInfo = typeof raw.difficulty === "number" && Number.isFinite(raw.difficulty)
       ? getAopsScaleInfo(raw.difficulty)
       : null;
-    const difficultyHtml = difficultyInfo
-      ? `<div class="pdf-meta-primary">
-          <span class="pdf-meta-primary-label">${isFr ? "Difficulté AoPS" : "AoPS difficulty"}</span>
-          <strong class="pdf-meta-primary-value">${escapeHtml(difficultyInfo.formatted)}/10</strong>
-          <span class="pdf-meta-primary-note">${escapeHtml(isFr ? difficultyInfo.fr : difficultyInfo.en)}</span>
-        </div>`
-      : "";
+    const syntheticParts = [];
+    if (raw.statement_is_synthetic_en === true) syntheticParts.push(isFr ? "Énoncé EN" : "EN statement");
+    if (raw.statement_is_synthetic_fr === true) syntheticParts.push(isFr ? "Énoncé FR" : "FR statement");
+    if (raw.solution_is_synthetic_en === true) syntheticParts.push(isFr ? "Corrigé EN" : "EN solution");
+    if (raw.solution_is_synthetic_fr === true) syntheticParts.push(isFr ? "Corrigé FR" : "FR solution");
 
-    const exHeading = isFr ? `Exercice ${displayNum}` : `Exercise ${displayNum}`;
-    const solHeading = isFr ? "Corrigé" : "Solution";
+    const metaFields = {
+      title: `<div class="pdf-meta-detail pdf-meta-title" data-meta-cat="title"><h3 class="pdf-ex-num">${exHeading}</h3></div>`,
+      provenance: sourceRaw ? `<div class="pdf-meta-detail" data-meta-cat="provenance"><span class="pdf-meta-label">Source</span><span class="pdf-meta-value">${escapeHtml(sourceRaw)}</span></div>` : "",
+      difficulty: difficultyInfo ? `<div class="pdf-meta-detail" data-meta-cat="difficulty"><span class="pdf-meta-label">AoPS</span><span class="pdf-meta-value">${escapeHtml(difficultyInfo.formatted)} / 10</span><span class="pdf-meta-note">${escapeHtml(isFr ? difficultyInfo.fr : difficultyInfo.en)}</span></div>` : "",
+      id: `<div class="pdf-meta-detail pdf-meta-id" data-meta-cat="id"><span class="pdf-meta-label">${isFr ? "Identifiant" : "Exercise ID"}</span><code class="pdf-meta-value" title="${escapeHtml(id)}">${escapeHtml(compactPdfExerciseId(id))}</code></div>`,
+      chapter: raw.best_matching_chapter ? `<div class="pdf-meta-detail pdf-meta-chapter" data-meta-cat="chapter"><span class="pdf-meta-label">${isFr ? "Chapitre" : "Chapter"}</span><span class="pdf-meta-value">${escapeHtml(raw.best_matching_chapter)}</span></div>` : "",
+      origin: state.showOriginLabels && syntheticParts.length ? `<div class="pdf-meta-detail pdf-meta-generated" data-meta-cat="origin"><span class="pdf-meta-label">${isFr ? "Traduction générée" : "Generated translation"}</span><span class="pdf-meta-value">${escapeHtml(syntheticParts.join(" · "))}</span></div>` : "",
+    };
+    const defaultMetaOrder = ["title","provenance","difficulty","id","chapter","origin"];
+    const metaOrder = Array.isArray(state.pdfMetaOrder) ? state.pdfMetaOrder : defaultMetaOrder;
+    const metaVisible = state.pdfMetaVisible && typeof state.pdfMetaVisible === "object" ? state.pdfMetaVisible : {};
+    const metaHtml = `<div class="pdf-ex-meta">${metaOrder.map((key) => {
+      if (!Object.prototype.hasOwnProperty.call(metaFields,key) || !metaFields[key]) return "";
+      if (key !== "title" && !state.pdfShowMeta) return "";
+      if (metaVisible[key] === false) return "";
+      return metaFields[key];
+    }).join("")}</div>`;
 
     const isHintsOpen = state.showHints && state.openHints.has(rec.key);
     const theorems = state.showHints && Array.isArray(raw.recommended_theorems)
@@ -7180,16 +7129,7 @@
 
     return `
       <article class="exercise-card ${canSideBySideSolution ? "is-pdf-split" : ""}" data-record-key="${escapeHtml(rec.key)}" id="ex-${safeDomId}">
-        <header class="pdf-ex-head">
-          <div class="pdf-ex-head-main">
-            <h3 class="pdf-ex-num">${exHeading}</h3>
-            <div class="pdf-ex-head-primary">
-              ${sourceHtml}
-              ${difficultyHtml}
-            </div>
-          </div>
-          ${metaHtml}
-        </header>
+        <header class="pdf-ex-head">${metaHtml}</header>
         ${bodyHtml}
       </article>
     `;
@@ -7888,6 +7828,13 @@
     document.addEventListener("input", markFilterReviewSettling, true);
     document.addEventListener("change", markFilterReviewSettling, true);
     document.addEventListener("click", markFilterReviewSettling, true);
+    window.addEventListener("resize", () => {
+      if (!state.readerColumnsLinked && state.readerColumns === "auto") {
+        _lastAppliedReaderCols = null;
+        _lastAppliedReaderPref = null;
+        syncReaderColumnsLayout();
+      }
+    }, { passive: true });
     el.btnSettings.addEventListener("click", openSettingsDialog);
     el.btnSidebarToggle.addEventListener("click", toggleSidebar);
     el.btnSidebarClose.addEventListener("click", closeMobileSidebar);
@@ -14302,13 +14249,20 @@
         });
         chip.appendChild(visBtn);
 
-        const moveLeft = document.createElement("button");
-        moveLeft.type = "button";
-        moveLeft.className = "ep-meta-chip-move";
-        moveLeft.textContent = "◀";
-        moveLeft.disabled = idx === 0;
-        moveLeft.title = "Move left";
-        moveLeft.addEventListener("click", () => {
+        const indexMark = document.createElement("span");
+        indexMark.className = "ep-meta-chip-index";
+        indexMark.textContent = String(idx + 1);
+        indexMark.setAttribute("aria-hidden", "true");
+        chip.appendChild(indexMark);
+
+        const moveUp = document.createElement("button");
+        moveUp.type = "button";
+        moveUp.className = "ep-meta-chip-move";
+        moveUp.textContent = "↑";
+        moveUp.disabled = idx === 0;
+        moveUp.title = `Move ${EXPORT_META_LABELS[cat] || cat} earlier`;
+        moveUp.setAttribute("aria-label", moveUp.title);
+        moveUp.addEventListener("click", () => {
           if (idx <= 0) return;
           const next = [...order];
           [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
@@ -14317,15 +14271,16 @@
           renderMetaOrderChips(mode);
           if (state.exportPreviewMode === mode) refreshExportPreview();
         });
-        chip.appendChild(moveLeft);
+        chip.appendChild(moveUp);
 
-        const moveRight = document.createElement("button");
-        moveRight.type = "button";
-        moveRight.className = "ep-meta-chip-move";
-        moveRight.textContent = "▶";
-        moveRight.disabled = idx === order.length - 1;
-        moveRight.title = "Move right";
-        moveRight.addEventListener("click", () => {
+        const moveDown = document.createElement("button");
+        moveDown.type = "button";
+        moveDown.className = "ep-meta-chip-move";
+        moveDown.textContent = "↓";
+        moveDown.disabled = idx === order.length - 1;
+        moveDown.title = `Move ${EXPORT_META_LABELS[cat] || cat} later`;
+        moveDown.setAttribute("aria-label", moveDown.title);
+        moveDown.addEventListener("click", () => {
           if (idx >= order.length - 1) return;
           const next = [...order];
           [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
@@ -14334,7 +14289,7 @@
           renderMetaOrderChips(mode);
           if (state.exportPreviewMode === mode) refreshExportPreview();
         });
-        chip.appendChild(moveRight);
+        chip.appendChild(moveDown);
 
         chip.addEventListener("dragstart", (e) => {
           dragMetaState = { mode, cat };
@@ -16539,6 +16494,23 @@
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hosts = Array.from(document.querySelectorAll(".miter-host"));
     if (hosts.length === 0) return;
+
+    const heroHostForParticles = document.querySelector(".intro-mascot.miter-host.miter-logo-medium-wrap");
+    if (!prefersReduced && heroHostForParticles && !heroHostForParticles.querySelector(".miter-particles")) {
+      const particleField = document.createElement("span");
+      particleField.className = "miter-particles";
+      particleField.setAttribute("aria-hidden", "true");
+      const paths = [[0,-48],[42,-25],[42,25],[0,48],[-42,25],[-42,-25]];
+      paths.forEach(([dx,dy],index) => {
+        const particle = document.createElement("i");
+        particle.className = "miter-particle";
+        particle.style.setProperty("--particle-dx", `${dx}px`);
+        particle.style.setProperty("--particle-dy", `${dy}px`);
+        particle.style.setProperty("--particle-delay", `${index * -0.62}s`);
+        particleField.appendChild(particle);
+      });
+      heroHostForParticles.appendChild(particleField);
+    }
 
     hosts.forEach((host) => {
       host.addEventListener("click", () => {
