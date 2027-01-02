@@ -847,51 +847,6 @@
             </select>
           </div>
 
-          <details class="comfort-details">
-            <summary class="comfort-summary">Reading comfort</summary>
-            <div class="comfort-body">
-              <label class="comfort-field">
-                <span class="comfort-field-head">
-                  <span>Brightness</span>
-                  <output class="tabular-nums" data-comfort-out="brightness">100%</output>
-                </span>
-                <input type="range" data-comfort="brightness" min="70" max="115" step="1" value="100" />
-              </label>
-              <label class="comfort-field">
-                <span class="comfort-field-head">
-                  <span>Contrast</span>
-                  <output class="tabular-nums" data-comfort-out="contrast">100%</output>
-                </span>
-                <input type="range" data-comfort="contrast" min="80" max="125" step="1" value="100" />
-              </label>
-              <label class="comfort-field">
-                <span class="comfort-field-head">
-                  <span>Night warmth</span>
-                  <output class="tabular-nums" data-comfort-out="warmth">0%</output>
-                </span>
-                <input type="range" data-comfort="warmth" min="0" max="60" step="1" value="0" />
-              </label>
-              <label class="comfort-field">
-                <span class="comfort-field-head">
-                  <span>Text size</span>
-                  <output class="tabular-nums" data-comfort-out="fontScale">100%</output>
-                </span>
-                <input type="range" data-comfort="fontScale" min="85" max="120" step="1" value="100" />
-              </label>
-              <div class="comfort-toggles">
-                <label class="toggle-option comfort-check">
-                  <input type="checkbox" data-comfort-toggle="figuresKeepBrightness" />
-                  <span>Ignore brightness on figures</span>
-                </label>
-              </div>
-              <div class="comfort-presets" role="group" aria-label="Comfort presets">
-                <button type="button" class="comfort-preset-btn" data-comfort-preset="soft">Soft</button>
-                <button type="button" class="comfort-preset-btn" data-comfort-preset="night">Night</button>
-                <button type="button" class="comfort-preset-btn" data-comfort-preset="reset">Reset</button>
-              </div>
-            </div>
-          </details>
-
           <p class="help-text">
             Uncheck translations to keep only the directly extracted source text for each exercise.
           </p>
@@ -912,112 +867,6 @@
             </div>
           </div>
         </section>
-
-        <div class="export-common-standalone">
-<section id="ep-common-controls" class="export-common-controls" aria-label="Shared reader and export settings">
-  <div class="ep-common-head">
-        <div>
-          <span class="ep-common-kicker">SHARED SETTINGS</span>
-          <h3>Shared settings</h3>
-          <p>Content, columns, margins and typography apply to the live reader and every export format.</p>
-        </div>
-        <span class="ep-common-scope">Reader content + layout · PDF/HTML/JSON</span>
-  </div>
-  <div class="ep-common-presets">
-    <label class="ep-ctrl-label" for="ep-common-preset-select">Shared preset</label>
-    <select id="ep-common-preset-select" class="ep-select" aria-label="Apply shared reader and export preset">
-      <option value="">— Choose a shared preset —</option>
-    </select>
-    <span id="ep-common-preset-description" class="ep-preset-help">Applies common content, layout and typography to the reader and exports.</span>
-  </div>
-  <div class="ep-common-grid">
-        <div class="ep-ctrl-group">
-          <span class="ep-ctrl-label">Language</span>
-          <div class="ep-segmented" role="group" aria-label="Shared content language">
-            <button type="button" class="ep-seg-btn" data-common-lang="en" aria-pressed="false">EN</button>
-            <button type="button" class="ep-seg-btn" data-common-lang="both" aria-pressed="false">EN | FR</button>
-            <button type="button" class="ep-seg-btn" data-common-lang="fr" aria-pressed="false">FR</button>
-          </div>
-        </div>
-        <div class="ep-ctrl-group">
-          <span class="ep-ctrl-label">Language order</span>
-          <div class="ep-segmented" role="group" aria-label="Shared language order">
-            <button type="button" class="ep-seg-btn" data-common-langorder="en-fr" aria-pressed="false">EN → FR</button>
-            <button type="button" class="ep-seg-btn" data-common-langorder="fr-en" aria-pressed="false">FR → EN</button>
-          </div>
-        </div>
-        <div class="ep-ctrl-group">
-          <span class="ep-ctrl-label">Hint / solution order</span>
-          <div class="ep-segmented" role="group" aria-label="Shared hint and solution order">
-            <button type="button" class="ep-seg-btn" data-common-block="hint-first" aria-pressed="false">Hint → Solution</button>
-            <button type="button" class="ep-seg-btn" data-common-block="solution-first" aria-pressed="false">Solution → Hint</button>
-          </div>
-        </div>
-        <div class="ep-ctrl-group">
-          <span class="ep-ctrl-label">Separate multilingual blocks</span>
-          <div class="ep-segmented" role="group" aria-label="Separate language blocks">
-            <button type="button" class="ep-seg-btn" data-common-separation="together" aria-pressed="false">No · together</button>
-            <button type="button" class="ep-seg-btn" data-common-separation="separate" aria-pressed="false">Yes · separate</button>
-          </div>
-        </div>
-        <div class="ep-ctrl-group ep-common-layout-group">
-          <span class="ep-ctrl-label">Columns</span>
-          <div class="ep-segmented" role="group" aria-label="Shared reader, PDF and HTML column layout">
-            <button type="button" class="ep-seg-btn" data-common-columns="1" aria-pressed="false">1 col</button>
-            <button type="button" class="ep-seg-btn" data-common-columns="2" aria-pressed="false">2 col</button>
-            <button type="button" class="ep-seg-btn" data-common-columns="3" aria-pressed="false">3 col</button>
-          </div>
-        </div>
-        <div class="ep-ctrl-group ep-common-margin-group">
-          <span class="ep-ctrl-label">Page margins</span>
-          <div class="ep-segmented" role="group" aria-label="Shared page margin preset">
-            <button type="button" class="ep-seg-btn" data-common-margin="compact" aria-pressed="false">Compact</button>
-            <button type="button" class="ep-seg-btn" data-common-margin="standard" aria-pressed="false">Standard</button>
-            <button type="button" class="ep-seg-btn" data-common-margin="wide" aria-pressed="false">Wide</button>
-          </div>
-          <div class="ep-common-margin-sides" aria-label="Fine page margin adjustment">
-            <label class="ep-common-range"><span>Top</span><input type="range" min="5" max="30" step="1" value="12" data-common-margin-side="top" /><output data-common-margin-out="top">12 mm</output></label>
-            <label class="ep-common-range"><span>Right</span><input type="range" min="5" max="30" step="1" value="13" data-common-margin-side="right" /><output data-common-margin-out="right">13 mm</output></label>
-            <label class="ep-common-range"><span>Bottom</span><input type="range" min="5" max="30" step="1" value="15" data-common-margin-side="bottom" /><output data-common-margin-out="bottom">15 mm</output></label>
-            <label class="ep-common-range"><span>Left</span><input type="range" min="5" max="30" step="1" value="13" data-common-margin-side="left" /><output data-common-margin-out="left">13 mm</output></label>
-          </div>
-        </div>
-        <div class="ep-ctrl-group ep-common-font-group">
-          <label class="ep-ctrl-label" for="common-body-font">Body font</label>
-          <select id="common-body-font" class="ep-select" aria-label="Shared body font">
-            <option value="serif">Source Serif 4</option>
-            <option value="sans">Plus Jakarta Sans</option>
-            <option value="editorial">Georgia Editorial</option>
-            <option value="mono">IBM Plex Mono</option>
-          </select>
-        </div>
-        <div class="ep-ctrl-group ep-common-font-group">
-          <label class="ep-ctrl-label" for="common-math-font">Formula font</label>
-          <select id="common-math-font" class="ep-select" aria-label="Shared formula font">
-            <option value="katex">KaTeX Classic</option>
-            <option value="match">Match body font</option>
-            <option value="serif">Georgia Serif</option>
-            <option value="sans">Sans</option>
-            <option value="mono">IBM Plex Mono</option>
-          </select>
-        </div>
-        <div class="ep-ctrl-group ep-common-size-group">
-          <label class="ep-ctrl-label" for="common-font-size">Font size</label>
-          <input type="range" id="common-font-size" min="8" max="13.5" step="0.5" value="10" aria-label="Shared font size in points" />
-          <output id="common-font-size-out" class="ep-range-out tabular-nums">10 pt</output>
-        </div>
-
-  </div>
-  <div class="ep-common-toggles">
-        <button type="button" class="ep-toggle-btn" data-common-bool="showStatementTranslations" aria-pressed="true">Translated statements</button>
-        <button type="button" class="ep-toggle-btn" data-common-bool="showSolutionTranslations" aria-pressed="true">Translated solutions</button>
-        <button type="button" class="ep-toggle-btn" data-common-bool="showOriginLabels" aria-pressed="true">Source / synthetic labels</button>
-        <button type="button" class="ep-toggle-btn" data-common-bool="showHints" aria-pressed="true">Hints</button>
-        <button type="button" class="ep-toggle-btn" data-common-bool="showSolutions" aria-pressed="true">Solutions</button>
-        <button type="button" class="ep-toggle-btn" data-common-bool="figuresKeepColor" aria-pressed="true">Keep figure colors</button>
-  </div>
-</section>
-        </div>
 
         <section class="toolbar" aria-label="Search and display">
           <div class="search-wrap" id="search-wrap">
@@ -1208,6 +1057,111 @@
             </label>
             <span id="latex-mode-note" class="results-note"></span>
           </div>
+
+        <div class="results-shared-settings">
+          <div class="results-shared-toolbar">
+            <span class="results-shared-title">Shared</span>
+            <label class="sr-only" for="ep-common-preset-select">Shared preset</label>
+            <select id="ep-common-preset-select" class="ep-select results-shared-select" aria-label="Choose a shared reader and export preset">
+              <option value="">— Shared presets —</option>
+            </select>
+            <button type="button" id="btn-common-preset-create" class="results-shared-btn" title="Create a new shared preset">New</button>
+            <button type="button" id="btn-common-preset-update" class="results-shared-btn" title="Update the selected shared preset" disabled>Update</button>
+            <button type="button" id="btn-common-preset-delete" class="results-shared-btn is-danger" title="Delete the selected shared preset" disabled>Delete</button>
+            <span id="ep-common-preset-description" class="ep-preset-help">25 shared profiles · applies to reader, PDF, HTML and JSON.</span>
+          </div>
+          <details class="results-shared-details">
+            <summary>Shared settings</summary>
+            <section id="ep-common-controls" class="export-common-controls results-shared-controls" aria-label="Shared reader and export settings">
+              <div class="ep-common-grid">
+        <div class="ep-ctrl-group">
+          <span class="ep-ctrl-label">Language</span>
+          <div class="ep-segmented" role="group" aria-label="Shared content language">
+            <button type="button" class="ep-seg-btn" data-common-lang="en" aria-pressed="false">EN</button>
+            <button type="button" class="ep-seg-btn" data-common-lang="both" aria-pressed="false">EN | FR</button>
+            <button type="button" class="ep-seg-btn" data-common-lang="fr" aria-pressed="false">FR</button>
+          </div>
+        </div>
+        <div class="ep-ctrl-group">
+          <span class="ep-ctrl-label">Language order</span>
+          <div class="ep-segmented" role="group" aria-label="Shared language order">
+            <button type="button" class="ep-seg-btn" data-common-langorder="en-fr" aria-pressed="false">EN → FR</button>
+            <button type="button" class="ep-seg-btn" data-common-langorder="fr-en" aria-pressed="false">FR → EN</button>
+          </div>
+        </div>
+        <div class="ep-ctrl-group">
+          <span class="ep-ctrl-label">Hint / solution order</span>
+          <div class="ep-segmented" role="group" aria-label="Shared hint and solution order">
+            <button type="button" class="ep-seg-btn" data-common-block="hint-first" aria-pressed="false">Hint → Solution</button>
+            <button type="button" class="ep-seg-btn" data-common-block="solution-first" aria-pressed="false">Solution → Hint</button>
+          </div>
+        </div>
+        <div class="ep-ctrl-group">
+          <span class="ep-ctrl-label">Separate multilingual blocks</span>
+          <div class="ep-segmented" role="group" aria-label="Separate language blocks">
+            <button type="button" class="ep-seg-btn" data-common-separation="together" aria-pressed="false">No · together</button>
+            <button type="button" class="ep-seg-btn" data-common-separation="separate" aria-pressed="false">Yes · separate</button>
+          </div>
+        </div>
+        <div class="ep-ctrl-group ep-common-layout-group">
+          <span class="ep-ctrl-label">Columns</span>
+          <div class="ep-segmented" role="group" aria-label="Shared reader, PDF and HTML column layout">
+            <button type="button" class="ep-seg-btn" data-common-columns="1" aria-pressed="false">1 col</button>
+            <button type="button" class="ep-seg-btn" data-common-columns="2" aria-pressed="false">2 col</button>
+            <button type="button" class="ep-seg-btn" data-common-columns="3" aria-pressed="false">3 col</button>
+          </div>
+        </div>
+        <div class="ep-ctrl-group ep-common-margin-group">
+          <span class="ep-ctrl-label">Page margins</span>
+          <div class="ep-segmented" role="group" aria-label="Shared page margin preset">
+            <button type="button" class="ep-seg-btn" data-common-margin="compact" aria-pressed="false">Compact</button>
+            <button type="button" class="ep-seg-btn" data-common-margin="standard" aria-pressed="false">Standard</button>
+            <button type="button" class="ep-seg-btn" data-common-margin="wide" aria-pressed="false">Wide</button>
+          </div>
+          <div class="ep-common-margin-sides" aria-label="Fine page margin adjustment">
+            <label class="ep-common-range"><span>Top</span><input type="range" min="5" max="30" step="1" value="12" data-common-margin-side="top" /><output data-common-margin-out="top">12 mm</output></label>
+            <label class="ep-common-range"><span>Right</span><input type="range" min="5" max="30" step="1" value="13" data-common-margin-side="right" /><output data-common-margin-out="right">13 mm</output></label>
+            <label class="ep-common-range"><span>Bottom</span><input type="range" min="5" max="30" step="1" value="15" data-common-margin-side="bottom" /><output data-common-margin-out="bottom">15 mm</output></label>
+            <label class="ep-common-range"><span>Left</span><input type="range" min="5" max="30" step="1" value="13" data-common-margin-side="left" /><output data-common-margin-out="left">13 mm</output></label>
+          </div>
+        </div>
+        <div class="ep-ctrl-group ep-common-font-group">
+          <label class="ep-ctrl-label" for="common-body-font">Body font</label>
+          <select id="common-body-font" class="ep-select" aria-label="Shared body font">
+            <option value="serif">Source Serif 4</option>
+            <option value="sans">Plus Jakarta Sans</option>
+            <option value="editorial">Georgia Editorial</option>
+            <option value="mono">IBM Plex Mono</option>
+          </select>
+        </div>
+        <div class="ep-ctrl-group ep-common-font-group">
+          <label class="ep-ctrl-label" for="common-math-font">Formula font</label>
+          <select id="common-math-font" class="ep-select" aria-label="Shared formula font">
+            <option value="katex">KaTeX Classic</option>
+            <option value="match">Match body font</option>
+            <option value="serif">Georgia Serif</option>
+            <option value="sans">Sans</option>
+            <option value="mono">IBM Plex Mono</option>
+          </select>
+        </div>
+        <div class="ep-ctrl-group ep-common-size-group">
+          <label class="ep-ctrl-label" for="common-font-size">Font size</label>
+          <input type="range" id="common-font-size" min="8" max="13.5" step="0.5" value="10" aria-label="Shared font size in points" />
+          <output id="common-font-size-out" class="ep-range-out tabular-nums">10 pt</output>
+        </div>
+
+  </div>
+  <div class="ep-common-toggles">
+        <button type="button" class="ep-toggle-btn" data-common-bool="showStatementTranslations" aria-pressed="true">Translated statements</button>
+        <button type="button" class="ep-toggle-btn" data-common-bool="showSolutionTranslations" aria-pressed="true">Translated solutions</button>
+        <button type="button" class="ep-toggle-btn" data-common-bool="showOriginLabels" aria-pressed="true">Source / synthetic labels</button>
+        <button type="button" class="ep-toggle-btn" data-common-bool="showHints" aria-pressed="true">Hints</button>
+        <button type="button" class="ep-toggle-btn" data-common-bool="showSolutions" aria-pressed="true">Solutions</button>
+        <button type="button" class="ep-toggle-btn" data-common-bool="figuresKeepColor" aria-pressed="true">Keep figure colors</button>
+  </div>
+            </section>
+          </details>
+        </div>
         </div>
 
         <div id="bulk-selection-bar" class="bulk-selection-bar" hidden aria-label="Exercise selection and bulk actions">
@@ -1745,11 +1699,16 @@
 
         <div id="export-preview-settings" class="export-preview-settings">
         <div id="ep-preset-bar" class="ep-preset-bar" aria-label="Format-specific presets">
-          <label id="ep-preset-label" class="ep-ctrl-label" for="ep-preset-select">PDF-specific add-on</label>
+          <label id="ep-preset-label" class="ep-ctrl-label" for="ep-preset-select">PDF add-on</label>
           <select id="ep-preset-select" class="ep-select ep-preset-select" aria-label="Select a format-specific preset">
-            <option value="">— Choose a PDF add-on —</option>
+            <option value="">— Choose an add-on —</option>
           </select>
-          <span id="ep-preset-description" class="ep-preset-help">Adds only PDF-specific settings. Shared Settings remain unchanged.</span>
+          <div class="ep-preset-actions">
+            <button type="button" id="btn-format-preset-create" class="ep-preset-action">New</button>
+            <button type="button" id="btn-format-preset-update" class="ep-preset-action" disabled>Update</button>
+            <button type="button" id="btn-format-preset-delete" class="ep-preset-action is-danger" disabled>Delete</button>
+          </div>
+          <span id="ep-preset-description" class="ep-preset-help">Adds only format-specific options. Shared settings stay unchanged.</span>
         </div>
 
         <div id="export-preview-controls-pdf" class="export-preview-controls ep-controls-stack">
@@ -2001,8 +1960,8 @@
                 <button type="button" class="ep-toggle-btn" data-pdf-bool="showProvSubtitles" aria-pressed="false" title="Show provenance subtitle under exercise title">Prov. subtitle</button>
               </div>
               <div class="ep-ctrl-group ep-meta-order-group">
-                <span class="ep-ctrl-label">Meta order &amp; fields</span>
-                <div id="ep-pdf-meta-order-list" class="ep-meta-order-list" role="list" aria-label="Dynamic metadata order and visibility"></div>
+                <span class="ep-ctrl-label">Metadata field order</span>
+                <div id="ep-pdf-meta-order-list" class="ep-meta-order-list" role="list" aria-label="Use up/down to reorder metadata fields; click a field to show or hide it"></div>
               </div>
             </div>
           </div>
@@ -2192,8 +2151,8 @@
                 <button type="button" id="btn-ep-html-prov-sub" class="ep-toggle-btn" aria-pressed="false" title="Show provenance subtitle under exercise title">Prov. subtitle</button>
               </div>
               <div class="ep-ctrl-group ep-meta-order-group">
-                <span class="ep-ctrl-label">Meta order &amp; fields</span>
-                <div id="ep-html-meta-order-list" class="ep-meta-order-list" role="list" aria-label="HTML dynamic metadata order and visibility"></div>
+                <span class="ep-ctrl-label">Metadata field order</span>
+                <div id="ep-html-meta-order-list" class="ep-meta-order-list" role="list" aria-label="Use up/down to reorder metadata fields; click a field to show or hide it"></div>
               </div>
             </div>
           </div>
