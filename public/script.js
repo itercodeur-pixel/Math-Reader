@@ -13081,62 +13081,97 @@
         }
       });
 
-      // Draggable preview height. Pointer Events cover mouse, touch and pen.
+      // Resize the preview using an explicit pixel height. Window-level
+      // Pointer Events keep dragging reliable across the preview iframe/canvas.
       if (el.exportPreviewResizer) {
-        const minPreviewPercent = 20;
-        const maxPreviewPercent = 85;
-        const setPreviewSize = (percent) => {
-          const value = Math.max(minPreviewPercent, Math.min(maxPreviewPercent, percent));
-          el.exportPreviewDialog.style.setProperty("--preview-stage-size", value + "%");
-          el.exportPreviewResizer.setAttribute("aria-valuenow", String(Math.round(value)));
-          return value;
+        const minPreviewHeight = 110;
+        const resizeStage = el.exportPreviewDialog.querySelector("#export-preview-stage");
+        const getResizeBounds = () => {
+          const card = el.exportPreviewDialog.querySelector(".export-preview-card");
+          if (!card || !resizeStage) return null;
+          const header = el.exportPreviewDialog.querySelector(".export-preview-header");
+          const presetBar = el.exportPreviewDialog.querySelector("#ep-preset-bar");
+          const gallery = el.exportPreviewDialog.querySelector("#ep-preset-gallery");
+          const controls = Array.from(el.exportPreviewDialog.querySelectorAll(".export-preview-controls"))
+            .filter((node) => !node.hidden && getComputedStyle(node).display !== "none");
+          const fixedTop =
+            (header ? header.offsetHeight : 0) +
+            (presetBar ? presetBar.offsetHeight : 0) +
+            (gallery && !gallery.hidden ? gallery.offsetHeight : 0) +
+            controls.reduce((sum, node) => sum + node.offsetHeight, 0) +
+            el.exportPreviewResizer.offsetHeight;
+          const max = Math.max(minPreviewHeight, card.clientHeight - fixedTop - 18);
+          return { card, max, min: Math.min(minPreviewHeight, max) };
         };
-        const currentPreviewSize = () => {
-          const value = parseFloat(el.exportPreviewDialog.style.getPropertyValue("--preview-stage-size"));
-          return Number.isFinite(value) ? value : 52;
+        const currentStageHeight = () => {
+          if (!resizeStage) return minPreviewHeight;
+          const rectHeight = resizeStage.getBoundingClientRect().height;
+          return Math.max(minPreviewHeight, rectHeight || minPreviewHeight);
         };
+        const setStageHeight = (nextHeight) => {
+          const bounds = getResizeBounds();
+          if (!bounds || !resizeStage) return;
+          const height = Math.round(Math.max(bounds.min, Math.min(bounds.max, nextHeight)));
+          el.exportPreviewDialog.style.setProperty("--preview-stage-height", height + "px");
+          el.exportPreviewDialog.classList.add("is-preview-resized");
+          el.exportPreviewResizer.setAttribute("aria-valuenow", String(
+            Math.round((height / Math.max(1, bounds.card.clientHeight)) * 100)
+          ));
+          el.exportPreviewResizer.setAttribute("aria-valuetext", height + " pixels");
+          return height;
+        };
+
         let resizePointerId = null;
         let resizeStartY = 0;
-        let resizeStartPercent = 52;
-        let resizeCardHeight = 1;
+        let resizeStartHeight = 0;
 
         el.exportPreviewResizer.addEventListener("pointerdown", (event) => {
           if (event.button !== undefined && event.button !== 0) return;
-          const card = el.exportPreviewDialog.querySelector(".export-preview-card");
-          if (!card) return;
+          if (!event.isPrimary) return;
+          const bounds = getResizeBounds();
+          if (!bounds || !resizeStage) return;
           resizePointerId = event.pointerId;
           resizeStartY = event.clientY;
-          resizeStartPercent = currentPreviewSize();
-          resizeCardHeight = Math.max(1, card.getBoundingClientRect().height);
-          el.exportPreviewResizer.setPointerCapture(event.pointerId);
+          resizeStartHeight = Math.min(bounds.max, Math.max(bounds.min, currentStageHeight()));
           el.exportPreviewDialog.classList.add("is-resizing-preview");
+          try {
+            el.exportPreviewResizer.setPointerCapture(event.pointerId);
+          } catch (_err) {}
           event.preventDefault();
         });
-        el.exportPreviewResizer.addEventListener("pointermove", (event) => {
+
+        const onPreviewResizeMove = (event) => {
           if (resizePointerId === null || event.pointerId !== resizePointerId) return;
-          const deltaPercent = ((resizeStartY - event.clientY) / resizeCardHeight) * 100;
-          setPreviewSize(resizeStartPercent + deltaPercent);
-        });
+          event.preventDefault();
+          setStageHeight(resizeStartHeight + resizeStartY - event.clientY);
+        };
         const finishPreviewResize = (event) => {
           if (resizePointerId === null || (event && event.pointerId !== resizePointerId)) return;
-          if (el.exportPreviewResizer.hasPointerCapture(resizePointerId)) {
-            el.exportPreviewResizer.releasePointerCapture(resizePointerId);
-          }
+          const pointerId = resizePointerId;
           resizePointerId = null;
+          try {
+            if (el.exportPreviewResizer.hasPointerCapture(pointerId)) {
+              el.exportPreviewResizer.releasePointerCapture(pointerId);
+            }
+          } catch (_err) {}
           el.exportPreviewDialog.classList.remove("is-resizing-preview");
         };
-        el.exportPreviewResizer.addEventListener("pointerup", finishPreviewResize);
-        el.exportPreviewResizer.addEventListener("pointercancel", finishPreviewResize);
+        window.addEventListener("pointermove", onPreviewResizeMove, { passive: false });
+        window.addEventListener("pointerup", finishPreviewResize);
+        window.addEventListener("pointercancel", finishPreviewResize);
+
         el.exportPreviewResizer.addEventListener("lostpointercapture", finishPreviewResize);
         el.exportPreviewResizer.addEventListener("keydown", (event) => {
-          let next = currentPreviewSize();
-          if (event.key === "ArrowUp" || event.key === "ArrowRight") next += event.shiftKey ? 10 : 3;
-          else if (event.key === "ArrowDown" || event.key === "ArrowLeft") next -= event.shiftKey ? 10 : 3;
-          else if (event.key === "Home") next = minPreviewPercent;
-          else if (event.key === "End") next = maxPreviewPercent;
+          const bounds = getResizeBounds();
+          if (!bounds) return;
+          let next = currentStageHeight();
+          if (event.key === "ArrowUp" || event.key === "ArrowRight") next += event.shiftKey ? 80 : 28;
+          else if (event.key === "ArrowDown" || event.key === "ArrowLeft") next -= event.shiftKey ? 80 : 28;
+          else if (event.key === "Home") next = bounds.min;
+          else if (event.key === "End") next = bounds.max;
           else return;
           event.preventDefault();
-          setPreviewSize(next);
+          setStageHeight(next);
         });
       }
 
