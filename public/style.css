@@ -10740,3 +10740,41 @@ body:not(.is-pdf-mode) .math-prose .katex .mord.text {
     gap: .35rem;
   }
 }
+
+
+/* Compact Shared controls integrated into the results bar. */
+.results-bar { grid-template-columns: minmax(0, 1fr); gap: .4rem .65rem; padding: .42rem .6rem; margin-block: .55rem .7rem; }
+.results-left, .results-right { gap: .4rem .55rem; }
+.results-shared-settings { grid-column: 1 / -1; min-width: 0; border-top: 1px solid var(--border-subtle); padding-top: .35rem; }
+.results-shared-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .28rem .42rem; min-width: 0; }
+.results-shared-title { color: var(--text-secondary); font-size: .67rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+.results-shared-select { width: min(19rem, 40vw); min-width: 9rem; max-width: 100%; height: 27px; padding-inline: .45rem; font-size: .72rem; }
+.results-shared-btn, .ep-preset-action {
+  min-height: 25px; padding: 0 .48rem; border: 1px solid var(--border); border-radius: 2px;
+  background: var(--surface); color: var(--text-secondary); font-size: .66rem; font-weight: 650; cursor: pointer;
+}
+.results-shared-btn:hover:not(:disabled), .ep-preset-action:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
+.results-shared-btn:disabled, .ep-preset-action:disabled { opacity: .38; cursor: not-allowed; }
+.results-shared-btn.is-danger:hover:not(:disabled), .ep-preset-action.is-danger:hover:not(:disabled) { color: var(--danger, #c34b43); border-color: var(--danger, #c34b43); }
+.results-shared-details { min-width: 0; margin-top: .28rem; }
+.results-shared-details > summary { width: fit-content; color: var(--text-muted); cursor: pointer; font-size: .68rem; font-weight: 600; }
+.results-shared-controls { padding: .42rem .35rem .18rem !important; background: transparent !important; border: 0 !important; }
+.results-shared-controls .ep-common-grid { gap: .42rem .65rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.results-shared-controls .ep-ctrl-group { gap: .2rem .35rem; min-width: 0; }
+.results-shared-controls .ep-ctrl-label { font-size: .65rem; }
+.results-shared-controls .ep-seg-btn { min-height: 24px; padding: 0 .42rem; font-size: .66rem; }
+.results-shared-controls .ep-select { min-height: 25px; height: 25px; font-size: .68rem; }
+.results-shared-controls .ep-common-margin-sides { gap: .28rem .55rem; margin-top: .25rem; }
+.results-shared-controls .ep-common-toggles { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .32rem; }
+.results-shared-controls .ep-toggle-btn { min-height: 24px; padding: 0 .45rem; font-size: .65rem; }
+.ep-preset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; padding: .35rem .6rem; }
+.ep-preset-bar .ep-ctrl-label { margin: 0; font-size: .66rem; }
+.ep-preset-select { min-width: 11rem; max-width: min(20rem, 42vw); height: 27px; font-size: .7rem; }
+.ep-preset-actions { display: inline-flex; flex-wrap: nowrap; gap: .22rem; }
+.ep-preset-action { min-height: 25px; }
+.ep-preset-help { flex: 1 1 13rem; font-size: .64rem; }
+@media (max-width: 760px) {
+  .results-shared-toolbar { gap: .25rem; }
+  .results-shared-select { width: min(100%, 16rem); }
+  .ep-preset-select { max-width: 100%; }
+}
