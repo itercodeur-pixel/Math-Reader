@@ -10474,3 +10474,45 @@ body.reader-cols-5:not(.is-pdf-mode) .ex-status-btn span { display: none; }
   .export-preview-stage,
   .export-preview-dialog.is-preview-resized .export-preview-stage { min-height: 100px; }
 }
+
+
+/* Shared export layout controls */
+.export-common-standalone .ep-common-grid > .ep-common-margin-group {
+  grid-column: span 2;
+  align-content: start;
+}
+.ep-common-margin-sides {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .45rem .7rem;
+  width: 100%;
+  margin-top: .35rem;
+}
+.ep-common-range {
+  display: grid;
+  grid-template-columns: auto minmax(48px, 1fr) auto;
+  align-items: center;
+  gap: .35rem;
+  min-width: 0;
+  color: var(--text-muted);
+  font: 600 .62rem/1.2 var(--font-mono);
+}
+.ep-common-range input { width: 100%; min-width: 0; accent-color: var(--accent); }
+.ep-common-range output {
+  min-width: 2.4rem;
+  color: var(--text-secondary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ep-common-font-group select { min-width: 10rem; max-width: 100%; }
+.ep-common-size-group {
+  display: grid !important;
+  grid-template-columns: auto minmax(90px, 1fr) auto;
+  align-items: center;
+  min-width: min(100%, 235px) !important;
+}
+.ep-common-size-group input { width: 100%; min-width: 0; }
+@media (max-width: 760px) {
+  .export-common-standalone .ep-common-grid > .ep-common-margin-group { grid-column: 1 / -1; }
+  .ep-common-margin-sides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
