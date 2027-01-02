@@ -158,6 +158,7 @@
     hideBorders: savedPrefs.hideBorders,
     pdfMode: false,
     readerColumns: savedPrefs.readerColumns, // "auto" | 1 | 2 | 3 | 4 | 5
+    readerColumnsLinked: savedPrefs.readerColumnsLinked,
     pdfColumns: savedPrefs.pdfColumns,
     pdfShowMeta: savedPrefs.pdfShowMeta,
     pdfShowToc: savedPrefs.pdfShowToc,
@@ -925,6 +926,7 @@
         separateLangBlocks: state.separateLangBlocks,
         hideBorders: state.hideBorders,
         readerColumns: state.readerColumns,
+        readerColumnsLinked: state.readerColumnsLinked,
         pdfColumns: state.pdfColumns,
         pdfShowMeta: state.pdfShowMeta,
         pdfShowToc: state.pdfShowToc,
@@ -3244,6 +3246,7 @@
       separateLangBlocks: false,
       hideBorders: false,
       readerColumns: "auto",
+      readerColumnsLinked: true,
       pdfColumns: 1,
       pdfShowMeta: true,
       pdfShowToc: true,
@@ -3386,6 +3389,7 @@
           separateLangBlocks: saved.separateLangBlocks === true,
           hideBorders: saved.hideBorders === true,
           readerColumns: [1, 2, 3, 4, 5].includes(saved.readerColumns) ? saved.readerColumns : "auto",
+          readerColumnsLinked: saved.readerColumnsLinked !== false,
           pdfColumns: [1, 2, 3].includes(saved.pdfColumns) ? saved.pdfColumns : (saved.htmlExportCols === 3 ? 3 : saved.htmlExportCols === 2 ? 2 : 1),
           pdfShowMeta: saved.pdfShowMeta !== false,
           pdfShowToc: saved.pdfShowToc !== false,
@@ -3483,6 +3487,7 @@
         separateLangBlocks: state.separateLangBlocks,
         hideBorders: state.hideBorders,
         readerColumns: state.readerColumns,
+        readerColumnsLinked: state.readerColumnsLinked,
         pdfColumns: state.pdfColumns,
         pdfShowMeta: state.pdfShowMeta,
         pdfShowToc: state.pdfShowToc,
@@ -5558,6 +5563,20 @@
     return "";
   }
 
+  function applySharedReaderSettings() {
+    const rootStyle = document.documentElement.style;
+    const bodyFont = PDF_BODY_FONT_CSS[state.pdfBodyFont] || PDF_BODY_FONT_CSS.serif;
+    const mathFont = resolvePdfMathFontCss();
+    rootStyle.setProperty("--reader-body-font", bodyFont);
+    rootStyle.setProperty("--reader-font-size", `${Number.isFinite(state.pdfFontSize) ? state.pdfFontSize : 10}pt`);
+    rootStyle.setProperty("--reader-margin-top", `${state.pdfMarginTopMm}mm`);
+    rootStyle.setProperty("--reader-margin-right", `${state.pdfMarginRightMm}mm`);
+    rootStyle.setProperty("--reader-margin-bottom", `${state.pdfMarginBottomMm}mm`);
+    rootStyle.setProperty("--reader-margin-left", `${state.pdfMarginLeftMm}mm`);
+    if (mathFont) rootStyle.setProperty("--reader-math-font", mathFont);
+    else rootStyle.removeProperty("--reader-math-font");
+  }
+
   function buildDynamicPageCss() {
     const sizeCss = state.pdfPageSize === "letter" ? "letter" : "A4";
     const paperWmm = sizeCss === "letter" ? "215.9mm" : "210mm";
@@ -5832,6 +5851,7 @@
 
   function syncLanguageAndPdfControls() {
     syncCommonContentControls();
+    applySharedReaderSettings();
     for (const btn of el.langButtons) {
       const active = btn.getAttribute("data-lang") === state.langMode;
       btn.classList.toggle("is-active", active);
@@ -6002,7 +6022,8 @@
   }
 
   function computeEffectiveReaderColumns() {
-    if ([1, 2, 3, 4, 5].includes(state.readerColumns)) return state.readerColumns;
+    const preferredColumns = state.readerColumnsLinked ? state.pdfColumns : state.readerColumns;
+    if ([1, 2, 3, 4, 5].includes(preferredColumns)) return preferredColumns;
     const mc = el.mainContent || document.querySelector(".main-content");
     const availW = mc && mc.clientWidth ? mc.clientWidth : (window.innerWidth || 1024);
     if (availW >= 1880) return 4;
@@ -6034,14 +6055,15 @@
       }
     }
 
-    const prefSig = `${state.readerColumns}:${effective}`;
+    const selectedReaderColumns = state.readerColumnsLinked ? state.pdfColumns : state.readerColumns;
+    const prefSig = `${state.readerColumnsLinked ? "shared" : "reader"}:${selectedReaderColumns}:${effective}`;
     if (_lastAppliedReaderPref !== prefSig) {
       _lastAppliedReaderPref = prefSig;
       for (const btn of el.readerColButtons || []) {
         const val = btn.getAttribute("data-reader-col");
         const active =
-          (val === "auto" && state.readerColumns === "auto") ||
-          (Number(val) === state.readerColumns);
+          (val === "auto" && !state.readerColumnsLinked && state.readerColumns === "auto") ||
+          (Number(val) === selectedReaderColumns);
         btn.classList.toggle("is-active", active);
         btn.setAttribute("aria-pressed", active ? "true" : "false");
         if (val === "auto") {
@@ -13600,6 +13622,8 @@
         const value = Number(b.getAttribute("data-common-columns"));
         state.pdfColumns = value === 3 ? 3 : value === 2 ? 2 : 1;
         state.htmlExportCols = state.pdfColumns;
+        state.readerColumnsLinked = true;
+        state.readerColumns = state.pdfColumns;
         commitSharedContentChange();
       });
     }
@@ -16034,7 +16058,9 @@
         const val = btn.getAttribute("data-reader-col");
         const parsed = Number(val);
         state.readerColumns = [1, 2, 3, 4, 5].includes(parsed) ? parsed : "auto";
+        state.readerColumnsLinked = false;
         savePrefs();
+        scheduleDiskPrefsSave();
         syncReaderColumnsLayout();
       });
     }
