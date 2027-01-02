@@ -14517,7 +14517,7 @@
         el.epCommonPresetSelect.value = state.activeSharedPresetId || "";
         const selected = shared.find((preset) => preset.id === state.activeSharedPresetId);
         if (el.epCommonPresetDescription) el.epCommonPresetDescription.textContent =
-          selected?.description || `${shared.length} shared profiles · applies to reader, PDF, HTML and JSON.`;
+          selected?.description || `${shared.length} shared profiles · applies to reader, PDF and HTML.`;
       }
       if (el.btnCommonPresetUpdate) el.btnCommonPresetUpdate.disabled = !state.activeSharedPresetId || !shared.some(p => p.id === state.activeSharedPresetId);
       if (el.btnCommonPresetDelete) el.btnCommonPresetDelete.disabled = !state.activeSharedPresetId || !shared.some(p => p.id === state.activeSharedPresetId);
