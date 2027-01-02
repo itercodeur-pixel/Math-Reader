@@ -10668,3 +10668,41 @@ body.is-pdf-mode.pdf-3col .pdf-meta-detail {
     page-break-inside: avoid;
   }
 }
+
+
+/* Shared settings also control the live reader (outside PDF/export mode). */
+body:not(.is-pdf-mode) .main-content {
+  padding: var(--reader-margin-top, 2rem)
+    var(--reader-margin-right, 2.5rem)
+    var(--reader-margin-bottom, 4.2rem)
+    var(--reader-margin-left, 2.5rem);
+}
+body:not(.is-pdf-mode) .exercise-card .math-prose {
+  font-family: var(--reader-body-font, var(--font-serif));
+  font-size: calc(var(--reader-font-size, 12pt) * var(--math-scale, 1));
+}
+body:not(.is-pdf-mode) .math-prose .katex,
+body:not(.is-pdf-mode) .math-prose .katex .mathnormal,
+body:not(.is-pdf-mode) .math-prose .katex .mathit,
+body:not(.is-pdf-mode) .math-prose .katex .mathrm,
+body:not(.is-pdf-mode) .math-prose .katex .mathbf,
+body:not(.is-pdf-mode) .math-prose .katex .text,
+body:not(.is-pdf-mode) .math-prose .katex .mord.text {
+  font-family: var(--reader-math-font) !important;
+}
+@media (max-width: 900px) {
+  body:not(.is-pdf-mode) .main-content {
+    padding: clamp(.65rem, var(--reader-margin-top, 1.1rem), 2rem)
+      clamp(.65rem, var(--reader-margin-right, .9rem), 2rem)
+      clamp(1.5rem, var(--reader-margin-bottom, 3rem), 3rem)
+      clamp(.65rem, var(--reader-margin-left, .9rem), 2rem);
+  }
+}
+@media (max-width: 640px) {
+  body:not(.is-pdf-mode) .main-content {
+    padding: clamp(.55rem, var(--reader-margin-top, .75rem), 1.1rem)
+      clamp(.55rem, var(--reader-margin-right, .75rem), 1.1rem)
+      clamp(1.25rem, var(--reader-margin-bottom, 2.5rem), 2rem)
+      clamp(.55rem, var(--reader-margin-left, .75rem), 1.1rem);
+  }
+}
