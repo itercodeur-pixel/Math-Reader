@@ -1370,10 +1370,29 @@
     if (el.selAllFilteredCount) el.selAllFilteredCount.textContent = String(total);
     if (el.btnSelAllFiltered) {
       el.btnSelAllFiltered.disabled = total === 0;
+      const filteredIds = Array.from(new Set(
+        filtered
+          .map((r) => r.raw && typeof r.raw.exercise_id === "string" ? r.raw.exercise_id.trim() : "")
+          .filter(Boolean)
+      ));
       const allFilteredSelected =
-        total > 0 && filtered.every((r) => state.selectedExerciseIds.has(r.raw && r.raw.exercise_id));
+        filteredIds.length > 0 && filteredIds.every((id) => state.selectedExerciseIds.has(id));
       el.btnSelAllFiltered.classList.toggle("is-active", allFilteredSelected);
       el.btnSelAllFiltered.setAttribute("aria-pressed", allFilteredSelected ? "true" : "false");
+      el.btnSelAllFiltered.setAttribute(
+        "aria-label",
+        allFilteredSelected
+          ? (isFr ? "Désélectionner les exercices filtrés" : "Deselect filtered exercises")
+          : (isFr ? "Sélectionner tous les exercices filtrés" : "Select all filtered exercises")
+      );
+      el.btnSelAllFiltered.title = allFilteredSelected
+        ? (isFr ? "Désélectionner uniquement les exercices filtrés" : "Deselect only the filtered exercises")
+        : (isFr ? "Sélectionner tous les exercices filtrés" : "Select all filtered exercises");
+      if (el.btnSelAllFiltered.firstChild && el.btnSelAllFiltered.firstChild.nodeType === Node.TEXT_NODE) {
+        el.btnSelAllFiltered.firstChild.textContent = allFilteredSelected
+          ? (isFr ? "Tout désélectionner (" : "Deselect filtered (")
+          : (isFr ? "Tout sélectionner (" : "Select all (");
+      }
     }
     if (el.btnSelPage) {
       el.btnSelPage.disabled = total === 0;
@@ -14629,19 +14648,17 @@
     // Bulk selection bar handlers
     if (el.btnSelAllFiltered) {
       el.btnSelAllFiltered.addEventListener("click", () => {
-        const filtered = getFilteredRecords();
-        const allSelected =
-          filtered.length > 0 && filtered.every((r) => state.selectedExerciseIds.has(r.raw && r.raw.exercise_id));
-        if (allSelected) {
-          for (const r of filtered) {
-            const id = r.raw && r.raw.exercise_id;
-            if (id) state.selectedExerciseIds.delete(id);
-          }
-        } else {
-          for (const r of filtered) {
-            const id = r.raw && r.raw.exercise_id;
-            if (id) state.selectedExerciseIds.add(id);
-          }
+        const filteredIds = Array.from(new Set(
+          getFilteredRecords()
+            .map((r) => r.raw && typeof r.raw.exercise_id === "string" ? r.raw.exercise_id.trim() : "")
+            .filter(Boolean)
+        ));
+        if (filteredIds.length === 0) return;
+        const allSelected = filteredIds.every((id) => state.selectedExerciseIds.has(id));
+        // Toggle only the current filtered set; keep selections outside the filter intact.
+        for (const id of filteredIds) {
+          if (allSelected) state.selectedExerciseIds.delete(id);
+          else state.selectedExerciseIds.add(id);
         }
         renderResults();
       });
