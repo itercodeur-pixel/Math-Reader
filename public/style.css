@@ -10706,3 +10706,37 @@ body:not(.is-pdf-mode) .math-prose .katex .mord.text {
       clamp(.55rem, var(--reader-margin-left, .75rem), 1.1rem);
   }
 }
+
+
+/* Fixed shared and format-specific preset selectors. */
+.ep-common-presets,
+.ep-preset-bar {
+  display: grid;
+  grid-template-columns: minmax(110px, auto) minmax(220px, 1fr) minmax(220px, 1.5fr);
+  align-items: center;
+  gap: .55rem .8rem;
+  width: 100%;
+  min-width: 0;
+  padding: .65rem 0;
+}
+.ep-common-presets { margin-bottom: .6rem; border-bottom: 1px solid var(--border-subtle); }
+.ep-preset-bar { margin-bottom: .65rem; }
+.ep-common-presets .ep-ctrl-label,
+.ep-preset-bar .ep-ctrl-label { margin: 0; }
+.ep-common-presets select,
+.ep-preset-bar select { width: 100%; min-width: 0; }
+.ep-preset-help {
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: .72rem;
+  line-height: 1.4;
+}
+.ep-json-shared-note { margin: .15rem 0 .4rem; }
+@media (max-width: 760px) {
+  .ep-common-presets,
+  .ep-preset-bar {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: .35rem;
+  }
+}
