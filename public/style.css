@@ -11008,3 +11008,24 @@ body:not(.is-pdf-mode) .exercise-card .figure-float-right {
 .preset-editor-confirm { margin: 0; color: var(--text-secondary); font-size: .86rem; line-height: 1.5; }
 .preset-editor-error { color: var(--danger, #d45a52); font-size: .74rem; }
 .preset-editor-footer { display: flex; justify-content: flex-end; gap: .45rem; padding: .7rem 1.15rem 1rem; }
+
+
+/* Give the hero Starmath mark more visual presence without enlarging other marks. */
+.intro-mascot.miter-host.miter-logo-medium-wrap {
+  width: 136px !important;
+  height: 136px !important;
+}
+.intro-mascot.miter-host.miter-logo-medium-wrap .miter-logo-svg {
+  width: 112px !important;
+  height: 112px !important;
+}
+@media (max-width: 640px) {
+  .intro-mascot.miter-host.miter-logo-medium-wrap {
+    width: 96px !important;
+    height: 96px !important;
+  }
+  .intro-mascot.miter-host.miter-logo-medium-wrap .miter-logo-svg {
+    width: 80px !important;
+    height: 80px !important;
+  }
+}
