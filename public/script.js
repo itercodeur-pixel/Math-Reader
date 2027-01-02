@@ -439,6 +439,7 @@
     btnEpZoomReset: document.getElementById("btn-ep-zoom-reset"),
     btnEpZoomIn: document.getElementById("btn-ep-zoom-in"),
     btnEpZoomFit: document.getElementById("btn-ep-zoom-fit"),
+    btnExportPreviewFullscreen: document.getElementById("btn-export-preview-fullscreen"),
     btnExportPreviewDownload: document.getElementById("btn-export-preview-download"),
     exportPreviewDownloadLabel: document.getElementById("export-preview-download-label"),
     exportPreviewControlsPdf: document.getElementById("export-preview-controls-pdf"),
@@ -13078,6 +13079,38 @@
           el.exportPreviewDialog.close();
         }
       });
+
+      const setPreviewFullscreen = (enabled) => {
+        const active = Boolean(enabled);
+        el.exportPreviewDialog.classList.toggle("is-fullscreen", active);
+        if (el.btnExportPreviewFullscreen) {
+          el.btnExportPreviewFullscreen.setAttribute("aria-pressed", active ? "true" : "false");
+          const label = el.btnExportPreviewFullscreen.querySelector("[data-fullscreen-label]");
+          if (label) label.textContent = active
+            ? (state.langMode === "fr" ? "Réduire" : "Exit fullscreen")
+            : (state.langMode === "fr" ? "Plein écran" : "Fullscreen");
+          el.btnExportPreviewFullscreen.title = active
+            ? (state.langMode === "fr" ? "Quitter le plein écran" : "Exit fullscreen")
+            : (state.langMode === "fr" ? "Agrandir l’aperçu" : "Expand preview to fill the screen");
+        }
+        if (active && state.exportPreviewMode === "pdf") {
+          window.requestAnimationFrame(() => fitExportPreviewZoom());
+        }
+      };
+
+      if (el.btnExportPreviewFullscreen) {
+        el.btnExportPreviewFullscreen.addEventListener("click", () => {
+          setPreviewFullscreen(!el.exportPreviewDialog.classList.contains("is-fullscreen"));
+        });
+      }
+
+      el.exportPreviewDialog.addEventListener("cancel", (e) => {
+        if (el.exportPreviewDialog.classList.contains("is-fullscreen")) {
+          e.preventDefault();
+          setPreviewFullscreen(false);
+        }
+      });
+      el.exportPreviewDialog.addEventListener("close", () => setPreviewFullscreen(false));
     }
 
     if (el.btnExportPreviewDownload) {
