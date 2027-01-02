@@ -6244,7 +6244,10 @@
   function buildSynthBadgeHtml(tooltipText, inline = false) {
     const titleAttr = tooltipText ? ` title="${escapeHtml(tooltipText)}"` : "";
     const cls = inline ? "synth-badge synth-badge--inline" : "synth-badge";
-    return `<span class="${cls}"${titleAttr} aria-label="${escapeHtml(tooltipText || "Synthetic")}">syn</span>`;
+    const badgeText = state.pdfMode
+      ? (state.langMode === "fr" ? "Traduit" : "Translated")
+      : "syn";
+    return `<span class="${cls}"${titleAttr} aria-label="${escapeHtml(tooltipText || "Synthetic")}">${badgeText}</span>`;
   }
 
   function getSyntheticTooltip(raw) {
