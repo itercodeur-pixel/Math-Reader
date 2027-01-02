@@ -9412,3 +9412,298 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* ==========================================================================
+   STARMATH — sharper editorial layout system
+   Replaces the rounded-card treatment with square geometry and intentional
+   grid tracks. Appended last so these rules supersede earlier visual passes.
+   ========================================================================== */
+:root {
+  --r-xs: 0px;
+  --r-sm: 2px;
+  --r-md: 2px;
+  --r-lg: 3px;
+  --r-xl: 4px;
+  --shadow-xs: none;
+  --shadow-sm: 0 1px 0 color-mix(in srgb, var(--text) 5%, transparent);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, .12);
+  --shadow-lg: 0 18px 52px rgba(0, 0, 0, .2);
+}
+:root[data-theme="dark"] {
+  --shadow-xs: none;
+  --shadow-sm: 0 1px 0 rgba(255,255,255,.035);
+  --shadow-md: 0 8px 24px rgba(0,0,0,.28);
+  --shadow-lg: 0 18px 52px rgba(0,0,0,.42);
+}
+
+/* Remove decorative pill geometry from the previous pass */
+.topbar-sidebar-btn, .topbar .icon-btn, .sidebar-brand-strip,
+.sidebar .status-filter-btn, .sidebar .goal-mini-card,
+.sidebar .collection-item, .sidebar .file-item,
+.intro-mascot, .toolbar, .search-field, .search-tips-popover,
+.search-tip-chip, .segmented, .seg-btn, .btn, .icon-btn,
+.results-bar, .results-col-seg, .results-size-select, .results-col-btn,
+.bulk-selection-bar, .exercise-card, .figure-card, .hints-cards,
+.modal-dialog, .modal-card, .export-preview-card, .lightbox-card,
+.toolbar-export-menu, .toolbar-export-item, .pagination, .page-btn,
+.export-common-standalone .export-common-controls,
+.export-common-standalone .ep-common-grid > .ep-ctrl-group,
+.export-common-standalone .ep-segmented,
+.export-common-standalone .ep-seg-btn {
+  border-radius: 2px !important;
+}
+.exercise-card:hover, .btn:hover:not(:disabled),
+.sidebar .status-filter-btn:hover, .sidebar .goal-mini-card:hover,
+.sidebar .brand:hover .brand-emblem {
+  transform: none;
+}
+
+/* Main shell: stable sidebar + fluid content track */
+.app-shell, .app-layout, .layout-shell {
+  min-width: 0;
+}
+.main-content {
+  width: 100%;
+  min-width: 0;
+  max-width: 1760px;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 2.2vw, 2.5rem) clamp(1rem, 2.5vw, 2.75rem) 4rem;
+}
+.page-intro-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem 2rem;
+}
+.page-intro-copy { min-width: 0; }
+.intro-mascot {
+  width: 64px;
+  height: 64px;
+  background: transparent;
+  box-shadow: none;
+  border-color: var(--border);
+}
+
+/* Toolbar uses explicit tracks: search gets the full row, actions wrap below */
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .7rem;
+  padding: .85rem 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
+}
+.search-wrap { min-width: 0; }
+.search-field {
+  width: 100%;
+  height: 44px;
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+.toolbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .45rem .65rem;
+  min-width: 0;
+}
+.toolbar-controls > * { flex: 0 0 auto; max-width: 100%; }
+.toolbar-controls .btn, .toolbar-controls .segmented { min-height: 34px; }
+.segmented { padding: 2px; background: transparent; }
+.seg-btn { min-height: 28px; }
+
+/* Results metadata is a two-track bar, not a floating collection of pills */
+.results-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: .65rem 1.5rem;
+  padding: .7rem 0;
+  margin: .8rem 0 1rem;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  box-shadow: none;
+}
+.results-left { min-width: 0; }
+.results-right {
+  min-width: 0;
+  justify-content: flex-end;
+  gap: .55rem 1rem;
+}
+.results-col-seg { border-radius: 2px; }
+.results-col-btn { min-width: 29px; }
+
+/* Exercise collection: real CSS grid rather than newspaper columns.
+   Each card occupies a predictable track and can grow with its content. */
+.exercises-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+body.reader-multicol:not(.is-pdf-mode) .exercises-list {
+  display: grid;
+  grid-template-columns: repeat(var(--reader-cols, 2), minmax(0, 1fr));
+  column-count: initial;
+  column-gap: 1rem;
+  row-gap: 1rem;
+  align-items: start;
+}
+body.reader-multicol:not(.is-pdf-mode) .exercise-card {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem 1.05rem 1.1rem;
+  break-inside: auto;
+  -webkit-column-break-inside: auto;
+  page-break-inside: auto;
+}
+body.reader-cols-3:not(.is-pdf-mode) .exercises-list { gap: .85rem; }
+body.reader-cols-4:not(.is-pdf-mode) .exercises-list { gap: .7rem; }
+body.reader-cols-5:not(.is-pdf-mode) .exercises-list { gap: .6rem; }
+body.reader-cols-3:not(.is-pdf-mode) .exercise-card,
+body.reader-cols-4:not(.is-pdf-mode) .exercise-card,
+body.reader-cols-5:not(.is-pdf-mode) .exercise-card {
+  padding: .8rem;
+}
+.exercise-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.exercise-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+.exercise-card.is-focused {
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 2px var(--accent-ring);
+}
+.exercise-card.is-status-solved::before,
+.exercise-card.is-status-todo::before {
+  left: 0;
+  right: 0;
+  height: 2px;
+}
+
+/* Content inside cards must shrink safely, never force grid overflow */
+.ex-header, .ex-heading-inline, .ex-header-right,
+.ex-statement, .bilingual-grid, .math-prose {
+  min-width: 0;
+  max-width: 100%;
+}
+.ex-header { align-items: flex-start; }
+.ex-heading-inline { flex: 1 1 12rem; }
+.ex-header-right { flex: 0 1 auto; flex-wrap: wrap; }
+.bilingual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+.ex-statement.has-float-fig {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, .38fr);
+  align-items: start;
+  gap: 1rem;
+}
+.math-prose { overflow-wrap: anywhere; }
+.exercise-card img, .exercise-card svg, .exercise-card table {
+  max-width: 100%;
+}
+.exercise-card table { display: block; overflow-x: auto; }
+
+/* Shared settings: balanced responsive tracks, not flex items that stretch oddly */
+.export-common-standalone .ep-common-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  align-items: stretch;
+  gap: .7rem;
+}
+.export-common-standalone .ep-common-grid > .ep-ctrl-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: .65rem;
+  min-width: 0;
+}
+.export-common-standalone .ep-ctrl-label { margin: 0; }
+.export-common-standalone .ep-segmented {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
+}
+.export-common-standalone .ep-seg-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Pagination: summary, navigation and jump form have deliberate columns */
+.pagination {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) minmax(0, 1fr) minmax(7rem, auto);
+  align-items: center;
+  gap: .75rem 1rem;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  box-shadow: none;
+  padding: .8rem 0;
+}
+.pagination-controls { min-width: 0; }
+.pagination-jump { justify-self: end; }
+
+/* Modal layouts stay square and structured */
+.modal-card, .export-preview-card {
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+}
+.modal-header, .modal-body, .modal-footer { border-radius: 0; }
+
+/* Responsive grid transitions */
+@media (max-width: 1100px) {
+  body.reader-cols-4:not(.is-pdf-mode) .exercises-list,
+  body.reader-cols-5:not(.is-pdf-mode) .exercises-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 820px) {
+  body.reader-multicol:not(.is-pdf-mode) .exercises-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .results-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .results-right { justify-content: flex-start; }
+  .pagination {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .pagination-controls { grid-column: 1 / -1; grid-row: 2; }
+  .pagination-jump { justify-self: end; }
+}
+@media (max-width: 560px) {
+  .main-content { padding: 1rem .8rem 2.5rem; }
+  .page-intro-head { grid-template-columns: minmax(0, 1fr) 44px; gap: .75rem; }
+  .intro-mascot { width: 44px; height: 44px; }
+  .intro-mascot .miter-logo-svg { width: 38px; height: 38px; }
+  .toolbar-controls { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); justify-content: start; }
+  .toolbar-controls > * { min-width: 0; }
+  body.reader-multicol:not(.is-pdf-mode) .exercises-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bilingual-grid, .ex-statement.has-float-fig {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pagination { grid-template-columns: minmax(0, 1fr); }
+  .pagination-controls { grid-column: auto; grid-row: auto; }
+  .pagination-jump { justify-self: start; }
+}
