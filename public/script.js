@@ -9062,6 +9062,8 @@
       const PT_TO_MM = 1 / MM_TO_PT;
       const { PDFDocument, PDFName, PDFArray, PDFString, StandardFonts, rgb, LineCapStyle } = PDFLib;
 
+      const isCancelled = typeof config.__isCancelled === "function" ? config.__isCancelled : () => false;
+      if (isCancelled()) return { ok: false, cancelled: true, error: "cancelled" };
       const records = Array.isArray(data && data.records) ? data.records : [];
       if (records.length === 0) {
         return { ok: false, error: "empty" };
@@ -10281,7 +10283,7 @@
           };
         }
 
-        const stackGap = 2.6;
+        const stackGap = cfg.separateLangBlocks ? 5.2 : 2.6;
         const plans = cols.map((c) => ({ label: c.label, isSyn: c.isSyn, plan: wrapRichText(c.text, availWMm, fontObj, pt) }));
         const h = plans.reduce((acc, p, idx) => acc + headH + p.plan.h + (idx > 0 ? stackGap : 0), 0);
         return {
@@ -10862,7 +10864,9 @@
       };
 
       const placeSingleCol = async (rec, displayNum) => {
+        if (isCancelled()) return false;
         const model = await buildExerciseModel(rec, displayNum, colW);
+        if (isCancelled()) return false;
         if (model.totalH <= contentH) {
           if (cursorY > mTop && cursorY + model.totalH > contentBottom) nextPage();
           if (cfg.shadow !== "none" || cfg.effect === "double-frame" || customCardBgRgb) {
@@ -10894,7 +10898,9 @@
         const innerW = colW - colPadX * 2;
         let colY = Array.from({ length: cfg.columns }, () => cursorY);
         for (let i = 0; i < items.length; i += 1) {
+          if (isCancelled()) return displayNum;
           const model = await buildExerciseModel(items[i], displayNum, innerW);
+          if (isCancelled()) return displayNum;
           const cardH = model.totalH + colPadY * 2;
           let minIdx = 0;
           for (let c = 1; c < cfg.columns; c += 1) {
@@ -10923,6 +10929,7 @@
       if (groups.length > 0) {
         let displayNum = 1;
         for (let idx = 0; idx < groups.length; idx += 1) {
+          if (isCancelled()) return { ok: false, cancelled: true, error: "cancelled" };
           const g = groups[idx];
           if (cursorY + 26 > contentBottom) nextPage();
           tocRecorded.push({
@@ -10941,6 +10948,7 @@
               cursorY = drawProvenanceSubBanner(sg.provenance, sg.records.length, curPage(), mLeft, cursorY, contentW);
               if (cfg.columns === 1) {
                 for (const rec of sg.records) {
+                  if (isCancelled()) return { ok: false, cancelled: true, error: "cancelled" };
                   await placeSingleCol(rec, displayNum);
                   displayNum += 1;
                 }
@@ -10950,6 +10958,7 @@
             }
           } else if (cfg.columns === 1) {
             for (const rec of g.records) {
+              if (isCancelled()) return { ok: false, cancelled: true, error: "cancelled" };
               await placeSingleCol(rec, displayNum);
               displayNum += 1;
             }
@@ -10960,6 +10969,7 @@
         }
       } else if (cfg.columns === 1) {
         for (let i = 0; i < records.length; i += 1) {
+          if (isCancelled()) return { ok: false, cancelled: true, error: "cancelled" };
           await placeSingleCol(records[i], i + 1);
         }
       } else {
@@ -11046,7 +11056,9 @@
         }
       }
 
+      if (isCancelled()) return { ok: false, cancelled: true, error: "cancelled" };
       const bytes = await pdfDoc.save({ useObjectStreams: true });
+      if (isCancelled()) return { ok: false, cancelled: true, error: "cancelled" };
       const blob = new Blob([bytes], { type: "application/pdf" });
       const elapsedMs = Math.max(1, Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - startMs));
       return { ok: true, bytes, blob, pageCount: totalPages, sizeBytes: bytes.byteLength, elapsedMs, totalExercises: records.length };
@@ -11805,6 +11817,8 @@
           .ex-head-sep::before { content: "·"; }
           /* Apply responsive figure sizing & typography inside HTML preview/export */
           body[data-ew-cols="2"] .bilingual-grid { grid-template-columns: minmax(0, 1fr); row-gap: 0.55rem; }
+          .bilingual-grid.is-separated { grid-template-columns: minmax(0, 1fr) !important; row-gap: 0.9rem !important; }
+          .bilingual-grid.is-separated .bilingual-divider { width: 100%; height: 1px; }
           body[data-ew-cols="2"] .bilingual-divider { width: 100%; height: 1px; }
           body[data-ew-cols="2"] .ex-statement.has-float-fig { grid-template-columns: minmax(0, 1fr); row-gap: 0.65rem; }
           body:not([data-ew-cols="2"]) .ex-statement.has-float-fig {
@@ -11822,7 +11836,9 @@
             max-width: calc((var(--ew-fig-w) - 0.85rem) / 2);
           }
           .figure-btn { width: 100%; }
-          .figure-btn img { width: 100%; height: auto; max-height: var(--ew-fig-maxh); object-fit: contain; }
+          .figure-btn img { width: 100%; height: auto; max-height: var(--ew-fig-maxh); object-fit: ${state.pdfFigureFit === "cover" ? "cover" : "contain"}; }
+          ${state.pdfFigureBorder ? "" : ".figure-card, .figure-btn { border-color: transparent !important; }"}
+          ${state.pdfFigureCaptions ? "" : ".figure-caption, .figure-card figcaption { display: none !important; }"}
           .ew-top-btn {
             position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 90;
             width: 36px; height: 36px; border: 1px solid var(--border-strong); border-radius: var(--r-md);
@@ -13181,7 +13197,7 @@
           ? cachedPreviewPdf.result
           : null;
       if (!result) {
-        const generated = await generateCustomPdf(pdfData, pdfConfig);
+        const generated = await generateCustomPdf(pdfData, { ...pdfConfig, __isCancelled: () => token !== previewRenderToken || state.exportPreviewMode !== "pdf" });
         if (generated && generated.ok) {
           result = { ...generated, fullTotalExercises: fullPdfData.records.length };
           cachedPreviewPdf = { signature: sig, result };
@@ -13345,7 +13361,7 @@
         el.exportPreviewStage?.classList.remove("is-preview-stale");
         el.exportPreviewStage?.removeAttribute("aria-busy");
         renderExportPreviewNow({ immediate: true });
-      }, 7000);
+      }, 5000);
     }
 
     window.addEventListener("message", (e) => {
