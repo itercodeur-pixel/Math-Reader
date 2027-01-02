@@ -459,7 +459,7 @@
     epCommonBlockButtons: Array.from(document.querySelectorAll("[data-common-block]")),
     epCommonLangOrderButtons: Array.from(document.querySelectorAll("[data-common-langorder]")),
     epCommonSeparationButtons: Array.from(document.querySelectorAll("[data-common-separation]")),
-    epCommonColumnsButtons: Array.from(document.querySelectorAll("[data-common-columns]")),
+
     epCommonMarginButtons: Array.from(document.querySelectorAll("[data-common-margin]")),
     epCommonMarginInputs: Array.from(document.querySelectorAll("[data-common-margin-side]")),
     epCommonMarginOutputs: Array.from(document.querySelectorAll("[data-common-margin-out]")),
@@ -5871,11 +5871,6 @@
     }
     for (const b of el.epCommonSeparationButtons || []) {
       const active = b.getAttribute("data-common-separation") === (state.separateLangBlocks ? "separate" : "together");
-      b.classList.toggle("is-active", active);
-      b.setAttribute("aria-pressed", active ? "true" : "false");
-    }
-    for (const b of el.epCommonColumnsButtons || []) {
-      const active = Number(b.getAttribute("data-common-columns")) === state.pdfColumns;
       b.classList.toggle("is-active", active);
       b.setAttribute("aria-pressed", active ? "true" : "false");
     }
@@ -13218,7 +13213,7 @@
       setExportPreviewStatus("", false);
     }
 
-    function refreshExportPreview(opts = {}) {
+    function renderExportPreviewNow(opts = {}) {
       if (!el.exportPreviewFrame || !state.exportPreviewMode) return;
       if (previewPdfDebounceTimer) {
         window.clearTimeout(previewPdfDebounceTimer);
@@ -13313,6 +13308,35 @@
       });
     }
 
+    let previewSettleTimer = null;
+    function refreshExportPreview(opts = {}) {
+      if (!el.exportPreviewFrame || !state.exportPreviewMode) return;
+      if (previewSettleTimer) {
+        window.clearTimeout(previewSettleTimer);
+        previewSettleTimer = null;
+      }
+      if (opts.immediate) {
+        el.exportPreviewStage?.classList.remove("is-preview-stale");
+        el.exportPreviewStage?.removeAttribute("aria-busy");
+        return renderExportPreviewNow(opts);
+      }
+
+      // Cancel an in-flight render, but preserve the last completed preview.
+      previewRenderToken += 1;
+      if (previewPdfDebounceTimer) {
+        window.clearTimeout(previewPdfDebounceTimer);
+        previewPdfDebounceTimer = null;
+      }
+      el.exportPreviewStage?.classList.add("is-preview-stale");
+      el.exportPreviewStage?.setAttribute("aria-busy", "true");
+      previewSettleTimer = window.setTimeout(() => {
+        previewSettleTimer = null;
+        el.exportPreviewStage?.classList.remove("is-preview-stale");
+        el.exportPreviewStage?.removeAttribute("aria-busy");
+        renderExportPreviewNow({ immediate: true });
+      }, 7000);
+    }
+
     window.addEventListener("message", (e) => {
       if (!el.exportPreviewFrame || e.source !== el.exportPreviewFrame.contentWindow) return;
       if (e.data && e.data.type === "kestrel-preview-show-all" && !previewShowAll) {
@@ -13363,6 +13387,12 @@
         state.exportSelectedOnly = false;
         previewShowAll = false;
         previewRenderToken += 1;
+        if (previewSettleTimer) {
+          window.clearTimeout(previewSettleTimer);
+          previewSettleTimer = null;
+        }
+        el.exportPreviewStage?.classList.remove("is-preview-stale");
+        el.exportPreviewStage?.removeAttribute("aria-busy");
         if (previewPdfDebounceTimer) {
           window.clearTimeout(previewPdfDebounceTimer);
           previewPdfDebounceTimer = null;
@@ -13661,7 +13691,7 @@
       syncExportPreviewControls();
       renderResults();
       if (state.exportPreviewMode === "pdf" || state.exportPreviewMode === "html" || state.exportPreviewMode === "json") {
-        refreshExportPreview({ immediate: true });
+        refreshExportPreview();
       }
     };
     for (const b of el.epCommonLangButtons || []) {
@@ -13686,16 +13716,6 @@
     for (const b of el.epCommonSeparationButtons || []) {
       b.addEventListener("click", () => {
         state.separateLangBlocks = b.getAttribute("data-common-separation") === "separate";
-        commitSharedContentChange();
-      });
-    }
-    for (const b of el.epCommonColumnsButtons || []) {
-      b.addEventListener("click", () => {
-        const value = Number(b.getAttribute("data-common-columns"));
-        state.pdfColumns = value === 3 ? 3 : value === 2 ? 2 : 1;
-        state.htmlExportCols = state.pdfColumns;
-        state.readerColumnsLinked = true;
-        state.readerColumns = state.pdfColumns;
         commitSharedContentChange();
       });
     }
@@ -14474,7 +14494,7 @@
       applyDynamicPrintRules();
       syncExportPreviewControls();
       renderResults();
-      if (["pdf","html","json"].includes(state.exportPreviewMode)) refreshExportPreview({ immediate: true });
+      if (["pdf","html","json"].includes(state.exportPreviewMode)) refreshExportPreview();
     }
 
     function applySpecificPresetSettings(mode, settings) {
@@ -14496,7 +14516,7 @@
       closeIntegratedColorPicker();
       syncLanguageAndPdfControls();
       syncExportPreviewControls();
-      refreshExportPreview({ immediate: true });
+      refreshExportPreview();
     }
 
     function renderExportPresetBar() {
@@ -14701,7 +14721,7 @@
         state.htmlExportPageSize = b.getAttribute("data-ep-html-page") === "letter" ? "letter" : "a4";
         savePrefs();
         syncExportPreviewControls();
-        if (state.exportPreviewMode === "html") refreshExportPreview({ immediate: true });
+        if (state.exportPreviewMode === "html") refreshExportPreview();
       });
     }
     for (const b of el.epHtmlThemeButtons) {
@@ -15610,11 +15630,23 @@
       btn.addEventListener("click", () => {
         const val = btn.getAttribute("data-reader-col");
         const parsed = Number(val);
-        state.readerColumns = [1, 2, 3, 4, 5].includes(parsed) ? parsed : "auto";
-        state.readerColumnsLinked = false;
+        if (val === "auto") {
+          state.readerColumnsLinked = false;
+          state.readerColumns = "auto";
+        } else if ([1,2,3].includes(parsed)) {
+          state.pdfColumns = parsed;
+          state.htmlExportCols = parsed;
+          state.readerColumnsLinked = true;
+          state.readerColumns = parsed;
+        } else if ([4,5].includes(parsed)) {
+          state.readerColumnsLinked = false;
+          state.readerColumns = parsed;
+        }
         savePrefs();
         scheduleDiskPrefsSave();
         syncReaderColumnsLayout();
+        syncCommonContentControls();
+        if (state.exportPreviewMode === "pdf" || state.exportPreviewMode === "html") refreshExportPreview();
       });
     }
 
