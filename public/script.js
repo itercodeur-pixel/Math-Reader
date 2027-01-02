@@ -214,10 +214,10 @@
     pdfCustomCardBg: savedPrefs.pdfCustomCardBg,
     pdfCustomBorder: savedPrefs.pdfCustomBorder,
     pdfCustomLisiere: savedPrefs.pdfCustomLisiere,
-    pdfMarginTopMm: 12,
-    pdfMarginRightMm: 13,
-    pdfMarginBottomMm: 15,
-    pdfMarginLeftMm: 13,
+    pdfMarginTopMm: savedPrefs.pdfMarginTopMm,
+    pdfMarginRightMm: savedPrefs.pdfMarginRightMm,
+    pdfMarginBottomMm: savedPrefs.pdfMarginBottomMm,
+    pdfMarginLeftMm: savedPrefs.pdfMarginLeftMm,
     pdfCardPaddingMm: savedPrefs.pdfCardPaddingMm,
     pdfBlockMarginMm: savedPrefs.pdfBlockMarginMm,
     pdfSolutionMarginMm: savedPrefs.pdfSolutionMarginMm,
@@ -455,6 +455,14 @@
     epCommonBlockButtons: Array.from(document.querySelectorAll("[data-common-block]")),
     epCommonLangOrderButtons: Array.from(document.querySelectorAll("[data-common-langorder]")),
     epCommonSeparationButtons: Array.from(document.querySelectorAll("[data-common-separation]")),
+    epCommonColumnsButtons: Array.from(document.querySelectorAll("[data-common-columns]")),
+    epCommonMarginButtons: Array.from(document.querySelectorAll("[data-common-margin]")),
+    epCommonMarginInputs: Array.from(document.querySelectorAll("[data-common-margin-side]")),
+    epCommonMarginOutputs: Array.from(document.querySelectorAll("[data-common-margin-out]")),
+    epCommonBodyFontSelect: document.getElementById("common-body-font"),
+    epCommonMathFontSelect: document.getElementById("common-math-font"),
+    epCommonFontSizeInput: document.getElementById("common-font-size"),
+    epCommonFontSizeOutput: document.getElementById("common-font-size-out"),
     epCommonBoolButtons: Array.from(document.querySelectorAll("[data-common-bool]")),
     epPresetSelect: document.getElementById("ep-preset-select"),
     btnEpPresetSave: document.getElementById("btn-ep-preset-save"),
@@ -3232,6 +3240,10 @@
       pdfStyleOutside: false,
       pdfPageSize: "a4",
       pdfMargins: "standard",
+      pdfMarginTopMm: 12,
+      pdfMarginRightMm: 13,
+      pdfMarginBottomMm: 15,
+      pdfMarginLeftMm: 13,
       pdfPrintColor: "palette",
       pdfBodyFont: "serif",
       pdfMathFont: "katex",
@@ -3314,7 +3326,7 @@
       return "classic";
     };
     const validPageSizes = new Set(["a4", "letter"]);
-    const validMargins = new Set(["compact", "standard", "wide"]);
+    const validMargins = new Set(["compact", "standard", "wide", "custom"]);
     const validPrintColors = new Set(["bw", "palette"]);
     const validBodyFonts = new Set(["serif", "sans", "editorial", "mono"]);
     const validMathFonts = new Set(["katex", "match", "serif", "sans", "mono"]);
@@ -3370,6 +3382,10 @@
           pdfStyleOutside: saved.pdfStyleOutside === true,
           pdfPageSize: validPageSizes.has(saved.pdfPageSize) ? saved.pdfPageSize : "a4",
           pdfMargins: validMargins.has(saved.pdfMargins) ? saved.pdfMargins : "standard",
+          pdfMarginTopMm: clamp(saved.pdfMarginTopMm, 5, 30, 12),
+          pdfMarginRightMm: clamp(saved.pdfMarginRightMm, 5, 30, 13),
+          pdfMarginBottomMm: clamp(saved.pdfMarginBottomMm, 5, 30, 15),
+          pdfMarginLeftMm: clamp(saved.pdfMarginLeftMm, 5, 30, 13),
           pdfPrintColor: "palette",
           pdfBodyFont: validBodyFonts.has(saved.pdfBodyFont) ? saved.pdfBodyFont : "serif",
           pdfMathFont: validMathFonts.has(saved.pdfMathFont) ? saved.pdfMathFont : "katex",
@@ -3463,6 +3479,10 @@
         pdfStyleOutside: state.pdfStyleOutside,
         pdfPageSize: state.pdfPageSize,
         pdfMargins: state.pdfMargins,
+        pdfMarginTopMm: state.pdfMarginTopMm,
+        pdfMarginRightMm: state.pdfMarginRightMm,
+        pdfMarginBottomMm: state.pdfMarginBottomMm,
+        pdfMarginLeftMm: state.pdfMarginLeftMm,
         pdfPrintColor: state.pdfPrintColor,
         pdfBodyFont: state.pdfBodyFont,
         pdfMathFont: state.pdfMathFont,
@@ -5531,12 +5551,10 @@
     const sizeCss = state.pdfPageSize === "letter" ? "letter" : "A4";
     const paperWmm = sizeCss === "letter" ? "215.9mm" : "210mm";
     const paperHmm = sizeCss === "letter" ? "279.4mm" : "297mm";
-    const [mTopMm, mRightMm, mBottomMm, mLeftMm] =
-      state.pdfMargins === "compact"
-        ? [8, 9, 11, 9]
-        : state.pdfMargins === "wide"
-          ? [17, 18, 19, 18]
-          : [12, 13, 15, 13];
+    const mTopMm = state.pdfMarginTopMm;
+    const mRightMm = state.pdfMarginRightMm;
+    const mBottomMm = state.pdfMarginBottomMm;
+    const mLeftMm = state.pdfMarginLeftMm;
     const marginCss = `${mTopMm}mm ${mRightMm}mm ${mBottomMm}mm ${mLeftMm}mm`;
 
     const bodyFontCss = PDF_BODY_FONT_CSS[state.pdfBodyFont] || PDF_BODY_FONT_CSS.serif;
@@ -5769,6 +5787,29 @@
       const active = b.getAttribute("data-common-separation") === (state.separateLangBlocks ? "separate" : "together");
       b.classList.toggle("is-active", active);
       b.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    for (const b of el.epCommonColumnsButtons || []) {
+      const active = Number(b.getAttribute("data-common-columns")) === state.pdfColumns;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    for (const b of el.epCommonMarginButtons || []) {
+      const active = b.getAttribute("data-common-margin") === state.pdfMargins;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    if (el.epCommonBodyFontSelect) el.epCommonBodyFontSelect.value = state.pdfBodyFont;
+    if (el.epCommonMathFontSelect) el.epCommonMathFontSelect.value = state.pdfMathFont;
+    if (el.epCommonFontSizeInput) el.epCommonFontSizeInput.value = String(state.pdfFontSize);
+    if (el.epCommonFontSizeOutput) el.epCommonFontSizeOutput.textContent = `${state.pdfFontSize} pt`;
+    const commonMarginValues = { top: state.pdfMarginTopMm, right: state.pdfMarginRightMm, bottom: state.pdfMarginBottomMm, left: state.pdfMarginLeftMm };
+    for (const inp of el.epCommonMarginInputs || []) {
+      const side = inp.getAttribute("data-common-margin-side");
+      if (side in commonMarginValues) inp.value = String(commonMarginValues[side]);
+    }
+    for (const out of el.epCommonMarginOutputs || []) {
+      const side = out.getAttribute("data-common-margin-out");
+      if (side in commonMarginValues) out.textContent = `${commonMarginValues[side]} mm`;
     }
     for (const b of el.epCommonBoolButtons || []) {
       const key = b.getAttribute("data-common-bool");
@@ -10913,6 +10954,15 @@
         palette: state.pdfPalette,
         columns: state.pdfColumns,
         langMode: state.langMode,
+        pdfColumns: state.pdfColumns,
+        pdfMargins: state.pdfMargins,
+        pdfMarginTopMm: state.pdfMarginTopMm,
+        pdfMarginRightMm: state.pdfMarginRightMm,
+        pdfMarginBottomMm: state.pdfMarginBottomMm,
+        pdfMarginLeftMm: state.pdfMarginLeftMm,
+        pdfBodyFont: state.pdfBodyFont,
+        pdfMathFont: state.pdfMathFont,
+        pdfFontSize: state.pdfFontSize,
         blockOrder: state.blockOrder,
         langOrder: state.langOrder,
         separateLangBlocks: state.separateLangBlocks,
@@ -11148,8 +11198,21 @@
       const { baseHref, publicPrefix } = getBaseHrefAndPrefix();
       const lang = opts.lang || state.langMode;
       const theme = opts.theme || state.htmlExportTheme || state.theme;
-      const cols = opts.cols === 2 || state.htmlExportCols === 2 ? 2 : 1;
-      const fontStyle = opts.font || state.htmlExportFont || "sans";
+      const cols = [1, 2, 3].includes(Number(opts.cols)) ? Number(opts.cols) : (state.pdfColumns === 3 ? 3 : state.pdfColumns === 2 ? 2 : 1);
+      const fontStyle = opts.font || state.pdfBodyFont || "serif";
+      const bodyFontCss = PDF_BODY_FONT_CSS[fontStyle] || PDF_BODY_FONT_CSS.serif;
+      const mathFontCss = resolvePdfMathFontCss();
+      const fontSizePt = Number.isFinite(state.pdfFontSize) ? state.pdfFontSize : 10;
+      const fontColumnBasePt = cols === 3 ? 7.2 : cols === 2 ? 8.1 : 9.3;
+      const comfortFactor = (Number.isFinite(state.comfortFontScale) ? state.comfortFontScale : 100) / 100;
+      const effectiveFontPx = fontColumnBasePt * (fontSizePt / 10) * comfortFactor * (4 / 3);
+      const marginTopMm = state.pdfMarginTopMm;
+      const marginRightMm = state.pdfMarginRightMm;
+      const marginBottomMm = state.pdfMarginBottomMm;
+      const marginLeftMm = state.pdfMarginLeftMm;
+      const pageSize = state.pdfPageSize === "letter" ? "letter" : "A4";
+      const pageMarginCss = `${marginTopMm}mm ${marginRightMm}mm ${marginBottomMm}mm ${marginLeftMm}mm`;
+      const screenMarginCss = `${Math.max(18, Math.round(marginTopMm * 2.25))}px ${Math.max(18, Math.round(marginRightMm * 2.25))}px ${Math.max(28, Math.round(marginBottomMm * 2.25))}px ${Math.max(18, Math.round(marginLeftMm * 2.25))}px`;
       const figSize = opts.figSize || state.htmlExportFigSize || "medium";
       const showToc = opts.showToc !== undefined ? opts.showToc : state.htmlExportToc;
       const showSolutions = opts.showSolutions !== undefined ? opts.showSolutions : state.showSolutions;
@@ -11355,12 +11418,6 @@
       const figMaxH = figSize === "small" ? "170px" : figSize === "full" ? "520px" : "270px";
       const floatW = figSize === "small" ? "24%" : figSize === "full" ? "44%" : "34%";
       const floatMaxH = figSize === "small" ? "160px" : figSize === "full" ? "380px" : "245px";
-      const bodyFontCss =
-        fontStyle === "serif"
-          ? '"Source Serif 4", Georgia, "Times New Roman", serif'
-          : fontStyle === "mono"
-            ? '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace'
-            : '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       const htmlBorderRule =
         state.htmlExportBorder === "none"
           ? "0"
@@ -11417,24 +11474,29 @@
           :root {
             ${htmlColorOverrides}
             --ew-font-body: ${bodyFontCss};
+            --ew-math-font: ${mathFontCss || "inherit"};
+            --ew-font-size: ${effectiveFontPx.toFixed(2)}px;
+            --ew-page-margin: ${screenMarginCss};
             --ew-fig-w: ${figW};
             --ew-fig-maxh: ${figMaxH};
             --ew-float-w: ${floatW};
             --ew-float-maxh: ${floatMaxH};
-            --ew-margin: ${state.htmlExportMargin}px;
-            --ew-card-pad: ${state.htmlExportCardPad}px;
+            --ew-card-pad: ${Math.min(state.htmlExportCardPad, cols === 3 ? 12 : cols === 2 ? 16 : 24)}px;
             --ew-block-margin: ${state.htmlExportBlockMargin}px;
             --ew-sol-margin: ${state.htmlExportSolutionMargin}px;
             --ew-lisiere-w: ${state.htmlExportLisiereWidth}px;
             --ew-card-gap: ${state.htmlExportCardGap}px;
-            --ew-font-size: ${state.htmlExportFontSize}px;
-            --ew-line-h: ${state.htmlExportLineHeight};
+            --ew-line-h: ${state.pdfLineHeight === "compact" ? "1.24" : state.pdfLineHeight === "relaxed" ? "1.62" : "1.4"};
             --ew-card-radius: ${state.htmlExportRadius}px;
             --ew-max-w: ${state.htmlExportMaxWidth}px;
             --ew-card-border: ${htmlBorderRule};
           }
+          @page { size: ${pageSize}; margin: ${pageMarginCss}; }
           html { scroll-behavior: smooth; font-size: var(--ew-font-size); }
-          body { background: var(--bg); color: var(--text); font-family: var(--ew-font-body); line-height: var(--ew-line-h); }
+          body { background: var(--bg); color: var(--text); font-family: var(--ew-font-body); font-size: var(--ew-font-size); line-height: var(--ew-line-h); }
+          .katex, .katex .mathnormal, .katex .mathit, .katex .mathrm, .katex .mathbf, .katex .text, .katex .mord.text {
+            ${mathFontCss ? `font-family: ${mathFontCss} !important;` : ""}
+          }
           .export-web-header {
             position: sticky; top: 0; z-index: 100;
             background: color-mix(in srgb, var(--surface) 90%, transparent);
@@ -11545,10 +11607,20 @@
           .ew-chapter-title { margin: 0; font-family: var(--font-serif); font-size: 1.15rem; font-weight: 600; color: var(--text); }
           .ew-chapter-count { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
           .ew-cards-grid {
-            display: grid;
-            grid-template-columns: ${cols === 2 ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)"};
-            gap: ${cols === 2 ? "1.1rem" : "1.15rem"};
+            display: block;
+            column-count: ${cols};
+            column-gap: ${cols === 3 ? "1.15rem" : cols === 2 ? "1.35rem" : "0"};
+            column-fill: balance;
             align-items: start;
+          }
+          .ew-cards-grid > .exercise-card {
+            display: inline-block;
+            width: 100%;
+            margin: 0 0 var(--ew-card-gap, 18px);
+            vertical-align: top;
+            break-inside: avoid-column;
+            -webkit-column-break-inside: avoid;
+            page-break-inside: avoid;
           }
           .export-web-empty { padding: 2.5rem 1.25rem; text-align: center; color: var(--text-muted); border: 1px dashed var(--border-strong); border-radius: var(--r-lg); background: var(--surface); }
           .exercise-card {
@@ -11655,8 +11727,22 @@
             border-radius: 0 !important; vertical-align: middle; opacity: 0.88;
           }
           .synth-badge--inline { height: 15px; padding: 0 0.28rem; font-size: 0.54rem; }
-          .export-web-shell { max-width: var(--ew-max-w, 1240px) !important; padding: var(--ew-margin, 22px) !important; }
-          .ew-cards-grid { grid-template-columns: ${state.htmlExportCols === 3 ? "repeat(3, minmax(0, 1fr))" : state.htmlExportCols === 2 ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)"} !important; gap: var(--ew-card-gap, 18px) !important; }
+          .export-web-shell { max-width: var(--ew-max-w, 1240px) !important; padding: var(--ew-page-margin) !important; box-sizing: border-box; }
+          .ew-cards-grid {
+            display: block !important;
+            column-count: ${cols} !important;
+            column-gap: ${cols === 3 ? "1.15rem" : cols === 2 ? "1.35rem" : "0"} !important;
+            column-fill: balance;
+          }
+          .ew-cards-grid > .exercise-card {
+            display: inline-block !important;
+            width: 100% !important;
+            margin: 0 0 var(--ew-card-gap, 18px) !important;
+            vertical-align: top;
+            break-inside: avoid-column;
+            -webkit-column-break-inside: avoid;
+            page-break-inside: avoid;
+          }
           .ew-card, .exercise-card {
             padding: var(--ew-card-pad, 20px) !important;
             border: var(--ew-card-border, 1px solid var(--border)) !important;
@@ -11700,6 +11786,84 @@
               : `.solution-body, .hints-panel { border-left-width: ${state.htmlExportBorder === "none" ? "0" : state.htmlExportBorder === "strong" ? "2px" : "1px"} !important; }`
           }
           .ex-header { flex-wrap: wrap; gap: 0.35rem 0.65rem; }
+          .ew-card, .exercise-card {
+            box-sizing: border-box !important;
+            min-width: 0;
+            text-align: left;
+            break-inside: avoid-column;
+          }
+          .exercise-card .ex-header {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: start !important;
+            gap: 0.45rem 0.7rem !important;
+            width: 100%;
+            margin-bottom: 0.7rem;
+            padding-bottom: 0.55rem;
+            border-bottom: 1px solid var(--border);
+          }
+          .exercise-card .ex-heading-inline {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            min-width: 0;
+            gap: 0.25rem 0.45rem;
+          }
+          .exercise-card .ex-header-right { display: flex; justify-content: flex-end; align-items: center; min-width: 0; }
+          .exercise-card .ex-chapter-inline {
+            margin: 0;
+            min-width: 0;
+            font-family: var(--ew-font-body);
+            font-size: 1.02em;
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+          }
+          .exercise-card .ex-statement,
+          .exercise-card .solution-body,
+          .exercise-card .hints-panel,
+          .exercise-card .math-prose {
+            min-width: 0;
+            font-size: var(--ew-font-size) !important;
+            line-height: var(--ew-line-h) !important;
+            overflow-wrap: anywhere;
+          }
+          .exercise-card .math-prose p { margin: 0 0 0.55em; }
+          .exercise-card .ex-section { margin-top: var(--ew-block-margin, 12px); }
+          .exercise-card .bilingual-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+            align-items: start;
+          }
+          body[data-ew-cols="2"] .exercise-card .bilingual-grid,
+          body[data-ew-cols="3"] .exercise-card .bilingual-grid { grid-template-columns: minmax(0, 1fr); }
+          body[data-ew-cols="2"] .exercise-card .bilingual-divider,
+          body[data-ew-cols="3"] .exercise-card .bilingual-divider { width: 100%; height: 1px; }
+          .exercise-card .ex-statement.has-float-fig {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) minmax(105px, var(--ew-float-w)) !important;
+            gap: 0.7rem;
+            align-items: start;
+          }
+          body[data-ew-cols="2"] .exercise-card .ex-statement.has-float-fig,
+          body[data-ew-cols="3"] .exercise-card .ex-statement.has-float-fig { grid-template-columns: minmax(0, 1fr) !important; }
+          .exercise-card img, .exercise-card svg, .exercise-card table { max-width: 100%; }
+          .exercise-card table { display: block; overflow-x: auto; }
+          .ew-chapter-banner { break-after: avoid; }
+          @media (max-width: 1020px) {
+            .export-web-shell { grid-template-columns: 1fr; gap: 1rem; }
+            .ew-toc-rail { position: static; max-height: none; }
+            .ew-toc-nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+            body[data-ew-cols="3"] .ew-cards-grid { column-count: 2 !important; }
+          }
+          @media (max-width: 720px) {
+            .ew-cards-grid { column-count: 1 !important; }
+            .export-web-header-inner { padding-inline: 1rem; }
+            .export-web-shell { padding: 1.1rem !important; }
+            .exercise-card { padding: 0.85rem !important; }
+            .exercise-card .ex-statement.has-float-fig { grid-template-columns: minmax(0, 1fr) !important; }
+            .exercise-card .bilingual-grid { grid-template-columns: minmax(0, 1fr); }
+          }
           .ew-prov-subtitle { flex-basis: 100%; font-size: 0.76rem; font-style: italic; color: var(--accent); margin-top: 0.1rem; }
           .ew-prov-group-banner {
             display: flex; align-items: center; justify-content: space-between;
@@ -11719,12 +11883,6 @@
           ${effectMode === "top-bar" ? `.ew-card, .exercise-card { border-top: 4px solid var(--accent) !important; }` : ""}
           ${effectMode === "double-frame" ? `.ew-card, .exercise-card { outline: 1px solid var(--accent) !important; outline-offset: -5px !important; }` : ""}
           ${effectMode === "tinted-head" ? `.ew-card .ex-header, .exercise-card .ex-header { background: color-mix(in srgb, var(--accent) 10%, transparent) !important; padding: 0.52rem 0.72rem !important; margin: calc(var(--ew-card-pad, 20px) * -0.45) calc(var(--ew-card-pad, 20px) * -0.45) 0.72rem !important; border-bottom: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border)) !important; }` : ""}
-          @media (max-width: 1020px) {
-            .export-web-shell { grid-template-columns: 1fr; gap: 1rem; }
-            .ew-toc-rail { position: static; max-height: none; }
-            .ew-toc-nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-            .ew-cards-grid { grid-template-columns: 1fr; }
-          }
           @media print {
             html { zoom: 1 !important; }
             .export-web-header, .ew-lightbox, .ew-toc-rail, .ew-done-btn, .ew-top-btn, .ew-search-box { display: none !important; }
@@ -12444,8 +12602,8 @@
       } else if (isHtml) {
         const langLbl = state.langMode === "both" ? "EN | FR" : state.langMode.toUpperCase();
         const themeLbl = state.htmlExportTheme === "dark" ? "Dark" : "Light";
-        const colLbl = `${state.htmlExportCols} col`;
-        const fontLbl = state.htmlExportFont === "serif" ? "Serif" : state.htmlExportFont === "mono" ? "Mono" : "Sans";
+        const colLbl = `${state.pdfColumns} col`;
+        const fontLbl = state.pdfBodyFont === "mono" ? "Mono" : state.pdfBodyFont === "serif" || state.pdfBodyFont === "editorial" ? "Serif" : "Sans";
         if (el.exportPreviewMeta) {
           el.exportPreviewMeta.textContent = `${filtered.length} ex. · ${langLbl} · ${themeLbl} · ${colLbl} · ${fontLbl}`;
         }
@@ -12587,10 +12745,10 @@
     }
 
     function getPreviewInitialLimit() {
-      const cols = state.htmlExportCols === 3 ? 3 : state.htmlExportCols === 2 ? 2 : 1;
+      const cols = state.pdfColumns === 3 ? 3 : state.pdfColumns === 2 ? 2 : 1;
       const base = 14;
       const langFactor = state.langMode === "both" ? 0.6 : 1;
-      const sizeFactor = state.htmlExportFontSize >= 17 ? 0.8 : state.htmlExportFontSize <= 13 ? 1.2 : 1;
+      const sizeFactor = state.pdfFontSize >= 12 ? 0.8 : state.pdfFontSize <= 9 ? 1.2 : 1;
       return Math.max(4, Math.min(48, Math.round(base * cols * langFactor * sizeFactor)));
     }
     let previewRenderToken = 0;
@@ -12776,10 +12934,17 @@
                 ? '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace'
                 : '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
           );
-          const colCount = state.htmlExportCols === 3 ? 3 : state.htmlExportCols === 2 ? 2 : 1;
+          const colCount = state.pdfColumns === 3 ? 3 : state.pdfColumns === 2 ? 2 : 1;
           doc.body.setAttribute("data-ew-cols", String(colCount));
+          doc.documentElement.style.setProperty("--ew-font-body", PDF_BODY_FONT_CSS[state.pdfBodyFont] || PDF_BODY_FONT_CSS.serif);
+          const basePt = colCount === 3 ? 7.2 : colCount === 2 ? 8.1 : 9.3;
+          const previewPx = basePt * ((Number(state.pdfFontSize) || 10) / 10) *
+            ((Number(state.comfortFontScale) || 100) / 100) * (4 / 3);
+          doc.documentElement.style.setProperty("--ew-font-size", previewPx.toFixed(2) + "px");
           doc.querySelectorAll(".ew-cards-grid").forEach((g) => {
-            g.style.gridTemplateColumns = colCount > 1 ? `repeat(${colCount}, minmax(0, 1fr))` : "minmax(0, 1fr)";
+            g.style.display = "block";
+            g.style.columnCount = String(colCount);
+            g.style.gridTemplateColumns = "";
           });
         }
         syncExportPreviewControls();
@@ -13348,6 +13513,7 @@
       safeStorageSet(STORAGE_KEY_LANG, state.langMode);
       scheduleDiskPrefsSave();
       syncLanguageAndPdfControls();
+      applyDynamicPrintRules();
       syncExportPreviewControls();
       renderResults();
       if (state.exportPreviewMode === "pdf" || state.exportPreviewMode === "html") {
@@ -13376,6 +13542,58 @@
     for (const b of el.epCommonSeparationButtons || []) {
       b.addEventListener("click", () => {
         state.separateLangBlocks = b.getAttribute("data-common-separation") === "separate";
+        commitSharedContentChange();
+      });
+    }
+    for (const b of el.epCommonColumnsButtons || []) {
+      b.addEventListener("click", () => {
+        const value = Number(b.getAttribute("data-common-columns"));
+        state.pdfColumns = value === 3 ? 3 : value === 2 ? 2 : 1;
+        state.htmlExportCols = state.pdfColumns;
+        commitSharedContentChange();
+      });
+    }
+    const setSharedMarginPreset = (preset) => {
+      state.pdfMargins = preset;
+      const values = preset === "compact" ? [8, 9, 11, 9] : preset === "wide" ? [17, 18, 19, 18] : [12, 13, 15, 13];
+      [state.pdfMarginTopMm, state.pdfMarginRightMm, state.pdfMarginBottomMm, state.pdfMarginLeftMm] = values;
+      commitSharedContentChange();
+    };
+    for (const b of el.epCommonMarginButtons || []) {
+      b.addEventListener("click", () => setSharedMarginPreset(b.getAttribute("data-common-margin") || "standard"));
+    }
+    const commonMarginStateKeys = { top: "pdfMarginTopMm", right: "pdfMarginRightMm", bottom: "pdfMarginBottomMm", left: "pdfMarginLeftMm" };
+    for (const inp of el.epCommonMarginInputs || []) {
+      inp.addEventListener("input", () => {
+        const key = commonMarginStateKeys[inp.getAttribute("data-common-margin-side")];
+        if (!key) return;
+        const value = Number(inp.value);
+        if (!Number.isFinite(value)) return;
+        state[key] = Math.min(30, Math.max(5, Math.round(value)));
+        state.pdfMargins = "custom";
+        commitSharedContentChange();
+      });
+    }
+    if (el.epCommonBodyFontSelect) {
+      el.epCommonBodyFontSelect.addEventListener("change", () => {
+        const value = el.epCommonBodyFontSelect.value;
+        state.pdfBodyFont = ["serif", "sans", "editorial", "mono"].includes(value) ? value : "serif";
+        state.htmlExportFont = state.pdfBodyFont;
+        commitSharedContentChange();
+      });
+    }
+    if (el.epCommonMathFontSelect) {
+      el.epCommonMathFontSelect.addEventListener("change", () => {
+        const value = el.epCommonMathFontSelect.value;
+        state.pdfMathFont = ["katex", "match", "serif", "sans", "mono"].includes(value) ? value : "katex";
+        commitSharedContentChange();
+      });
+    }
+    if (el.epCommonFontSizeInput) {
+      el.epCommonFontSizeInput.addEventListener("input", () => {
+        const value = Number.parseFloat(el.epCommonFontSizeInput.value);
+        if (!Number.isFinite(value)) return;
+        state.pdfFontSize = Math.min(13.5, Math.max(8, Math.round(value * 2) / 2));
         commitSharedContentChange();
       });
     }
