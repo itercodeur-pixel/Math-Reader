@@ -10778,3 +10778,142 @@ body:not(.is-pdf-mode) .math-prose .katex .mord.text {
   .results-shared-select { width: min(100%, 16rem); }
   .ep-preset-select { max-width: 100%; }
 }
+
+
+/* Starmath hero: larger mark with a handful of CSS-driven particles. */
+.intro-mascot {
+  position: relative;
+  isolation: isolate;
+  width: 112px !important;
+  height: 112px !important;
+  overflow: visible;
+}
+.intro-mascot .miter-logo-svg { width: 92px !important; height: 92px !important; }
+.miter-particles {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: visible;
+}
+.miter-particle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--accent) 55%, transparent);
+  opacity: 0;
+  animation: miterParticleDrift 4.1s var(--particle-delay, 0s) ease-in-out infinite;
+}
+@keyframes miterParticleDrift {
+  0% { transform: translate(-50%,-50%) scale(.45); opacity: 0; }
+  16% { opacity: .78; }
+  76% { opacity: .38; }
+  100% { transform: translate(calc(-50% + var(--particle-dx)),calc(-50% + var(--particle-dy))) scale(.12); opacity: 0; }
+}
+.results-mini-mark .miter-mini-svg { width: 21px; height: 21px; }
+@media (max-width: 640px) {
+  .intro-mascot { width: 72px !important; height: 72px !important; }
+  .intro-mascot .miter-logo-svg { width: 60px !important; height: 60px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .miter-particle { display: none; animation: none !important; }
+}
+
+/* PDF metadata is rendered as ordered, labelled fields, not an ambiguous badge chain. */
+body.is-pdf-mode .pdf-ex-head {
+  display: block;
+  margin: 0 0 .55rem;
+  padding: 0 0 .35rem;
+  border-bottom: 1px solid var(--pdf-rule);
+}
+body.is-pdf-mode .pdf-ex-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .28rem .8rem;
+  min-width: 0;
+  max-width: 100%;
+}
+body.is-pdf-mode .pdf-meta-detail {
+  display: inline-flex;
+  align-items: baseline;
+  flex: 0 1 auto;
+  gap: .22rem;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body.is-pdf-mode .pdf-meta-label {
+  color: var(--pdf-ink-muted);
+  font-family: var(--font-sans);
+  font-size: .55rem;
+  font-weight: 650;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body.is-pdf-mode .pdf-meta-value {
+  color: var(--pdf-ink-secondary);
+  font-size: .68rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+body.is-pdf-mode .pdf-meta-title { flex: 0 0 auto; margin-right: .3rem; }
+body.is-pdf-mode .pdf-ex-num {
+  margin: 0;
+  color: var(--pdf-ink);
+  font-family: var(--pdf-body-font, inherit);
+  font-size: .98rem;
+  font-weight: 760;
+  letter-spacing: -.015em;
+  line-height: 1.15;
+}
+body.is-pdf-mode .pdf-meta-note {
+  color: var(--pdf-ink-muted);
+  font-size: .6rem;
+  font-style: italic;
+}
+body.is-pdf-mode .pdf-meta-id .pdf-meta-value { font-family: var(--font-mono); font-size: .62rem; }
+body.is-pdf-mode .pdf-meta-generated .pdf-meta-value { font-style: italic; }
+body.is-pdf-mode.pdf-3col .pdf-ex-meta { gap: .2rem .4rem; }
+body.is-pdf-mode.pdf-3col .pdf-meta-label { font-size: .48rem; }
+body.is-pdf-mode.pdf-3col .pdf-meta-value { font-size: .57rem; }
+
+/* Reduce dead space in Typography / Content drawers. */
+.export-preview-settings { gap: 0 !important; }
+.export-preview-controls { padding: 0; }
+.ep-controls-main { gap: .28rem .55rem; padding: .32rem .58rem; }
+.ep-drawer-tabs { gap: .12rem; margin: 0; padding: 0 .35rem; }
+.ep-tab-btn { min-height: 25px; padding: 0 .48rem; }
+.ep-drawer-panels { min-height: 0; }
+.ep-subrow { gap: .3rem .55rem; padding: .32rem .58rem; }
+.ep-ctrl-group { gap: .2rem .35rem; }
+.ep-meta-order-group { flex: 1 1 100%; gap: .25rem .4rem; }
+.ep-meta-order-list { gap: .2rem; }
+.ep-meta-chip-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1rem;
+  color: var(--text-muted);
+  font-size: .58rem;
+  font-variant-numeric: tabular-nums;
+}
+.ep-meta-chip-move {
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  border-left: 0;
+  font-size: .72rem;
+}
+.ep-meta-chip-move:disabled { opacity: .28; cursor: not-allowed; }
+
+/* The exercise review stays blurred while filters are still being edited. */
+#exercises-list { transition: filter 180ms ease, opacity 180ms ease; }
+#exercises-list.is-filter-settling { filter: blur(3.2px); opacity: .76; }
+@media (prefers-reduced-motion: reduce) { #exercises-list { transition: none; } }
