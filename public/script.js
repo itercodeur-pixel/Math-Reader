@@ -468,6 +468,13 @@
     epCommonFontSizeInput: document.getElementById("common-font-size"),
     epCommonFontSizeOutput: document.getElementById("common-font-size-out"),
     epCommonBoolButtons: Array.from(document.querySelectorAll("[data-common-bool]")),
+    epCommonLineHeightButtons: Array.from(document.querySelectorAll("[data-common-line-height]")),
+    epCommonExGapButtons: Array.from(document.querySelectorAll("[data-common-ex-gap]")),
+    epCommonFigureAlignButtons: Array.from(document.querySelectorAll("[data-common-figure-align]")),
+    epCommonFigureSizeButtons: Array.from(document.querySelectorAll("[data-common-figure-size]")),
+    epCommonFigureFitButtons: Array.from(document.querySelectorAll("[data-common-figure-fit]")),
+    epCommonColumnGapInput: document.getElementById("common-column-gap"),
+    epCommonColumnGapOutput: document.getElementById("common-column-gap-out"),
 
     epCommonPresetSelect: document.getElementById("ep-common-preset-select"),
     epCommonPresetDescription: document.getElementById("ep-common-preset-description"),
@@ -5609,6 +5616,15 @@
     const mathFont = resolvePdfMathFontCss();
     rootStyle.setProperty("--reader-body-font", bodyFont);
     rootStyle.setProperty("--reader-font-size", `${Number.isFinite(state.pdfFontSize) ? state.pdfFontSize : 10}pt`);
+    rootStyle.setProperty("--reader-line-height", state.pdfLineHeight === "compact" ? "1.24" : state.pdfLineHeight === "relaxed" ? "1.62" : "1.4");
+    rootStyle.setProperty("--reader-ex-gap", state.pdfExGap === "tight" ? ".7rem" : state.pdfExGap === "spacious" ? "1.8rem" : "1.25rem");
+    rootStyle.setProperty("--reader-column-gap", `${Number.isFinite(state.pdfColGapMm) ? state.pdfColGapMm : 5}mm`);
+    rootStyle.setProperty("--reader-figure-width", state.pdfFigureSize === "small" ? "55%" : state.pdfFigureSize === "full" ? "100%" : "80%");
+    rootStyle.setProperty("--reader-figure-height", state.pdfFigureSize === "small" ? "170px" : state.pdfFigureSize === "full" ? "540px" : "270px");
+    rootStyle.setProperty("--reader-figure-align", state.pdfFigureAlign === "left" ? "flex-start" : state.pdfFigureAlign === "right" ? "flex-end" : "center");
+    rootStyle.setProperty("--reader-figure-fit", state.pdfFigureFit === "cover" ? "cover" : "contain");
+    rootStyle.setProperty("--reader-figure-border", state.pdfFigureBorder ? "var(--border)" : "transparent");
+    document.body.classList.toggle("no-shared-figure-captions", !state.pdfFigureCaptions);
     rootStyle.setProperty("--reader-margin-top", `${state.pdfMarginTopMm}mm`);
     rootStyle.setProperty("--reader-margin-right", `${state.pdfMarginRightMm}mm`);
     rootStyle.setProperty("--reader-margin-bottom", `${state.pdfMarginBottomMm}mm`);
@@ -5680,7 +5696,7 @@
              width: 100% !important;
              height: auto !important;
              max-height: ${floatMaxH} !important;
-             object-fit: contain !important;
+             object-fit: ${state.pdfFigureFit === "cover" ? "cover" : "contain"} !important;
            }
            body.is-pdf-mode.pdf-2col .figure-float-right,
            body.is-pdf-mode.pdf-3col .figure-float-right {
@@ -5693,7 +5709,7 @@
              width: 100% !important;
              height: auto !important;
              max-height: ${figMaxH} !important;
-             object-fit: contain !important;
+             object-fit: ${state.pdfFigureFit === "cover" ? "cover" : "contain"} !important;
            }`
         : `body.is-pdf-mode .ex-statement.has-float-fig { display: flex !important; flex-direction: column !important; gap: 0.55rem !important; }
            body.is-pdf-mode .figure-float-right {
@@ -5812,7 +5828,7 @@
         width: 100% !important;
         height: auto !important;
         max-height: ${figMaxH} !important;
-        object-fit: contain !important;
+        object-fit: ${state.pdfFigureFit === "cover" ? "cover" : "contain"} !important;
         margin: ${state.pdfFigureAlign === "left" ? "0 auto 0 0" : state.pdfFigureAlign === "right" ? "0 0 0 auto" : "0 auto"} !important;
       }
       ${floatRule}
@@ -5872,6 +5888,20 @@
     if (el.epCommonMathFontSelect) el.epCommonMathFontSelect.value = state.pdfMathFont;
     if (el.epCommonFontSizeInput) el.epCommonFontSizeInput.value = String(state.pdfFontSize);
     if (el.epCommonFontSizeOutput) el.epCommonFontSizeOutput.textContent = `${state.pdfFontSize} pt`;
+    const syncCommonSegments = (buttons, attr, value) => {
+      for (const button of buttons || []) {
+        const active = button.getAttribute(attr) === value;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+      }
+    };
+    syncCommonSegments(el.epCommonLineHeightButtons, "data-common-line-height", state.pdfLineHeight);
+    syncCommonSegments(el.epCommonExGapButtons, "data-common-ex-gap", state.pdfExGap);
+    syncCommonSegments(el.epCommonFigureAlignButtons, "data-common-figure-align", state.pdfFigureAlign);
+    syncCommonSegments(el.epCommonFigureSizeButtons, "data-common-figure-size", state.pdfFigureSize);
+    syncCommonSegments(el.epCommonFigureFitButtons, "data-common-figure-fit", state.pdfFigureFit);
+    if (el.epCommonColumnGapInput) el.epCommonColumnGapInput.value = String(state.pdfColGapMm);
+    if (el.epCommonColumnGapOutput) el.epCommonColumnGapOutput.textContent = `${state.pdfColGapMm} mm`;
     const commonMarginValues = { top: state.pdfMarginTopMm, right: state.pdfMarginRightMm, bottom: state.pdfMarginBottomMm, left: state.pdfMarginLeftMm };
     for (const inp of el.epCommonMarginInputs || []) {
       const side = inp.getAttribute("data-common-margin-side");
@@ -11314,8 +11344,11 @@
       const marginLeftMm = state.pdfMarginLeftMm;
       const pageSize = state.htmlExportPageSize === "letter" ? "letter" : "A4";
       const pageMarginCss = `${marginTopMm}mm ${marginRightMm}mm ${marginBottomMm}mm ${marginLeftMm}mm`;
+      const sharedLineHeight = state.pdfLineHeight === "compact" ? 1.24 : state.pdfLineHeight === "relaxed" ? 1.62 : 1.4;
+      const sharedCardGap = state.pdfExGap === "tight" ? 12 : state.pdfExGap === "spacious" ? 28 : 18;
+      const sharedFigureJustify = state.pdfFigureAlign === "left" ? "flex-start" : state.pdfFigureAlign === "right" ? "flex-end" : "center";
       const screenMarginCss = `${Math.max(18, Math.round(marginTopMm * 2.25))}px ${Math.max(18, Math.round(marginRightMm * 2.25))}px ${Math.max(28, Math.round(marginBottomMm * 2.25))}px ${Math.max(18, Math.round(marginLeftMm * 2.25))}px`;
-      const figSize = opts.figSize || state.htmlExportFigSize || "medium";
+      const figSize = opts.figSize || state.pdfFigureSize || "medium";
       const showToc = opts.showToc !== undefined ? opts.showToc : state.htmlExportToc;
       const showSolutions = opts.showSolutions !== undefined ? opts.showSolutions : state.showSolutions;
       const showHints = opts.showHints !== undefined ? opts.showHints : state.showHints;
@@ -11587,8 +11620,11 @@
             --ew-block-margin: ${state.htmlExportBlockMargin}px;
             --ew-sol-margin: ${state.htmlExportSolutionMargin}px;
             --ew-lisiere-w: ${state.htmlExportLisiereWidth}px;
-            --ew-card-gap: ${state.htmlExportCardGap}px;
-            --ew-line-h: ${Number.isFinite(state.htmlExportLineHeight) ? state.htmlExportLineHeight : 1.55};
+            --ew-card-gap: ${sharedCardGap}px;
+            --ew-line-h: ${sharedLineHeight};
+            --ew-column-gap: ${state.pdfColGapMm}mm;
+            --ew-figure-align: ${sharedFigureJustify};
+            --ew-figure-fit: ${state.pdfFigureFit};
             --ew-card-radius: ${state.htmlExportRadius}px;
             --ew-max-w: ${state.htmlExportMaxWidth}px;
             --ew-card-border: ${htmlBorderRule};
@@ -11599,6 +11635,11 @@
           .katex, .katex .mathnormal, .katex .mathit, .katex .mathrm, .katex .mathbf, .katex .text, .katex .mord.text {
             ${mathFontCss ? `font-family: ${mathFontCss} !important;` : ""}
           }
+          .ew-cards-grid { column-gap: var(--ew-column-gap); row-gap: var(--ew-card-gap); }
+          .ew-card .figure-card { align-self: var(--ew-figure-align); }
+          .ew-card .figure-btn img { object-fit: var(--ew-figure-fit); }
+          .ew-card .figure-btn { border-color: ${state.pdfFigureBorder ? "var(--border)" : "transparent"}; }
+          ${state.pdfFigureCaptions ? "" : ".ew-card .figure-caption { display:none !important; }"}
           .export-web-header {
             position: sticky; top: 0; z-index: 100;
             background: color-mix(in srgb, var(--surface) 90%, transparent);
@@ -13658,6 +13699,26 @@
         commitSharedContentChange();
       });
     }
+    const bindSharedSegment = (buttons, attr, setter) => {
+      for (const button of buttons || []) button.addEventListener("click", () => {
+        setter(button.getAttribute(attr));
+        commitSharedContentChange();
+      });
+    };
+    bindSharedSegment(el.epCommonLineHeightButtons, "data-common-line-height", (v) => { state.pdfLineHeight = ["compact","normal","relaxed"].includes(v) ? v : "normal"; });
+    bindSharedSegment(el.epCommonExGapButtons, "data-common-ex-gap", (v) => { state.pdfExGap = ["tight","normal","spacious"].includes(v) ? v : "normal"; });
+    bindSharedSegment(el.epCommonFigureAlignButtons, "data-common-figure-align", (v) => { state.pdfFigureAlign = ["left","center","right"].includes(v) ? v : "center"; });
+    bindSharedSegment(el.epCommonFigureSizeButtons, "data-common-figure-size", (v) => {
+      state.pdfFigureSize = ["small","medium","full"].includes(v) ? v : "medium";
+      state.htmlExportFigSize = state.pdfFigureSize;
+    });
+    bindSharedSegment(el.epCommonFigureFitButtons, "data-common-figure-fit", (v) => { state.pdfFigureFit = v === "cover" ? "cover" : "contain"; });
+    if (el.epCommonColumnGapInput) el.epCommonColumnGapInput.addEventListener("input", () => {
+      const v = Number(el.epCommonColumnGapInput.value);
+      if (!Number.isFinite(v)) return;
+      state.pdfColGapMm = Math.min(14, Math.max(2, Math.round(v * 2) / 2));
+      commitSharedContentChange();
+    });
     const setSharedMarginPreset = (preset) => {
       state.pdfMargins = preset;
       const values = preset === "compact" ? [8, 9, 11, 9] : preset === "wide" ? [17, 18, 19, 18] : [12, 13, 15, 13];
@@ -13705,7 +13766,7 @@
     for (const b of el.epCommonBoolButtons || []) {
       b.addEventListener("click", () => {
         const key = b.getAttribute("data-common-bool");
-        if (!["showStatementTranslations", "showSolutionTranslations", "showOriginLabels", "showSolutions", "showHints", "figuresKeepColor"].includes(key)) return;
+        if (!["showStatementTranslations", "showSolutionTranslations", "showOriginLabels", "showSolutions", "showHints", "figuresKeepColor", "pdfFigureBorder", "pdfFigureCaptions"].includes(key)) return;
         state[key] = !state[key];
         if (key === "figuresKeepColor") applyComfort();
         commitSharedContentChange();
@@ -14348,7 +14409,8 @@
     const SHARED_PRESET_KEYS = [
       "langMode","pdfColumns","pdfMargins","pdfMarginTopMm","pdfMarginRightMm","pdfMarginBottomMm","pdfMarginLeftMm",
       "pdfBodyFont","pdfMathFont","pdfFontSize","blockOrder","langOrder","separateLangBlocks",
-      "showSolutions","showHints","showStatementTranslations","showSolutionTranslations","showOriginLabels","figuresKeepColor"
+      "showSolutions","showHints","showStatementTranslations","showSolutionTranslations","showOriginLabels","figuresKeepColor",
+      "pdfLineHeight","pdfExGap","pdfColGapMm","pdfFigureAlign","pdfFigureSize","pdfFigureFit","pdfFigureBorder","pdfFigureCaptions"
     ];
     const getSpecificPresetKeys = (mode) => {
       const keys = new Set();
@@ -14394,6 +14456,13 @@
       state.pdfFontSize = Math.min(13.5, Math.max(8, Number(state.pdfFontSize) || 10));
       state.blockOrder = state.blockOrder === "solution-first" ? "solution-first" : "hint-first";
       state.langOrder = state.langOrder === "fr-en" ? "fr-en" : "en-fr";
+      state.pdfLineHeight = ["compact","normal","relaxed"].includes(state.pdfLineHeight) ? state.pdfLineHeight : "normal";
+      state.pdfExGap = ["tight","normal","spacious"].includes(state.pdfExGap) ? state.pdfExGap : "normal";
+      state.pdfColGapMm = Math.min(14, Math.max(2, Number(state.pdfColGapMm) || 5));
+      state.pdfFigureAlign = ["left","center","right"].includes(state.pdfFigureAlign) ? state.pdfFigureAlign : "center";
+      state.pdfFigureSize = ["small","medium","full"].includes(state.pdfFigureSize) ? state.pdfFigureSize : "medium";
+      state.pdfFigureFit = state.pdfFigureFit === "cover" ? "cover" : "contain";
+      state.htmlExportFigSize = state.pdfFigureSize;
       state.readerColumnsLinked = true;
       state.readerColumns = state.pdfColumns;
       state.htmlExportCols = state.pdfColumns;
@@ -14658,8 +14727,8 @@
     for (const b of el.epHtmlFigSizeButtons) {
       b.addEventListener("click", () => {
         const v = b.getAttribute("data-ep-html-figsize");
-        state.htmlExportFigSize = v === "small" || v === "full" ? v : "medium";
-        state.pdfFigureSize = state.htmlExportFigSize;
+        state.pdfFigureSize = v === "small" || v === "full" ? v : "medium";
+        state.htmlExportFigSize = state.pdfFigureSize;
         savePrefs();
         syncLanguageAndPdfControls();
         if (!patchExportPreviewInPlace({ updateVars: true })) refreshExportPreview();
