@@ -10,6 +10,30 @@ cd "$ROOT_DIR"
 export PORT="${PORT:-3000}"
 export HOST="${HOST:-0.0.0.0}"
 
+# postAttachCommand may run again when a Codespace is reattached.
+LOCK_FILE="${TMPDIR:-/tmp}/starmath-live-preview-${UID:-$(id -u)}.lock"
+exec 9>"$LOCK_FILE"
+if ! flock -n 9; then
+  printf '[live-preview] Une prévisualisation est déjà active dans ce Codespace ; aucun second serveur ne sera lancé.\n'
+  exit 0
+fi
+
+if ! node --input-type=module -e '
+  import net from "node:net";
+  const server = net.createServer();
+  server.once("error", (error) => {
+    if (error.code === "EADDRINUSE") process.exit(1);
+    console.error(error);
+    process.exit(2);
+  });
+  server.listen(Number(process.env.PORT || 3000), "0.0.0.0", () => {
+    server.close(() => process.exit(0));
+  });
+'; then
+  printf '[live-preview] Le port %s est déjà occupé ; aucun processus inconnu ne sera arrêté.\n' "$PORT" >&2
+  exit 1
+fi
+
 if ! command -v setsid >/dev/null 2>&1; then
   printf '[live-preview] Erreur : setsid (util-linux) est requis pour arrêter proprement tout le groupe de processus.\n' >&2
   exit 1
