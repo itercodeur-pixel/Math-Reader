@@ -440,6 +440,7 @@
     btnEpZoomIn: document.getElementById("btn-ep-zoom-in"),
     btnEpZoomFit: document.getElementById("btn-ep-zoom-fit"),
     btnExportPreviewFullscreen: document.getElementById("btn-export-preview-fullscreen"),
+    exportPreviewResizer: document.getElementById("export-preview-resizer"),
     btnExportPreviewDownload: document.getElementById("btn-export-preview-download"),
     exportPreviewDownloadLabel: document.getElementById("export-preview-download-label"),
     exportPreviewControlsPdf: document.getElementById("export-preview-controls-pdf"),
@@ -13079,6 +13080,65 @@
           el.exportPreviewDialog.close();
         }
       });
+
+      // Draggable preview height. Pointer Events cover mouse, touch and pen.
+      if (el.exportPreviewResizer) {
+        const minPreviewPercent = 20;
+        const maxPreviewPercent = 85;
+        const setPreviewSize = (percent) => {
+          const value = Math.max(minPreviewPercent, Math.min(maxPreviewPercent, percent));
+          el.exportPreviewDialog.style.setProperty("--preview-stage-size", value + "%");
+          el.exportPreviewResizer.setAttribute("aria-valuenow", String(Math.round(value)));
+          return value;
+        };
+        const currentPreviewSize = () => {
+          const value = parseFloat(el.exportPreviewDialog.style.getPropertyValue("--preview-stage-size"));
+          return Number.isFinite(value) ? value : 52;
+        };
+        let resizePointerId = null;
+        let resizeStartY = 0;
+        let resizeStartPercent = 52;
+        let resizeCardHeight = 1;
+
+        el.exportPreviewResizer.addEventListener("pointerdown", (event) => {
+          if (event.button !== undefined && event.button !== 0) return;
+          const card = el.exportPreviewDialog.querySelector(".export-preview-card");
+          if (!card) return;
+          resizePointerId = event.pointerId;
+          resizeStartY = event.clientY;
+          resizeStartPercent = currentPreviewSize();
+          resizeCardHeight = Math.max(1, card.getBoundingClientRect().height);
+          el.exportPreviewResizer.setPointerCapture(event.pointerId);
+          el.exportPreviewDialog.classList.add("is-resizing-preview");
+          event.preventDefault();
+        });
+        el.exportPreviewResizer.addEventListener("pointermove", (event) => {
+          if (resizePointerId === null || event.pointerId !== resizePointerId) return;
+          const deltaPercent = ((resizeStartY - event.clientY) / resizeCardHeight) * 100;
+          setPreviewSize(resizeStartPercent + deltaPercent);
+        });
+        const finishPreviewResize = (event) => {
+          if (resizePointerId === null || (event && event.pointerId !== resizePointerId)) return;
+          if (el.exportPreviewResizer.hasPointerCapture(resizePointerId)) {
+            el.exportPreviewResizer.releasePointerCapture(resizePointerId);
+          }
+          resizePointerId = null;
+          el.exportPreviewDialog.classList.remove("is-resizing-preview");
+        };
+        el.exportPreviewResizer.addEventListener("pointerup", finishPreviewResize);
+        el.exportPreviewResizer.addEventListener("pointercancel", finishPreviewResize);
+        el.exportPreviewResizer.addEventListener("lostpointercapture", finishPreviewResize);
+        el.exportPreviewResizer.addEventListener("keydown", (event) => {
+          let next = currentPreviewSize();
+          if (event.key === "ArrowUp" || event.key === "ArrowRight") next += event.shiftKey ? 10 : 3;
+          else if (event.key === "ArrowDown" || event.key === "ArrowLeft") next -= event.shiftKey ? 10 : 3;
+          else if (event.key === "Home") next = minPreviewPercent;
+          else if (event.key === "End") next = maxPreviewPercent;
+          else return;
+          event.preventDefault();
+          setPreviewSize(next);
+        });
+      }
 
       const setPreviewFullscreen = (enabled) => {
         const active = Boolean(enabled);
