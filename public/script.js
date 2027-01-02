@@ -143,6 +143,7 @@
 
   /* Application State */
   const savedPrefs = loadPrefs();
+  let renderPresetUi = null;
   const state = {
     settings: loadSettings(),
     theme: loadTheme(),
@@ -283,12 +284,14 @@
     filterContent: "",
     filterStatuses: new Set(),
     exportPreviewMode: "",
+    activeSharedPresetId: "",
     activeExportPresetId: "",
-    htmlExportTheme: "light",
+    htmlExportPageSize: savedPrefs.htmlExportPageSize || "a4",
+    htmlExportTheme: savedPrefs.htmlExportTheme || "light",
     htmlExportCols: 1,
     htmlExportFont: "sans",
-    htmlExportFigSize: "medium",
-    htmlExportToc: true,
+    htmlExportFigSize: savedPrefs.htmlExportFigSize || "medium",
+    htmlExportToc: savedPrefs.htmlExportToc !== false,
     htmlExportBg: savedPrefs.htmlExportBg,
     htmlExportText: savedPrefs.htmlExportText,
     htmlExportAccent: savedPrefs.htmlExportAccent,
@@ -322,12 +325,12 @@
     selectedPresetIds: new Set(),
     lastSelectedPresetId: "",
     jsonExportLang: "both",
-    jsonExportIndent: 2,
-    jsonExportMeta: true,
+    jsonExportIndent: savedPrefs.jsonExportIndent ?? 2,
+    jsonExportMeta: savedPrefs.jsonExportMeta !== false,
     jsonExportSolutions: true,
     jsonExportHints: true,
-    jsonExportFigures: true,
-    jsonExportStatus: false,
+    jsonExportFigures: savedPrefs.jsonExportFigures !== false,
+    jsonExportStatus: savedPrefs.jsonExportStatus === true,
     openSolutions: new Set(),
     openHints: new Set(),
     focusedRecordKey: null,
@@ -993,6 +996,20 @@
         htmlExportProvSubtitles: state.htmlExportProvSubtitles,
         htmlExportMetaOrder: state.htmlExportMetaOrder,
         htmlExportMetaVisible: state.htmlExportMetaVisible,
+        htmlExportPageSize: state.htmlExportPageSize,
+        htmlExportTheme: state.htmlExportTheme,
+        htmlExportFigSize: state.htmlExportFigSize,
+        htmlExportToc: state.htmlExportToc,
+        htmlExportBorder: state.htmlExportBorder,
+        htmlExportCardPad: state.htmlExportCardPad,
+        htmlExportCardGap: state.htmlExportCardGap,
+        htmlExportLineHeight: state.htmlExportLineHeight,
+        htmlExportRadius: state.htmlExportRadius,
+        htmlExportMaxWidth: state.htmlExportMaxWidth,
+        jsonExportIndent: state.jsonExportIndent,
+        jsonExportMeta: state.jsonExportMeta,
+        jsonExportFigures: state.jsonExportFigures,
+        jsonExportStatus: state.jsonExportStatus,
         htmlExportBg: state.htmlExportBg,
         htmlExportText: state.htmlExportText,
         htmlExportAccent: state.htmlExportAccent,
@@ -3246,7 +3263,7 @@
       separateLangBlocks: false,
       hideBorders: false,
       readerColumns: "auto",
-      readerColumnsLinked: true,
+      readerColumnsLinked: false,
       pdfColumns: 1,
       pdfShowMeta: true,
       pdfShowToc: true,
@@ -3296,6 +3313,21 @@
       pdfCustomBorder: "",
       pdfCustomLisiere: "",
       htmlExportBg: "",
+
+      htmlExportPageSize: "a4",
+      htmlExportTheme: "light",
+      htmlExportFigSize: "medium",
+      htmlExportToc: true,
+      htmlExportBorder: "thin",
+      htmlExportCardPad: 20,
+      htmlExportCardGap: 18,
+      htmlExportLineHeight: 1.55,
+      htmlExportRadius: 0,
+      htmlExportMaxWidth: 1080,
+      jsonExportIndent: 2,
+      jsonExportMeta: true,
+      jsonExportFigures: true,
+      jsonExportStatus: false,
       htmlExportText: "",
       htmlExportAccent: "",
       htmlExportCardBg: "",
@@ -3389,7 +3421,7 @@
           separateLangBlocks: saved.separateLangBlocks === true,
           hideBorders: saved.hideBorders === true,
           readerColumns: [1, 2, 3, 4, 5].includes(saved.readerColumns) ? saved.readerColumns : "auto",
-          readerColumnsLinked: saved.readerColumnsLinked !== false,
+          readerColumnsLinked: saved.readerColumnsLinked === true,
           pdfColumns: [1, 2, 3].includes(saved.pdfColumns) ? saved.pdfColumns : (saved.htmlExportCols === 3 ? 3 : saved.htmlExportCols === 2 ? 2 : 1),
           pdfShowMeta: saved.pdfShowMeta !== false,
           pdfShowToc: saved.pdfShowToc !== false,
@@ -3457,6 +3489,21 @@
           htmlExportProvSubtitles: saved.htmlExportProvSubtitles === true,
           htmlExportMetaOrder: normMetaOrder(saved.htmlExportMetaOrder, defaults.htmlExportMetaOrder),
           htmlExportMetaVisible: normMetaVis(saved.htmlExportMetaVisible),
+
+           htmlExportPageSize: saved.htmlExportPageSize === "letter" ? "letter" : "a4",
+           htmlExportTheme: saved.htmlExportTheme === "dark" ? "dark" : "light",
+           htmlExportFigSize: ["small","medium","full"].includes(saved.htmlExportFigSize) ? saved.htmlExportFigSize : "medium",
+           htmlExportToc: saved.htmlExportToc !== false,
+           htmlExportBorder: ["none","thin","strong"].includes(saved.htmlExportBorder) ? saved.htmlExportBorder : "thin",
+           htmlExportCardPad: clamp(saved.htmlExportCardPad, 4, 40, 20),
+           htmlExportCardGap: clamp(saved.htmlExportCardGap, 4, 36, 18),
+           htmlExportLineHeight: Number.isFinite(Number(saved.htmlExportLineHeight)) ? Math.min(2, Math.max(1.2, Number(saved.htmlExportLineHeight))) : 1.55,
+           htmlExportRadius: clamp(saved.htmlExportRadius, 0, 16, 0),
+           htmlExportMaxWidth: clamp(saved.htmlExportMaxWidth, 760, 1600, 1080),
+           jsonExportIndent: [0,2,4].includes(Number(saved.jsonExportIndent)) ? Number(saved.jsonExportIndent) : 2,
+           jsonExportMeta: saved.jsonExportMeta !== false,
+           jsonExportFigures: saved.jsonExportFigures !== false,
+           jsonExportStatus: saved.jsonExportStatus === true,
           comfortBrightness: clamp(saved.comfortBrightness, 70, 115, 100),
           comfortContrast: clamp(saved.comfortContrast, 80, 125, 100),
           comfortWarmth: clamp(saved.comfortWarmth, 0, 60, 0),
@@ -3555,6 +3602,20 @@
         htmlExportProvSubtitles: state.htmlExportProvSubtitles,
         htmlExportMetaOrder: state.htmlExportMetaOrder,
         htmlExportMetaVisible: state.htmlExportMetaVisible,
+        htmlExportPageSize: state.htmlExportPageSize,
+        htmlExportTheme: state.htmlExportTheme,
+        htmlExportFigSize: state.htmlExportFigSize,
+        htmlExportToc: state.htmlExportToc,
+        htmlExportBorder: state.htmlExportBorder,
+        htmlExportCardPad: state.htmlExportCardPad,
+        htmlExportCardGap: state.htmlExportCardGap,
+        htmlExportLineHeight: state.htmlExportLineHeight,
+        htmlExportRadius: state.htmlExportRadius,
+        htmlExportMaxWidth: state.htmlExportMaxWidth,
+        jsonExportIndent: state.jsonExportIndent,
+        jsonExportMeta: state.jsonExportMeta,
+        jsonExportFigures: state.jsonExportFigures,
+        jsonExportStatus: state.jsonExportStatus,
         comfortBrightness: state.comfortBrightness,
         comfortContrast: state.comfortContrast,
         comfortWarmth: state.comfortWarmth,
@@ -4345,43 +4406,40 @@
       diskPrefsHydrated = true;
     }
 
-    // Hydrate export_presets.json from disk as source of truth
+    // Hydrate the version-5 shared and format-specific preset library.
+    const isPresetLibrary = (value) => value && Number(value.version) === 5 &&
+      ["shared","pdf","html","json"].every((key) => Array.isArray(value[key]));
     try {
-      const epResp = await window.fetch("/api/export-presets", { cache: "no-store" });
-      if (epResp.ok) {
-        const epJson = await epResp.json();
-        const rp = epJson && isPlainObject(epJson.presets) ? epJson.presets : null;
-        if (rp) {
-          const remoteTotal =
-            (Array.isArray(rp.pdf) ? rp.pdf.length : 0) +
-            (Array.isArray(rp.html) ? rp.html.length : 0) +
-            (Array.isArray(rp.json) ? rp.json.length : 0);
-          if (remoteTotal > 0) {
-            state.exportPresets = {
-              pdf: Array.isArray(rp.pdf) ? rp.pdf : [],
-              html: Array.isArray(rp.html) ? rp.html : [],
-              json: Array.isArray(rp.json) ? rp.json : [],
-            };
-            safeStorageSet(STORAGE_KEY_EXPORT_PRESETS, JSON.stringify(state.exportPresets));
-            if (typeof renderExportPresetBar === "function") renderExportPresetBar();
-          } else if (state.exportPresets) {
-            const localTotal =
-              (state.exportPresets.pdf || []).length +
-              (state.exportPresets.html || []).length +
-              (state.exportPresets.json || []).length;
-            if (localTotal > 0) {
-              window
-                .fetch("/api/export-presets", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify(state.exportPresets),
-                })
-                .catch(() => {});
-            }
-          }
+      let library = null;
+      const apiResponse = await window.fetch("/api/export-presets", { cache: "no-store" });
+      if (apiResponse.ok) {
+        const apiJson = await apiResponse.json();
+        if (isPresetLibrary(apiJson && apiJson.presets)) library = apiJson.presets;
+      }
+      if (!library) {
+        for (const url of ["./export_presets.json", "./public/export_presets.json"]) {
+          try {
+            const response = await window.fetch(url, { cache: "no-store" });
+            if (!response.ok) continue;
+            const candidate = await response.json();
+            if (isPresetLibrary(candidate)) { library = candidate; break; }
+          } catch (_err) {}
         }
       }
-    } catch (_err) {}
+      if (!library) {
+        try {
+          const cached = JSON.parse(safeStorageGet(STORAGE_KEY_EXPORT_PRESETS) || "null");
+          if (isPresetLibrary(cached)) library = cached;
+        } catch (_err) {}
+      }
+      state.exportPresets = library
+        ? { version: 5, shared: library.shared, pdf: library.pdf, html: library.html, json: library.json }
+        : { version: 5, shared: [], pdf: [], html: [], json: [] };
+      safeStorageSet(STORAGE_KEY_EXPORT_PRESETS, JSON.stringify(state.exportPresets));
+      if (typeof renderPresetUi === "function") renderPresetUi();
+    } catch (_err) {
+      state.exportPresets = state.exportPresets || { version: 5, shared: [], pdf: [], html: [], json: [] };
+    }
 
     const totalFiles = parsedManifest.entries.length;
     for (let i = 0; i < totalFiles; i++) {
@@ -7809,6 +7867,27 @@
       applyTheme(state.theme === "dark" ? "light" : "dark", { fromUserToggle: true });
     });
 
+    let filterSettleTimer = null;
+    const markFilterReviewSettling = (event) => {
+      const target = event && event.target;
+      if (!(target instanceof Element) || !el.exercisesList) return;
+      const isFilterInteraction =
+        target === el.searchInput ||
+        target.closest("#search-wrap") ||
+        (target.id && target.id.startsWith("filter-")) ||
+        target.closest(".sidebar .filter-group, .sidebar .filter-subdetails, .sidebar [data-ms], .diff-preset-grid, [data-quick-status], [data-diff-range]") ||
+        target === el.btnResetFilters;
+      if (!isFilterInteraction) return;
+      el.exercisesList.classList.add("is-filter-settling");
+      if (filterSettleTimer) window.clearTimeout(filterSettleTimer);
+      filterSettleTimer = window.setTimeout(() => {
+        filterSettleTimer = null;
+        el.exercisesList?.classList.remove("is-filter-settling");
+      }, 7000);
+    };
+    document.addEventListener("input", markFilterReviewSettling, true);
+    document.addEventListener("change", markFilterReviewSettling, true);
+    document.addEventListener("click", markFilterReviewSettling, true);
     el.btnSettings.addEventListener("click", openSettingsDialog);
     el.btnSidebarToggle.addEventListener("click", toggleSidebar);
     el.btnSidebarClose.addEventListener("click", closeMobileSidebar);
@@ -11286,7 +11365,7 @@
       const marginRightMm = state.pdfMarginRightMm;
       const marginBottomMm = state.pdfMarginBottomMm;
       const marginLeftMm = state.pdfMarginLeftMm;
-      const pageSize = state.pdfPageSize === "letter" ? "letter" : "A4";
+      const pageSize = state.htmlExportPageSize === "letter" ? "letter" : "A4";
       const pageMarginCss = `${marginTopMm}mm ${marginRightMm}mm ${marginBottomMm}mm ${marginLeftMm}mm`;
       const screenMarginCss = `${Math.max(18, Math.round(marginTopMm * 2.25))}px ${Math.max(18, Math.round(marginRightMm * 2.25))}px ${Math.max(28, Math.round(marginBottomMm * 2.25))}px ${Math.max(18, Math.round(marginLeftMm * 2.25))}px`;
       const figSize = opts.figSize || state.htmlExportFigSize || "medium";
@@ -11562,7 +11641,7 @@
             --ew-sol-margin: ${state.htmlExportSolutionMargin}px;
             --ew-lisiere-w: ${state.htmlExportLisiereWidth}px;
             --ew-card-gap: ${state.htmlExportCardGap}px;
-            --ew-line-h: ${state.pdfLineHeight === "compact" ? "1.24" : state.pdfLineHeight === "relaxed" ? "1.62" : "1.4"};
+            --ew-line-h: ${Number.isFinite(state.htmlExportLineHeight) ? state.htmlExportLineHeight : 1.55};
             --ew-card-radius: ${state.htmlExportRadius}px;
             --ew-max-w: ${state.htmlExportMaxWidth}px;
             --ew-card-border: ${htmlBorderRule};
@@ -12421,7 +12500,7 @@
     }
 
     function buildCustomizedJsonString(records, collection) {
-      const lang = state.jsonExportLang || "both";
+      const lang = state.langMode || "both";
       const mapped = records.map((rec) => {
         const src = rec && rec.raw ? rec.raw : {};
         const obj = { ...src };
@@ -12450,13 +12529,13 @@
             });
           }
         }
-        if (!state.jsonExportSolutions) {
+        if (!state.showSolutions) {
           delete obj.solution_en;
           delete obj.solution_fr;
           delete obj.solution_is_synthetic_en;
           delete obj.solution_is_synthetic_fr;
         }
-        if (!state.jsonExportHints) {
+        if (!state.showHints) {
           delete obj.recommended_theorems;
         }
         if (!state.jsonExportFigures) {
@@ -12557,7 +12636,7 @@
       if (el.exportPreviewControlsPdf) el.exportPreviewControlsPdf.hidden = !isPdf;
       if (el.exportPreviewControlsHtml) el.exportPreviewControlsHtml.hidden = !isHtml;
       if (el.exportPreviewControlsJson) el.exportPreviewControlsJson.hidden = !isJson;
-      if (el.exportCommonControls) el.exportCommonControls.hidden = isJson;
+      if (el.exportCommonControls) el.exportCommonControls.hidden = false;
       syncCommonContentControls();
       if (typeof renderExportPresetBar === "function") renderExportPresetBar();
 
@@ -12691,6 +12770,11 @@
           b.classList.toggle("is-active", active);
           b.setAttribute("aria-pressed", active ? "true" : "false");
         }
+        for (const b of el.epHtmlPageButtons || []) {
+          const active = b.getAttribute("data-ep-html-page") === state.htmlExportPageSize;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        }
         for (const b of el.epHtmlColButtons) {
           const active = Number(b.getAttribute("data-ep-html-col")) === state.htmlExportCols;
           b.classList.toggle("is-active", active);
@@ -12800,7 +12884,7 @@
         if (el.btnEpHtmlHints) el.btnEpHtmlHints.setAttribute("aria-pressed", state.showHints ? "true" : "false");
         if (el.btnEpHtmlKeepFigColors) el.btnEpHtmlKeepFigColors.setAttribute("aria-pressed", state.figuresKeepColor ? "true" : "false");
       } else if (isJson) {
-        const langLbl = state.jsonExportLang === "both" ? "EN | FR" : state.jsonExportLang.toUpperCase();
+        const langLbl = state.langMode === "both" ? "EN | FR" : state.langMode.toUpperCase();
         const fmtLbl = state.jsonExportIndent === 0 ? "Minified" : `${state.jsonExportIndent} sp`;
         for (const b of el.epJsonLangButtons || []) {
           const active = b.getAttribute("data-ep-json-lang") === state.jsonExportLang;
@@ -13190,7 +13274,7 @@
             : jsonText;
         }
         if (el.exportPreviewMeta) {
-          const langLbl = state.jsonExportLang === "both" ? "EN | FR" : state.jsonExportLang.toUpperCase();
+          const langLbl = state.langMode === "both" ? "EN | FR" : state.langMode.toUpperCase();
           el.exportPreviewMeta.textContent = `${filtered.length} ex. · ${kb} KB · ${langLbl}`;
         }
         setExportPreviewStatus("", false);
@@ -13588,7 +13672,7 @@
       applyDynamicPrintRules();
       syncExportPreviewControls();
       renderResults();
-      if (state.exportPreviewMode === "pdf" || state.exportPreviewMode === "html") {
+      if (state.exportPreviewMode === "pdf" || state.exportPreviewMode === "html" || state.exportPreviewMode === "json") {
         refreshExportPreview({ immediate: true });
       }
     };
@@ -13723,7 +13807,7 @@
       });
     }
 
-    // Export preview drawer tabs (Typography / Figures / Content / Reading comfort)
+    // Export preview drawer tabs (Typography / Figures / Content)
     for (const tabBtn of el.epTabButtons) {
       tabBtn.addEventListener("click", () => {
         const target = tabBtn.getAttribute("data-ep-tab");
@@ -14287,795 +14371,232 @@
       });
     }
 
-    // Saveable export style presets (PDF / HTML / JSON — persisted to public/export_presets.json)
+    // Fixed default catalogue + user-managed presets; shared and format-specific settings never overlap.
+    const emptyPresetLibrary = () => ({ version: 5, shared: [], pdf: [], html: [], json: [] });
     const loadExportPresets = () => {
       try {
         const raw = JSON.parse(safeStorageGet(STORAGE_KEY_EXPORT_PRESETS) || "null");
-        if (raw && typeof raw === "object") {
+        if (raw && Number(raw.version) === 5) {
           return {
+            version: 5,
+            shared: Array.isArray(raw.shared) ? raw.shared : [],
             pdf: Array.isArray(raw.pdf) ? raw.pdf : [],
             html: Array.isArray(raw.html) ? raw.html : [],
             json: Array.isArray(raw.json) ? raw.json : [],
           };
         }
       } catch (_err) {}
-      return { pdf: [], html: [], json: [] };
+      return emptyPresetLibrary();
     };
-
     state.exportPresets = state.exportPresets || loadExportPresets();
-    const saveExportPresets = () => {
-      safeStorageSet(STORAGE_KEY_EXPORT_PRESETS, JSON.stringify(state.exportPresets));
-      if (typeof window.fetch === "function") {
-        window
-          .fetch("/api/export-presets", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(state.exportPresets),
-          })
-          .catch(() => {});
+
+    const SHARED_PRESET_KEYS = [
+      "langMode","pdfColumns","pdfMargins","pdfMarginTopMm","pdfMarginRightMm","pdfMarginBottomMm","pdfMarginLeftMm",
+      "pdfBodyFont","pdfMathFont","pdfFontSize","blockOrder","langOrder","separateLangBlocks",
+      "showSolutions","showHints","showStatementTranslations","showSolutionTranslations","showOriginLabels","figuresKeepColor"
+    ];
+    const getSpecificPresetKeys = (mode) => {
+      const keys = new Set();
+      for (const preset of state.exportPresets?.[mode] || []) {
+        for (const key of Object.keys(preset.settings || {})) keys.add(key);
+      }
+      for (const key of SHARED_PRESET_KEYS) keys.delete(key);
+      return keys;
+    };
+    const clonePresetValue = (value) => value && typeof value === "object" ? JSON.parse(JSON.stringify(value)) : value;
+    const capturePresetSettings = (scope) => {
+      const keys = scope === "shared" ? SHARED_PRESET_KEYS : Array.from(getSpecificPresetKeys(scope));
+      const settings = {};
+      for (const key of keys) if (key in state) settings[key] = clonePresetValue(state[key]);
+      return settings;
+    };
+    const saveExportPresets = async () => {
+      const library = state.exportPresets || emptyPresetLibrary();
+      library.version = 5;
+      safeStorageSet(STORAGE_KEY_EXPORT_PRESETS, JSON.stringify(library));
+      if (typeof window.fetch !== "function") return false;
+      try {
+        const response = await window.fetch("/api/export-presets", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(library),
+        });
+        if (!response.ok) throw new Error("Preset API rejected the update");
+        return true;
+      } catch (_err) {
+        showToast("Preset saved locally; server sync failed");
+        return false;
       }
     };
 
-    const captureExportPresetSettings = (mode) => {
-      const sharedSettings = {
-        langMode: state.langMode,
-        pdfColumns: state.pdfColumns,
-        pdfMargins: state.pdfMargins,
-        pdfMarginTopMm: state.pdfMarginTopMm,
-        pdfMarginRightMm: state.pdfMarginRightMm,
-        pdfMarginBottomMm: state.pdfMarginBottomMm,
-        pdfMarginLeftMm: state.pdfMarginLeftMm,
-        pdfBodyFont: state.pdfBodyFont,
-        pdfMathFont: state.pdfMathFont,
-        pdfFontSize: state.pdfFontSize,
-        blockOrder: state.blockOrder,
-        langOrder: state.langOrder,
-        separateLangBlocks: state.separateLangBlocks,
-        showSolutions: state.showSolutions,
-        showHints: state.showHints,
-        showStatementTranslations: state.showStatementTranslations,
-        showSolutionTranslations: state.showSolutionTranslations,
-        showOriginLabels: state.showOriginLabels,
-        figuresKeepColor: state.figuresKeepColor,
-      };
-      if (mode === "pdf") {
-        return {
-          ...sharedSettings,
-          pdfColumns: state.pdfColumns,
-          pdfPageSize: state.pdfPageSize,
-          pdfMargins: state.pdfMargins,
-          pdfPrintColor: state.pdfPrintColor,
-          pdfPalette: state.pdfPalette,
-          pdfBodyFont: state.pdfBodyFont,
-          pdfMathFont: state.pdfMathFont,
-          pdfFontSize: state.pdfFontSize,
-          pdfLineHeight: state.pdfLineHeight,
-          pdfExGap: state.pdfExGap,
-          pdfFigureAlign: state.pdfFigureAlign,
-          pdfFigureSize: state.pdfFigureSize,
-          pdfFigureFit: state.pdfFigureFit,
-          pdfFigureBorder: state.pdfFigureBorder,
-          pdfFigureCaptions: state.pdfFigureCaptions,
-          pdfShowHeader: state.pdfShowHeader,
-          pdfShowFooter: state.pdfShowFooter,
-          pdfShowPageNumbers: state.pdfShowPageNumbers,
-          pdfShowToc: state.pdfShowToc,
-              pdfShowMeta: state.pdfShowMeta,
-          pdfCustomBg: state.pdfCustomBg,
-          pdfCustomText: state.pdfCustomText,
-          pdfCustomAccent: state.pdfCustomAccent,
-          pdfCustomCardBg: state.pdfCustomCardBg,
-          pdfCustomBorder: state.pdfCustomBorder,
-          pdfCustomLisiere: state.pdfCustomLisiere,
-          pdfMarginTopMm: state.pdfMarginTopMm,
-          pdfMarginRightMm: state.pdfMarginRightMm,
-          pdfMarginBottomMm: state.pdfMarginBottomMm,
-          pdfMarginLeftMm: state.pdfMarginLeftMm,
-          pdfCardPaddingMm: state.pdfCardPaddingMm,
-          pdfBlockMarginMm: state.pdfBlockMarginMm,
-          pdfSolutionMarginMm: state.pdfSolutionMarginMm,
-          pdfColGapMm: state.pdfColGapMm,
-          pdfBorderWidthMm: state.pdfBorderWidthMm,
-          pdfLisiereWidthMm: state.pdfLisiereWidthMm,
-          pdfNormalBorder: state.pdfNormalBorder,
-          pdfLisiere: state.pdfLisiere,
-          pdfHideBorders: !state.pdfNormalBorder,
-          pdfHeaderAlign: state.pdfHeaderAlign,
-          pdfSubqStyle: state.pdfSubqStyle,
-          pdfSubqLabels: state.pdfSubqLabels,
-          pdfSubqGapMm: state.pdfSubqGapMm,
-          pdfShadow: state.pdfShadow,
-          pdfEffect: state.pdfEffect,
-          pdfGroupBy: state.pdfGroupBy,
-          pdfShowProvSubtitles: state.pdfShowProvSubtitles,
-          pdfMetaOrder: [...state.pdfMetaOrder],
-          pdfMetaVisible: { ...state.pdfMetaVisible },
-        };
-      }
-      if (mode === "html") {
-        return {
-          ...sharedSettings,
-          htmlExportTheme: state.htmlExportTheme,
-          htmlExportCols: state.htmlExportCols,
-          htmlExportFont: state.htmlExportFont,
-          htmlExportFigSize: state.htmlExportFigSize,
-          htmlExportBorder: state.htmlExportBorder,
-          htmlExportLisiere: state.htmlExportLisiere,
-          htmlExportLisiereWidth: state.htmlExportLisiereWidth,
-          htmlExportBg: state.htmlExportBg,
-          htmlExportText: state.htmlExportText,
-          htmlExportAccent: state.htmlExportAccent,
-          htmlExportCardBg: state.htmlExportCardBg,
-          htmlExportBorderColor: state.htmlExportBorderColor,
-          htmlExportLisiereColor: state.htmlExportLisiereColor,
-          htmlExportMargin: state.htmlExportMargin,
-          htmlExportCardPad: state.htmlExportCardPad,
-          htmlExportBlockMargin: state.htmlExportBlockMargin,
-          htmlExportSolutionMargin: state.htmlExportSolutionMargin,
-          htmlExportCardGap: state.htmlExportCardGap,
-          htmlExportFontSize: state.htmlExportFontSize,
-          htmlExportLineHeight: state.htmlExportLineHeight,
-          htmlExportRadius: state.htmlExportRadius,
-          htmlExportMaxWidth: state.htmlExportMaxWidth,
-          htmlExportToc: state.htmlExportToc,
-            htmlExportSubqStyle: state.htmlExportSubqStyle,
-          htmlExportSubqLabels: state.htmlExportSubqLabels,
-          htmlExportSubqGap: state.htmlExportSubqGap,
-          htmlExportShadow: state.htmlExportShadow,
-          htmlExportEffect: state.htmlExportEffect,
-          htmlExportGroupBy: state.htmlExportGroupBy,
-          htmlExportProvSubtitles: state.htmlExportProvSubtitles,
-          htmlExportMetaOrder: [...state.htmlExportMetaOrder],
-          htmlExportMetaVisible: { ...state.htmlExportMetaVisible },
-        };
-      }
-      return {
-        jsonExportLang: state.jsonExportLang,
-        jsonExportIndent: state.jsonExportIndent,
-        jsonExportMeta: state.jsonExportMeta,
-        jsonExportSolutions: state.jsonExportSolutions,
-        jsonExportHints: state.jsonExportHints,
-        jsonExportFigures: state.jsonExportFigures,
-        jsonExportStatus: state.jsonExportStatus,
-      };
-    };
-
-    const applyExportPresetSettings = (mode, settings) => {
+    function applySharedPresetSettings(settings) {
       if (!settings || typeof settings !== "object") return;
-      for (const [k, v] of Object.entries(settings)) {
-        if (k === "pdfBlockOrder") {
-          state.blockOrder = v === "solution-first" ? "solution-first" : "hint-first";
-          continue;
-        }
-        if (k === "pdfLangOrder") {
-          state.langOrder = v === "fr-en" ? "fr-en" : "en-fr";
-          continue;
-        }
-        if (k === "htmlExportLang") {
-          state.langMode = ["en", "fr", "both"].includes(v) ? v : state.langMode;
-          continue;
-        }
-        if (k === "htmlExportOrigins") {
-          state.showOriginLabels = v !== false;
-          continue;
-        }
-        if (k === "pdfShowSolutions" || k === "htmlExportSolutions") {
-          state.showSolutions = v !== false;
-          continue;
-        }
-        if (k === "pdfPrintHints" || k === "htmlExportHints") {
-          state.showHints = v !== false;
-          continue;
-        }
-        if (k === "blockOrder") {
-          state.blockOrder = v === "solution-first" ? "solution-first" : "hint-first";
-          continue;
-        }
-        if (k === "langOrder") {
-          state.langOrder = v === "fr-en" ? "fr-en" : "en-fr";
-          continue;
-        }
-        if (k === "separateLangBlocks") {
-          state.separateLangBlocks = v === true;
-          continue;
-        }
-        if (k in state) state[k] = v;
+      for (const key of SHARED_PRESET_KEYS) {
+        if (Object.prototype.hasOwnProperty.call(settings, key)) state[key] = clonePresetValue(settings[key]);
+      }
+      state.langMode = ["en","fr","both"].includes(state.langMode) ? state.langMode : "en";
+      state.pdfColumns = [1,2,3].includes(Number(state.pdfColumns)) ? Number(state.pdfColumns) : 1;
+      state.pdfFontSize = Math.min(13.5, Math.max(8, Number(state.pdfFontSize) || 10));
+      state.blockOrder = state.blockOrder === "solution-first" ? "solution-first" : "hint-first";
+      state.langOrder = state.langOrder === "fr-en" ? "fr-en" : "en-fr";
+      state.readerColumnsLinked = true;
+      state.readerColumns = state.pdfColumns;
+      state.htmlExportCols = state.pdfColumns;
+      state.htmlExportFont = state.pdfBodyFont;
+      savePrefs();
+      safeStorageSet(STORAGE_KEY_LANG, state.langMode);
+      scheduleDiskPrefsSave();
+      syncLanguageAndPdfControls();
+      applyDynamicPrintRules();
+      syncExportPreviewControls();
+      renderResults();
+      if (["pdf","html","json"].includes(state.exportPreviewMode)) refreshExportPreview({ immediate: true });
+    }
+
+    function applySpecificPresetSettings(mode, settings) {
+      if (!["pdf","html","json"].includes(mode) || !settings || typeof settings !== "object") return;
+      const allowed = getSpecificPresetKeys(mode);
+      for (const [key,value] of Object.entries(settings)) {
+        if (allowed.has(key) && !SHARED_PRESET_KEYS.includes(key) && key in state) state[key] = clonePresetValue(value);
       }
       if (mode === "pdf") {
-        if (!("pdfNormalBorder" in settings)) {
-          state.pdfNormalBorder = settings.pdfHideBorders !== true;
-        }
-        if (!("pdfLisiere" in settings)) state.pdfLisiere = true;
-        if (!("pdfLisiereWidthMm" in settings)) state.pdfLisiereWidthMm = 0.7;
-        if (!("pdfBlockMarginMm" in settings)) state.pdfBlockMarginMm = 2.5;
-        if (!("pdfSolutionMarginMm" in settings)) state.pdfSolutionMarginMm = 2.5;
-        if (!("pdfCustomBorder" in settings)) state.pdfCustomBorder = "";
-        if (!("pdfCustomLisiere" in settings)) state.pdfCustomLisiere = "";
-        if (!("pdfSubqStyle" in settings)) state.pdfSubqStyle = "plain";
-        if (!("pdfSubqLabels" in settings)) state.pdfSubqLabels = "default";
-        if (!("pdfSubqGapMm" in settings)) state.pdfSubqGapMm = 1.8;
-        if (!("pdfShadow" in settings)) state.pdfShadow = "none";
-        if (!("pdfEffect" in settings)) state.pdfEffect = "none";
-        if (!("pdfGroupBy" in settings)) state.pdfGroupBy = "chapter";
-        if (!("pdfShowProvSubtitles" in settings)) state.pdfShowProvSubtitles = false;
-        state.pdfMetaOrder = normalizeExportMetaOrder(settings.pdfMetaOrder, ["title", "provenance", "difficulty", "id", "chapter", "origin"]);
-        state.pdfMetaVisible = normalizeExportMetaVisible(settings.pdfMetaVisible);
+        state.pdfMetaOrder = normalizeExportMetaOrder(state.pdfMetaOrder, ["title","provenance","difficulty","id","chapter","origin"]);
+        state.pdfMetaVisible = normalizeExportMetaVisible(state.pdfMetaVisible);
         state.pdfHideBorders = !state.pdfNormalBorder;
       } else if (mode === "html") {
-        if (!("pdfColumns" in settings) && Number.isFinite(Number(settings.htmlExportCols))) {
-          state.pdfColumns = settings.htmlExportCols === 3 ? 3 : settings.htmlExportCols === 2 ? 2 : 1;
-        }
-        if (!("pdfBodyFont" in settings) && ["serif", "sans", "mono"].includes(settings.htmlExportFont)) {
-          state.pdfBodyFont = settings.htmlExportFont;
-        }
-        if (!("pdfFontSize" in settings) && Number.isFinite(Number(settings.htmlExportFontSize))) {
-          state.pdfFontSize = Math.min(13.5, Math.max(8, Math.round(Number(settings.htmlExportFontSize) * 0.75 * 2) / 2));
-        }
-        const hasSharedMargins = ["pdfMarginTopMm", "pdfMarginRightMm", "pdfMarginBottomMm", "pdfMarginLeftMm"].some((key) => key in settings);
-        if (!hasSharedMargins && Number.isFinite(Number(settings.htmlExportMargin))) {
-          const legacyMargin = Math.min(30, Math.max(5, Math.round(Number(settings.htmlExportMargin) / 2.835)));
-          state.pdfMarginTopMm = legacyMargin;
-          state.pdfMarginRightMm = legacyMargin;
-          state.pdfMarginBottomMm = legacyMargin;
-          state.pdfMarginLeftMm = legacyMargin;
-          state.pdfMargins = "custom";
-        }
-        if (!("htmlExportLisiere" in settings)) state.htmlExportLisiere = true;
-        if (!("htmlExportLisiereWidth" in settings)) state.htmlExportLisiereWidth = 3.5;
-        if (!("htmlExportBlockMargin" in settings)) state.htmlExportBlockMargin = 12;
-        if (!("htmlExportSolutionMargin" in settings)) state.htmlExportSolutionMargin = 12;
-        if (!("htmlExportBorderColor" in settings)) state.htmlExportBorderColor = "";
-        if (!("htmlExportLisiereColor" in settings)) state.htmlExportLisiereColor = "";
-        if (!("htmlExportSubqStyle" in settings)) state.htmlExportSubqStyle = "plain";
-        if (!("htmlExportSubqLabels" in settings)) state.htmlExportSubqLabels = "default";
-        if (!("htmlExportSubqGap" in settings)) state.htmlExportSubqGap = 10;
-        if (!("htmlExportShadow" in settings)) state.htmlExportShadow = "none";
-        if (!("htmlExportEffect" in settings)) state.htmlExportEffect = "none";
-        if (!("htmlExportGroupBy" in settings)) state.htmlExportGroupBy = "chapter";
-        if (!("htmlExportProvSubtitles" in settings)) state.htmlExportProvSubtitles = false;
-        state.htmlExportMetaOrder = normalizeExportMetaOrder(settings.htmlExportMetaOrder, ["title", "provenance", "chapter", "id", "difficulty", "origin"]);
-        state.htmlExportMetaVisible = normalizeExportMetaVisible(settings.htmlExportMetaVisible);
+        state.htmlExportMetaOrder = normalizeExportMetaOrder(state.htmlExportMetaOrder, ["title","provenance","chapter","id","difficulty","origin"]);
+        state.htmlExportMetaVisible = normalizeExportMetaVisible(state.htmlExportMetaVisible);
       }
-      if (mode === "pdf" || mode === "html" || "figuresKeepColor" in settings) {
-        savePrefs();
-        applyComfort();
-      }
+      savePrefs();
+      applyComfort();
       closeIntegratedColorPicker();
       syncLanguageAndPdfControls();
       syncExportPreviewControls();
       refreshExportPreview({ immediate: true });
-    };
-
-    function getAllGalleryEntries() {
-      const ep = state.exportPresets || { pdf: [], html: [], json: [] };
-      const out = [];
-      for (const fmt of ["pdf", "html", "json"]) {
-        for (const preset of ep[fmt] || []) {
-          out.push({ fmt, preset, uid: `${fmt}::${preset.id}` });
-        }
-      }
-      return out;
-    }
-
-    function getFilteredGalleryEntries() {
-      const q = (state.presetGallerySearch || "").trim().toLowerCase();
-      const fmt = state.presetGalleryFormat || "all";
-      return getAllGalleryEntries().filter((entry) => {
-        if (fmt !== "all" && entry.fmt !== fmt) return false;
-        if (!q) return true;
-        const s = entry.preset.settings || {};
-        const hay = [
-          entry.preset.name,
-          entry.preset.description,
-          entry.preset.purpose,
-          entry.preset.specs ? Object.values(entry.preset.specs).join(" ") : "",
-          entry.fmt,
-          s.pdfPalette,
-          s.pdfShadow || s.htmlExportShadow,
-          s.pdfEffect || s.htmlExportEffect,
-          s.pdfSubqStyle || s.htmlExportSubqStyle,
-          s.pdfGroupBy || s.htmlExportGroupBy,
-        ].filter(Boolean).join(" ").toLowerCase();
-        return hay.includes(q);
-      });
-    }
-
-    function renderPresetGallery() {
-      const allEntries = getAllGalleryEntries();
-      const counts = { all: allEntries.length, pdf: 0, html: 0, json: 0 };
-      for (const e of allEntries) counts[e.fmt] += 1;
-
-      if (el.btnEpPresetGallery) {
-        el.btnEpPresetGallery.textContent = `Gallery (${counts.all})`;
-        el.btnEpPresetGallery.classList.toggle("is-active", Boolean(state.presetGalleryOpen));
-        el.btnEpPresetGallery.setAttribute("aria-expanded", state.presetGalleryOpen ? "true" : "false");
-      }
-      if (el.epPresetGallery) el.epPresetGallery.hidden = !state.presetGalleryOpen;
-      if (el.epGalCntAll) el.epGalCntAll.textContent = `(${counts.all})`;
-      if (el.epGalCntPdf) el.epGalCntPdf.textContent = `(${counts.pdf})`;
-      if (el.epGalCntHtml) el.epGalCntHtml.textContent = `(${counts.html})`;
-      if (el.epGalCntJson) el.epGalCntJson.textContent = `(${counts.json})`;
-
-      for (const b of el.epGalleryFmtButtons || []) {
-        const active = b.getAttribute("data-gallery-fmt") === state.presetGalleryFormat;
-        b.classList.toggle("is-active", active);
-        b.setAttribute("aria-pressed", active ? "true" : "false");
-      }
-
-      if (!state.presetGalleryOpen || !el.epPresetGalleryGrid) return;
-
-      const validUids = new Set(allEntries.map((e) => e.uid));
-      for (const uid of Array.from(state.selectedPresetIds)) {
-        if (!validUids.has(uid)) state.selectedPresetIds.delete(uid);
-      }
-
-      const selCount = state.selectedPresetIds.size;
-      if (el.epGalSelCount) el.epGalSelCount.textContent = `${selCount} selected`;
-      if (el.epGalleryBulkBar) el.epGalleryBulkBar.hidden = selCount === 0;
-
-      const rgbArrToCss = (arr) => Array.isArray(arr) ? `rgb(${arr[0]}, ${arr[1]}, ${arr[2]})` : "#ffffff";
-      const filtered = getFilteredGalleryEntries();
-      el.epPresetGalleryGrid.innerHTML = "";
-      const frag = document.createDocumentFragment();
-
-      for (const entry of filtered) {
-        const { fmt, preset, uid } = entry;
-        const s = preset.settings || {};
-        const isSelected = state.selectedPresetIds.has(uid);
-        const isActive = fmt === state.exportPreviewMode && preset.id === state.activeExportPresetId;
-
-        const card = document.createElement("div");
-        card.className = `ep-gallery-card${isActive ? " is-active" : ""}${isSelected ? " is-selected" : ""}`;
-        card.setAttribute("role", "listitem");
-        card.setAttribute("data-preset-uid", uid);
-
-        let bg = "#ffffff";
-        let ink = "#111827";
-        let accent = "#c43626";
-        let cardBg = "#f6f7f9";
-        let borderCol = "#d5dae1";
-        let lisiereCol = "#c43626";
-        let hasBorder = true;
-        let hasLisiere = true;
-        let cols = 1;
-        let shadow = "none";
-        let effect = "none";
-        let subqStyle = "plain";
-        let groupBy = "chapter";
-
-        if (fmt === "pdf") {
-          const palKey = s.pdfPrintColor === "bw" || s.pdfPalette === "print-classic" ? "print-classic" : (s.pdfPalette || "classic");
-          const p = PDF_PALETTES[palKey] || PDF_PALETTES.classic;
-          bg = s.pdfCustomBg || rgbArrToCss(p.paper);
-          ink = s.pdfCustomText || rgbArrToCss(p.ink);
-          accent = s.pdfCustomAccent || rgbArrToCss(p.accent);
-          cardBg = s.pdfCustomCardBg || rgbArrToCss(p.solBg);
-          borderCol = s.pdfCustomBorder || rgbArrToCss(p.rule);
-          lisiereCol = s.pdfCustomLisiere || s.pdfCustomAccent || rgbArrToCss(p.solHeading);
-          hasBorder = s.pdfNormalBorder !== undefined ? s.pdfNormalBorder !== false : s.pdfHideBorders !== true;
-          hasLisiere = s.pdfLisiere !== false;
-          cols = s.pdfColumns || 1;
-          shadow = s.pdfShadow || "none";
-          effect = s.pdfEffect || "none";
-          subqStyle = s.pdfSubqStyle || "plain";
-          groupBy = s.pdfGroupBy || "chapter";
-        } else if (fmt === "html") {
-          const dark = s.htmlExportTheme === "dark";
-          bg = s.htmlExportBg || (dark ? "#111419" : "#ffffff");
-          ink = s.htmlExportText || (dark ? "#e8edf3" : "#15181e");
-          accent = s.htmlExportAccent || (dark ? "#e05a47" : "#c43626");
-          cardBg = s.htmlExportCardBg || (dark ? "#171b22" : "#f6f7f9");
-          borderCol = s.htmlExportBorderColor || (dark ? "#2c3340" : "#d5dae1");
-          lisiereCol = s.htmlExportLisiereColor || accent;
-          hasBorder = s.htmlExportBorder !== "none";
-          hasLisiere = s.htmlExportLisiere !== false;
-          cols = s.htmlExportCols || 1;
-          shadow = s.htmlExportShadow || "none";
-          effect = s.htmlExportEffect || "none";
-          subqStyle = s.htmlExportSubqStyle || "plain";
-          groupBy = s.htmlExportGroupBy || "chapter";
-        } else {
-          bg = "#0f172a";
-          ink = "#e2e8f0";
-          accent = "#14b8a6";
-          cardBg = "#1e293b";
-          borderCol = "#334155";
-          lisiereCol = "#14b8a6";
-          hasBorder = true;
-          hasLisiere = false;
-        }
-
-        const shadowCss =
-          shadow === "soft" ? "0 3px 6px rgba(15,23,42,0.22)"
-            : shadow === "hard" ? `3px 3px 0 ${borderCol}`
-              : shadow === "accent" ? `3px 3px 0 ${accent}`
-                : "none";
-        const effectTop = effect === "top-bar" ? `border-top: 3px solid ${accent};` : "";
-        const effectOutline = effect === "double-frame" ? `outline: 1px solid ${accent}; outline-offset: -3px;` : "";
-        const effectHead = effect === "tinted-head" ? `background: color-mix(in srgb, ${accent} 18%, transparent);` : "";
-
-        const tagParts = [];
-        if (fmt === "json") {
-          tagParts.push((s.jsonExportLang || "both").toUpperCase());
-          tagParts.push(s.jsonExportIndent === 0 ? "Min" : `${s.jsonExportIndent || 2}sp`);
-        } else {
-          tagParts.push(`${cols}col`);
-          if (subqStyle !== "plain") tagParts.push(subqStyle);
-          if (shadow !== "none") tagParts.push(`sh:${shadow}`);
-          if (effect !== "none") tagParts.push(effect);
-          if (groupBy !== "chapter") tagParts.push(`grp:${groupBy}`);
-        }
-
-        const isPdfFmt = fmt === "pdf";
-        const thumbPageSize = isPdfFmt ? (s.pdfPageSize || "a4") : "a4";
-        const thumbFont = isPdfFmt ? (s.pdfBodyFont || "editorial") : (s.htmlExportFont || "sans");
-        const thumbFontFam =
-          thumbFont === "mono" ? "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-            : thumbFont === "serif" ? "Georgia, 'Times New Roman', serif"
-              : thumbFont === "editorial" ? "'Iowan Old Style', Georgia, serif"
-                : "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
-        const thumbShowHeader = isPdfFmt ? s.pdfShowHeader !== false : true;
-        const thumbHeadAlign = isPdfFmt ? (s.pdfHeaderAlign || "left") : "left";
-        const thumbShowSol = s.showSolutions !== undefined ? s.showSolutions !== false : (s.pdfShowSolutions !== false && s.htmlExportSolutions !== false);
-        const thumbShowHints = s.showHints !== undefined ? s.showHints !== false : (s.pdfPrintHints !== false && s.htmlExportHints !== false);
-        const thumbLangBoth = (s.langMode || s.htmlExportLang || "en") === "both";
-        const thumbCols = Math.max(1, Math.min(3, cols));
-        const thumbAspect = thumbPageSize === "letter" ? "1.294" : "1.414";
-
-        const thumbPageWidth = 98;
-        const thumbPageHeight = thumbPageSize === "letter" ? 126 : 138;
-        const thumbFontPt = isPdfFmt ? (Number(s.pdfFontSize) || 10) : 10;
-        const thumbBlock = (kind, label, tone, edge) =>
-          '<div class="epgt-block epgt-' + kind + '" style="background:' + tone + ';border-left:' + (hasLisiere ? "2px solid " + edge : "0") + ';border-top:' + (hasBorder ? "0.5px solid " + borderCol : "0") + ';">' +
-            '<b style="color:' + edge + ';">' + label + '</b>' +
-            '<i style="width:91%;background:' + ink + ';"></i><i style="width:72%;background:' + ink + ';"></i>' +
-          '</div>';
-        const thumbExercise = (n) => {
-          const hint = isPdfFmt ? s.pdfPrintHints === true : false;
-          const solution = isPdfFmt ? s.pdfShowSolutions !== false : true;
-          const hintMarkup = hint ? thumbBlock("hint", "HINT · THEOREM", "color-mix(in srgb, " + accent + " 9%, " + bg + ")", accent) : "";
-          const solutionMarkup = solution ? thumbBlock("solution", "SOLUTION", cardBg, lisiereCol) : "";
-          const optionalMarkup = (s.blockOrder || s.pdfBlockOrder) === "solution-first"
-            ? solutionMarkup + hintMarkup
-            : hintMarkup + solutionMarkup;
-          return '<div class="epgt-ex">' +
-            '<div class="epgt-ex-head"><b style="color:' + accent + ';">0' + n + ' · EXERCISE</b><span style="color:' + ink + ';">2.5 pts</span></div>' +
-            '<div class="epgt-meta"><i style="width:31%;background:' + ink + ';"></i><i style="width:21%;background:' + ink + ';"></i></div>' +
-            '<div class="epgt-statement"><i style="width:95%;background:' + ink + ';"></i><i style="width:82%;background:' + ink + ';"></i><i style="width:67%;background:' + ink + ';"></i></div>' +
-            '<div class="epgt-subq"><i style="width:80%;background:' + ink + ';"></i><i style="width:58%;background:' + ink + ';"></i></div>' +
-            optionalMarkup + '</div>';
-        };
-        const thumbColumn = (col) =>
-          '<div class="epgt-col">' + thumbExercise(col * 2 + 1) + thumbExercise(col * 2 + 2) + '</div>';
-        const thumbLangLabel = s.langMode === "both"
-          ? ((s.langOrder || s.pdfLangOrder) === "fr-en" ? "FR / EN" : "EN / FR")
-          : (s.langMode || "en").toUpperCase();
-        const thumbHeader = thumbShowHeader
-          ? '<header class="epgt-head" style="text-align:' + thumbHeadAlign + ';' + effectHead + '">' +
-              '<span class="epgt-kicker" style="color:' + accent + ';">MATH READER · ' + thumbLangLabel + '</span>' +
-              '<b class="epgt-title" style="color:' + ink + ';">Problem Collection</b>' +
-              '<span class="epgt-sub" style="color:' + ink + ';">12 EXERCISES · ' + thumbPageSize.toUpperCase() + '</span>' +
-              '<i class="epgt-head-rule" style="background:' + borderCol + ';"></i></header>'
-          : "";
-        const thumbInner = fmt === "json"
-          ? '<div class="epgt-page epgt-json" style="width:' + thumbPageWidth + 'px;height:' + thumbPageHeight + 'px;background:' + bg + ';color:' + ink + ';border-color:' + borderCol + ';">' +
-              '<b style="color:' + accent + ';">MATH READER · JSON</b>' +
-              '<span><strong>"exercise_id"</strong> : <i></i></span><span><strong>"statement_en"</strong> : <i></i></span>' +
-              '<span><strong>"solution"</strong> : <i></i></span><span><strong>"theorems"</strong> : <i></i></span>' +
-              '<span><strong>"difficulty"</strong> : <i></i></span><span><strong>"figures"</strong> : <i></i></span></div>'
-          : '<div class="epgt-page" style="width:' + thumbPageWidth + 'px;height:' + thumbPageHeight + 'px;background:' + bg + ';color:' + ink + ';border-color:' + (hasBorder ? borderCol : "transparent") + ';font-family:' + thumbFontFam + ';box-shadow:' + shadowCss + ';' + effectTop + effectOutline + '">' +
-              thumbHeader +
-              '<div class="epgt-cols" style="grid-template-columns:repeat(' + thumbCols + ',minmax(0,1fr));">' +
-                Array.from({ length: thumbCols }, (_, i) => thumbColumn(i)).join("") +
-              '</div><footer class="epgt-footer" style="color:' + ink + ';border-top:' + (hasBorder ? "0.5px solid " + borderCol : "0") + ';">MATH READER <span>01 / 04</span></footer></div>';
-        const description = preset.description || preset.purpose || (fmt.toUpperCase() + " export preset.");
-        const purposeLabel = preset.purpose || "";
-        const specSummary = preset.specs
-          ? Object.values(preset.specs).filter(Boolean).join(" · ")
-          : (thumbPageSize.toUpperCase() + " · " + thumbCols + " column" + (thumbCols > 1 ? "s" : ""));
-        if (isPdfFmt) {
-          tagParts.push(thumbPageSize.toUpperCase());
-          tagParts.push(thumbFont + " " + thumbFontPt + "pt");
-          if (thumbLangBoth) tagParts.push((s.langOrder || s.pdfLangOrder) === "fr-en" ? "FR → EN" : "EN → FR");
-          if ((s.blockOrder || s.pdfBlockOrder) === "solution-first") tagParts.push("Solution first");
-        }
-        card.innerHTML =
-          '<div class="ep-gallery-card-head"><label class="ep-gallery-cb-wrap">' +
-            '<input type="checkbox" class="ep-gallery-cb" ' + (isSelected ? "checked" : "") + ' aria-label="Select preset ' + escapeHtml(preset.name) + '" />' +
-            '<span>Select</span></label><span class="ep-gallery-fmt is-' + fmt + '">' + fmt + '</span></div>' +
-          '<div class="ep-gallery-thumb" style="background:var(--surface-2, #edf0f3);border-color:transparent;">' + thumbInner + '</div>' +
-          '<div class="ep-gallery-name" title="' + escapeHtml(preset.name) + '">' + escapeHtml(preset.name) + '</div>' +
-          '<div class="ep-gallery-description" title="' + escapeHtml(purposeLabel) + '">' + escapeHtml(description) + '</div>' +
-          '<div class="ep-gallery-tags" title="' + escapeHtml(specSummary) + '">' + escapeHtml(specSummary || tagParts.join(" · ") || "Custom layout") + '</div>';
-
-        const cb = card.querySelector(".ep-gallery-cb");
-        const cbWrap = card.querySelector(".ep-gallery-cb-wrap");
-        if (cbWrap) {
-          cbWrap.addEventListener("click", (ev) => ev.stopPropagation());
-        }
-        if (cb) {
-          cb.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            if (ev.shiftKey && state.lastSelectedPresetId) {
-              const uids = filtered.map((x) => x.uid);
-              const a = uids.indexOf(state.lastSelectedPresetId);
-              const b = uids.indexOf(uid);
-              if (a !== -1 && b !== -1) {
-                const [lo, hi] = a < b ? [a, b] : [b, a];
-                for (let k = lo; k <= hi; k += 1) {
-                  if (cb.checked) state.selectedPresetIds.add(uids[k]);
-                  else state.selectedPresetIds.delete(uids[k]);
-                }
-              }
-            } else if (cb.checked) {
-              state.selectedPresetIds.add(uid);
-            } else {
-              state.selectedPresetIds.delete(uid);
-            }
-            state.lastSelectedPresetId = uid;
-            renderPresetGallery();
-          });
-        }
-
-        card.addEventListener("click", () => {
-          state.exportPreviewMode = fmt;
-          state.activeExportPresetId = preset.id;
-          applyExportPresetSettings(fmt, preset.settings);
-          renderExportPresetBar();
-          showToast(`Preset "${preset.name}" applied`);
-        });
-
-        frag.appendChild(card);
-      }
-
-      el.epPresetGalleryGrid.appendChild(frag);
     }
 
     function renderExportPresetBar() {
+      const library = state.exportPresets || emptyPresetLibrary();
+      const shared = Array.isArray(library.shared) ? library.shared : [];
+      if (el.epCommonPresetSelect) {
+        el.epCommonPresetSelect.innerHTML = "";
+        const blank = document.createElement("option");
+        blank.value = "";
+        blank.textContent = "— Shared presets —";
+        el.epCommonPresetSelect.appendChild(blank);
+        for (const preset of shared) {
+          const option = document.createElement("option");
+          option.value = preset.id;
+          option.textContent = preset.name;
+          el.epCommonPresetSelect.appendChild(option);
+        }
+        el.epCommonPresetSelect.value = state.activeSharedPresetId || "";
+        const selected = shared.find((preset) => preset.id === state.activeSharedPresetId);
+        if (el.epCommonPresetDescription) el.epCommonPresetDescription.textContent =
+          selected?.description || `${shared.length} shared profiles · applies to reader, PDF, HTML and JSON.`;
+      }
+      if (el.btnCommonPresetUpdate) el.btnCommonPresetUpdate.disabled = !state.activeSharedPresetId || !shared.some(p => p.id === state.activeSharedPresetId);
+      if (el.btnCommonPresetDelete) el.btnCommonPresetDelete.disabled = !state.activeSharedPresetId || !shared.some(p => p.id === state.activeSharedPresetId);
+
       const mode = state.exportPreviewMode;
-      renderPresetGallery();
-      if (!el.epPresetSelect || (mode !== "pdf" && mode !== "html" && mode !== "json")) return;
-      const list = (state.exportPresets && state.exportPresets[mode]) || [];
-      if (!list.some((p) => p.id === state.activeExportPresetId)) {
-        state.activeExportPresetId = "";
+      const list = ["pdf","html","json"].includes(mode) ? (library[mode] || []) : [];
+      if (el.epPresetSelect) {
+        el.epPresetSelect.innerHTML = "";
+        const blank = document.createElement("option");
+        blank.value = "";
+        blank.textContent = mode ? `— ${mode.toUpperCase()} add-ons —` : "— Format add-ons —";
+        el.epPresetSelect.appendChild(blank);
+        for (const preset of list) {
+          const option = document.createElement("option");
+          option.value = preset.id;
+          option.textContent = preset.name;
+          el.epPresetSelect.appendChild(option);
+        }
+        el.epPresetSelect.value = state.activeExportPresetId || "";
       }
-      el.epPresetSelect.innerHTML = "";
-      const emptyOpt = document.createElement("option");
-      emptyOpt.value = "";
-      emptyOpt.textContent = list.length > 0 ? `— Saved ${mode.toUpperCase()} presets (${list.length}) —` : `— No saved ${mode.toUpperCase()} presets —`;
-      el.epPresetSelect.appendChild(emptyOpt);
-      for (const p of list) {
-        const opt = document.createElement("option");
-        opt.value = p.id;
-        opt.textContent = p.name;
-        el.epPresetSelect.appendChild(opt);
+      if (el.epPresetLabel) el.epPresetLabel.textContent = mode ? `${mode.toUpperCase()}-specific add-on` : "Format-specific add-on";
+      if (el.epPresetDescription) {
+        const selected = list.find((preset) => preset.id === state.activeExportPresetId);
+        el.epPresetDescription.textContent = selected?.description || "Adds only format-specific options. Shared settings stay unchanged.";
       }
-      el.epPresetSelect.value = state.activeExportPresetId;
-      const hasSel = Boolean(state.activeExportPresetId);
-      if (el.btnEpPresetUpdate) el.btnEpPresetUpdate.disabled = !hasSel;
-      if (el.btnEpPresetDelete) el.btnEpPresetDelete.disabled = !hasSel;
+      if (el.btnFormatPresetUpdate) el.btnFormatPresetUpdate.disabled = !state.activeExportPresetId || !list.some(p => p.id === state.activeExportPresetId);
+      if (el.btnFormatPresetDelete) el.btnFormatPresetDelete.disabled = !state.activeExportPresetId || !list.some(p => p.id === state.activeExportPresetId);
     }
 
-    if (el.btnEpPresetGallery) {
-      el.btnEpPresetGallery.addEventListener("click", () => {
-        state.presetGalleryOpen = !state.presetGalleryOpen;
-        renderPresetGallery();
-      });
-    }
-    if (el.btnEpGalClose) {
-      el.btnEpGalClose.addEventListener("click", () => {
-        state.presetGalleryOpen = false;
-        renderPresetGallery();
-      });
-    }
-    for (const b of el.epGalleryFmtButtons || []) {
-      b.addEventListener("click", () => {
-        state.presetGalleryFormat = b.getAttribute("data-gallery-fmt") || "all";
-        renderPresetGallery();
-      });
-    }
-    if (el.epGallerySearch) {
-      el.epGallerySearch.addEventListener("input", () => {
-        state.presetGallerySearch = el.epGallerySearch.value || "";
-        renderPresetGallery();
-      });
-    }
-    if (el.btnEpGalSelAll) {
-      el.btnEpGalSelAll.addEventListener("click", () => {
-        for (const e of getFilteredGalleryEntries()) state.selectedPresetIds.add(e.uid);
-        renderPresetGallery();
-      });
-    }
-    if (el.btnEpGalSelNone) {
-      el.btnEpGalSelNone.addEventListener("click", () => {
-        state.selectedPresetIds.clear();
-        state.lastSelectedPresetId = "";
-        renderPresetGallery();
-      });
-    }
-
-    const mutateSelectedPresets = (mutator, toastMsg) => {
-      const entries = getAllGalleryEntries().filter((e) => state.selectedPresetIds.has(e.uid));
-      if (entries.length === 0) return;
-      for (const e of entries) mutator(e);
-      saveExportPresets();
+    const createPreset = async (scope) => {
+      const label = scope === "shared" ? "shared preset" : `${scope.toUpperCase()} add-on`;
+      const name = window.prompt(`Name for the new ${label}:`);
+      if (!name || !name.trim()) return;
+      const list = state.exportPresets[scope];
+      const cleanName = name.trim().slice(0,60);
+      const id = `preset_${scope}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,7)}`;
+      list.push({ id, name: cleanName, description: "User-created preset", settings: capturePresetSettings(scope) });
+      if (scope === "shared") state.activeSharedPresetId = id;
+      else state.activeExportPresetId = id;
+      await saveExportPresets();
       renderExportPresetBar();
-      if (toastMsg) showToast(toastMsg(entries.length));
+      showToast(`Created preset "${cleanName}"`);
+    };
+    const updatePreset = async (scope) => {
+      const list = state.exportPresets[scope];
+      const id = scope === "shared" ? state.activeSharedPresetId : state.activeExportPresetId;
+      const preset = list.find((item) => item.id === id);
+      if (!preset) return;
+      preset.settings = capturePresetSettings(scope);
+      await saveExportPresets();
+      renderExportPresetBar();
+      showToast(`Updated preset "${preset.name}"`);
+    };
+    const deletePreset = async (scope) => {
+      const list = state.exportPresets[scope];
+      const id = scope === "shared" ? state.activeSharedPresetId : state.activeExportPresetId;
+      const index = list.findIndex((item) => item.id === id);
+      if (index < 0) return;
+      const preset = list[index];
+      if (!window.confirm(`Delete preset "${preset.name}"?`)) return;
+      list.splice(index, 1);
+      if (scope === "shared") state.activeSharedPresetId = "";
+      else state.activeExportPresetId = "";
+      await saveExportPresets();
+      renderExportPresetBar();
+      showToast(`Deleted preset "${preset.name}"`);
     };
 
-    if (el.epBulkShadow) {
-      el.epBulkShadow.addEventListener("change", () => {
-        const val = el.epBulkShadow.value;
-        if (!val) return;
-        mutateSelectedPresets((e) => {
-          if (e.fmt === "pdf") e.preset.settings.pdfShadow = val;
-          else if (e.fmt === "html") e.preset.settings.htmlExportShadow = val;
-        }, (n) => `Shadow "${val}" applied to ${n} preset(s)`);
-        el.epBulkShadow.value = "";
-      });
-    }
-    if (el.epBulkEffect) {
-      el.epBulkEffect.addEventListener("change", () => {
-        const val = el.epBulkEffect.value;
-        if (!val) return;
-        mutateSelectedPresets((e) => {
-          if (e.fmt === "pdf") e.preset.settings.pdfEffect = val;
-          else if (e.fmt === "html") e.preset.settings.htmlExportEffect = val;
-        }, (n) => `Effect "${val}" applied to ${n} preset(s)`);
-        el.epBulkEffect.value = "";
-      });
-    }
-    if (el.btnEpBulkBorder) {
-      el.btnEpBulkBorder.addEventListener("click", () => {
-        mutateSelectedPresets((e) => {
-          if (e.fmt === "pdf") {
-            const next = e.preset.settings.pdfNormalBorder === false;
-            e.preset.settings.pdfNormalBorder = next;
-            e.preset.settings.pdfHideBorders = !next;
-          } else if (e.fmt === "html") {
-            e.preset.settings.htmlExportBorder = e.preset.settings.htmlExportBorder === "none" ? "thin" : "none";
-          }
-        }, (n) => `Toggled border on ${n} preset(s)`);
-      });
-    }
-    if (el.btnEpBulkLisiere) {
-      el.btnEpBulkLisiere.addEventListener("click", () => {
-        mutateSelectedPresets((e) => {
-          if (e.fmt === "pdf") e.preset.settings.pdfLisiere = e.preset.settings.pdfLisiere === false;
-          else if (e.fmt === "html") e.preset.settings.htmlExportLisiere = e.preset.settings.htmlExportLisiere === false;
-        }, (n) => `Toggled lisière on ${n} preset(s)`);
-      });
-    }
-    if (el.btnEpBulkDuplicate) {
-      el.btnEpBulkDuplicate.addEventListener("click", () => {
-        const entries = getAllGalleryEntries().filter((e) => state.selectedPresetIds.has(e.uid));
-        if (entries.length === 0) return;
-        for (const e of entries) {
-          const copyId = `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-          const copyName = `${e.preset.name} (Copy)`.slice(0, 60);
-          state.exportPresets[e.fmt].push({
-            id: copyId,
-            name: copyName,
-            settings: JSON.parse(JSON.stringify(e.preset.settings)),
-          });
-        }
-        saveExportPresets();
-        renderExportPresetBar();
-        showToast(`Duplicated ${entries.length} preset(s)`);
-      });
-    }
-    if (el.btnEpBulkExport) {
-      el.btnEpBulkExport.addEventListener("click", () => {
-        const entries = getAllGalleryEntries().filter((e) => state.selectedPresetIds.has(e.uid));
-        if (entries.length === 0) return;
-        const payload = { pdf: [], html: [], json: [] };
-        for (const e of entries) payload[e.fmt].push(e.preset);
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `starmath-presets-${entries.length}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(`Exported ${entries.length} preset(s)`);
-      });
-    }
-    if (el.btnEpBulkDelete) {
-      el.btnEpBulkDelete.addEventListener("click", () => {
-        const selectedUids = new Set(state.selectedPresetIds);
-        if (selectedUids.size === 0) return;
-        let removedCount = 0;
-        for (const fmt of ["pdf", "html", "json"]) {
-          const before = (state.exportPresets[fmt] || []).length;
-          state.exportPresets[fmt] = (state.exportPresets[fmt] || []).filter((p) => !selectedUids.has(`${fmt}::${p.id}`));
-          removedCount += before - state.exportPresets[fmt].length;
-        }
-        state.selectedPresetIds.clear();
-        state.lastSelectedPresetId = "";
-        saveExportPresets();
-        renderExportPresetBar();
-        showToast(`Deleted ${removedCount} preset(s)`);
-      });
-    }
-
-    if (el.epPresetSelect) {
-      el.epPresetSelect.addEventListener("change", () => {
-        const mode = state.exportPreviewMode;
-        const id = el.epPresetSelect.value;
-        state.activeExportPresetId = id;
-        const preset = ((state.exportPresets && state.exportPresets[mode]) || []).find((p) => p.id === id);
-        if (preset) {
-          applyExportPresetSettings(mode, preset.settings);
-          showToast(`Preset "${preset.name}" applied`);
-        }
-        renderExportPresetBar();
-      });
-    }
-
-    if (el.btnEpPresetSave) {
-      el.btnEpPresetSave.addEventListener("click", () => {
-        if (!el.epPresetForm) return;
-        el.epPresetForm.hidden = false;
-        if (el.epPresetName) {
-          el.epPresetName.value = "";
-          el.epPresetName.focus();
-        }
-      });
-    }
-
-    if (el.btnEpPresetCancel) {
-      el.btnEpPresetCancel.addEventListener("click", () => {
-        if (el.epPresetForm) el.epPresetForm.hidden = true;
-      });
-    }
-
-    if (el.epPresetForm) {
-      el.epPresetForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const mode = state.exportPreviewMode;
-        if (mode !== "pdf" && mode !== "html" && mode !== "json") return;
-        const name = (el.epPresetName && el.epPresetName.value.trim()) || "";
-        if (!name) return;
-        const id = `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        state.exportPresets = state.exportPresets || { pdf: [], html: [], json: [] };
-        state.exportPresets[mode] = state.exportPresets[mode] || [];
-        state.exportPresets[mode].push({ id, name, settings: captureExportPresetSettings(mode) });
-        state.activeExportPresetId = id;
-        saveExportPresets();
-        el.epPresetForm.hidden = true;
-        renderExportPresetBar();
-        showToast(`Saved ${mode.toUpperCase()} preset "${name}"`);
-      });
-    }
-
-    if (el.btnEpPresetUpdate) {
-      el.btnEpPresetUpdate.addEventListener("click", () => {
-        const mode = state.exportPreviewMode;
-        const list = (state.exportPresets && state.exportPresets[mode]) || [];
-        const preset = list.find((p) => p.id === state.activeExportPresetId);
-        if (!preset) return;
-        preset.settings = captureExportPresetSettings(mode);
-        saveExportPresets();
-        renderExportPresetBar();
-        showToast(`Updated preset "${preset.name}"`);
-      });
-    }
-
-    if (el.btnEpPresetDelete) {
-      el.btnEpPresetDelete.addEventListener("click", () => {
-        const mode = state.exportPreviewMode;
-        const list = (state.exportPresets && state.exportPresets[mode]) || [];
-        const idx = list.findIndex((p) => p.id === state.activeExportPresetId);
-        if (idx === -1) return;
-        const [removed] = list.splice(idx, 1);
-        state.activeExportPresetId = "";
-        saveExportPresets();
-        renderExportPresetBar();
-        showToast(`Deleted preset "${removed.name}"`);
-      });
-    }
+    if (el.epCommonPresetSelect) el.epCommonPresetSelect.addEventListener("change", () => {
+      const id = el.epCommonPresetSelect.value;
+      const preset = (state.exportPresets?.shared || []).find((item) => item.id === id);
+      state.activeSharedPresetId = preset ? preset.id : "";
+      if (preset) {
+        applySharedPresetSettings(preset.settings);
+        showToast(`Shared preset "${preset.name}" applied`);
+      }
+      renderExportPresetBar();
+    });
+    if (el.epPresetSelect) el.epPresetSelect.addEventListener("change", () => {
+      const mode = state.exportPreviewMode;
+      const id = el.epPresetSelect.value;
+      const preset = (state.exportPresets?.[mode] || []).find((item) => item.id === id);
+      state.activeExportPresetId = preset ? preset.id : "";
+      if (preset) {
+        applySpecificPresetSettings(mode, preset.settings);
+        showToast(`${mode.toUpperCase()} add-on "${preset.name}" applied; shared settings unchanged`);
+      }
+      renderExportPresetBar();
+    });
+    if (el.btnCommonPresetCreate) el.btnCommonPresetCreate.addEventListener("click", () => createPreset("shared"));
+    if (el.btnCommonPresetUpdate) el.btnCommonPresetUpdate.addEventListener("click", () => updatePreset("shared"));
+    if (el.btnCommonPresetDelete) el.btnCommonPresetDelete.addEventListener("click", () => deletePreset("shared"));
+    if (el.btnFormatPresetCreate) el.btnFormatPresetCreate.addEventListener("click", () => {
+      if (["pdf","html","json"].includes(state.exportPreviewMode)) createPreset(state.exportPreviewMode);
+    });
+    if (el.btnFormatPresetUpdate) el.btnFormatPresetUpdate.addEventListener("click", () => {
+      if (["pdf","html","json"].includes(state.exportPreviewMode)) updatePreset(state.exportPreviewMode);
+    });
+    if (el.btnFormatPresetDelete) el.btnFormatPresetDelete.addEventListener("click", () => {
+      if (["pdf","html","json"].includes(state.exportPreviewMode)) deletePreset(state.exportPreviewMode);
+    });
+    renderPresetUi = renderExportPresetBar;
+    renderExportPresetBar();
 
     for (const b of el.epModeButtons || []) {
       b.addEventListener("click", () => {
@@ -15083,7 +14604,7 @@
         if (m === "pdf" || m === "html" || m === "json") {
           state.exportPreviewMode = m;
           state.activeExportPresetId = "";
-          if (el.epPresetForm) el.epPresetForm.hidden = true;
+          renderExportPresetBar();
           refreshExportPreview({ immediate: true });
         }
       });
@@ -15151,6 +14672,14 @@
     }
 
     // HTML export customization handlers
+    for (const b of el.epHtmlPageButtons || []) {
+      b.addEventListener("click", () => {
+        state.htmlExportPageSize = b.getAttribute("data-ep-html-page") === "letter" ? "letter" : "a4";
+        savePrefs();
+        syncExportPreviewControls();
+        if (state.exportPreviewMode === "html") refreshExportPreview({ immediate: true });
+      });
+    }
     for (const b of el.epHtmlThemeButtons) {
       b.addEventListener("click", () => {
         state.htmlExportTheme = b.getAttribute("data-ep-html-theme") === "dark" ? "dark" : "light";
