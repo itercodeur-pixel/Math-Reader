@@ -519,40 +519,46 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, { ok: true, preferences: payload });
   }
 
-  // Read/write export_presets.json directly on disk
+  // Read/write the fixed v5 preset library.
   if (req.method === "GET" && pathname === "/api/export-presets") {
     const raw = await readJsonFile(path.join(PUBLIC_DIR, "export_presets.json"), null);
+    const valid = isPlainObject(raw) && Number(raw.version) === 5;
     const presets = {
-      pdf: isPlainObject(raw) && Array.isArray(raw.pdf) ? raw.pdf : [],
-      html: isPlainObject(raw) && Array.isArray(raw.html) ? raw.html : [],
-      json: isPlainObject(raw) && Array.isArray(raw.json) ? raw.json : [],
+      version: valid ? 5 : 0,
+      shared: valid && Array.isArray(raw.shared) ? raw.shared : [],
+      pdf: valid && Array.isArray(raw.pdf) ? raw.pdf : [],
+      html: valid && Array.isArray(raw.html) ? raw.html : [],
+      json: valid && Array.isArray(raw.json) ? raw.json : [],
     };
     return sendJson(res, 200, { ok: true, presets });
   }
 
   if (req.method === "POST" && pathname === "/api/export-presets") {
     const body = await readRequestBody(req);
-    if (!isPlainObject(body)) return sendJson(res, 400, { error: "Export presets payload must be a JSON object" });
-    const sanitizeList = (arr) => {
+    if (!isPlainObject(body) || Number(body.version) !== 5) {
+      return sendJson(res, 400, { error: "Export presets payload must use version 5" });
+    }
+    const sanitizeList = (arr, limit) => {
       if (!Array.isArray(arr)) return [];
       const out = [];
       const seen = new Set();
-      for (const item of arr.slice(0, 200)) {
+      for (const item of arr.slice(0, limit)) {
         if (!isPlainObject(item)) continue;
         const id = String(item.id || "").trim().slice(0, 80);
         const name = String(item.name || "").trim().slice(0, 60);
         if (!id || !name || seen.has(id) || !isPlainObject(item.settings)) continue;
         seen.add(id);
-        out.push({ id, name, settings: item.settings });
+        out.push({ id, name, description: String(item.description || "").trim().slice(0, 240), settings: item.settings });
       }
       return out;
     };
     const payload = {
-      version: 1,
+      version: 5,
       updated_at: new Date().toISOString(),
-      pdf: sanitizeList(body.pdf),
-      html: sanitizeList(body.html),
-      json: sanitizeList(body.json),
+      shared: sanitizeList(body.shared, 25),
+      pdf: sanitizeList(body.pdf, 10),
+      html: sanitizeList(body.html, 10),
+      json: sanitizeList(body.json, 10),
     };
     await atomicWriteJson(path.join(PUBLIC_DIR, "export_presets.json"), payload);
     return sendJson(res, 200, { ok: true, presets: payload });
